@@ -5,11 +5,11 @@ Spec column is filled when an OpenSpec change exists; Tests column when tests ex
 
 | Slice | Capability | Status | Acceptance | Spec | Tests |
 |---|---|---|---|---|---|
-| S0 | Monorepo scaffold (api, backoffice, packages) | In test | n/a | [s0-skeleton](../openspec/changes/s0-skeleton/) | [waves.md](../openspec/changes/s0-skeleton/waves.md) |
-| S0 | API health endpoint | In test | n/a | [s0-skeleton](../openspec/changes/s0-skeleton/) | [waves.md](../openspec/changes/s0-skeleton/waves.md) |
-| S0 | DB connection, empty migrations | In test | n/a | [s0-skeleton](../openspec/changes/s0-skeleton/) | [waves.md](../openspec/changes/s0-skeleton/waves.md) |
-| S0 | Backoffice shell and shared tokens | In test | n/a | [s0-skeleton](../openspec/changes/s0-skeleton/) | [waves.md](../openspec/changes/s0-skeleton/waves.md) |
-| S0 | CI (lint/test/build on touched packages) | In test | n/a | [s0-skeleton](../openspec/changes/s0-skeleton/) | [waves.md](../openspec/changes/s0-skeleton/waves.md) |
+| S0 | Monorepo scaffold (api, backoffice, packages) | Done | n/a | [delivery-pipeline](../openspec/specs/delivery-pipeline/spec.md) | [archived change](../openspec/changes/archive/2026-11-28-s0-skeleton/), [waves.md](../openspec/changes/archive/2026-11-28-s0-skeleton/waves.md) |
+| S0 | API health endpoint | Done | n/a | [platform-health](../openspec/specs/platform-health/spec.md) | [archived change](../openspec/changes/archive/2026-11-28-s0-skeleton/), [waves.md](../openspec/changes/archive/2026-11-28-s0-skeleton/waves.md) |
+| S0 | DB connection, empty migrations | Done | n/a | [platform-health](../openspec/specs/platform-health/spec.md) | [archived change](../openspec/changes/archive/2026-11-28-s0-skeleton/), [waves.md](../openspec/changes/archive/2026-11-28-s0-skeleton/waves.md) |
+| S0 | Backoffice shell and shared tokens | Done | n/a | [backoffice-shell](../openspec/specs/backoffice-shell/spec.md) | [archived change](../openspec/changes/archive/2026-11-28-s0-skeleton/), [waves.md](../openspec/changes/archive/2026-11-28-s0-skeleton/waves.md) |
+| S0 | CI (lint/test/build on touched packages) | Done | n/a | [delivery-pipeline](../openspec/specs/delivery-pipeline/spec.md) | [archived change](../openspec/changes/archive/2026-11-28-s0-skeleton/), [waves.md](../openspec/changes/archive/2026-11-28-s0-skeleton/waves.md) |
 | S1 | Login, roles, seeded users | Specified | [F1 01-03](acceptance/f1-auto-approve.md) | - | - |
 | S1 | Application intake and validation | Specified | F1 04-10 | - | - |
 | S1 | Policy knockouts | Specified | F1 11 | - | - |
