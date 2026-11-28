@@ -16,10 +16,11 @@ Run the `proposal-verifier` agent on the change. `APPROVE` continues; `REJECT` s
 ## 2. Execute the waves, in order
 - **Serial wave** (always wave 1, the contracts freeze): do it in this session, following `tasks.md` and the `nestjs-conventions` or `web-conventions` skill.
 - **Parallel group:** spawn one Agent per section with `isolation: "worktree"`, in the background, at most 3. Each gets: its tasks, the folders it owns, its AC ids, the skill to load, and "do not edit migrations, module wiring, package.json or the lockfile; report the change you need". Spawn the `test-engineer` for the slice's Must criteria in the same group.
+- **Every parallel agent starts by checking its base:** its worktree must contain the feature branch's latest commit (`git merge-base --is-ancestor <feature-sha> HEAD`); if not, `git merge --ff-only <feature-branch>` before doing anything else. It then reads the change's specs, design and tasks. After it finishes, confirm its branch was based on the feature commit before merging.
 - **After each wave:** merge the worktree branches into the feature branch, apply the reported shared-file changes, then run `pnpm lint`, `pnpm test`, `pnpm build`. The wave is done only when all three pass. Tick `tasks.md`, set the STATUS.md row to In progress, and commit with a Conventional Commit.
 
 ## 3. Criteria check
-Every Must acceptance criterion in scope has a passing test whose name contains its AC id (grep the test names, run the tests). List any that do not and stop. Should criteria are reported, not required.
+Every Must acceptance criterion in scope has a passing test whose name contains its AC id (grep the test names, run the tests). List any that do not and stop. Should criteria are reported, not required. Also run the fresh-clone check (clone the branch, `pnpm install --frozen-lockfile`, lint, test, build) from a short path such as `C:\wbc` on Windows; a deep path can exceed the 260-character limit and make Vitest fail to start.
 
 ## 4. Reviews, in fresh agents
 Run in parallel, none in this session: `/spec-review`, the `rules-auditor` agent (`full` preset only), and `/code-review`. Blocking findings go back to a fix in this session, then the reviews rerun, up to 3 rounds, then stop and ask the user.

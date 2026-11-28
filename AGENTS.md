@@ -17,6 +17,9 @@ Product requirements: WhiteBank Lending PRD.md (IDs: LND-<module>-<n>). The brie
 | Port interfaces for external systems (bureaus, core banking) | packages/contracts/ |
 | Feature modules and migrations | packages/base/ |
 | Shared React components | packages/ui/ |
+| CI workflow | .github/workflows/ |
+| CI helper scripts and their tests | scripts/ |
+| Root config (turbo, tsconfig base, eslint, env example) | repo root; owned by the main session, never by a parallel agent |
 
 MVP scope: only apps/api and apps/backoffice (plus packages/) are built. apps/web and apps/admin stay empty; do not scaffold them. Plan and status: docs/PLAN.md, docs/ROADMAP.md, docs/STATUS.md.
 

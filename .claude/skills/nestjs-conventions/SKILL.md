@@ -13,5 +13,5 @@ description: Conventions for the NestJS API and feature modules in this repo. Us
 - **History and decisions:** append-only; no update or delete route or repository method (ADR-005).
 - **Persistence:** TypeORM on PostgreSQL; every table carries `tenant_id` (A14). Migrations are owned by the main session, not by parallel agents.
 - **Logging:** never log secrets, tokens or personal data.
-- **Tests:** Jest. Name each test with its AC id from `docs/acceptance/`. Success, invalid and unauthorized for every criterion.
+- **Tests:** Jest. Name each test with its AC id from `docs/acceptance/`. Success, invalid and unauthorized for every criterion. A test that needs an environment variable (for example `DATABASE_URL`) must have it listed under turbo's `env` for the `test` task (not `passThroughEnv`, which stays out of the cache hash and lets a skipped run be replayed as a pass), and must fail, not skip, when `CI` is `true` and the variable is missing.
 - **Swagger:** decorate controllers so the OpenAPI document is the contract the UI builds against.
