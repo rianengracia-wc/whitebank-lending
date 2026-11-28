@@ -10,18 +10,18 @@ Spec column is filled when an OpenSpec change exists; Tests column when tests ex
 | S0 | DB connection, empty migrations | Done | n/a | [platform-health](../openspec/specs/platform-health/spec.md) | [archived change](../openspec/changes/archive/2026-11-28-s0-skeleton/), [waves.md](../openspec/changes/archive/2026-11-28-s0-skeleton/waves.md) |
 | S0 | Backoffice shell and shared tokens | Done | n/a | [backoffice-shell](../openspec/specs/backoffice-shell/spec.md) | [archived change](../openspec/changes/archive/2026-11-28-s0-skeleton/), [waves.md](../openspec/changes/archive/2026-11-28-s0-skeleton/waves.md) |
 | S0 | CI (lint/test/build on touched packages) | Done | n/a | [delivery-pipeline](../openspec/specs/delivery-pipeline/spec.md) | [archived change](../openspec/changes/archive/2026-11-28-s0-skeleton/), [waves.md](../openspec/changes/archive/2026-11-28-s0-skeleton/waves.md) |
-| S1 | Login, roles, seeded users | In progress | [F1 01-03](acceptance/f1-auto-approve.md) | - | - |
-| S1 | Application intake and validation | In progress | F1 04-10 | - | - |
-| S1 | Policy knockouts | In progress | F1 11 | - | - |
-| S1 | Scorecard, bands, reason codes | In progress | F1 12-14 | - | - |
-| S1 | Immutable versioned decision record | In progress | F1 15-17 | - | - |
-| S1 | Simulated bureau adapter | In progress | F1 12; F2 01 | - | - |
-| S1 | Offer acceptance (simulated) | In progress | F1 18 | - | - |
-| S1 | Booking maker-checker | In progress | F1 19-21 | - | - |
-| S1 | Simulated core: account, exact schedule, disbursement | In progress | F1 22-25 | - | - |
-| S1 | Idempotent booking | In progress | F1 26-27 | - | - |
-| S1 | Case history | In progress | F1 28 | - | - |
-| S1 | Backoffice UI for F1 (status, confirmations, errors) | In progress | F1 29-30 | - | - |
+| S1 | Login, roles, seeded users | In test | [F1 01-03](acceptance/f1-auto-approve.md) | [s1-f1-maria](../openspec/changes/s1-f1-maria/) | [waves.md](../openspec/changes/s1-f1-maria/waves.md) |
+| S1 | Application intake and validation | In test | F1 04-10 | [s1-f1-maria](../openspec/changes/s1-f1-maria/) | [waves.md](../openspec/changes/s1-f1-maria/waves.md) |
+| S1 | Policy knockouts | In test | F1 11 | [s1-f1-maria](../openspec/changes/s1-f1-maria/) | [waves.md](../openspec/changes/s1-f1-maria/waves.md) |
+| S1 | Scorecard, bands, reason codes | In test | F1 12-14 | [s1-f1-maria](../openspec/changes/s1-f1-maria/) | [waves.md](../openspec/changes/s1-f1-maria/waves.md) |
+| S1 | Immutable versioned decision record | In test | F1 15-17 | [s1-f1-maria](../openspec/changes/s1-f1-maria/) | [waves.md](../openspec/changes/s1-f1-maria/waves.md) |
+| S1 | Simulated bureau adapter | In test | F1 12; F2 01 | [s1-f1-maria](../openspec/changes/s1-f1-maria/) | [waves.md](../openspec/changes/s1-f1-maria/waves.md) |
+| S1 | Offer acceptance (simulated) | In test | F1 18 | [s1-f1-maria](../openspec/changes/s1-f1-maria/) | [waves.md](../openspec/changes/s1-f1-maria/waves.md) |
+| S1 | Booking maker-checker | In test | F1 19-21 | [s1-f1-maria](../openspec/changes/s1-f1-maria/) | [waves.md](../openspec/changes/s1-f1-maria/waves.md) |
+| S1 | Simulated core: account, exact schedule, disbursement | In test | F1 22-25 | [s1-f1-maria](../openspec/changes/s1-f1-maria/) | [waves.md](../openspec/changes/s1-f1-maria/waves.md) |
+| S1 | Idempotent booking | In test | F1 26-27 | [s1-f1-maria](../openspec/changes/s1-f1-maria/) | [waves.md](../openspec/changes/s1-f1-maria/waves.md) |
+| S1 | Case history | In test | F1 28 | [s1-f1-maria](../openspec/changes/s1-f1-maria/) | [waves.md](../openspec/changes/s1-f1-maria/waves.md) |
+| S1 | Backoffice UI for F1 (status, confirmations, errors) | In test | F1 29-30 | [s1-f1-maria](../openspec/changes/s1-f1-maria/) | [waves.md](../openspec/changes/s1-f1-maria/waves.md) |
 | S2 | Referral routing and queues | Specified | [F2 01-05](acceptance/f2-referral.md) | - | - |
 | S2 | Case review view | Specified | F2 06-07 | - | - |
 | S2 | Recommendation and override reason | Specified | F2 08-11 | - | - |

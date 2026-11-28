@@ -27,7 +27,7 @@ Write routes answer 409 by state (the state decides, never visibility); the loan
 
 - R1 key required: 422 with a field error when the header is missing or blank.
 - R2 replay returns the original result: step 2; backed by unique `(tenant_id, idempotency_key)` on `booking_requests`, `sim_loan_accounts` and `sim_disbursements`.
-- R3 one booking per application: `booking_requests.application_id` is unique, plus the row lock and the Booked check.
+- R3 one booking per application: `booking_requests.application_id` is unique, plus the row lock and the Booked check; the simulated core also holds at most one loan account and one disbursement per application (unique `application_id`, second migration), and a key already used for another application is refused by the adapters.
 - R4 a key reused for another application: 409 (step 3).
 - R5 concurrent identical requests book once: the row lock; tested with ten simultaneous requests.
 - R6 limitation: one database and a simulated core inside the transaction, so partial failures of a remote core are not exercised; S3 revisits this.

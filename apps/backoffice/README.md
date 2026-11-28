@@ -8,8 +8,8 @@ Start PostgreSQL and the API first (see `apps/api/README.md`: migrate, seed, `JW
 
 ```bash
 pnpm install
-pnpm --filter @whitebank/core build && pnpm --filter @whitebank/ui build   # the app consumes the built packages
-API_BASE_URL=http://localhost:3001 pnpm --filter @whitebank/backoffice dev  # http://localhost:3000
+pnpm dev   # watch-builds the shared packages next to next dev: the app imports packages/* from their built dist
+# or, once: pnpm build, then API_BASE_URL=http://localhost:3001 pnpm --filter @whitebank/backoffice dev   # http://localhost:3000
 ```
 
 `API_BASE_URL` defaults to `http://localhost:3001`. Open http://localhost:3000, sign in with a demo user (the sign-in screen lists them; password `Demo#2026`):
@@ -25,7 +25,7 @@ Maria's journey: paolo creates the application and accepts the offer, marco prep
 
 ## How it talks to the API
 
-The browser never sees the token. `POST /api/session` signs in through the API and stores the token in an `httpOnly`, `sameSite=lax` cookie (secure in production); `DELETE /api/session` signs out. `/api/bff/[...path]` forwards to the API with `Authorization: Bearer` from the cookie (and the `Idempotency-Key` header). `proxy.ts` (the Next 16 name for middleware) sends unsigned users to `/login`. Navigation and buttons follow the role but only cosmetically: the API enforces permissions. API errors are shown as their `detail` text.
+The browser never sees the token. `POST /api/session` signs in through the API and stores the token in an `httpOnly`, `sameSite=lax` cookie (secure in production); `DELETE /api/session` signs out. `/api/bff/[...path]` forwards to the API with `Authorization: Bearer` from the cookie (and the `Idempotency-Key` header), but only for the routes the screens use (an allow-list; anything else is a problem+json 404 or 405, `auth/*` is never forwarded, and a POST from another origin is refused). A screen that needs a new API route needs the allow-list entry too. `proxy.ts` (the Next 16 name for middleware) sends unsigned users to `/login`. Navigation and buttons follow the role but only cosmetically: the API enforces permissions. API errors are shown as their `detail` text.
 
 ## Build, test, lint
 

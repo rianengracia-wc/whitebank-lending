@@ -10,5 +10,5 @@ The module needs a TypeORM `DataSource` in scope (the core and disbursement adap
   tests. An unknown customer id gets a `none` bureau file and a clean KYC result; `getCustomer` returns null.
 - **Schedule** (`schedule.ts`): `buildSchedule(principal, annualRate, tenorMonths)` follows assumption A5
   (monthly rate = annual / 12, half-up rounding, last instalment absorbs the residual).
-- **Idempotency**: `createLoanAccount` and `disburse` are unique on (tenant, idempotency key); a repeat returns the
+- **Idempotency**: `createLoanAccount` and `disburse` are unique on (tenant, idempotency key) and on application id (one account and one disbursement per application); a key used for another application is refused; a repeat returns the
   original with `created: false`. Pass the caller's `EntityManager` as `context` to write inside its transaction.

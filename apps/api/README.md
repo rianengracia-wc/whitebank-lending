@@ -1,6 +1,6 @@
 # @whitebank/api
 
-NestJS 11 API. S0 provides only `GET /health`, request ids and structured request logs.
+NestJS 11 API: sign-in and roles, applications and decisions, booking, and `GET /health`. Routes are listed in `packages/base/src/*/README.md`; request ids and structured request logs on every call.
 
 ## Run
 
@@ -27,7 +27,7 @@ TOKEN=$(curl -s -X POST localhost:3001/auth/login -H 'content-type: application/
 curl -H "Authorization: Bearer $TOKEN" localhost:3001/auth/me   # {"id":...,"username":"paolo","fullName":"Paolo Tan","role":"loan_officer"}
 ```
 
-Demo users (all with password `Demo#2026`): `paolo` loan_officer, `rina` approver, `marco` loan_ops, `ella` loan_ops_supervisor. A wrong password and an unknown user get the same 401. Mark a route with `@Roles('loan_officer', ...)` (from `@whitebank/core`) to restrict it; a signed-in user with another role gets 403. `@Roles` is not a substitute for the service-layer rules (ADR-003).
+Demo users (all with password `Demo#2026`): `paolo` loan_officer, `rina` approver, `marco` loan_ops, `ella` loan_ops_supervisor. A wrong password and an unknown user get the same 401. Mark a route with `@Roles('loan_officer', ...)` (from `@whitebank/core`) to restrict it; a signed-in user with another role gets 403, and a signed-in user on a route with no `@Roles` also gets 403 (default-deny). `@Roles` is not a substitute for the service-layer rules (ADR-003).
 
 Errors are `application/problem+json`: `{type: "about:blank", title, status, detail, instance, requestId, errors?}`. `requestId` equals the `X-Request-Id` response header. Statuses: 401 no or bad token, 403 wrong role, 404 unknown resource or route, 409 conflict (including a unique-constraint violation), 422 invalid input with `errors: [{field, message}]`, 500 generic (the real error is logged server side, without secrets).
 
@@ -40,7 +40,8 @@ Read from the environment, or from `.env` in `apps/api` or the repo root (variab
 | Name | Required | Default | Meaning |
 |---|---|---|---|
 | `DATABASE_URL` | yes | none | PostgreSQL connection string |
-| `JWT_SECRET` | yes | none | Signs session tokens (at least 16 characters) |
+| `JWT_SECRET` | yes | none | Signs session tokens (at least 32 characters; the `.env.example` placeholder is refused when `NODE_ENV=production`) |
+| `ALLOW_DEMO_SEED` | no | unset | Must be `true` to run the seed when `NODE_ENV=production` |
 | `ALLOW_MIGRATION_REVERT` | no | unset | Must be `true` for `migration:revert` |
 | `PORT` | no | 3001 | HTTP port |
 
@@ -51,7 +52,7 @@ A missing `DATABASE_URL` or `JWT_SECRET` stops the API with an error naming it.
 Data source and the `migrations/` folder live in `packages/base`. Build first (`pnpm build`).
 
 ```bash
-pnpm --filter @whitebank/api migration:run       # prints "No migrations to apply." when empty
+pnpm --filter @whitebank/api migration:run       # applies pending migrations; prints "No migrations to apply." when up to date
 ALLOW_MIGRATION_REVERT=true pnpm --filter @whitebank/api migration:revert   # refused (exit 1) unless the variable is exactly "true"
 pnpm --filter @whitebank/api migration:generate src/migrations/Name   # TypeORM CLI; run from apps/api, then move the file into packages/base/src/migrations
 ```
