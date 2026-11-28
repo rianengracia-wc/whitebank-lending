@@ -165,7 +165,10 @@ export function AppShell({
           data-testid="content"
           className="min-w-0 flex-1 p-4 outline-none lg:p-8"
         >
-          {children}
+          {/* Fluid up to a maximum, then centred: a wide monitor never stretches a screen or leaves a dead strip on one side. */}
+          <div data-content-column className="mx-auto w-full max-w-[100rem]">
+            {children}
+          </div>
         </main>
       </div>
     </div>

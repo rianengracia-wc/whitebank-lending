@@ -12,7 +12,7 @@ export function ApplicationsList() {
   const { data, error, refetch } = useApplications();
   const canCreate = can(user.role, 'create_application');
   return (
-    <>
+    <div>
       <PageHeader title="Applications">
         {canCreate && (
           <Button asChild>
@@ -35,7 +35,7 @@ export function ApplicationsList() {
       {data && data.length > 0 && (
         <>
           <p className="mb-2 text-sm text-foreground/70">{data.length} {data.length === 1 ? 'application' : 'applications'}</p>
-          <ul className="max-w-4xl divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+          <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
             {data.map((a) => (
               <li key={a.id}>
                 <Link
@@ -59,6 +59,6 @@ export function ApplicationsList() {
           </ul>
         </>
       )}
-    </>
+    </div>
   );
 }

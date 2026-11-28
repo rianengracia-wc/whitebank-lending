@@ -182,7 +182,7 @@ An ink-and-slate neutral base with one gold accent and four tinted status colour
 
 ## Layout
 
-A fixed 256px dark sidebar on desktop (lg, 1024px and up), with the header bar and content in the column beside it. Below lg the sidebar becomes a slide-in sheet opened from a 44px menu button, and the header carries the brand monogram, the signed-in name and Sign out. The header is 56px. Content padding is 16px on phones and 32px on desktop; content columns are capped (about 768px for a case, 896px for lists) and left-aligned, so reading width stays comfortable and the layout does not stretch on wide screens.
+A fixed 256px dark sidebar on desktop (lg, 1024px and up), with the header bar and content in the column beside it. Below lg the sidebar becomes a slide-in sheet opened from a 44px menu button, and the header carries the brand monogram, the signed-in name and Sign out. The header is 56px. Content padding is 16px on phones and 32px on desktop; data screens fill the work area up to 1600px and are then centred, because a list or queue is scanned, not read: a narrow cap with left alignment leaves a dead strip on one side, and no cap stretches a screen across an ultrawide monitor. The cap and the centring live in the shell, so no screen sets its own. A case uses two columns from xl (1280px) up (offer, consent and decision beside the history) with the loan and schedule full width above; below xl it is one column. A form page is a white card in a centred column of up to 1024px: fields in two columns from sm, the consents and the actions across the full width, and from xl a side panel that says what happens next, so the page never reads as one stray column on a wide screen. The page header and the content below it share one width, so a header action never floats away from the content it belongs to.
 
 Spacing runs on a 4px base with 8, 16, 24 and 32 as the working steps: tight within a group, generous between groups, more space above a heading than below it. Every screen must work at 375px and 1280px with no horizontal page scroll; wide tables scroll inside their own container.
 
@@ -217,7 +217,7 @@ Gently rounded: 10px on controls, 14px on cards, fully round on status chips, co
 - **Internal Padding:** 16px on phones, 20px from sm up.
 
 ### Inputs / Fields
-- **Style:** 44px tall, Paper fill, 1px Hairline border, 10px radius.
+- **Style:** 44px tall, Surface White fill (on a white card a Paper fill reads as disabled), 1px Hairline border, 10px radius. A select is drawn the same way with a 20px chevron at the right; its option list stays the browser's own.
 - **Focus:** the Focus Amber ring.
 - **Error / Disabled:** an invalid field takes a Danger border, with its message beside it in Danger ink; the message names the problem and the way out.
 
@@ -237,6 +237,8 @@ Gently rounded: 10px on controls, 14px on cards, fully round on status chips, co
 - **Do** show a status as words plus tone plus dot.
 - **Do** repeat the facts being acted on (who, how much, how long) inside every confirmation.
 - **Do** use tabular numerals for every amount, count and date.
+- **Do** let lists, queues and tables fill the work area up to the shell's 1600px column, centred; keep only forms narrow. Never cap a screen at a narrow width or left-align it.
+- **Do** put a page header and its content in the same width so their edges line up.
 - **Do** keep every control at 44px and every screen working at 375px and 1280px.
 - **Do** read colours, radii and fonts from the tokens so a tenant theme can override them.
 

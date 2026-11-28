@@ -118,7 +118,7 @@ export function CaseView({ id }: { id: string }) {
   const { application: a, history, decision, loan } = data;
   const acceptedBy = acceptedByName(history);
   return (
-    <div className="flex max-w-3xl flex-col gap-4">
+    <div className="flex flex-col gap-4">
       <PageHeader title={a.applicantName}>
         <StatusBadge status={a.status} />
       </PageHeader>
@@ -127,7 +127,10 @@ export function CaseView({ id }: { id: string }) {
       </p>
       <p className="num -mt-3 text-3xl font-semibold tracking-tight">{formatPeso(a.amount)}</p>
       <CaseActions application={a} />
+      {loan && <LoanPanel loan={loan} />}
 
+      <div className="grid items-start gap-4 xl:grid-cols-2">
+        <div className="flex flex-col gap-4">
       <Section title="Offer">
         <dl className="grid grid-cols-2 gap-2">
           <Fact label="Tenor" value={`${a.tenorMonths} months`} />
@@ -156,7 +159,7 @@ export function CaseView({ id }: { id: string }) {
       </Section>
 
       {decision && <DecisionPanel decision={decision} />}
-      {loan && <LoanPanel loan={loan} />}
+        </div>
 
       <Section title="History">
         {!history && <Alert onRetry={reload}>The history could not be loaded.</Alert>}
@@ -171,6 +174,7 @@ export function CaseView({ id }: { id: string }) {
           ))}
         </ol>
       </Section>
+      </div>
     </div>
   );
 }

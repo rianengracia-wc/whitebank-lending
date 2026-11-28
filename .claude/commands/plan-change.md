@@ -22,7 +22,7 @@ Planning is separate from running: this only writes `waves.md`. `/ship-change` e
 - **Parallel group** = sections with disjoint folders and no `after:` link between them. Cap 3 agents at a time.
 - **Shared files belong to the main session:** migrations, module wiring, `package.json`, the lockfile. A parallel agent reports the change it needs instead of editing them.
 - A `test-engineer` task for the slice's Must criteria runs in parallel with the implementers, working from the acceptance file and the contracts, never from the implementation.
-- **UI sections:** a screen is shaped (`/impeccable shape`) before its section starts. The section lists the API routes it calls (each needs a proxy allow-list entry) and follows the frontend layers in `web-conventions`. The last wave includes the `/impeccable critique` and the real-API walkthrough that `/ship-change` runs.
+- **UI sections:** a screen is shaped (`/impeccable shape`) before its section starts. The section lists the API routes it calls (each needs a proxy allow-list entry) and follows the frontend layers in `web-conventions`. A form screen is shaped as a card with a side panel, never a bare stack of fields; a dropdown uses the shared `Select`. The last wave includes the `/impeccable critique`, the layout check and the real-API walkthrough that `/ship-change` runs.
 - **Priority:** Must criteria first. Should criteria go in the last wave and are marked droppable.
 - **Process preset:** `full` if the change touches money, permissions or a state machine (adds the `rules-auditor` review); `light` if it is UI only.
 

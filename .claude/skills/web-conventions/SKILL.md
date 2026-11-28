@@ -15,6 +15,12 @@ description: Conventions for the staff UI in this repo. Use when writing or chan
 - **Money is display only.** The API sends decimal strings. Show them with the shared formatter in `packages/ui`. Never `parseFloat`, `Number()` or do arithmetic on money in the UI; a schedule or total comes from the API.
 - **Roles:** hiding actions by role is cosmetic. The API enforces permissions (ADR-003). Navigation and actions follow the role, and a 403 from the API is shown as a readable message.
 - **Outcomes:** plain status (Approved, Referred, Declined, Pending booking, Booked), the reason codes, and a confirmation step before consequential actions (submit, approve, book). Show RFC 9457 `detail` text for errors. Simulated results carry their label.
-- **Responsive:** every screen usable at phone and desktop widths with no horizontal scroll or hidden actions.
+- **Responsive:** every screen usable at phone and desktop widths with no horizontal scroll or hidden actions. A screen is judged at 375, 768, 1280, 1920 and 2560 px, not only the two the criteria name.
+- **Layout (basic rules, never skip):**
+  - The shell (`packages/ui` `AppShell`) gives every screen one content column: fluid up to 1600 px, then centred. A screen never sets its own narrow `max-w` cap and never left-aligns itself inside a wide area.
+  - Lists, queues and cases fill that column. A case uses two columns from `xl`. A form page is a white card in a centred column (up to 1024 px), fields in two columns from `sm`, consents and actions full width, and a side panel from `xl`.
+  - The page header and the content below it share one width and right edge.
+  - No browser-default controls: use `Select`, `inputClass` and `Button`. A select has a drawn chevron; a fieldset has no border (use a `hr`).
+  - Run `docs/ui-checks/layout-check.md` for every screen you add or change; it must report no failures.
 - **Design:** use the `impeccable` skill to shape, critique and polish screens. Restrained, banking-appropriate; no decoration for its own sake.
 - **Tests:** Vitest. Mostly unit tests (Zod schemas, status mapping, money formatter), a few component tests (role-based rendering, outcome and reason-code display). Name tests with their AC id. Playwright specs for F1 and F2 only if time allows.

@@ -20,7 +20,7 @@ export function BookingQueue() {
       {error && <Alert onRetry={() => refetch()}>{errorMessage(error)}</Alert>}
       {!data && !error && <Loading label="Loading the queue" />}
       {data && (
-        <div className="flex max-w-3xl flex-col gap-8">
+        <div className="flex flex-col gap-8">
           {GROUPS.map((g) => {
             const rows = data.filter((a) => a.status === g.status);
             return (

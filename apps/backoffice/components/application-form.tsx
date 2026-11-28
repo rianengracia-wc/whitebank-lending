@@ -1,14 +1,15 @@
 'use client';
 import * as React from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CONSENT_TYPES, formatPeso } from '@whitebank/core/shared';
+import { CONSENT_TYPES, formatPeso, formatRate } from '@whitebank/core/shared';
 import { Button, ConfirmDialog } from '@whitebank/ui';
 import { applicationSchema, CONSENT_LABELS, EMPTY_FORM, placeApiError, toNewApplication, type FieldName, type FormValues } from '../lib/application-form';
 import { errorMessage } from '../lib/api';
 import { useCreateApplication, useFormLists } from '../lib/queries';
-import { Alert, PageHeader, inputClass } from './ui';
+import { Alert, PageHeader, Select, inputClass } from './ui';
 
 function FieldMessage({ id, message }: { id: string; message?: string }) {
   return message ? (
@@ -61,79 +62,99 @@ export function ApplicationForm() {
   const invalid = (name: FieldName) => (errors[name] ? true : undefined);
 
   return (
-    <>
+    <div className="mx-auto max-w-5xl">
       <PageHeader title="New application" />
       {loadError && <Alert>{errorMessage(loadError)}</Alert>}
       {formError && <Alert className="mb-4">{formError}</Alert>}
-      <form
-        onSubmit={handleSubmit((v) => {
-          values.current = v;
-          setConfirming(true);
-        })}
-        className="flex max-w-xl flex-col gap-5"
-        noValidate
-      >
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="applicantId" className="text-sm font-medium">Applicant</label>
-          <select id="applicantId" className={inputClass} aria-invalid={invalid('applicantId')} aria-describedby="applicantId-error" {...register('applicantId')}>
-            <option value="">Choose an applicant</option>
-            {lists?.applicants.map((a) => (
-              <option key={a.id} value={a.id}>{a.name}</option>
-            ))}
-          </select>
-          <FieldMessage id="applicantId-error" message={err('applicantId')} />
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="productId" className="text-sm font-medium">Product</label>
-          <select id="productId" className={inputClass} aria-invalid={invalid('productId')} aria-describedby="productId-error" {...register('productId')}>
-            <option value="">Choose a product</option>
-            {lists?.products.map((p) => (
-              <option key={p.id} value={p.id}>{p.name}</option>
-            ))}
-          </select>
-          <FieldMessage id="productId-error" message={err('productId')} />
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="amount" className="text-sm font-medium">Amount (PHP)</label>
-          <input id="amount" inputMode="decimal" autoComplete="off" className={inputClass} aria-invalid={invalid('amount')} aria-describedby="amount-hint amount-error" {...register('amount')} />
-          {product && (
-            <p id="amount-hint" className="text-sm text-foreground/70">
-              {formatPeso(product.minAmount)} to {formatPeso(product.maxAmount)}
-            </p>
-          )}
-          <FieldMessage id="amount-error" message={err('amount')} />
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="tenorMonths" className="text-sm font-medium">Tenor (months)</label>
-          <input id="tenorMonths" inputMode="numeric" autoComplete="off" className={inputClass} aria-invalid={invalid('tenorMonths')} aria-describedby="tenor-hint tenorMonths-error" {...register('tenorMonths')} />
-          {product && (
-            <p id="tenor-hint" className="text-sm text-foreground/70">
-              {product.minTenorMonths} to {product.maxTenorMonths} months
-            </p>
-          )}
-          <FieldMessage id="tenorMonths-error" message={err('tenorMonths')} />
-        </div>
-
-        <fieldset className="flex flex-col gap-3">
-          <legend className="mb-1 text-sm font-medium">Consents</legend>
-          {CONSENT_TYPES.map((c) => (
-            <div key={c} className="flex flex-col gap-1">
-              <label className="flex min-h-11 items-center gap-3 text-sm">
-                <input type="checkbox" className="mt-0.5 size-5 shrink-0" aria-invalid={invalid(c)} aria-describedby={`${c}-error`} {...register(c)} />
-                <span>{CONSENT_LABELS[c]}</span>
-              </label>
-              <FieldMessage id={`${c}-error`} message={err(c)} />
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_18rem]">
+        <form
+          onSubmit={handleSubmit((v) => {
+            values.current = v;
+            setConfirming(true);
+          })}
+          className="rounded-lg border border-border bg-surface p-5 sm:p-6"
+          noValidate
+        >
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="applicantId" className="text-sm font-medium">Applicant</label>
+              <Select id="applicantId" aria-invalid={invalid('applicantId')} aria-describedby="applicantId-error" {...register('applicantId')}>
+                <option value="">Choose an applicant</option>
+                {lists?.applicants.map((a) => (
+                  <option key={a.id} value={a.id}>{a.name}</option>
+                ))}
+              </Select>
+              <FieldMessage id="applicantId-error" message={err('applicantId')} />
             </div>
-          ))}
-        </fieldset>
 
-        <div>
-          <Button type="submit" disabled={busy}>Submit application</Button>
-        </div>
-      </form>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="productId" className="text-sm font-medium">Product</label>
+              <Select id="productId" aria-invalid={invalid('productId')} aria-describedby="productId-error" {...register('productId')}>
+                <option value="">Choose a product</option>
+                {lists?.products.map((p) => (
+                  <option key={p.id} value={p.id}>{p.name}</option>
+                ))}
+              </Select>
+              <FieldMessage id="productId-error" message={err('productId')} />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="amount" className="text-sm font-medium">Amount (PHP)</label>
+              <input id="amount" inputMode="decimal" autoComplete="off" className={inputClass} aria-invalid={invalid('amount')} aria-describedby="amount-hint amount-error" {...register('amount')} />
+              {product && (
+                <p id="amount-hint" className="num text-sm text-foreground/70">
+                  {formatPeso(product.minAmount)} to {formatPeso(product.maxAmount)}
+                </p>
+              )}
+              <FieldMessage id="amount-error" message={err('amount')} />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="tenorMonths" className="text-sm font-medium">Tenor (months)</label>
+              <input id="tenorMonths" inputMode="numeric" autoComplete="off" className={inputClass} aria-invalid={invalid('tenorMonths')} aria-describedby="tenor-hint tenorMonths-error" {...register('tenorMonths')} />
+              {product && (
+                <p id="tenor-hint" className="num text-sm text-foreground/70">
+                  {product.minTenorMonths} to {product.maxTenorMonths} months
+                </p>
+              )}
+              <FieldMessage id="tenorMonths-error" message={err('tenorMonths')} />
+            </div>
+
+            <hr className="border-border sm:col-span-2" />
+            <fieldset className="flex flex-col gap-1 border-0 p-0 sm:col-span-2">
+              <legend className="mb-1 p-0 text-sm font-medium">Consents</legend>
+              {CONSENT_TYPES.map((c) => (
+                <div key={c} className="flex flex-col">
+                  <label className="flex min-h-11 items-center gap-3 text-sm">
+                    <input type="checkbox" className="size-5 shrink-0 accent-primary" aria-invalid={invalid(c)} aria-describedby={`${c}-error`} {...register(c)} />
+                    <span>{CONSENT_LABELS[c]}</span>
+                  </label>
+                  <FieldMessage id={`${c}-error`} message={err(c)} />
+                </div>
+              ))}
+            </fieldset>
+
+            <div className="flex items-center gap-4 sm:col-span-2">
+              <Button type="submit" disabled={busy}>Submit application</Button>
+              <Link href="/applications" className="inline-flex min-h-11 items-center text-sm font-medium text-accent-ink underline underline-offset-4">Cancel</Link>
+            </div>
+          </div>
+        </form>
+
+        <aside className="rounded-lg border border-border bg-surface p-5 text-sm">
+          <h2 className="mb-3 text-lg font-semibold tracking-tight">What happens next</h2>
+          <ol className="list-decimal space-y-3 pl-5 text-foreground/80 marker:font-semibold marker:text-foreground">
+            <li>The application is checked and decided as soon as you submit it, using the rules and the simulated bureau and KYC checks.</li>
+            <li>The case shows the outcome, the score and the reason codes.</li>
+            <li>If it is auto-approved, accept the offer for the applicant. Loan operations then prepares the booking and a supervisor approves it.</li>
+          </ol>
+          {product && (
+            <p className="num mt-4 border-t border-border pt-4">
+              <span className="text-foreground/70">Annual rate</span> <span className="font-semibold">{formatRate(product.annualRate)}</span>
+            </p>
+          )}
+        </aside>
+      </div>
 
       <ConfirmDialog
         open={confirming}
@@ -143,6 +164,6 @@ export function ApplicationForm() {
         confirmLabel="Submit application"
         onConfirm={send}
       />
-    </>
+    </div>
   );
 }

@@ -29,7 +29,8 @@ Run in parallel, none in this session: `/spec-review`, the `rules-auditor` agent
 ## 5. UI check
 If the change touches `apps/backoffice`:
 - Run `/impeccable critique` on the new or changed screens (two isolated assessments) and fix the P0 and P1 findings before anything else.
-- Walk the slice's journey against the real running API, not mocks, with the Playwright MCP, as every role the journey uses, loading every screen the slice adds at 375 px and 1280 px (no horizontal scroll, no hidden action, no console errors). Mocked proxy and UI tests cannot see a missing route or allow-list entry; this step does. Run the committed Playwright specs too if they exist.
+- Run `docs/ui-checks/layout-check.md` (375, 768, 1280, 1920 and 2560 px) for every screen the slice adds or changes; it must report no failures. Tell the critique agents to look at 1920 px and at every form and dropdown, not only 1280 and 375.
+- Walk the slice's journey against the real running API, not mocks, with the Playwright MCP, as every role the journey uses, loading every screen the slice adds (no hidden action, no console errors). Mocked proxy and UI tests cannot see a missing route or allow-list entry; this step does. Run the committed Playwright specs too if they exist.
 - Record the result in `waves.md`, and ask the user at this gate.
 
 ## 6. Drift check
