@@ -1,5 +1,13 @@
 import { Module } from '@nestjs/common';
+import { HistoryModule } from '../history/history.module';
+import { SimulatorsModule } from '../simulators/simulators.module';
+import { BookingController } from './booking.controller';
+import { BookingService } from './booking.service';
 
-/** Skeleton from the S1 contracts freeze; the owning group fills in providers and controllers. */
-@Module({})
+@Module({
+  imports: [HistoryModule, SimulatorsModule],
+  controllers: [BookingController],
+  providers: [BookingService],
+  exports: [BookingService],
+})
 export class BookingModule {}
