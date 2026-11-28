@@ -10,7 +10,8 @@
     "test": "turbo test --concurrency=1",
     "lint": "turbo lint",
     "typecheck": "turbo typecheck",
-    "prepare": "git config core.hooksPath .githooks"
+    "prepare": "git config core.hooksPath .githooks",
+    "dev": "turbo dev"
   },
   "devDependencies": {
     "@eslint/js": "^9",
