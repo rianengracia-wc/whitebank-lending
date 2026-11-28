@@ -16,7 +16,7 @@ jobs:
         image: postgres:16
         env:
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: whitebank
+          POSTGRES_DB: whitebank_test
         ports:
           - 5432:5432
         options: >-
@@ -26,7 +26,7 @@ jobs:
           --health-retries 10
     env:
       CI: "true"
-      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/whitebank
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/whitebank_test
     steps:
       - uses: actions/checkout@v4
         with:
