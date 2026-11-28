@@ -16,15 +16,15 @@ The system SHALL hold the tenant's product name, an optional logo, the theme col
 - **WHEN** the settings are read
 - **THEN** the newer version is returned
 
-### Requirement: Tenant settings are readable before sign-in and hold no secrets
-`GET /tenant-config` SHALL answer without authentication so the sign-in screen can be themed, and SHALL return branding and formatting settings only: no secret, credential, user data or provider setting. This route requires an amendment of ADR-003 R1 approved by the product owner (LND-PLT-003).
+### Requirement: Tenant settings are readable by every signed-in role and hold no secrets
+`GET /tenant-config` SHALL require a sign-in like every other route except `GET /health` and sign-in (ADR-003 R1), SHALL answer every role, and SHALL return branding and formatting settings only: no secret, credential, user data or provider setting. The sign-in screen, which has no token, SHALL use the built-in default theme. Opening the route for sign-in theming needs an amendment of ADR-003 R1 approved by the product owner and is not part of this change (LND-PLT-003).
 
-#### Scenario: AC-PLT-02 the route is open and returns branding only
-- **WHEN** an unauthenticated client calls `GET /tenant-config`
-- **THEN** the answer is 200 with the name, logo, theme colours, locale, currency, date format, time zone and version, and no other field
+#### Scenario: AC-PLT-02 every signed-in role gets branding only
+- **WHEN** each of the four roles calls `GET /tenant-config` with a token
+- **THEN** each answer is 200 with the name, logo, theme colours, locale, currency, date format, time zone and version, and no other field
 
-#### Scenario: AC-PLT-02 no other route became open
-- **WHEN** an unauthenticated client calls any other route except sign-in and `GET /health`
+#### Scenario: AC-PLT-02 the route is not open
+- **WHEN** an unauthenticated client calls `GET /tenant-config` or any route except sign-in and `GET /health`
 - **THEN** the answer is 401
 
 ### Requirement: An invalid setting falls back to the default theme
@@ -44,11 +44,15 @@ When a settings record is read, the system SHALL validate it: colours are valid 
 The staff console SHALL read the tenant settings on the server and SHALL set the theme colours as CSS variables before the first paint, so there is no flash of the default theme. Components SHALL read tokens and SHALL NOT use fixed colours (LND-PLT-003).
 
 #### Scenario: AC-PLT-04 the theme is in the first response
-- **WHEN** the sign-in page and a case page are requested
+- **WHEN** a signed-in user requests a case page and the applications list
 - **THEN** the HTML of each already carries the tenant's colour variables, product name and page title
 
+#### Scenario: AC-PLT-04 the sign-in page uses the default theme
+- **WHEN** the sign-in page is requested
+- **THEN** it carries the built-in default WhiteBank theme, because no token exists yet
+
 ### Requirement: A different tenant looks different without code changes
-Changing the settings values SHALL change the sign-in screen, the shell, the page titles and the case screens without a code change (LND-NFR-007).
+Changing the settings values SHALL change the shell, the page titles and the case screens of a signed-in user without a code change (LND-NFR-007).
 
 #### Scenario: AC-PLT-05 two tenants render differently
 - **GIVEN** a second settings record with another product name and accent colour
@@ -59,9 +63,9 @@ Changing the settings values SHALL change the sign-in screen, the shell, the pag
 When the tenant settings cannot be fetched or fail validation, the console SHALL use the built-in default theme and keep working. It SHALL NOT show a blank or broken page (LND-PLT-003).
 
 #### Scenario: AC-PLT-06 the API is unreachable
-- **GIVEN** `GET /tenant-config` fails
-- **WHEN** a user opens the sign-in screen
-- **THEN** the default WhiteBank theme is shown and sign-in works
+- **GIVEN** `GET /tenant-config` fails or returns an invalid record
+- **WHEN** a user opens the sign-in screen or a signed-in screen
+- **THEN** the default WhiteBank theme is shown and the screen works
 
 ### Requirement: Money is formatted from the tenant currency and locale and stays exact
 Amounts SHALL be formatted from the tenant currency and locale (the currency code before the amount, the grouping and decimal symbols of the locale) and SHALL stay exact decimal strings: no number SHALL be parsed as a float to format it. With PHP and en-PH the output SHALL be identical to today's (ADR-001, LND-PLT-003).

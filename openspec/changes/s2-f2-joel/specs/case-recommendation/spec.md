@@ -53,3 +53,11 @@ A recommendation SHALL be marked as an override in the approver's queue and in t
 - **GIVEN** Paolo recommended a counter-offer on Joel's case
 - **WHEN** the approver lists her queue and opens the case
 - **THEN** the row and the case are marked Override and show OV_MITIGATING_FACTORS and the rationale
+
+### Requirement: A recommendation references the decision record it answers
+A recommendation SHALL be stored as its own immutable row that references the decision record of the referral and SHALL NOT modify that record (ADR-005 R3).
+
+#### Scenario: AC-F2-08 the recommendation references the decision record and leaves it unchanged
+- **GIVEN** Joel's application was Referred with a stored decision record
+- **WHEN** the officer recommends and the recommendation and the decision record are read
+- **THEN** the recommendation holds the decision record's id and the decision record is unchanged

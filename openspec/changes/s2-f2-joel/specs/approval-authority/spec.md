@@ -29,13 +29,13 @@ When the recommended amount is above the approver's authority limit the approval
 - **WHEN** the approver tries to approve it
 - **THEN** the answer is 409 and nothing changes
 
-### Requirement: The authority limit comes from configuration and is enforced by the API
-Each approver's limit SHALL be read from versioned seeded configuration, SHALL be enforced in the API and not only the UI, and SHALL be tested at the exact boundary. A user without a limit SHALL not be able to approve (LND-WF-004, Partial: amount limit per approver, no risk-grade dimension; PRD P1).
+### Requirement: The authority limit comes from the pinned configuration and is enforced by the API
+Each approver's limit SHALL be read from the seeded rule-set configuration pinned to the application (ADR-003 R3), SHALL be enforced in the API and not only the UI, and SHALL be tested at the exact boundary. A user without a limit SHALL not be able to approve (LND-WF-004, Partial: amount limit per approver, no risk-grade dimension; PRD P1: an in-flight application keeps its configuration version).
 
-#### Scenario: AC-F2-14 changing the configured limit changes the outcome
-- **GIVEN** Rina's configured limit is lowered to PHP 100,000.00
-- **WHEN** Rina approves a Recommended application of PHP 120,000.00
-- **THEN** the application is Escalated, and with the limit restored it is approved without any code change
+#### Scenario: AC-F2-14 a new configuration version changes the limit for new applications only
+- **GIVEN** a rule-set version whose limit for Rina is PHP 100,000.00, a Recommended application pinned to it, and another Recommended application of the same amount pinned to the version with PHP 1,000,000.00
+- **WHEN** Rina approves both applications of PHP 120,000.00
+- **THEN** the first is Escalated and the second is Approved, each judged by its own pinned limit, with no code change
 
 #### Scenario: AC-F2-14 the limit boundary is exact
 - **WHEN** Rina approves Recommended applications of PHP 999,999.99, PHP 1,000,000.00 and PHP 1,000,000.01
@@ -73,3 +73,11 @@ An approver SHALL be able to decline a Recommended application with a reason cod
 #### Scenario: AC-F2-17 a decline without a reason is rejected
 - **WHEN** Rina declines without a reason code or a rationale
 - **THEN** the answer is 422 naming the missing field and the application stays Recommended
+
+### Requirement: An approval references the decision record it answers
+An approval, decline or escalation SHALL be stored as its own immutable row that references the decision record of the application and SHALL NOT modify that record (ADR-005 R3).
+
+#### Scenario: AC-F2-12 the approval references the decision record and leaves it unchanged
+- **GIVEN** Joel's application was decided, recommended and approved
+- **WHEN** the approval and the decision record are read
+- **THEN** the approval holds the decision record's id and the decision record is byte-for-byte as it was stored at the referral

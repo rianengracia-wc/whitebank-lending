@@ -49,7 +49,7 @@ Task 6.1 (the pure functions) is written first in wave 4b so both screen agents 
 - Proposal gate: the `proposal-verifier` agent runs first (`APPROVE` continues).
 - Task 6.0 needs you: you approve the screen briefs before wave 4. If you cannot be present, the briefs follow `docs/ui-reference/s2-prototype-notes.md` and `DESIGN.md`, and I record that.
 - UI check gate (wave 5): you are asked after the critique and the real-API walkthrough.
-- ADR-003 R1 amendment (open `GET /tenant-config`): needs your approval; until then the sign-in screen uses the default theme (one constant).
+- ADR-003 R1 amendment (optional, not blocking): `GET /tenant-config` is authenticated in this slice; the sign-in screen uses the default theme. Amend R1 later only if you want the sign-in screen tenant-themed.
 - PR draft gate: I show the PR body; you push, open and merge.
 
 ## Droppable (Should) and the cut order if time runs short
