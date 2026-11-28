@@ -22,7 +22,7 @@ MVP scope: only apps/api and apps/backoffice (plus packages/) are built. apps/we
 
 ## Working process
 1. Read the spec and the module's code.
-2. Propose (/opsx:propose). Verify with the proposal-verifier agent.
+2. Propose (/openspec-propose). Verify with the proposal-verifier agent. Plan the waves with /plan-change, run them with /ship-change.
 3. Implement strictly per tasks.md. No drive-by refactors.
 4. Every Scenario gets a test. Docs change in the same PR.
 5. /spec-review, manual test, /code-review until each is clean.
@@ -35,7 +35,7 @@ MVP scope: only apps/api and apps/backoffice (plus packages/) are built. apps/we
 
 ## Commits and PRs
 - Commits: Conventional Commits, e.g. feat(auth): add lockout
-- PR title: [KEY-123] Short imperative summary
+- PR title: Conventional Commits too, `type(scope): summary` (no ticket keys in this project); squash-merged into develop. Branches and flow: CONTRIBUTING.md.
 - Agents never approve or merge.
 
 ## Output requirements
