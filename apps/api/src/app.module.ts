@@ -36,7 +36,7 @@ export class AppModule {
         }),
         HistoryModule,
         SimulatorsModule,
-        AuthModule,
+        AuthModule.register({ jwtSecret: options.jwtSecret }),
         DecisioningModule,
         ApplicationsModule,
         BookingModule,

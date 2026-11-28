@@ -1,7 +1,7 @@
 import { Body, Controller, Get, INestApplication, Module, NotFoundException, Post } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
-import { AuthModule, DEMO_PASSWORD, SEED_USERS, createDataSource, testing } from '@whitebank/base';
+import { DEMO_PASSWORD, SEED_USERS, createDataSource, testing } from '@whitebank/base';
 import { CreateApplicationRequest, Public, Roles, requestLogger } from '@whitebank/core';
 import request from 'supertest';
 import { AppModule } from '../app.module';
@@ -53,7 +53,7 @@ const PROBLEM = /application\/problem\+json/;
 const maybeUrl = process.env.DATABASE_URL;
 const itDb = testing.itWithDb;
 
-describe('security and errors (AuthModule.register wired the way the main session will)', () => {
+describe('security and errors (the app module registers AuthModule)', () => {
   let app: INestApplication;
   let http: ReturnType<typeof request>;
   const logged: string[] = [];
@@ -80,7 +80,6 @@ describe('security and errors (AuthModule.register wired the way the main sessio
     const moduleRef = await Test.createTestingModule({
       imports: [
         AppModule.register({ databaseUrl: maybeUrl, jwtSecret: TEST_JWT_SECRET }),
-        AuthModule.register({ jwtSecret: TEST_JWT_SECRET }),
         ProbeModule,
       ],
     }).compile();

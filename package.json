@@ -7,7 +7,7 @@
   },
   "scripts": {
     "build": "turbo build",
-    "test": "turbo test",
+    "test": "turbo test --concurrency=1",
     "lint": "turbo lint",
     "typecheck": "turbo typecheck",
     "prepare": "git config core.hooksPath .githooks"

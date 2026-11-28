@@ -43,4 +43,6 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         run: |
           FILTER=$(node scripts/ci-scope.mjs "origin/$BASE_REF")
-          pnpm turbo run lint typecheck test build $FILTER
+          pnpm turbo run lint typecheck build $FILTER
+          # Test tasks share one database, so they run one at a time.
+          pnpm turbo run test --concurrency=1 $FILTER
