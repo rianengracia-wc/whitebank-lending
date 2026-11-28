@@ -1,0 +1,53 @@
+# Plan
+
+Deadline: Tuesday 1 Dec 2026, 12:00 noon. Today: Saturday 28 Nov. Scope: the MVP builds only `apps/api` and `apps/backoffice` (plus packages). Specs: acceptance in docs/acceptance/, assumptions in docs/assumptions.md.
+
+Full phase plan covering all 139 PRD requirements (S0 to S4 are the MVP slices below; S5 onward are post-MVP): [ROADMAP.md](ROADMAP.md).
+
+## Out of MVP
+apps/web, apps/admin, collections, collateral, e-sign, borrower apps, AI model (cold-start scorecard instead), config editing UI (a versioned rule set is seeded and its version pinned to each application and decision). Video and deployment are held until the target is known.
+
+## Slices
+| Slice | Content | Priority | Depends on |
+|---|---|---|---|
+| S0 Skeleton | Monorepo scaffold, API health endpoint, DB connection with empty migrations, backoffice shell, CI on GitHub Actions running lint/test/build only for touched packages. No seeded users, no containers, no deployment. | P0 | none |
+| S1 F1 Maria | Opens with login, roles, seeded users (loan officer, approver, loan ops, loan ops supervisor as booking checker). Then intake, decisioning (knockouts, scorecard, bands, reason codes, immutable versioned decision record), simulated core booking with exact decimal schedule, idempotent booking, case history. AC: f1-auto-approve.md. Largest MVP slice (34 requirements in ROADMAP.md, because cross-cutting ones land where first satisfied); fallback if it runs long: split into "foundation and decisioning" and "booking". | P0 | S0 |
+| S2 F2 Joel | Referral, case review, recommendation with override reason, authority limits (approver Rina PHP 1,000,000), maker-checker, counter-offer PHP 120,000 over 36 months. AC: f2-referral.md. | P0 | S1 |
+| S3 Hardening | Bureau outage routes to referral, safe retry of booking, F6 Ramon sanctions decline, remaining invalid-input and role tests. AC: s3-hardening.md. The bureau-outage-to-referral case and its test are mandatory (Mechanics 6.1). | P1 | S2 |
+| S4 Deliverables | Design notes (4 to 6 pages), AI evidence, e2e Playwright for F1 and F2 only if time allows. Held until the target is known: dev environment deployment and the video walkthrough (both required deliverables; they join S4 as soon as the target is known). | P2 (notes and evidence are needed for submission, so write them alongside; only e2e and polish are P2) | S2 (notes alongside all slices) |
+
+Suggested time boxes (adjust): S0 Sat afternoon, S1 Sat evening to Sun midday, S2 Sun afternoon to evening, S3 Mon morning, S4 Mon afternoon, buffer and submission Tue morning. If S2 slips, cut in this order: e2e specs, S3 extras (F6 decline, extra invalid-input tests), polish. Never cut: the bureau-outage-to-referral case with its test and the safe-retry booking test (required by Mechanics), the design notes, and the AI evidence.
+
+## Parallelism
+Safe:
+- S0: shared UI shell and tokens (packages/ui, backoffice shell) in parallel with API health, DB and CI.
+- S1: simulators (bureau, core) in parallel with decision rules and scorecard, both against port interfaces in packages/contracts.
+- Per slice: backoffice UI after the API contract (DTOs, OpenAPI) is fixed, in parallel with API tests.
+- Docs alongside any slice.
+Not parallel: features across slices; S2 starts only when S1 definition of done is met.
+
+## Definition of done per slice
+1. Every acceptance criterion in scope has a passing test named with its AC id, covering success, invalid input and unauthorized.
+2. CI is green.
+3. docs/STATUS.md updated.
+4. The change's design.md lists assumptions, trade-offs and worth-adding items.
+5. ADRs written for decisions taken.
+6. AI evidence lines logged (task, context, output reviewed, verification, correction).
+7. docs/architecture.md and other docs match reality.
+8. Process per AGENTS.md: spec, propose, verify, apply, /spec-review, manual test, /code-review.
+9. Any UI in the slice works at phone and desktop widths (Mechanics requires a responsive application).
+
+## Test strategy
+Jest for API. Vitest for frontend unit tests (Zod validation, status mapping, money formatter, role-based rendering). The API sends money as decimal strings.
+
+## Flags for the product owner (files not edited by the analyst)
+1. ADR-001 R2 needs amending: the simulated core adapter behind the port counts as "the core", otherwise the schedule calculation in this repo violates R2. Proposed wording: "Schedules are computed only inside the core adapter behind the contracts port (simulated in the MVP); lending code never calculates them."
+2. AGENTS.md should note that the MVP builds only api and backoffice (web and admin stay empty), so agents do not scaffold them.
+3. openspec/config.yaml context lists web and admin; consider the same note.
+
+## Risks
+- Time: 3 days for 2 flows; mitigation is P-ordering above.
+- There is no dev environment yet (decided 2026-11-28): we build and test locally, and deployment is configured later once a target exists. Deployment is scored under submission quality, so it needs a slot before the deadline.
+- Scorecard and interest method are assumptions (A3, A5); change them early rather than late.
+- S0 forbids containers while NFR-015 (containers) is deferred to S11. If the dev environment needs a container, S0 or S4 changes.
+- S1 is the largest slice; see its split fallback.

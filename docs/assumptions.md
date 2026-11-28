@@ -1,0 +1,35 @@
+# Assumptions
+
+The brief is silent on these. Each applies where noted; the product owner confirms or changes them (see open questions in the analyst reply). Status: Proposed until confirmed.
+All figures are synthetic.
+
+| ID | Assumption | Applies to |
+|---|---|---|
+| A1 | One seeded personal loan product: PHP 20,000 to 500,000, tenor 6 to 60 months, 12.00% annual rate. | AC-F1-05, 06, 23 |
+| A2 | Seeded applicants: Maria Santos (150,000, good file, score 742), Joel Reyes (200,000, thin file, score 612), Ramon Cruz (50,000, sanctions flag, S3). | F1, F2, F6 |
+| A3 | Cold-start scorecard bands: score 700 and above auto-approve, 600 to 699 refer, below 600 auto-decline. Max auto-approval amount PHP 150,000 inclusive. The scorecard is a fixed, versioned, explainable points table over simulated bureau fields; it is not an AI model (LND-AIS-004). | AC-F1-12, 13; AC-F2-02 |
+| A4 | Knockouts: age under 21 or over 65, sanctions flag, existing default, debt-to-income above 45%. Referral triggers: thin file, no bureau hit, amount above auto-approval maximum, score in refer band. | AC-F1-11 |
+| A5 | Interest is reducing balance, monthly rate = annual / 12, level instalment rounded half-up to the centavo, interest per period rounded half-up, last instalment absorbs the residual so the schedule totals principal plus total interest exactly. Day-count and fees are ignored. | AC-F1-23 |
+| A6 | One rule-set version is seeded (v1) with the scorecard, bands, knockouts and authority limits. It is pinned to each application and copied into each decision record. No editing UI; a v2 is only used in tests to prove pinning (LND-PC-005, 006). | AC-F1-10, 15 |
+| A7 | Seeded users: Paolo Tan (loan officer), Rina Aquino (approver, limit PHP 1,000,000), Marco Bautista (loan ops, maker), Andrea Villareal (loan ops supervisor, booking checker; name chosen by the product owner delegate, the PRD names none), one extra approver with a low limit (PHP 100,000) to test the authority breach. Login is a demo password per user issued as a JWT; MFA and SSO are not built. | AC-F1-01, AC-F2-13 |
+| A8 | Maker-checker rules: booking is prepared by loan ops and approved by the loan ops supervisor, never the same user. An override (a recommendation that differs from the automated outcome) is prepared by the loan officer and approved by the approver. Approver sign-off of a recommendation counts as the checker step. | AC-F1-21, AC-F2-15 |
+| A9 | Borrower acceptance and e-signature are simulated: a staff action "mark offer accepted" records a labelled simulated acceptance. No borrower app, no documents. | AC-F1-18, AC-F2-18 |
+| A10 | The simulated core is a separate adapter behind a port and has its own storage tables (account, schedule, disbursement), so the case, decision and core records can be checked for agreement. It exposes failure switches: bureau outage, booking timeout, booking failure after commit. | AC-F1-25, 26; S3 |
+| A11 | Idempotency key is supplied by the client per booking request and stored with a unique constraint; a request fingerprint mismatch under the same key is rejected. Concurrency is limited to one database instance (row lock plus unique key); no distributed locking. | AC-F1-26 |
+| A12 | Escalation of an over-limit approval just sets status Escalated and records history; no higher approver workflow is built. | AC-F2-13 |
+| A13 | Duplicate means same applicant and same product with an application still open (not Declined or Booked). | AC-F1-09 |
+| A14 | Tenant id is stored on every record with a single seeded tenant, per LND-NFR-007; no isolation logic. | All |
+| A15 | Audit log and case history are the same append-only history table; immutability is by API design and a database rule against update/delete, not cryptographic tamper evidence. | AC-F1-28 |
+| A16 | Money is NUMERIC(18,2) in PostgreSQL, decimal.js in code, decimal strings on the wire. | AC-F1-24 |
+| A17 | Status vocabulary shown to staff: Submitted, Auto-approved, Referred, Recommended, Approved, Declined, Escalated, Offer accepted, Pending booking approval, Booked, Booking failed. | AC-F1-29 |
+| A18 | CI runs lint, test and build only for packages touched by a diff; no deployment job, no seeded users in CI, no containers. Local Postgres is assumed available. | S0 |
+| A19 | The prototype in out-of-reference/ is for understanding only and is not copied. | All |
+| A20 | A Compliance user (Diane Yu per PRD F6) is seeded, read-only, sees AML escalations; the PLT-001 role list gains one role. | AC-S3-18, 19, 21 |
+| A21 | Retry policy for external calls and automatic booking retries: up to 3 attempts with short backoff, per-call timeout configurable (2 s default); values are a proposal. | AC-S3-05, 15 |
+| A22 | Manual retry of a Booking failed application is done by loan ops with the same idempotency key and needs no second checker approval, because the checker approval already exists. | AC-S3-11, 21, 22 |
+| A23 | Simulator failure switches are set through a dev-only endpoint for a demo operator, enabled only by an environment flag. | AC-S3-24, 29 |
+| A24 | Borrower-safe text for the sanctions decline is generic (no mention of sanctions) so the borrower is not tipped off; sanctions detail is for Compliance only. | AC-S3-17, 19 |
+| A25 | NFR-002 and 003 are checked by a local timing assertion on the test database, not a load test. | AC-S3-31, 32 |
+
+## Explicit deferrals against the PRD
+Borrower apps and web/admin apps, collections, collateral, documents and OCR, e-signature, credit committee, information requests, bank statement analysis, notifications, reports, configuration editing UI, AI model, real AML list screening, multi-tenancy, MFA/SSO, deployment (held).

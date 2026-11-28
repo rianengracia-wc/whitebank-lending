@@ -1,0 +1,43 @@
+# WhiteBank Lending - Agent Guide
+
+## Source of truth
+Specs in openspec/specs/** win over code. Read the relevant spec before
+changing behavior. Non-trivial changes need openspec/changes/<id>/
+(proposal, tasks, spec deltas) before any code is written.
+Product requirements: references/WhiteBank Lending PRD.md (IDs: LND-<module>-<n>).
+
+## Where to edit
+| Change | Location |
+|---|---|
+| API endpoint, module wiring | apps/api/ |
+| Customer-facing web page | apps/web/ |
+| Admin console (settings, users, roles) | apps/admin/ |
+| Staff console (cases, approvals, booking) | apps/backoffice/ |
+| Shared decorators, DTOs, guards, utils | packages/core/ |
+| Port interfaces for external systems (bureaus, core banking) | packages/contracts/ |
+| Feature modules and migrations | packages/base/ |
+| Shared React components | packages/ui/ |
+
+MVP scope: only apps/api and apps/backoffice (plus packages/) are built. apps/web and apps/admin stay empty; do not scaffold them. Plan and status: docs/PLAN.md, docs/ROADMAP.md, docs/STATUS.md.
+
+## Working process
+1. Read the spec and the module's code.
+2. Propose (/opsx:propose). Verify with the proposal-verifier agent.
+3. Implement strictly per tasks.md. No drive-by refactors.
+4. Every Scenario gets a test. Docs change in the same PR.
+5. /spec-review, manual test, /code-review until each is clean.
+
+## Non-negotiables
+- Money uses decimal.js, never floats. Schedules and balances come from the core, never computed in lending code; in the MVP the core is simulated behind the contracts port (PRD P2, ADR-001).
+- Config changes are versioned and maker-checker approved; in-flight applications keep their config version (PRD P1).
+- External providers are reached only through the integration hub adapters in packages/contracts.
+- Never log secrets, tokens or personal data.
+
+## Commits and PRs
+- Commits: Conventional Commits, e.g. feat(auth): add lockout
+- PR title: [KEY-123] Short imperative summary
+- Agents never approve or merge.
+
+## Output requirements
+State the specs relied on, the change folder, the tasks done,
+and any spec gaps found.
