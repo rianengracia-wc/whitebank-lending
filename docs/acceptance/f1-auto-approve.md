@@ -11,7 +11,7 @@ All bureau, KYC/AML, core and disbursement behavior is SIMULATED (LND-IH-007).
 | ID | Criterion | PRD | Challenge | Tests | Priority |
 |---|---|---|---|---|---|
 | AC-F1-01 | A seeded user (loan officer, approver, loan ops, loan ops supervisor) can sign in with demo credentials and receives only their role's permissions. | LND-PLT-001 | CH-1.1 | S, I (bad password) | Must |
-| AC-F1-02 | Every API route rejects a missing or invalid token with 401. | LND-NFR-009 | CH-1.2, ES-1 | U | Must |
+| AC-F1-02 | Every API route except the open health probe (GET /health, ADR-003 R1) rejects a missing or invalid token with 401. | LND-NFR-009 | CH-1.2, ES-1 | U | Must |
 | AC-F1-03 | A role calling an endpoint outside its permissions gets 403 and nothing changes (loan officer cannot approve or book, approver cannot book, loan ops cannot recommend or approve). | LND-CMP-011 | CH-1.2, ES-1 | U | Must |
 
 ## Application intake
