@@ -83,7 +83,7 @@ Approval SHALL also create a simulated disbursement for the loan. The case statu
 - **THEN** the disbursement shows the label simulated
 
 ### Requirement: Booking approval is idempotent
-Approving a booking SHALL require a client-supplied idempotency key. Repeating the request with the same key SHALL return the original result and create no second account or disbursement, including when requests arrive together. A different key for an already booked application SHALL be refused (LND-BKG-004, ADR-001 R3, ADR-004).
+Approving a booking SHALL require a client-supplied idempotency key. Repeating the request with the same key SHALL return the original result and create no second account or disbursement, including when requests arrive together. A different key for a booked application, or a key already used for another application, SHALL be refused (LND-BKG-004, ADR-004).
 
 #### Scenario: AC-F1-26 a repeated request returns the original result
 - **GIVEN** Ella approved a booking with key "k-1"
@@ -98,6 +98,11 @@ Approving a booking SHALL require a client-supplied idempotency key. Repeating t
 - **GIVEN** the application is Booked
 - **WHEN** an approval arrives with a new key
 - **THEN** the answer is 409 and nothing is created
+
+#### Scenario: AC-F1-26 a key already used for another application is refused
+- **GIVEN** a key was used to book one application
+- **WHEN** an approval for a different application arrives with the same key
+- **THEN** the answer is 409 and nothing is created for the second application
 
 #### Scenario: AC-F1-26 an approval without a key is rejected
 - **WHEN** an approval arrives with no idempotency key
