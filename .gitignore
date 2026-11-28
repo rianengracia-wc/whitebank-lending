@@ -40,3 +40,4 @@ Thumbs.db
 # confidential briefing material lives outside the repo (see README); never commit it
 references
 out-of-reference
+.playwright-mcp

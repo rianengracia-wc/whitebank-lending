@@ -31,7 +31,7 @@ Owner: parallel agent B. Folders: `apps/backoffice`, `packages/ui`. After: group
 - [x] 3.1 Scaffold the Next.js 16 app (App Router, Tailwind 4, shadcn/ui) with Vitest, declaring `packages/ui` as a Tailwind source; verify `pnpm --filter @whitebank/backoffice build` and `test` succeed.
 - [x] 3.2 Build `AppShell` in `packages/ui` (header with product name, navigation with one placeholder entry, empty content slot, navigation in a sheet below the desktop breakpoint); verify Vitest tests for B1 (product name, navigation placeholder, empty content area), B2 (no application, decision, approval or booking action) and the markup behind B3 and B4 (a visible navigation trigger on the phone layout, an inline navigation on the desktop layout) pass.
 - [x] 3.3 Render the root page inside `AppShell` and add a `not-found` page inside the shell; verify a Vitest test for B5 (readable not-found text, a link back to the root, no stack trace text) passes.
-- [ ] 3.4 Check B3 (375 px, no horizontal scroll, navigation opens from a visible control) and B4 (1280 px, no horizontal scroll, navigation visible beside the content) in the running app through the `/ship-change` UI check with Playwright MCP; verify by recording the observed widths and outcome in `waves.md`.
+- [x] 3.4 Check B3 (375 px, no horizontal scroll, navigation opens from a visible control) and B4 (1280 px, no horizontal scroll, navigation visible beside the content) in the running app through the `/ship-change` UI check with Playwright MCP; verify by recording the observed widths and outcome in `waves.md`.
 - [x] 3.5 Document starting the backoffice in `apps/backoffice/README.md`; verify the commands given start the app on a clean install.
 
 ## 4. delivery-pipeline (CI scope)
