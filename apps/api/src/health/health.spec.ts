@@ -71,7 +71,8 @@ describe('GET /health', () => {
     expect(res.status).toBe(503);
     expect(Object.keys(res.body).sort()).toEqual(['database', 'status']);
     expect(res.text).not.toMatch(/topsecretpw|127\.0\.0\.1|postgres:/);
-    expect(logSpy).toBeDefined();
+    // The request log line must not carry the connection details either.
+    expect(logSpy.mock.calls.flat().join('')).not.toMatch(/topsecretpw|postgres:/);
   });
 
   it('H6 sets X-Request-Id on the API response too', async () => {

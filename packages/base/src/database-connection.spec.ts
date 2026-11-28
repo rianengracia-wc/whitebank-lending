@@ -31,6 +31,35 @@ describe('DatabaseConnection', () => {
     await conn.stop();
   });
 
+  it('does not leave a connection open when stop() runs while a connect is in flight', async () => {
+    let up = false;
+    let finishConnect: () => void = () => undefined;
+    const ds = {
+      get isInitialized() {
+        return up;
+      },
+      initialize: jest.fn(
+        () =>
+          new Promise<void>((resolve) => {
+            finishConnect = () => {
+              up = true;
+              resolve();
+            };
+          }),
+      ),
+      destroy: jest.fn(async () => {
+        up = false;
+      }),
+    };
+    const conn = new DatabaseConnection(ds as never, 10);
+    conn.start();
+    await conn.stop(); // stop while initialize() is still pending
+    finishConnect();
+    await tick(5);
+    expect(ds.destroy).toHaveBeenCalledTimes(1);
+    expect(conn.isUp).toBe(false);
+  });
+
   it('stays down against a closed port without throwing', async () => {
     const conn = new DatabaseConnection(createDataSource('postgres://u:p@127.0.0.1:1/db'), 50);
     conn.start();

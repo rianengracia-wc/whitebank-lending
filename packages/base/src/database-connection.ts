@@ -29,6 +29,8 @@ export class DatabaseConnection {
   private async attempt(): Promise<void> {
     try {
       await this.dataSource.initialize();
+      // stop() may have run while the connect was in flight; do not leave it open.
+      if (this.stopped && this.dataSource.isInitialized) await this.dataSource.destroy();
     } catch {
       // The error is dropped on purpose: it can contain the connection string.
       this.onError('database not reachable, retrying');

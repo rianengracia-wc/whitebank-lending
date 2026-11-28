@@ -4,6 +4,10 @@ import { loadDotEnv } from './env';
 
 /** migration:run and migration:revert. (migration:generate uses the TypeORM CLI directly.) */
 async function main(command: string): Promise<void> {
+  if (command !== 'run' && command !== 'revert') {
+    console.error(`Unknown command "${command}". Use run or revert.`);
+    process.exit(1);
+  }
   loadDotEnv();
   let url: string;
   try {
@@ -24,16 +28,19 @@ async function main(command: string): Promise<void> {
     if (command === 'run') {
       const done = await dataSource.runMigrations();
       console.log(done.length ? `Applied: ${done.map((m) => m.name).join(', ')}` : 'No migrations to apply.');
-    } else if (command === 'revert') {
+    } else {
       await dataSource.undoLastMigration();
       console.log('Reverted the last migration (if any).');
-    } else {
-      console.error(`Unknown command "${command}". Use run or revert.`);
-      process.exitCode = 1;
     }
+  } catch (e) {
+    console.error(`Migration ${command} failed: ${(e as Error).message}`);
+    process.exitCode = 1;
   } finally {
     await dataSource.destroy();
   }
 }
 
-void main(process.argv[2] ?? '');
+main(process.argv[2] ?? '').catch(() => {
+  console.error('Migration script failed unexpectedly.');
+  process.exit(1);
+});
