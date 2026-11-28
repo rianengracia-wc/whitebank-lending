@@ -1,0 +1,47 @@
+import { DEFAULT_TENANT_SETTINGS, type TenantSettingsDto } from './shared';
+import { contrastRatio, resolveTenantSettings, validateTenantSettings } from './theme';
+
+const withTheme = (theme: Partial<TenantSettingsDto['theme']>): TenantSettingsDto => ({
+  ...DEFAULT_TENANT_SETTINGS,
+  theme: { ...DEFAULT_TENANT_SETTINGS.theme, ...theme },
+});
+
+describe('tenant settings validation', () => {
+  it('AC-PLT-03: the default and a valid record pass', () => {
+    expect(validateTenantSettings(DEFAULT_TENANT_SETTINGS)).toEqual({ ok: true });
+    expect(validateTenantSettings({ ...withTheme({ accent: '#abc' }), currency: 'EUR', locale: 'de-DE' })).toEqual({ ok: true });
+  });
+
+  it('AC-PLT-03: contrast of white on black is 21', () => {
+    expect(contrastRatio('#fff', '#000000')).toBeCloseTo(21, 5);
+  });
+
+  it('AC-PLT-03: a low-contrast accent ink is rejected and the default served', () => {
+    const bad = withTheme({ accentInk: '#e0c060' });
+    const res = validateTenantSettings(bad);
+    expect(res).toEqual({ ok: false, failed: ['contrast:accent-ink-on-paper', 'contrast:accent-ink-on-white'] });
+    expect(resolveTenantSettings(bad)).toBe(DEFAULT_TENANT_SETTINGS);
+  });
+
+  it('AC-PLT-03: a light primary and a light sidebar are rejected', () => {
+    expect(validateTenantSettings(withTheme({ primary: '#ffff00' }))).toEqual({ ok: false, failed: ['contrast:primary-on-white'] });
+    expect(validateTenantSettings(withTheme({ sidebar: '#eeeeee' }))).toEqual({ ok: false, failed: ['contrast:sidebar-ink'] });
+  });
+
+  it('AC-PLT-03: a colour that is not a colour is rejected', () => {
+    expect(validateTenantSettings(withTheme({ ring: 'red' }))).toEqual({ ok: false, failed: ['colours'] });
+    expect(validateTenantSettings(withTheme({ primary: '#12345' }))).toEqual({ ok: false, failed: ['colours'] });
+  });
+
+  it('AC-PLT-03: an unknown currency, locale or time zone is rejected', () => {
+    expect(validateTenantSettings({ ...DEFAULT_TENANT_SETTINGS, currency: 'ZZZ' })).toEqual({ ok: false, failed: ['currency'] });
+    expect(validateTenantSettings({ ...DEFAULT_TENANT_SETTINGS, locale: 'not a locale' })).toEqual({ ok: false, failed: ['locale'] });
+    expect(validateTenantSettings({ ...DEFAULT_TENANT_SETTINGS, timeZone: 'Mars/Base' })).toEqual({ ok: false, failed: ['time-zone'] });
+  });
+
+  it('AC-PLT-03: the failure names the check and never echoes the values', () => {
+    const res = validateTenantSettings({ ...withTheme({ ring: 'secretcolour' }), currency: 'QQQ', locale: 'xx-secret' });
+    expect(JSON.stringify(res)).not.toMatch(/secretcolour|QQQ|xx-secret/);
+    expect(res).toEqual({ ok: false, failed: ['colours', 'currency', 'locale'] });
+  });
+});
