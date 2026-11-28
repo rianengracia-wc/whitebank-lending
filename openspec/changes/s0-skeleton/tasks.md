@@ -45,8 +45,8 @@ Owner: parallel agent C. Folders: `.github/workflows`, `scripts`. After: group 1
 
 Owner: main session, serial. After: groups 2, 3 and 4 merged. These checks need the merged result or GitHub.
 
-- [ ] 5.1 Run `pnpm install --frozen-lockfile`, then `pnpm lint`, `pnpm test` and `pnpm build` from the root on a clean checkout; verify all three exit 0 (D1).
-- [ ] 5.2 Add a deliberate lint violation, run `pnpm lint`, then revert it; verify the command fails and names the file (D2) and the tree is clean again.
+- [x] 5.1 Run `pnpm install --frozen-lockfile`, then `pnpm lint`, `pnpm test` and `pnpm build` from the root on a clean checkout; verify all three exit 0 (D1).
+- [x] 5.2 Add a deliberate lint violation, run `pnpm lint`, then revert it; verify the command fails and names the file (D2) and the tree is clean again.
 - [ ] 5.3 Push the branch and open the slice's pull request into `develop`; verify CI runs lint, test and build and reports each result on the pull request (D3), and that the database-backed health test passes against the service Postgres (D7).
 - [ ] 5.4 Open a throwaway pull request with one failing test; verify it shows a failed check (D4), then close it without merging.
 - [ ] 5.5 Open throwaway pull requests that change only a file in `apps/backoffice`, and only a file in a shared package; verify the API's jobs are skipped in the first (D5) and both apps' jobs run in the second (D6), then close them.

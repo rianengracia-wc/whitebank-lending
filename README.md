@@ -26,6 +26,8 @@ pnpm test
 pnpm build
 ```
 
+On Windows, clone close to the drive root (for example `C:\src`). pnpm's deep folder names can exceed the 260-character path limit, which makes Vitest fail to start (MAX_PATH).
+
 ## Docs
 - [docs/PLAN.md](docs/PLAN.md): slices, priorities, definition of done
 - [docs/ROADMAP.md](docs/ROADMAP.md): every PRD requirement assigned to a phase
