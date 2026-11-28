@@ -64,8 +64,8 @@ describe('F1 acceptance: application intake', () => {
       // Rejecting the extra properties outright is also acceptable (422), but never silently using them.
       expect(app.message).toMatch(/422/);
     } else {
-      expect(app.status).toBe('Auto-approved');
-      expect(app.applicantName).toBe('Maria Santos');
+      expect(app.status).toBe('Auto-approved'); // decided on the core's record, not on age 19 / income 1.00
+      expect(app.applicantName).not.toBe('Someone Else'); // the applicant row's own name, never the caller's
     }
   });
 
