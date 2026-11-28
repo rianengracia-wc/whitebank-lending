@@ -24,6 +24,26 @@ describe('migration scripts', () => {
     expect(r.stderr + r.stdout).not.toContain('topsecretpw');
   });
 
+  it('D10 revert is refused without ALLOW_MIGRATION_REVERT, naming it, and does not touch the database', () => {
+    const r = runScript('migrate.ts', ['revert'], { DATABASE_URL: UNREACHABLE_URL, ALLOW_MIGRATION_REVERT: '' });
+    expect(r.status).not.toBe(0);
+    expect(r.stderr).toContain('ALLOW_MIGRATION_REVERT');
+    expect(r.stderr.toLowerCase()).not.toContain('could not reach'); // stopped before connecting
+  });
+
+  it('D10 revert is refused for any value other than true', () => {
+    const r = runScript('migrate.ts', ['revert'], { DATABASE_URL: UNREACHABLE_URL, ALLOW_MIGRATION_REVERT: 'yes' });
+    expect(r.status).not.toBe(0);
+    expect(r.stderr).toContain('ALLOW_MIGRATION_REVERT');
+  });
+
+  it('D10 run is unaffected by the revert variable and revert proceeds when it is true', () => {
+    const run = runScript('migrate.ts', ['run'], { DATABASE_URL: UNREACHABLE_URL, ALLOW_MIGRATION_REVERT: '' });
+    expect(run.stderr.toLowerCase()).toContain('could not reach the database');
+    const revert = runScript('migrate.ts', ['revert'], { DATABASE_URL: UNREACHABLE_URL, ALLOW_MIGRATION_REVERT: 'true' });
+    expect(revert.stderr.toLowerCase()).toContain('could not reach the database');
+  });
+
   itWithDb('D8 with no pending migrations the script exits 0 and reports nothing to apply', () => {
     const first = runScript('migrate.ts', ['run'], {}); // applies the schema if it is not there yet
     expect(first.status).toBe(0);

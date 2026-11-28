@@ -1,5 +1,12 @@
 import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { CaseHistoryEntity } from '../entities';
+import { HistoryService } from './history.service';
+import { HISTORY_SERVICE } from './history.types';
 
-/** Skeleton from the S1 contracts freeze; the owning group fills in providers and controllers. */
-@Module({})
+@Module({
+  imports: [TypeOrmModule.forFeature([CaseHistoryEntity])],
+  providers: [{ provide: HISTORY_SERVICE, useClass: HistoryService }],
+  exports: [HISTORY_SERVICE],
+})
 export class HistoryModule {}

@@ -16,6 +16,23 @@ curl -i http://localhost:3001/health # 200 {"status":"ok","database":"up"}
 
 If the database is down the API still starts; `/health` returns 503 `{"status":"degraded","database":"down"}` and the API retries the connection every 5 s.
 
+## Auth, roles and errors
+
+Every route is closed unless marked `@Public()`; the only open routes are `POST /auth/login` and `GET /health`. Tokens are HS256 JWTs signed with `JWT_SECRET`, valid for 8 hours.
+
+```bash
+pnpm --filter @whitebank/api seed   # once, after migration:run: creates the four demo users
+TOKEN=$(curl -s -X POST localhost:3001/auth/login -H 'content-type: application/json' \
+  -d '{"username":"paolo","password":"Demo#2026"}' | node -pe 'JSON.parse(require("fs").readFileSync(0)).token')
+curl -H "Authorization: Bearer $TOKEN" localhost:3001/auth/me   # {"id":...,"username":"paolo","fullName":"Paolo Tan","role":"loan_officer"}
+```
+
+Demo users (all with password `Demo#2026`): `paolo` loan_officer, `rina` approver, `marco` loan_ops, `ella` loan_ops_supervisor. A wrong password and an unknown user get the same 401. Mark a route with `@Roles('loan_officer', ...)` (from `@whitebank/core`) to restrict it; a signed-in user with another role gets 403. `@Roles` is not a substitute for the service-layer rules (ADR-003).
+
+Errors are `application/problem+json`: `{type: "about:blank", title, status, detail, instance, requestId, errors?}`. `requestId` equals the `X-Request-Id` response header. Statuses: 401 no or bad token, 403 wrong role, 404 unknown resource or route, 409 conflict (including a unique-constraint violation), 422 invalid input with `errors: [{field, message}]`, 500 generic (the real error is logged server side, without secrets).
+
+Request logs hold the route pattern (for example `/applications/:id`, or `unmatched`), never the raw path, query string, body or headers.
+
 ## Settings
 
 Read from the environment, or from `.env` in `apps/api` or the repo root (variables already set win). See `.env.example`.
@@ -23,9 +40,11 @@ Read from the environment, or from `.env` in `apps/api` or the repo root (variab
 | Name | Required | Default | Meaning |
 |---|---|---|---|
 | `DATABASE_URL` | yes | none | PostgreSQL connection string |
+| `JWT_SECRET` | yes | none | Signs session tokens (at least 16 characters) |
+| `ALLOW_MIGRATION_REVERT` | no | unset | Must be `true` for `migration:revert` |
 | `PORT` | no | 3001 | HTTP port |
 
-A missing `DATABASE_URL` stops the API with an error naming it.
+A missing `DATABASE_URL` or `JWT_SECRET` stops the API with an error naming it.
 
 ## Migrations
 
@@ -33,7 +52,7 @@ Data source and the `migrations/` folder live in `packages/base`. Build first (`
 
 ```bash
 pnpm --filter @whitebank/api migration:run       # prints "No migrations to apply." when empty
-pnpm --filter @whitebank/api migration:revert
+ALLOW_MIGRATION_REVERT=true pnpm --filter @whitebank/api migration:revert   # refused (exit 1) unless the variable is exactly "true"
 pnpm --filter @whitebank/api migration:generate src/migrations/Name   # TypeORM CLI; run from apps/api, then move the file into packages/base/src/migrations
 ```
 

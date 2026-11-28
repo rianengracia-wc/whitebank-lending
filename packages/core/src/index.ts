@@ -5,3 +5,8 @@ export { Money, parseMoney, toMoneyString } from './money';
 export type { MoneyValue } from './money';
 export { CreateApplicationRequest, IsMoneyString, LoginRequest } from './dto/requests';
 export * from './shared';
+export { Public, Roles, CurrentUser, IS_PUBLIC_KEY, ROLES_KEY } from './auth';
+export type { AuthUser, AuthedRequest } from './auth';
+export { JwtAuthGuard, RolesGuard } from './guards';
+export { ProblemJsonFilter } from './problem-json.filter';
+export { createValidationPipe, ValidationFailedException } from './validation';
