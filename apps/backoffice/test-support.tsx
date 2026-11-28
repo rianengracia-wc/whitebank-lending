@@ -11,6 +11,8 @@ import type {
   UserDto,
 } from '@whitebank/core/shared';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { DEFAULT_TENANT_SETTINGS, type TenantSettingsDto } from '@whitebank/core/shared';
+import { TenantProvider } from './lib/tenant-context';
 import { UserProvider } from './lib/user-context';
 
 export const router: Record<'push' | 'replace' | 'refresh', Mock> = { push: vi.fn(), replace: vi.fn(), refresh: vi.fn() };
@@ -29,8 +31,8 @@ export function withQueries(ui: React.ReactElement): React.ReactElement {
   return <QueryClientProvider client={client}>{ui}</QueryClientProvider>;
 }
 
-export function renderAs(role: Role, ui: React.ReactElement): RenderResult {
-  return render(withQueries(<UserProvider user={USERS[role]}>{ui}</UserProvider>));
+export function renderAs(role: Role, ui: React.ReactElement, tenant: TenantSettingsDto = DEFAULT_TENANT_SETTINGS): RenderResult {
+  return render(withQueries(<TenantProvider settings={tenant}><UserProvider user={USERS[role]}>{ui}</UserProvider></TenantProvider>));
 }
 
 export const application = (over: Partial<ApplicationDto> = {}): ApplicationDto => ({

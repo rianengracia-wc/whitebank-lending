@@ -17,11 +17,16 @@ export interface NavItem {
   icon?: keyof typeof NAV_ICONS;
 }
 
-function Wordmark({ dark, compact }: { dark?: boolean; compact?: boolean }) {
+function Wordmark({ dark, compact, name, logoUrl }: { dark?: boolean; compact?: boolean; name: string; logoUrl?: string | null }) {
   return (
     <span className="flex min-w-0 items-center gap-2.5">
-      <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent font-display text-base font-bold text-white">W</span>
-      <span className={cn('min-w-0 truncate font-display text-base font-bold tracking-tight', dark && 'text-white', compact && 'max-sm:sr-only')}>{PRODUCT_NAME}</span>
+      {logoUrl ? (
+        // Fixed box, so the logo loading never shifts the layout.
+        <img src={logoUrl} alt={name} width={32} height={32} className="size-8 shrink-0 rounded-lg object-contain" />
+      ) : (
+        <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent font-display text-base font-bold text-white">{name.charAt(0).toUpperCase()}</span>
+      )}
+      <span className={cn('min-w-0 truncate font-display text-base font-bold tracking-tight', dark && 'text-white', compact && 'max-sm:sr-only')}>{name}</span>
     </span>
   );
 }
@@ -102,6 +107,9 @@ export interface AppShellProps {
   activePath: string;
   linkComponent?: LinkComponent;
   user?: { name: string; roleLabel: string };
+  /** The tenant's product name and logo; the default name and the monogram when omitted. */
+  productName?: string;
+  logoUrl?: string | null;
   onSignOut?: () => void;
   children?: React.ReactNode;
 }
@@ -111,6 +119,8 @@ export function AppShell({
   activePath,
   linkComponent = DefaultLink,
   user,
+  productName = PRODUCT_NAME,
+  logoUrl,
   onSignOut,
   children,
 }: AppShellProps) {
@@ -119,7 +129,7 @@ export function AppShell({
     <div className="flex min-h-dvh bg-background text-foreground">
       <SkipLink />
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col bg-sidebar p-4 lg:flex">
-        <div className="mb-8 px-2 pt-1"><Wordmark dark /></div>
+        <div className="mb-8 px-2 pt-1"><Wordmark dark name={productName} logoUrl={logoUrl} /></div>
         <nav aria-label="Main" data-testid="inline-nav" className="hidden lg:block">
           <NavList items={items} activePath={activePath} Link={linkComponent} dark />
         </nav>
@@ -146,7 +156,7 @@ export function AppShell({
               </nav>
             </SheetContent>
           </Sheet>
-          <span className="min-w-0 lg:hidden"><Wordmark compact /></span>
+          <span className="min-w-0 lg:hidden"><Wordmark compact name={productName} logoUrl={logoUrl} /></span>
           {user && (
             <div className="ml-auto flex min-w-0 items-center gap-3">
               <div className="min-w-0 text-right text-sm leading-tight">

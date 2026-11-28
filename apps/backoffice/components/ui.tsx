@@ -97,7 +97,3 @@ export function Initials({ name }: { name: string }) {
     </span>
   );
 }
-
-export function formatWhen(iso: string): string {
-  return new Date(iso).toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' });
-}
