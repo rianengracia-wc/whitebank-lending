@@ -1,47 +1,12 @@
 'use client';
 import * as React from 'react';
 import Link from 'next/link';
-import {
-  formatPeso,
-  formatRate,
-  type ApplicationDto,
-  type DecisionDto,
-  type DecisionOutcome,
-  type HistoryEntryDto,
-  type LoanDto,
-} from '@whitebank/core/shared';
-import { api } from '../lib/api';
-import { useLoad } from '../lib/use-load';
+import { formatPeso, formatRate, type DecisionDto, type LoanDto } from '@whitebank/core/shared';
+import { errorMessage } from '../lib/api';
+import { acceptedBy as acceptedByName, consentLine, historyLine, OUTCOME_WORDS } from '../lib/case-model';
+import { useCase } from '../lib/queries';
 import { CaseActions } from './case-actions';
 import { Alert, CaseRef, Loading, PageHeader, SimulatedLabel, StatusBadge, formatWhen } from './ui';
-
-const OUTCOME_WORDS: Record<DecisionOutcome, string> = {
-  auto_approve: 'Auto-approved by the rules',
-  refer: 'Referred for review',
-  decline: 'Declined',
-};
-
-const ACTION_WORDS: Record<string, string> = {
-  accept_offer: 'Offer accepted',
-  prepare_booking: 'Booking prepared',
-  approve_booking: 'Booking approved',
-};
-
-const CONSENT_WORDS: Record<string, string> = {
-  credit_check: 'Credit check',
-  data_processing: 'Data processing',
-  terms: 'Terms and conditions',
-};
-
-async function loadCase(id: string) {
-  const [application, history, decision] = await Promise.all([
-    api<ApplicationDto>(`/applications/${id}`),
-    api<HistoryEntryDto[]>(`/applications/${id}/history`).catch(() => null),
-    api<DecisionDto>(`/applications/${id}/decision`).catch(() => null),
-  ]);
-  const loan = application.status === 'Booked' ? await api<LoanDto>(`/applications/${id}/loan`).catch(() => null) : null;
-  return { application, history, decision, loan };
-}
 
 function Section({ title, children, simulated }: { title: string; children: React.ReactNode; simulated?: boolean }) {
   return (
@@ -144,15 +109,14 @@ export function LoanPanel({ loan }: { loan: LoanDto }) {
 }
 
 export function CaseView({ id }: { id: string }) {
-  const load = React.useCallback(() => loadCase(id), [id]);
-  const { data, error, reload } = useLoad(load);
+  const { data, error, refetch } = useCase(id);
+  const reload = () => refetch();
 
-  if (error) return (<><PageHeader title="Case" /><Alert onRetry={reload}>{error}</Alert></>);
+  if (error) return (<><PageHeader title="Case" /><Alert onRetry={reload}>{errorMessage(error)}</Alert></>);
   if (!data) return (<><PageHeader title="Case" /><Loading label="Loading case" /></>);
 
   const { application: a, history, decision, loan } = data;
-  // The application carries the user id; the history carries the name.
-  const acceptedBy = history?.find((h) => h.action === 'accept_offer')?.actorName;
+  const acceptedBy = acceptedByName(history);
   return (
     <div className="flex max-w-3xl flex-col gap-4">
       <PageHeader title={a.applicantName}>
@@ -161,7 +125,7 @@ export function CaseView({ id }: { id: string }) {
       <p className="-mt-3 text-sm">
         <Link href="/applications" className="text-accent underline underline-offset-4">All applications</Link> <span aria-hidden="true">·</span> <CaseRef id={a.id} />
       </p>
-      <CaseActions application={a} onDone={reload} />
+      <CaseActions application={a} />
 
       <Section title="Offer">
         <p className="text-sm text-foreground/70">Amount</p>
@@ -184,8 +148,8 @@ export function CaseView({ id }: { id: string }) {
           <ul className="space-y-1 text-sm">
             {a.consents.map((c) => (
               <li key={c.type}>
-                <span className="font-medium">{CONSENT_WORDS[c.type]}</span>
-                <span className="text-foreground/70">, {formatWhen(c.grantedAt)}, terms {c.termsVersion}, via {c.channel}</span>
+                <span className="font-medium">{consentLine(c).label}</span>
+                <span className="text-foreground/70">, {formatWhen(c.grantedAt)}, {consentLine(c).detail}</span>
               </li>
             ))}
           </ul>
@@ -202,8 +166,7 @@ export function CaseView({ id }: { id: string }) {
             <li key={h.id} className="flex flex-col sm:flex-row sm:gap-3">
               <time className="shrink-0 text-foreground/70 sm:w-40" dateTime={h.createdAt}>{formatWhen(h.createdAt)}</time>
               <span>
-                {ACTION_WORDS[h.action] ?? h.action} by {h.actorName}
-                {h.fromStatus !== h.toStatus && h.toStatus ? `, now ${h.toStatus}` : ''}
+                {historyLine(h)}
               </span>
             </li>
           ))}

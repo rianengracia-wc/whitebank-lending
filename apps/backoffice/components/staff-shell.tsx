@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { useQueryClient } from '@tanstack/react-query';
 import { ROLE_LABELS, type UserDto } from '@whitebank/core/shared';
 import { AppShell } from '@whitebank/ui';
 import { navItemsFor } from '../lib/nav';
@@ -9,9 +10,11 @@ import { UserProvider } from '../lib/user-context';
 export function StaffShell({ user, children }: { user: UserDto; children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  const queries = useQueryClient();
 
   async function signOut() {
     await fetch('/api/session', { method: 'DELETE' });
+    queries.clear(); // the next person to sign in must not see this person's cached cases
     router.replace('/login');
     router.refresh();
   }

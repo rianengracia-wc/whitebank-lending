@@ -1,12 +1,10 @@
 'use client';
 import Link from 'next/link';
-import { formatPeso, type ApplicationDto, type ApplicationStatus } from '@whitebank/core/shared';
-import { api } from '../lib/api';
-import { useLoad } from '../lib/use-load';
+import { formatPeso, type ApplicationStatus } from '@whitebank/core/shared';
+import { errorMessage } from '../lib/api';
+import { useApplications } from '../lib/queries';
 import { CaseActions } from './case-actions';
 import { Alert, Loading, PageHeader, StatusBadge } from './ui';
-
-const load = () => api<ApplicationDto[]>('/applications');
 
 const GROUPS: { title: string; status: ApplicationStatus; empty: string }[] = [
   { title: 'Ready to prepare', status: 'Offer accepted', empty: 'No accepted offers are waiting.' },
@@ -15,11 +13,11 @@ const GROUPS: { title: string; status: ApplicationStatus; empty: string }[] = [
 ];
 
 export function BookingQueue() {
-  const { data, error, reload } = useLoad(load);
+  const { data, error, refetch } = useApplications();
   return (
     <>
       <PageHeader title="Booking queue" />
-      {error && <Alert onRetry={reload}>{error}</Alert>}
+      {error && <Alert onRetry={() => refetch()}>{errorMessage(error)}</Alert>}
       {!data && !error && <Loading label="Loading the queue" />}
       {data && (
         <div className="flex max-w-3xl flex-col gap-8">
@@ -53,7 +51,7 @@ export function BookingQueue() {
                           </div>
                           <StatusBadge status={a.status} />
                         </div>
-                        <CaseActions application={a} onDone={reload} />
+                        <CaseActions application={a} />
                       </li>
                     ))}
                   </ul>

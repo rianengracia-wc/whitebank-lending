@@ -1,17 +1,15 @@
 'use client';
 import Link from 'next/link';
-import { formatPeso, can, type ApplicationDto } from '@whitebank/core/shared';
+import { formatPeso, can } from '@whitebank/core/shared';
 import { Button } from '@whitebank/ui';
-import { api } from '../lib/api';
-import { useLoad } from '../lib/use-load';
+import { errorMessage } from '../lib/api';
+import { useApplications } from '../lib/queries';
 import { useUser } from '../lib/user-context';
 import { Alert, CaseRef, Initials, Loading, PageHeader, StatusBadge, formatWhen } from './ui';
 
-const load = () => api<ApplicationDto[]>('/applications');
-
 export function ApplicationsList() {
   const user = useUser();
-  const { data, error, reload } = useLoad(load);
+  const { data, error, refetch } = useApplications();
   const canCreate = can(user.role, 'create_application');
   return (
     <>
@@ -22,7 +20,7 @@ export function ApplicationsList() {
           </Button>
         )}
       </PageHeader>
-      {error && <Alert onRetry={reload}>{error}</Alert>}
+      {error && <Alert onRetry={() => refetch()}>{errorMessage(error)}</Alert>}
       {!data && !error && <Loading label="Loading applications" />}
       {data && data.length === 0 && (
         <div className="max-w-xl rounded-lg border border-dashed border-border p-6 text-sm">

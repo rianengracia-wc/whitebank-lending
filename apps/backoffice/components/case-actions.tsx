@@ -2,44 +2,11 @@
 import * as React from 'react';
 import { can, formatPeso, formatRate, type ApplicationDto } from '@whitebank/core/shared';
 import { Button, ConfirmDialog } from '@whitebank/ui';
-import { api, errorMessage } from '../lib/api';
+import { errorMessage } from '../lib/api';
+import { useCaseAction } from '../lib/queries';
+import { nextAction, type CaseAction } from '../lib/case-model';
 import { useUser } from '../lib/user-context';
 import { Alert, formatWhen } from './ui';
-
-interface ActionDef {
-  label: string;
-  title: string;
-  description: string;
-  path: string;
-  idempotent?: boolean;
-}
-
-/** The one action that fits the status and the role (cosmetic: the API decides). */
-function actionFor(app: ApplicationDto, can_: (a: Parameters<typeof can>[1]) => boolean): ActionDef | null {
-  if (app.status === 'Auto-approved' && can_('accept_offer'))
-    return {
-      label: 'Accept offer',
-      title: 'Accept this offer?',
-      description: 'This records the offer as accepted on the borrower’s behalf (simulated e-signature).',
-      path: 'accept-offer',
-    };
-  if (app.status === 'Offer accepted' && can_('prepare_booking'))
-    return {
-      label: 'Prepare booking',
-      title: 'Prepare this booking?',
-      description: 'The booking will wait for a different supervisor to approve it. No loan account is created yet.',
-      path: 'booking',
-    };
-  if (app.status === 'Pending booking approval' && can_('approve_booking'))
-    return {
-      label: 'Approve booking',
-      title: 'Approve this booking?',
-      description: 'This creates the loan account and the disbursement (simulated). It cannot be undone.',
-      path: 'booking/approve',
-      idempotent: true,
-    };
-  return null;
-}
 
 /** The facts the person is about to act on, repeated in the dialog so a confirmation is an informed one. */
 function Summary({ application: a }: { application: ApplicationDto }) {
@@ -61,30 +28,27 @@ function Summary({ application: a }: { application: ApplicationDto }) {
   );
 }
 
-export function CaseActions({ application, onDone }: { application: ApplicationDto; onDone: () => void }) {
+export function CaseActions({ application }: { application: ApplicationDto }) {
   const user = useUser();
   const [error, setError] = React.useState<string | null>(null);
   const [done, setDone] = React.useState<string | null>(null);
-  const [pending, setPending] = React.useState(false);
+  const mutation = useCaseAction();
   // One key per approval attempt: a retry after a timeout reuses it, so the API treats it as the same request.
   const approvalKey = React.useRef<string | null>(null);
-  const action = actionFor(application, (a) => can(user.role, a));
+  const action = nextAction(application, (a) => can(user.role, a));
 
-  async function run(a: ActionDef) {
+  async function run(a: CaseAction) {
     setError(null);
-    setPending(true);
     try {
-      await api(`/applications/${application.id}/${a.path}`, {
-        method: 'POST',
+      await mutation.mutateAsync({
+        id: application.id,
+        path: a.path,
         idempotencyKey: a.idempotent ? (approvalKey.current ??= crypto.randomUUID()) : undefined,
       });
       approvalKey.current = null;
       setDone(`${a.label}: done at ${formatWhen(new Date().toISOString())}.`);
-      onDone();
     } catch (e) {
       setError(errorMessage(e));
-    } finally {
-      setPending(false);
     }
   }
 
@@ -101,7 +65,7 @@ export function CaseActions({ application, onDone }: { application: ApplicationD
             description={action.description}
             confirmLabel={action.label}
             onConfirm={() => run(action)}
-            pending={pending}
+            pending={mutation.isPending}
           >
             <Summary application={application} />
           </ConfirmDialog>

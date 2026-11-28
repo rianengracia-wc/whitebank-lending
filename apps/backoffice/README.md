@@ -23,6 +23,10 @@ pnpm dev   # watch-builds the shared packages next to next dev: the app imports 
 
 Maria's journey: paolo creates the application and accepts the offer, marco prepares the booking, ella approves it (a different user than the preparer), then the case shows the loan account number, schedule and disbursement.
 
+## How the code is layered
+
+Components render. lib/queries.ts (TanStack Query) holds data and mutation state, lib/resources.ts has one typed function per API call, and pure functions in lib/ (`case-model.ts`, `status.ts`, `application-form.ts`) decide what a screen says or does, so they are unit-tested without rendering. See `.claude/skills/web-conventions/SKILL.md`.
+
 ## How it talks to the API
 
 The browser never sees the token. `POST /api/session` signs in through the API and stores the token in an `httpOnly`, `sameSite=lax` cookie (secure in production); `DELETE /api/session` signs out. `/api/bff/[...path]` forwards to the API with `Authorization: Bearer` from the cookie (and the `Idempotency-Key` header), but only for the routes the screens use (an allow-list; anything else is a problem+json 404 or 405, `auth/*` is never forwarded, and a POST from another origin is refused). A screen that needs a new API route needs the allow-list entry too. `proxy.ts` (the Next 16 name for middleware) sends unsigned users to `/login`. Navigation and buttons follow the role but only cosmetically: the API enforces permissions. API errors are shown as their `detail` text.

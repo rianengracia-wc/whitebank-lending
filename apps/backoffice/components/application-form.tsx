@@ -3,55 +3,12 @@ import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import {
-  CONSENT_TYPES,
-  MONEY_PATTERN,
-  formatPeso,
-  type ApplicantDto,
-  type ApplicationDto,
-  type ConsentType,
-  type ProductDto,
-} from '@whitebank/core/shared';
+import { CONSENT_TYPES, formatPeso } from '@whitebank/core/shared';
 import { Button, ConfirmDialog } from '@whitebank/ui';
-import { api, ApiError, errorMessage } from '../lib/api';
-import { useLoad } from '../lib/use-load';
+import { applicationSchema, CONSENT_LABELS, EMPTY_FORM, placeApiError, toNewApplication, type FieldName, type FormValues } from '../lib/application-form';
+import { errorMessage } from '../lib/api';
+import { useCreateApplication, useFormLists } from '../lib/queries';
 import { Alert, PageHeader, inputClass } from './ui';
-
-export const CONSENT_LABELS: Record<ConsentType, string> = {
-  credit_check: 'The applicant agrees to a credit check',
-  data_processing: 'The applicant agrees to the processing of their data',
-  terms: 'The applicant accepts the terms and conditions',
-};
-
-const consent = z.boolean().refine((v) => v, 'This consent is required');
-export const applicationSchema = z.object({
-  applicantId: z.string().min(1, 'Choose an applicant'),
-  productId: z.string().min(1, 'Choose a product'),
-  // Money stays a string end to end; the pattern is only a shape check.
-  amount: z.string().trim().regex(MONEY_PATTERN, 'Enter an amount in pesos with at most two decimals'),
-  tenorMonths: z.string().trim().regex(/^[1-9]\d{0,2}$/, 'Enter the tenor as a whole number of months'),
-  credit_check: consent,
-  data_processing: consent,
-  terms: consent,
-});
-type FormValues = z.infer<typeof applicationSchema>;
-type FieldName = keyof FormValues;
-const FIELDS: FieldName[] = ['applicantId', 'productId', 'amount', 'tenorMonths', 'credit_check', 'data_processing', 'terms'];
-
-// The API names a missing consent by its consent type or as `consents`.
-function toFieldName(apiField: string): FieldName | null {
-  if (apiField === 'consents') return 'terms';
-  return (FIELDS as string[]).includes(apiField) ? (apiField as FieldName) : null;
-}
-
-const loadLists = async () => {
-  const [applicants, products] = await Promise.all([
-    api<ApplicantDto[]>('/applicants'),
-    api<ProductDto[]>('/products'),
-  ]);
-  return { applicants, products };
-};
 
 function FieldMessage({ id, message }: { id: string; message?: string }) {
   return message ? (
@@ -63,7 +20,8 @@ function FieldMessage({ id, message }: { id: string; message?: string }) {
 
 export function ApplicationForm() {
   const router = useRouter();
-  const { data: lists, error: loadError } = useLoad(loadLists);
+  const { data: lists, error: loadError } = useFormLists();
+  const create = useCreateApplication();
   const [confirming, setConfirming] = React.useState(false);
   const [formError, setFormError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
@@ -77,15 +35,7 @@ export function ApplicationForm() {
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(applicationSchema),
-    defaultValues: {
-      applicantId: '',
-      productId: '',
-      amount: '',
-      tenorMonths: '',
-      credit_check: false,
-      data_processing: false,
-      terms: false,
-    },
+    defaultValues: EMPTY_FORM,
   });
   const product = lists?.products.find((p) => p.id === watch('productId'));
 
@@ -95,30 +45,13 @@ export function ApplicationForm() {
     setBusy(true);
     setFormError(null);
     try {
-      const created = await api<ApplicationDto>('/applications', {
-        method: 'POST',
-        body: JSON.stringify({
-          applicantId: v.applicantId,
-          productId: v.productId,
-          amount: v.amount.trim(),
-          tenorMonths: Number(v.tenorMonths),
-          consents: CONSENT_TYPES.filter((c) => v[c]),
-        }),
-      });
+      const created = await create.mutateAsync(toNewApplication(v));
       router.push(`/applications/${created.id}`);
     } catch (e) {
-      // Field errors go beside their fields and the entered values stay; the rest is shown as one message.
-      let placed = false;
-      if (e instanceof ApiError) {
-        for (const [field, message] of Object.entries(e.fieldErrors)) {
-          const name = toFieldName(field);
-          if (name) {
-            setError(name, { message });
-            placed = true;
-          }
-        }
-      }
-      if (!placed) setFormError(errorMessage(e));
+      // The entered values stay: field errors go beside their fields, anything else is one message.
+      const { fields, message } = placeApiError(e);
+      for (const [name, text] of fields) setError(name, { message: text });
+      if (message) setFormError(message);
     } finally {
       setBusy(false);
     }
@@ -130,7 +63,7 @@ export function ApplicationForm() {
   return (
     <>
       <PageHeader title="New application" />
-      {loadError && <Alert>{loadError}</Alert>}
+      {loadError && <Alert>{errorMessage(loadError)}</Alert>}
       {formError && <Alert className="mb-4">{formError}</Alert>}
       <form
         onSubmit={handleSubmit((v) => {

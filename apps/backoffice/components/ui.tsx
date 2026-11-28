@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { Button, cn } from '@whitebank/ui';
+import { statusTone } from '../lib/status';
 
 export const inputClass =
   'h-11 w-full rounded-md border border-border bg-background px-3 text-sm focus-visible:outline-2 focus-visible:outline-ring aria-[invalid=true]:border-danger';
@@ -58,20 +59,10 @@ const TONES = {
   danger: 'bg-danger-soft text-danger',
 };
 
-const STATUS_TONE: Record<string, keyof typeof TONES> = {
-  Submitted: 'neutral',
-  'Auto-approved': 'info',
-  'Offer accepted': 'info',
-  Referred: 'warning',
-  'Pending booking approval': 'warning',
-  Booked: 'success',
-  Declined: 'danger',
-};
-
 /** The status in words with a tone and a dot, so colour is never the only signal. */
 export function StatusBadge({ status }: { status: string }) {
   return (
-    <span className={cn('inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-sm font-medium', TONES[STATUS_TONE[status] ?? 'neutral'])}>
+    <span className={cn('inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-sm font-medium', TONES[statusTone(status)])}>
       <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
       {status}
     </span>

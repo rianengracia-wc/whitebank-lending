@@ -10,6 +10,7 @@ import type {
   Role,
   UserDto,
 } from '@whitebank/core/shared';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { UserProvider } from './lib/user-context';
 
 export const router: Record<'push' | 'replace' | 'refresh', Mock> = { push: vi.fn(), replace: vi.fn(), refresh: vi.fn() };
@@ -22,8 +23,14 @@ export const USERS: Record<Role, UserDto> = {
   loan_ops_supervisor: { id: 'u4', username: 'ella', fullName: 'Ella Reyes', role: 'loan_ops_supervisor' },
 };
 
+/** A fresh query cache and no retries, so one test never sees another's data and a failure shows at once. */
+export function withQueries(ui: React.ReactElement): React.ReactElement {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  return <QueryClientProvider client={client}>{ui}</QueryClientProvider>;
+}
+
 export function renderAs(role: Role, ui: React.ReactElement): RenderResult {
-  return render(<UserProvider user={USERS[role]}>{ui}</UserProvider>);
+  return render(withQueries(<UserProvider user={USERS[role]}>{ui}</UserProvider>));
 }
 
 export const application = (over: Partial<ApplicationDto> = {}): ApplicationDto => ({
