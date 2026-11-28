@@ -24,7 +24,7 @@ describe('F1 acceptance: application intake', () => {
     expect(app.productId).toBe(SEED_IDS.product);
     expect(['Auto-approved', 'Referred', 'Declined']).toContain(app.status); // decided in the same request
 
-    const again = await call(ctx, 'get', `/applications/${app.id}`, ctx.tokens.rina); // a different session
+    const again = await call(ctx, 'get', `/applications/${app.id}`, ctx.tokens.paolo); // a different session
     expect(again.status).toBe(200);
     expect(again.body).toMatchObject({ id: app.id, amount: '150000.00', tenorMonths: 24, status: app.status });
 

@@ -10,6 +10,8 @@ import {
   type ApplicantDto,
   type ApplicationDto,
   type ApplicationStatus,
+  type ApprovalDto,
+  type ApprovalOutcome,
   type AuthUser,
   type ConsentType,
   type CreateApplicationRequest,
@@ -17,17 +19,25 @@ import {
   type FieldError,
   type HistoryEntryDto,
   type ProductDto,
+  type RecommendationDecision,
+  type RecommendationDto,
+  type ReferralDto,
+  type ReasonCodeEntry,
   type RuleSetConfig,
 } from '@whitebank/core';
 import {
   ApplicantEntity,
   ApplicationConsentEntity,
   ApplicationEntity,
+  ApprovalEntity,
+  CaseHistoryEntity,
+  DecisionRecordEntity,
   ProductEntity,
+  RecommendationEntity,
   RuleSetVersionEntity,
   UserEntity,
 } from '../entities';
-import { DecisionService, toDecisionDto } from '../decisioning/service';
+import { DecisionService } from '../decisioning/service';
 import { HISTORY_SERVICE, type IHistoryService } from '../history';
 import { TENANT_ID } from '../seed-data';
 
@@ -127,18 +137,20 @@ export class ApplicationsService {
       await this.decisions.decide(m, saved, ruleSet);
       return saved.id;
     });
-    return (await this.load([id]))[0];
+    return (await this.load([id], user))[0];
   }
 
   async list(user: AuthUser): Promise<ApplicationDto[]> {
-    const where = can(user.role, 'view_all_applications') ? {} : { status: In([...ACCEPTED_OR_LATER]) };
-    const rows = await this.dataSource.getRepository(ApplicationEntity).find({ where, order: { createdAt: 'DESC' } });
-    return this.load(rows.map((r) => r.id));
+    const qb = this.dataSource.getRepository(ApplicationEntity).createQueryBuilder('a').orderBy('a.createdAt', 'DESC');
+    if (user.role === 'approver') qb.where('EXISTS (SELECT 1 FROM recommendations r WHERE r.application_id = a.id)');
+    else if (!can(user.role, 'view_all_applications')) qb.where('a.status IN (:...accepted)', { accepted: [...ACCEPTED_OR_LATER] });
+    const rows = await qb.getMany();
+    return this.load(rows.map((r) => r.id), user);
   }
 
   async get(user: AuthUser, id: string): Promise<ApplicationDto> {
     await this.visible(user, id);
-    return (await this.load([id]))[0];
+    return (await this.load([id], user))[0];
   }
 
   async getHistory(user: AuthUser, id: string): Promise<HistoryEntryDto[]> {
@@ -148,9 +160,9 @@ export class ApplicationsService {
 
   async getDecision(user: AuthUser, id: string): Promise<DecisionDto> {
     await this.visible(user, id);
-    const record = await this.decisions.getRecord(id);
-    if (!record) throw new NotFoundException('This application has no decision yet.');
-    return toDecisionDto(record);
+    const dto = await this.decisions.getDto(id);
+    if (!dto) throw new NotFoundException('This application has no decision yet.');
+    return dto;
   }
 
   async replay(user: AuthUser, id: string): Promise<DecisionDto & { matchesStored: boolean }> {
@@ -160,17 +172,25 @@ export class ApplicationsService {
     return result;
   }
 
-  /** 404 when the case does not exist, 403 when the role may not see its status (read visibility only). */
+  /**
+   * Role visibility (design D7): the officer sees every case, the approver sees cases that have a recommendation, and
+   * loan operations and the supervisor see Offer accepted or later. Reused by the recommendation read.
+   */
+  async canSee(user: AuthUser, app: { id: string; status: string }, m: EntityManager = this.dataSource.manager): Promise<boolean> {
+    if (can(user.role, 'view_all_applications')) return true;
+    if (user.role === 'approver') return m.existsBy(RecommendationEntity, { applicationId: app.id });
+    return can(user.role, 'view_accepted_applications') && ACCEPTED_OR_LATER.includes(app.status as ApplicationStatus);
+  }
+
+  /** 404 when the case does not exist, 403 when the role may not see it (read visibility only). */
   private async visible(user: AuthUser, id: string): Promise<void> {
     const app = await this.dataSource.getRepository(ApplicationEntity).findOneBy({ id });
     if (!app) throw new NotFoundException('That application does not exist.');
-    if (!can(user.role, 'view_all_applications') && !ACCEPTED_OR_LATER.includes(app.status as ApplicationStatus)) {
-      throw new ForbiddenException('Your role cannot open this case yet.');
-    }
+    if (!(await this.canSee(user, app))) throw new ForbiddenException('Your role cannot open this case yet.');
   }
 
   /** Builds the DTOs for the given ids, in the given order. */
-  private async load(ids: string[], m: EntityManager = this.dataSource.manager): Promise<ApplicationDto[]> {
+  private async load(ids: string[], user: AuthUser, m: EntityManager = this.dataSource.manager): Promise<ApplicationDto[]> {
     if (ids.length === 0) return [];
     const apps = await m.findBy(ApplicationEntity, { id: In(ids) });
     const byId = new Map(apps.map((a) => [a.id, a]));
@@ -178,8 +198,54 @@ export class ApplicationsService {
     const products = new Map((await m.find(ProductEntity)).map((p) => [p.id, p]));
     const ruleSets = new Map((await m.findBy(RuleSetVersionEntity, { id: In(apps.map((a) => a.ruleSetVersionId)) })).map((r) => [r.id, r]));
     const consents = await m.find(ApplicationConsentEntity, { where: { applicationId: In(ids) }, order: { type: 'ASC' } });
+    const recs = new Map((await m.findBy(RecommendationEntity, { applicationId: In(ids) })).map((r) => [r.applicationId, r]));
+    const apprs = new Map((await m.findBy(ApprovalEntity, { applicationId: In(ids) })).map((r) => [r.applicationId, r]));
+    const decisions = new Map((await m.findBy(DecisionRecordEntity, { applicationId: In(ids) })).map((r) => [r.applicationId, r]));
+    const referredAt = new Map<string, Date>();
+    for (const h of await m.find(CaseHistoryEntity, { where: { applicationId: In(ids), toStatus: 'Referred' }, order: { id: 'ASC' } })) {
+      if (!referredAt.has(h.applicationId)) referredAt.set(h.applicationId, h.createdAt);
+    }
+    const userIds = [...recs.values()].map((r) => r.authorId).concat([...apprs.values()].map((r) => r.approverId));
+    const names = new Map((userIds.length ? await m.findBy(UserEntity, { id: In(userIds) }) : []).map((u) => [u.id, u.fullName]));
     return ids.map((id) => {
       const a = byId.get(id)!;
+      const rec = recs.get(id);
+      const appr = apprs.get(id);
+      const triggers = ((decisions.get(id)?.reasonCodes ?? []) as ReasonCodeEntry[]).filter((c) => c.code.startsWith('RF_'));
+      const referral: ReferralDto | null = referredAt.has(id)
+        ? { primaryTrigger: triggers[0]?.code ?? null, triggers, referredAt: referredAt.get(id)!.toISOString() }
+        : null;
+      const recommendation: RecommendationDto | null = rec
+        ? {
+            id: rec.id,
+            applicationId: id,
+            decisionRecordId: rec.decisionRecordId,
+            decision: rec.decision as RecommendationDecision,
+            amount: rec.amount,
+            tenorMonths: rec.tenorMonths,
+            reasonCode: rec.reasonCode,
+            rationale: rec.rationale,
+            authorId: rec.authorId,
+            authorName: names.get(rec.authorId) ?? '',
+            createdAt: rec.createdAt.toISOString(),
+          }
+        : null;
+      const approval: ApprovalDto | null = appr
+        ? {
+            id: appr.id,
+            applicationId: id,
+            decisionRecordId: appr.decisionRecordId,
+            outcome: appr.outcome as ApprovalOutcome,
+            approverId: appr.approverId,
+            approverName: names.get(appr.approverId) ?? '',
+            amount: appr.amount,
+            limit: appr.limitAmount,
+            reasonCode: appr.reasonCode,
+            rationale: appr.rationale,
+            createdAt: appr.createdAt.toISOString(),
+          }
+        : null;
+      const limits = (ruleSets.get(a.ruleSetVersionId)?.config as RuleSetConfig | undefined)?.authorityLimits;
       return {
         id: a.id,
         applicantId: a.applicantId,
@@ -201,11 +267,10 @@ export class ApplicationsService {
           a.offeredAmount !== null && a.offeredTenorMonths !== null
             ? { amount: a.offeredAmount, tenorMonths: a.offeredTenorMonths, annualRate: products.get(a.productId)?.annualRate ?? '' }
             : null,
-        // Filled by the referral, recommendation and approval modules (waves 2 and 3); the contract is frozen here.
-        referral: null,
-        recommendation: null,
-        approval: null,
-        authorityLimit: null,
+        referral,
+        recommendation,
+        approval,
+        authorityLimit: user.role === 'approver' ? (limits?.[user.id] ?? null) : null,
         simulated: true,
       };
     });

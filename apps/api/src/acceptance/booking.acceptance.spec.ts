@@ -149,7 +149,7 @@ describe('F1 acceptance: offer, booking and history', () => {
       expect(loan.accountNumber.length).toBeGreaterThan(0);
       const ref = (await ctx.ds.query(`SELECT loan_account_number FROM booking_requests WHERE application_id = $1`, [id]))[0];
       expect(ref.loan_account_number).toBe(loan.accountNumber);
-      for (const u of ['paolo', 'rina', 'marco', 'ella'] as const) expect((await loanOf(id, u)).status).toBe(200);
+      for (const u of ['paolo', 'marco', 'ella'] as const) expect((await loanOf(id, u)).status).toBe(200);
       expect((await call(ctx, 'get', `/applications/${id}/loan`)).status).toBe(401);
       expect((await loanOf(randomUUID())).status).toBe(404);
     });

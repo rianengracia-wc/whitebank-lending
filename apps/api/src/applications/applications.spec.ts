@@ -200,9 +200,10 @@ describe('applications, decisions and history over HTTP', () => {
 
   // ---- visibility ----
 
-  itDb('role visibility, loan officer and approver see every application', async () => {
+  itDb('role visibility, the loan officer sees every application (the approver no longer does, AC-F2-07)', async () => {
     const auto = await submitFor();
-    for (const t of [tokens.paolo, tokens.rina]) {
+    // A28 is superseded for the approver (AC-F2-07): only the officer sees every case.
+    for (const t of [tokens.paolo]) {
       const list: ApplicationDto[] = (await http().get('/applications').set(as(t))).body;
       expect(list.map((a) => a.id)).toContain(auto.id);
       expect((await http().get(`/applications/${auto.id}`).set(as(t))).status).toBe(200);
@@ -255,7 +256,7 @@ describe('applications, decisions and history over HTTP', () => {
     expect(history[1]).toMatchObject({ actorType: 'system', actorName: 'system', simulated: true, note: { outcome: 'auto_approve', score: 742, grade: 'A', reasonCodes: [] } });
     for (let i = 1; i < history.length; i++) expect(Date.parse(history[i].createdAt)).toBeGreaterThanOrEqual(Date.parse(history[i - 1].createdAt));
 
-    const dHistory: HistoryEntryDto[] = (await http().get(`/applications/${declined.id}/history`).set(as(tokens.rina))).body;
+    const dHistory: HistoryEntryDto[] = (await http().get(`/applications/${declined.id}/history`).set(as(tokens.paolo))).body;
     expect(dHistory[1].note).toMatchObject({ outcome: 'decline', score: null, reasonCodes: ['KO_AGE'] });
   });
 
@@ -286,10 +287,10 @@ describe('applications, decisions and history over HTTP', () => {
     expect((await http().get(`/applications/${maria.id}/decision`).set(as(tokens.paolo))).body).toEqual(stored);
 
     const ko = await submitFor(TEST_PERSONAS.sanctionsHit.customerId);
-    const koReplay = await http().post(`/applications/${ko.id}/decision/replay`).set(as(tokens.rina));
+    const koReplay = await http().post(`/applications/${ko.id}/decision/replay`).set(as(tokens.paolo));
     expect(koReplay.body).toMatchObject({ outcome: 'decline', score: null, matchesStored: true });
     const historyBefore = await count('case_history', 'application_id = $1', [ko.id]);
-    await http().post(`/applications/${ko.id}/decision/replay`).set(as(tokens.rina));
+    await http().post(`/applications/${ko.id}/decision/replay`).set(as(tokens.paolo));
     expect(await count('case_history', 'application_id = $1', [ko.id])).toBe(historyBefore);
   });
 

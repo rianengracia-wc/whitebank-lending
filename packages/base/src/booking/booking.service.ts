@@ -5,7 +5,7 @@ import type { CorePort, DisbursementPort } from '@whitebank/contracts';
 import { ACCEPTED_OR_LATER, ValidationFailedException, can } from '@whitebank/core';
 import type { ApplicationDto, ApplicationStatus, AuthUser, LoanDto } from '@whitebank/core';
 import { DataSource, EntityManager } from 'typeorm';
-import { ApplicationEntity, BookingRequestEntity, ProductEntity, UserEntity } from '../entities';
+import { ApplicationEntity, BookingRequestEntity, ProductEntity, RecommendationEntity, UserEntity } from '../entities';
 import { HISTORY_SERVICE } from '../history';
 import type { IHistoryService } from '../history';
 
@@ -135,6 +135,7 @@ export class BookingService {
     if (!app) throw new NotFoundException('That application does not exist.');
     const sees =
       can(user.role, 'view_all_applications') ||
+      (user.role === 'approver' && (await m.existsBy(RecommendationEntity, { applicationId: id }))) ||
       (can(user.role, 'view_accepted_applications') && ACCEPTED_OR_LATER.includes(app.status as ApplicationStatus));
     if (!sees) throw new ForbiddenException('You do not have access to this application.');
     return this.loanDto(m, id);

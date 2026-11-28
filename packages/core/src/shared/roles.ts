@@ -29,8 +29,8 @@ export type Action = (typeof ACTIONS)[number];
  */
 export const ROLE_ACTIONS: Record<Role, readonly Action[]> = {
   loan_officer: ['create_application', 'accept_offer', 'view_all_applications', 'recommend', 'view_referral_queue'],
-  // 'view_all_applications' stays until task 3.3 replaces it with the recommendation visibility rule (A34).
-  approver: ['view_all_applications', 'view_recommended_applications', 'decide_referral', 'view_approval_queue'],
+  // The approver sees only cases that have a recommendation (design D7, A34); the predicate lives in the applications service.
+  approver: ['view_recommended_applications', 'decide_referral', 'view_approval_queue'],
   loan_ops: ['prepare_booking', 'view_accepted_applications'],
   loan_ops_supervisor: ['prepare_booking', 'approve_booking', 'view_accepted_applications'],
 };

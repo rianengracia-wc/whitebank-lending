@@ -6,6 +6,7 @@ import type {
   DecisionResult,
   FactorPoints,
   ReasonCodeEntry,
+  ReferralTrigger,
   RuleResult,
   RuleSetConfig,
   Threshold,
@@ -15,7 +16,7 @@ import type { DecideFn } from './decide.contract';
 type Dec = InstanceType<typeof Money>;
 
 /** Full years between an ISO date of birth and the as-of date (only the first 10 characters are read). */
-function ageInYears(dateOfBirth: string, asOf: string): number {
+export function ageInYears(dateOfBirth: string, asOf: string): number {
   const [by, bm, bd] = dateOfBirth.slice(0, 10).split('-').map(Number);
   const [ay, am, ad] = asOf.slice(0, 10).split('-').map(Number);
   return ay - by - (am < bm || (am === bm && ad < bd) ? 1 : 0);
@@ -102,7 +103,18 @@ export const decide: DecideFn = (inputs: DecisionInputs, ruleSet: RuleSetConfig)
   let outcome: DecisionOutcome;
   let band: DecisionBand;
   const reasonCodes: ReasonCodeEntry[] = [];
-  if (score >= bands.approveMin) {
+  if (ruleSet.referral && score >= bands.referMin) {
+    // Rule set v2: every enabled trigger that applies is listed, in priority order; the first is the primary trigger.
+    const enabled = ruleSet.referral.triggers;
+    const applies: [ReferralTrigger, string, boolean][] = [
+      ['thin_file', 'RF_THIN_FILE', inputs.bureau.file === 'thin'],
+      ['amount_above_limit', 'RF_AMOUNT_ABOVE_LIMIT', new Money(inputs.application.amount).gt(bands.maxAutoAmount)],
+      ['grey_zone', 'RF_GREY_ZONE', score < bands.approveMin],
+    ];
+    for (const [trigger, code, hit] of applies) if (hit && enabled.includes(trigger)) reasonCodes.push(reason(ruleSet, code));
+    outcome = reasonCodes.length > 0 ? 'refer' : 'auto_approve';
+    band = outcome === 'refer' ? 'refer' : 'approve';
+  } else if (score >= bands.approveMin) {
     if (new Money(inputs.application.amount).lte(bands.maxAutoAmount)) {
       outcome = 'auto_approve';
       band = 'approve';
