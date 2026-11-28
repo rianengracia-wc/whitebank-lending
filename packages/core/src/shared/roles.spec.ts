@@ -19,6 +19,10 @@ describe('roles and statuses for the referral flow', () => {
     expect(ROLE_ACTIONS.approver).not.toContain('prepare_booking');
   });
 
+  it('AC-F2-07 only the loan officer sees every application; the approver is limited by the recommendation rule', () => {
+    expect(ROLES.filter((r) => can(r, 'view_all_applications'))).toEqual(['loan_officer']);
+  });
+
   it('the new statuses exist, and Escalated stays open while Declined and Booked close a case', () => {
     expect(APPLICATION_STATUSES).toEqual(expect.arrayContaining(['Referred', 'Recommended', 'Approved', 'Escalated']));
     expect(isOpen('Escalated')).toBe(true);

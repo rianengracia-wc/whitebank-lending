@@ -223,7 +223,7 @@ describe('F1 acceptance: decisioning', () => {
   // ---- AC-F1-15 ----
   itDb('AC-F1-15 the decision record holds every required field', async () => {
     const app = await created(ctx, await newApplicant(ctx));
-    const res = await call(ctx, 'get', `/applications/${app.id}/decision`, ctx.tokens.rina);
+    const res = await call(ctx, 'get', `/applications/${app.id}/decision`, ctx.tokens.paolo);
     expect(res.status).toBe(200);
     const d = res.body as DecisionDto;
     expect(d).toMatchObject({ applicationId: app.id, ruleSetVersion: 'v2', scorecardVersion: 'v1', score: 742, grade: 'A', outcome: 'auto_approve', simulated: true });

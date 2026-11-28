@@ -134,6 +134,22 @@ export interface QueueRowDto {
   headroom: string | null;
 }
 
+/** Staff-only summary of the inputs snapshot stored with the decision; never carries a sanctions flag by name. */
+export interface DecisionInputsSummaryDto {
+  applicantName: string;
+  age: number;
+  monthlyIncome: string;
+  employmentYears: number;
+  bureau: {
+    file: 'full' | 'thin' | 'none';
+    monthlyObligations: string;
+    delinquencies12m: number;
+    creditHistoryYears: number;
+    existingDefault: boolean;
+  };
+  kycCleared: boolean;
+}
+
 export interface DecisionDto {
   id: string;
   applicationId: string;
@@ -147,6 +163,8 @@ export interface DecisionDto {
   factorPoints: FactorPoints[];
   /** Staff view; a borrower-safe view only carries borrowerText. */
   reasonCodes: ReasonCodeEntry[];
+  /** The applicant data and bureau summary the decision was made on (AC-F2-06). */
+  inputs: DecisionInputsSummaryDto;
   simulated: boolean;
   createdAt: string;
 }

@@ -1,5 +1,5 @@
 import type { DecisionInputs, DecisionResult, RuleSetConfig } from '@whitebank/core';
-import { RULESET_V1 } from '../../seed-data';
+import { RULESET_V1, RULESET_V2 } from '../../seed-data';
 import { MARIA_PERSONA, TEST_PERSONAS } from '../../simulators/personas';
 import type { Persona } from '../../simulators/personas';
 import { decide } from './decide';
@@ -173,5 +173,51 @@ describe('decide reason codes', () => {
     expect(r.reasonCodes[0].code).toBe('KO_SANCTIONS');
     expect(r.reasonCodes[0].borrowerText).not.toMatch(/sanction|screening|watch/i);
     expect(r.reasonCodes[0].staffText).toMatch(/sanction/i);
+  });
+});
+
+describe('decide referral triggers (rule set v2)', () => {
+  const v2 = (p: Persona, amount?: string, rs: RuleSetConfig = RULESET_V2) => run(p, amount, rs);
+  const v2Base = (base: number): RuleSetConfig => ({ ...RULESET_V2, scorecard: { ...RULESET_V2.scorecard, base } });
+  const thinMaria: Persona = { ...MARIA_PERSONA, bureau: { ...MARIA_PERSONA.bureau, file: 'thin' } };
+
+  it('AC-F2-01 a thin file in the approve band refers with RF_THIN_FILE as the primary trigger', () => {
+    const r = v2(thinMaria, '100000.00', v2Base(790));
+    expect(r.score).toBeGreaterThanOrEqual(700);
+    expect(r.outcome).toBe('refer');
+    expect(codes(r)).toEqual(['RF_THIN_FILE']);
+  });
+
+  it('AC-F2-01 Joel scores 612 grade C and refers with RF_THIN_FILE first', () => {
+    const r = v2(TEST_PERSONAS.joel, '150000.00');
+    expect([r.score, r.grade, r.outcome]).toEqual([612, 'C', 'refer']);
+    expect(codes(r)[0]).toBe('RF_THIN_FILE');
+  });
+
+  it('AC-F2-02 grey zone and amount above the limit still refer under v2', () => {
+    expect(codes(v2(TEST_PERSONAS.referBand, '100000.00'))).toEqual(['RF_GREY_ZONE']);
+    expect(codes(v2(MARIA_PERSONA, '150000.01'))).toEqual(['RF_AMOUNT_ABOVE_LIMIT']);
+    expect(v2(MARIA_PERSONA, '150000.00').outcome).toBe('auto_approve');
+  });
+
+  it('AC-F2-02 a thin file under 600 declines and a knockout is never turned into a referral', () => {
+    const low = v2(TEST_PERSONAS.joel, '200000.00', v2Base(567));
+    expect([low.score, low.outcome]).toEqual([599, 'decline']);
+    expect(codes(low)).toEqual(['SC_LOW_SCORE']);
+    const ko = v2({ ...thinMaria, kyc: { kyc: 'pass', sanctionsHit: true, fraud: 'low' } }, '200000.00');
+    expect(ko.outcome).toBe('decline');
+    expect(codes(ko)).toEqual(['KO_SANCTIONS']);
+  });
+
+  it('AC-F2-03 triggers are listed in priority order with the thin file first', () => {
+    const r = v2(thinMaria, '200000.00', v2Base(790));
+    expect(codes(r)).toEqual(['RF_THIN_FILE', 'RF_AMOUNT_ABOVE_LIMIT']);
+    expect(codes(v2(TEST_PERSONAS.joel, '200000.00'))).toEqual(['RF_THIN_FILE', 'RF_AMOUNT_ABOVE_LIMIT', 'RF_GREY_ZONE']);
+  });
+
+  it('AC-F2-05 a config without referral behaves exactly as v1 for a thin file', () => {
+    const r = run(thinMaria, '100000.00', withBase(790));
+    expect(r.outcome).toBe('auto_approve');
+    expect(codes(r)).toEqual([]);
   });
 });
