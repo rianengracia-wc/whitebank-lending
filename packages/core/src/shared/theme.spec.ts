@@ -1,4 +1,4 @@
-import { DEFAULT_TENANT_SETTINGS, type TenantSettingsDto } from './shared';
+import { DEFAULT_TENANT_SETTINGS, type TenantSettingsDto } from './tenant';
 import { contrastRatio, resolveTenantSettings, validateTenantSettings } from './theme';
 
 const withTheme = (theme: Partial<TenantSettingsDto['theme']>): TenantSettingsDto => ({

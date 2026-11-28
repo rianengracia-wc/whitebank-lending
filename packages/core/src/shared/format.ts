@@ -1,4 +1,5 @@
-import { normalizeMoney, type TenantSettingsDto } from './shared';
+import { normalizeMoney } from './money';
+import type { TenantSettingsDto } from './tenant';
 
 type FormatSettings = Pick<TenantSettingsDto, 'locale' | 'currency' | 'dateStyle' | 'timeZone'>;
 

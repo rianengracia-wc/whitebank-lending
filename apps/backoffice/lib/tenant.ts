@@ -2,7 +2,7 @@ import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { DEFAULT_TENANT_SETTINGS, type TenantSettingsDto } from '@whitebank/core/shared';
 import { SESSION_COOKIE, apiBaseUrl } from './server';
-import { resolveTenantSettings } from './theme';
+import { resolveTenantSettings } from '@whitebank/core/shared';
 
 /**
  * The tenant settings for this session. No token, an unreachable API or an invalid record gives the built-in default.

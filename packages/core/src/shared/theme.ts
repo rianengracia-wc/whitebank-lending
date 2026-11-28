@@ -1,4 +1,4 @@
-import { DEFAULT_TENANT_SETTINGS, type TenantSettingsDto } from './shared';
+import { DEFAULT_TENANT_SETTINGS, type TenantSettingsDto } from './tenant';
 
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
 const PAPER = '#f5f5f9';

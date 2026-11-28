@@ -1,7 +1,7 @@
 'use client';
 import * as React from 'react';
 import { DEFAULT_TENANT_SETTINGS, formatRate, type TenantSettingsDto } from '@whitebank/core/shared';
-import { formatDateTime, formatMoney } from './format';
+import { formatDateTime, formatMoney } from '@whitebank/core/shared';
 
 // The default keeps signed-out pages (sign-in) and isolated renders on the built-in theme.
 const TenantContext = React.createContext<TenantSettingsDto>(DEFAULT_TENANT_SETTINGS);

@@ -1,6 +1,6 @@
 import { formatDateTime, formatMoney, tenantDate } from './format';
-import { formatPeso } from './shared';
-import { DEFAULT_TENANT_SETTINGS } from './shared';
+import { formatPeso } from './money';
+import { DEFAULT_TENANT_SETTINGS } from './tenant';
 
 const PHP = DEFAULT_TENANT_SETTINGS;
 
