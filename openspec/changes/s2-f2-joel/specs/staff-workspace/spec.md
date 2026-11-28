@@ -99,6 +99,6 @@ The staff UI SHALL show an approved counter-offer as the offer with the original
 ### Requirement: Every screen follows the design contract and passes the layout check
 Every screen of this change SHALL be shaped before it is built, SHALL follow `DESIGN.md`, SHALL use the shared formatters and the tenant theme tokens, and SHALL pass `docs/ui-checks/layout-check.md` with no failures before the change is shipped.
 
-#### Scenario: the layout check passes for every new screen
+#### Scenario: AC-F2-23 the layout check passes for every new screen
 - **WHEN** the layout check runs against the referral queue, case review, approver queue, approver case and offer screens
 - **THEN** it reports no failures at any of its five widths

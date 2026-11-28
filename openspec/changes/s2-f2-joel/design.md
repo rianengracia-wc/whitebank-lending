@@ -80,7 +80,7 @@ Escalated has no outgoing transition in S2 but stays open for the duplicate-appl
 
 ## Migration Plan
 
-Two migrations: `referral_and_approval` (offer columns with backfill, `recommendations`, `approvals`, `authority_limits`, `override_reason_codes`, immutability triggers) and `tenant_settings`. `down` drops them in reverse. Seeds are idempotent. Rollback is `migration:revert` twice; existing F1 data is unaffected because the new columns are backfilled from the request.
+Two migrations: `referral_and_approval` (offer columns with backfill, `recommendations`, `approvals`, `override_reason_codes`, immutability triggers; the authority limits are seeded in rule set v2, not in a table) and `tenant_settings`. `down` drops them in reverse. Seeds are idempotent. Rollback is `migration:revert` twice; existing F1 data is unaffected because the new columns are backfilled from the request.
 
 ## Open Questions
 
