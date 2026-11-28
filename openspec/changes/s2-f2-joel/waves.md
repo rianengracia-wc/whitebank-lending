@@ -1,0 +1,61 @@
+# Waves: s2-f2-joel
+
+Status: approved
+Preset: full (the change touches money, permissions and a state machine, so the `rules-auditor` review runs).
+Branch: `feat/s2-f2-joel` (one branch and one PR for the slice; the archive happens on this branch before the PR).
+Design gate: met (`PRODUCT.md`, `DESIGN.md`, `.impeccable/design.json` exist). Screens are shaped in task 6.0 before wave 4.
+Shared-file owner: the main session (migrations, module wiring `app.module.ts`, `package.json` files and the lockfile, `packages/core/src/shared/*`, the proxy allow-list, `lib/resources.ts` and `lib/queries.ts` route entries, the shared case page and navigation, `docs/`). A parallel agent reports the change it needs.
+Agent cap: 3 at a time. Every agent starts by checking that its worktree contains the feature branch's latest commit, reads `PRODUCT.md`, `DESIGN.md`, the change's specs and design, and loads `nestjs-conventions` or `web-conventions`.
+Test databases: one throwaway database per agent (`whitebank_test_<letter>`), names containing `test`; DB test tasks run one at a time in the main session gates.
+
+## Wave table
+
+| Wave | Sections (tasks) | Mode | Owner | AC ids | Priority |
+|---|---|---|---|---|---|
+| 1 | 1 Contracts freeze (1.1 to 1.9) | Serial | Main session | none directly; unblocks all | Must |
+| 2 | 2 tenant-theming core and API (2.1, 2.2, 2.3, 2.5) | Parallel | Agent A | AC-PLT-01, 02, 03, 07, 08 | Must (03 Should) |
+| 2 | 3 referral-routing and decisioning (3.1 to 3.6) | Parallel | Agent B | AC-F2-01, 02, 03, 04, 05, 06 (data), 07, 24 (data) | Must (02, 04, 05, 24 Should) |
+| 2 | 7 independent tests (7.1) | Parallel | `test-engineer` | Must criteria of F2 and PLT | Must |
+| 2 | 6.0 shape the six screens | Serial, alongside, with the user | Main session | AC-F2-06, 22, 23, 24 (UX) | Must |
+| 2b | 2.4 tenant time zone in the decision service | Serial, small, after wave 2 merges | Main session | AC-PLT-08 | Must |
+| 3 | 4 recommendation, approval, counter-offer, booking (4.1 to 4.7) | Parallel | Agent D (after wave 2, section 3) | AC-F2-08 to 21 | Must (17, 21 Should) |
+| 3 | 5 console theming (5.1 to 5.4) | Parallel | Agent E (after wave 2, section 2) | AC-PLT-04, 05, 06, 07, 09 | Must (06, 09 Should) |
+| 4 | 6 officer screens (6.2, 6.3, 6.6) | Parallel | Agent F (after waves 3 and 6.0) | AC-F2-04, 06, 09, 10, 18, 22 | Must (04, 22 Should) |
+| 4 | 6 approver screens (6.4, 6.5, 6.7) | Parallel | Agent G (after waves 3 and 6.0) | AC-F2-12, 13, 21, 24 | Must (21, 24 Should) |
+| 4b | 6.1 pure functions and 6.8 landing, navigation, case-page wiring | Serial, main session, before F and G start and after they finish | Main session | AC-F2-09, 10, 12, 13, 18, 22 | Must |
+| 5 | 8 Integration, reviews and delivery (8.1 to 8.10) | Serial | Main session | all | Must |
+
+Task 6.1 (the pure functions) is written first in wave 4b so both screen agents share them.
+
+## Sections: folders, dependencies, tests
+
+- **1 Contracts freeze.** Folders: `packages/core`, `packages/contracts` (unchanged), `packages/base` entities, migrations and seeds, module skeletons, test helpers, root files, `docs/`. After: nothing. Tests: unit tests for the action table and DTO validation, the migration revert test, seed idempotence, the exact route list. Gate: `pnpm lint`, `typecheck`, `test`, `build`.
+- **2 tenant-theming core and API (agent A).** Folders: `packages/core/src` (new `format.ts`, `theme.ts`, contrast helpers) and `packages/base/src/tenant-settings`. After: 1. Tests: Jest unit tests and supertest against the real database.
+- **3 referral-routing and decisioning (agent B).** Folders: `packages/base/src/decisioning` (including the service and `dates.ts`), `packages/base/src/applications`, `packages/base/src/referral`, `packages/base/src/simulators` (Joel only). After: 1. The application DTO assembly (offer, referral, recommendation, approval, authority limit) belongs to this agent so agent D never edits `applications`. Tests: Jest with supertest against the real database.
+- **7 independent tests.** Folder: `apps/api/src/acceptance/f2` only. After: 1 (acceptance files and the frozen contracts). Runs against the merged build at the end of wave 3.
+- **4 recommendation, approval, counter-offer, booking (agent D).** Folders: `packages/base/src/recommendations`, `approvals`, `booking`, `history`. After: 3 (statuses, visibility and fixtures). Tests: Jest with supertest; escalation and the concurrent approval use real transactions.
+- **5 console theming (agent E).** Folders: `apps/backoffice/lib` (tenant, theme provider, `format.ts`), `app/layout.tsx`, `app/globals.css`, `apps/backoffice/components` (replacing formatting calls only), `packages/ui/src` (tokens only). After: 2. Tests: Vitest with React Testing Library.
+- **6 screens (agents F and G).** Folders F: `apps/backoffice/app/referrals`, `components/referral-*`, the recommendation form and the offer screen. Folders G: `apps/backoffice/app/approvals`, `components/approval-*` and the history panel. Routes called (each already has its proxy allow-list entry from task 1.8): F `GET /queues/referral`, `GET /applications/:id`, `.../decision`, `.../history`, `GET /override-reasons`, `POST .../recommendation`, `POST .../accept-offer`; G `GET /queues/approval`, `GET /applications/:id`, `.../recommendation`, `POST .../approval`, `POST .../decline`, `.../history`. After: waves 3 and task 6.0. Tests: Vitest with typed fixtures; each screen passes the layout check in wave 5.
+- **8 integration and delivery.** Main session: merge, route list and allow-list exactness, Joel and Maria journeys, criteria check, real-API walkthrough as four roles, layout check at 375, 768, 1280, 1920 and 2560 px, `/impeccable critique`, CI-parity fresh clone, the three reviews, drift check, retro, archive on this branch, PR draft.
+
+## Conflicts resolved in the plan
+
+- `dates.ts` lives under `decisioning/service`, which agent B owns, so task 2.4 moves to the main session (wave 2b) once `tenantDate` from agent A is merged.
+- Agents F and G both need the shared case page, navigation and `ui.tsx`; those edits are made by the main session in wave 4b, and F and G add their own files only.
+- Agent E edits existing components for formatting while D works only in `packages/base`, so wave 3 has disjoint folders.
+
+## Gates and decisions for the user
+
+- Proposal gate: the `proposal-verifier` agent runs first (`APPROVE` continues).
+- Task 6.0 needs you: you approve the screen briefs before wave 4. If you cannot be present, the briefs follow `docs/ui-reference/s2-prototype-notes.md` and `DESIGN.md`, and I record that.
+- UI check gate (wave 5): you are asked after the critique and the real-API walkthrough.
+- ADR-003 R1 amendment (open `GET /tenant-config`): needs your approval; until then the sign-in screen uses the default theme (one constant).
+- PR draft gate: I show the PR body; you push, open and merge.
+
+## Droppable (Should) and the cut order if time runs short
+
+Last in their groups: AC-PLT-09 (guard test), AC-PLT-06, AC-PLT-03, AC-F2-24, AC-F2-21 UI panel (the API history stays), AC-F2-04 queue polish, AC-F2-22 (informational SLA), AC-F2-17 decline path UI. Cut order: guard test, the Should UI items, then the API Should items. Never cut a Must or any test of a Must.
+
+## Time estimate (rough, with the three-agent cap)
+
+Wave 1 about 1.5 hours, wave 2 about 1.5, wave 3 about 1.5, wave 4 about 1.5, wave 5 about 2. About eight hours of work, leaving Monday for S3 and Tuesday morning for S4.
