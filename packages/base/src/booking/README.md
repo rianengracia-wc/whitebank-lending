@@ -6,7 +6,7 @@ Offer acceptance, booking preparation and approval (spec `loan-booking`, ADR-004
 
 | Step | Route | Role | From status | To status |
 |---|---|---|---|---|
-| Accept offer (simulated e-signature) | `POST /applications/:id/accept-offer` | loan officer | Auto-approved | Offer accepted |
+| Accept offer (simulated e-signature) | `POST /applications/:id/accept-offer` | loan officer | Auto-approved or Approved | Offer accepted |
 | Prepare booking | `POST /applications/:id/booking` | loan ops, supervisor | Offer accepted | Pending booking approval |
 | Approve booking | `POST /applications/:id/booking/approve` (`Idempotency-Key` header) | supervisor | Pending booking approval | Booked |
 | Read the loan | `GET /applications/:id/loan` | roles that may see the case | n/a | n/a |
@@ -31,3 +31,13 @@ Write routes answer 409 by state (the state decides, never visibility); the loan
 - R4 a key reused for another application: 409 (step 3).
 - R5 concurrent identical requests book once: the row lock; tested with ten simultaneous requests.
 - R6 limitation: one database and a simulated core inside the transaction, so partial failures of a remote core are not exercised; S3 revisits this.
+
+## The offer (S2)
+
+Acceptance accepts Auto-approved and Approved cases only (409 for Referred, Recommended, Escalated, Declined) and returns the application with `offer` beside the request. Prepare, approve and the core call read `offered_amount` and `offered_tenor_months`, never the request: Joel asks PHP 200,000.00 over 36 months, the approver approves the counter-offer, and the loan is 120000.00 over 36 months. The approver's limit and the escalation (403 above the limit, case Escalated, so it never reaches booking) are in `approvals/README.md`. Tests: `apps/api/src/approvals/offer-booking.spec.ts` (AC-F2-18 to AC-F2-20) and `apps/api/src/journey/f2-journey.spec.ts`.
+
+```bash
+curl -X POST localhost:3001/applications/$JOEL/accept-offer -H "Authorization: Bearer $PAOLO"   # after Rina approved
+curl -X POST localhost:3001/applications/$JOEL/booking -H "Authorization: Bearer $MARCO"
+curl -X POST localhost:3001/applications/$JOEL/booking/approve -H "Authorization: Bearer $ELLA" -H 'Idempotency-Key: joel-1'   # principal 120000.00, 36 rows
+```

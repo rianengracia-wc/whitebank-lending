@@ -44,14 +44,17 @@ export class BookingService {
   async acceptOffer(id: string, user: AuthUser): Promise<ApplicationDto> {
     return this.dataSource.transaction(async (m) => {
       const app = await this.lock(m, id);
-      this.mustBe(app, 'Auto-approved', 'accept the offer');
+      if (app.status !== 'Auto-approved' && app.status !== 'Approved') {
+        throw new ConflictException('Cannot accept the offer: the application is not in a state that allows it.');
+      }
+      const from = app.status;
       await m.update(ApplicationEntity, { id }, { status: 'Offer accepted', offerAcceptedAt: new Date(), offerAcceptedBy: user.id, updatedAt: new Date() });
       await this.history.append(m, {
         tenantId: app.tenantId,
         applicationId: id,
         actor: { type: 'user', id: user.id, name: await this.actorName(m, user) },
         action: 'accept_offer',
-        fromStatus: 'Auto-approved',
+        fromStatus: from,
         toStatus: 'Offer accepted',
         note: { signature: 'simulated e-signature' },
         simulated: true,
@@ -103,10 +106,10 @@ export class BookingService {
 
       const product = await m.findOneByOrFail(ProductEntity, { id: app.productId });
       const account = await this.core.createLoanAccount(
-        { idempotencyKey: key, applicationId: id, principal: app.amount, tenorMonths: app.tenorMonths, annualRate: product.annualRate },
+        { idempotencyKey: key, applicationId: id, principal: app.offeredAmount!, tenorMonths: app.offeredTenorMonths!, annualRate: product.annualRate },
         m,
       );
-      await this.disbursement.disburse({ idempotencyKey: key, applicationId: id, accountNumber: account.accountNumber, amount: app.amount }, m);
+      await this.disbursement.disburse({ idempotencyKey: key, applicationId: id, accountNumber: account.accountNumber, amount: app.offeredAmount! }, m);
 
       await m.update(
         BookingRequestEntity,
