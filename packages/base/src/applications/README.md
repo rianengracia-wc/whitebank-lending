@@ -19,7 +19,7 @@ There is no PUT, PATCH or DELETE on any decision or history resource (ADR-005); 
 ## Create an application
 
 ```bash
-curl -X POST localhost:3000/applications -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d '{
+curl -X POST localhost:3001/applications -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d '{
   "applicantId": "1d000000-0000-4000-8000-000000000001",
   "productId":   "1a000000-0000-4000-8000-000000000001",
   "amount": "150000.00", "tenorMonths": 24,
@@ -40,8 +40,8 @@ Loan officer and approver see every application. Loan ops and the supervisor see
 `DecisionService.decide(manager, application, ruleSetVersion)` reads the customer (core port), bureau and KYC/AML (ports), stores both as `check_results` with their raw responses, runs `decide` under the application's pinned rule set, inserts one `decision_records` row, sets the status and appends a system history entry (labelled simulated), all on the caller's transaction. S2 can reuse it and `toDecisionDto`.
 
 ```bash
-curl localhost:3000/applications/$ID/decision -H "Authorization: Bearer $T"
-curl -X POST localhost:3000/applications/$ID/decision/replay -H "Authorization: Bearer $T"   # { ..., "matchesStored": true }
+curl localhost:3001/applications/$ID/decision -H "Authorization: Bearer $T"
+curl -X POST localhost:3001/applications/$ID/decision/replay -H "Authorization: Bearer $T"   # { ..., "matchesStored": true }
 ```
 
 Replay uses the stored inputs and the stored rule set version, not the latest. A knockout decline has no score, before and after replay.
