@@ -11,6 +11,7 @@ Planning is separate from running: this only writes `waves.md`. `/ship-change` e
 ## 1. Pre-flight
 - The change folder exists with proposal, specs and tasks. If not, stop: run `/openspec-propose` first.
 - The previous slice is Done in `docs/STATUS.md` (its definition of done in `docs/PLAN.md`). If not, stop and say which rows are open.
+- If the change touches `apps/backoffice` or `packages/ui`: `PRODUCT.md` and `DESIGN.md` exist. If not, stop and say to run `/impeccable init` and `/impeccable document` first (with the user). The design is settled before screens are built.
 
 ## 2. Read
 `docs/PLAN.md` (the slice row), `docs/ROADMAP.md` (the slice's requirements), the slice's `docs/acceptance/*.md`, `docs/architecture.md`, `docs/assumptions.md`, `docs/adr/`, and the change's `tasks.md`.
@@ -21,6 +22,7 @@ Planning is separate from running: this only writes `waves.md`. `/ship-change` e
 - **Parallel group** = sections with disjoint folders and no `after:` link between them. Cap 3 agents at a time.
 - **Shared files belong to the main session:** migrations, module wiring, `package.json`, the lockfile. A parallel agent reports the change it needs instead of editing them.
 - A `test-engineer` task for the slice's Must criteria runs in parallel with the implementers, working from the acceptance file and the contracts, never from the implementation.
+- **UI sections:** a screen is shaped (`/impeccable shape`) before its section starts. The section lists the API routes it calls (each needs a proxy allow-list entry) and follows the frontend layers in `web-conventions`. The last wave includes the `/impeccable critique` and the real-API walkthrough that `/ship-change` runs.
 - **Priority:** Must criteria first. Should criteria go in the last wave and are marked droppable.
 - **Process preset:** `full` if the change touches money, permissions or a state machine (adds the `rules-auditor` review); `light` if it is UI only.
 
