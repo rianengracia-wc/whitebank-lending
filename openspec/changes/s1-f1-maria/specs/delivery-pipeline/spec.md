@@ -4,7 +4,7 @@
 The repository SHALL provide scripts to run, revert and generate database migrations, and running them with an empty migration set SHALL succeed and change nothing. The revert script SHALL refuse to run unless the environment explicitly allows it.
 
 #### Scenario: Empty migration set
-- **GIVEN** a reachable, empty database and no migrations defined
+- **GIVEN** a reachable database with no pending migrations
 - **WHEN** a developer runs the migration script
 - **THEN** it exits successfully and reports that there is nothing to apply
 
