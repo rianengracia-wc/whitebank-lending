@@ -17,6 +17,8 @@
   },
   "dependencies": {
     "@whitebank/contracts": "workspace:^",
-    "@whitebank/core": "workspace:^"
+    "@whitebank/core": "workspace:^",
+    "pg": "^8.23.1",
+    "typeorm": "^1.1.3"
   }
 }

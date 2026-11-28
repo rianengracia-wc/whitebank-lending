@@ -14,5 +14,8 @@
     "@types/node": "^22",
     "jest": "^30.5.2",
     "ts-jest": "^29.4.15"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
   }
 }
