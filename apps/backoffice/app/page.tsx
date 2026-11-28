@@ -1,4 +1,7 @@
-// Empty on purpose: S0 ships the shell only, with no lending data or action.
-export default function Home() {
-  return null;
+import { redirect } from 'next/navigation';
+import { homeFor } from '../lib/server';
+import { requireUser } from '../lib/session';
+
+export default async function Home() {
+  redirect(homeFor((await requireUser()).role));
 }
