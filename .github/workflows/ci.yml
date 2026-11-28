@@ -43,4 +43,4 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         run: |
           FILTER=$(node scripts/ci-scope.mjs "origin/$BASE_REF")
-          pnpm turbo run lint test build $FILTER
+          pnpm turbo run lint typecheck test build $FILTER

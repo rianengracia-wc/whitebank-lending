@@ -9,6 +9,7 @@
     "build": "turbo build",
     "test": "turbo test",
     "lint": "turbo lint",
+    "typecheck": "turbo typecheck",
     "prepare": "git config core.hooksPath .githooks"
   },
   "devDependencies": {

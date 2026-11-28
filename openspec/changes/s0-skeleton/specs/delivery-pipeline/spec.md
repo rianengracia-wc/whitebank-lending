@@ -63,3 +63,11 @@ The repository SHALL provide scripts to run, revert and generate database migrat
 - **GIVEN** the database cannot be reached
 - **WHEN** a developer runs the migration script
 - **THEN** it exits with a failure and a message saying the database could not be reached
+
+### Requirement: Type errors are caught on their own
+The repository SHALL provide `pnpm typecheck` at its root, covering source and test files in every package, and CI SHALL run it on every pull request.
+
+#### Scenario: A type error is visible
+- **GIVEN** a source or test file with a type error
+- **WHEN** a developer runs `pnpm typecheck`
+- **THEN** the command exits with a failure that names the file and the error

@@ -24,6 +24,7 @@ Running each app: [apps/api/README.md](apps/api/README.md) and [apps/backoffice/
 corepack enable
 pnpm install
 pnpm lint
+pnpm typecheck
 pnpm test
 pnpm build
 ```

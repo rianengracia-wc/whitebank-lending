@@ -47,7 +47,14 @@ Owner: main session, serial. After: groups 2, 3 and 4 merged. These checks need 
 
 - [x] 5.1 Run `pnpm install --frozen-lockfile`, then `pnpm lint`, `pnpm test` and `pnpm build` from the root on a clean checkout; verify all three exit 0 (D1).
 - [x] 5.2 Add a deliberate lint violation, run `pnpm lint`, then revert it; verify the command fails and names the file (D2) and the tree is clean again.
-- [ ] 5.3 Push the branch and open the slice's pull request into `develop`; verify CI runs lint, test and build and reports each result on the pull request (D3), and that the database-backed health test passes against the service Postgres (D7).
-- [ ] 5.4 Open a throwaway pull request with one failing test; verify it shows a failed check (D4), then close it without merging.
-- [ ] 5.5 Open throwaway pull requests that change only a file in `apps/backoffice`, and only a file in a shared package; verify the API's jobs are skipped in the first (D5) and both apps' jobs run in the second (D6), then close them.
+- [x] 5.3 Push the branch and open the slice's pull request into `develop`; verify CI runs lint, test and build and reports each result on the pull request (D3), and that the database-backed health test passes against the service Postgres (D7).
+- [ ] 5.4 (skipped by decision on 2026-11-28; D4 not observed on GitHub) Open a throwaway pull request with one failing test; verify it shows a failed check (D4), then close it without merging.
+- [ ] 5.5 (skipped by decision on 2026-11-28; D5 and D6 evidenced by turbo's dry run instead) Open throwaway pull requests that change only a file in `apps/backoffice`, and only a file in a shared package; verify the API's jobs are skipped in the first (D5) and both apps' jobs run in the second (D6), then close them.
 - [ ] 5.6 Link the two app READMEs from the root `README.md`, then update `docs/architecture.md` (status from planned to built for S0, limitations), `docs/STATUS.md` (S0 rows) and `docs/ai-evidence.md`; run the drift check against `AGENTS.md` "Where to edit"; verify every Must criterion and every scenario id above has a passing test or a recorded check.
+
+## 6. Typecheck (added after review round 1)
+
+Owner: main session. Added because lint and build do not type-check test files, and Vitest does not type-check at all.
+
+- [x] 6.1 Add a `typecheck` script to every package (`tsc --noEmit`; the backoffice runs `next typegen` first because `next-env.d.ts` is not committed), a `typecheck` turbo task, a root `pnpm typecheck` script and a CI step; verify `pnpm exec turbo run typecheck --force` passes with `next-env.d.ts` and `.next` absent (10/10).
+- [x] 6.2 Add a deliberate type error to a test file and a source file, run `pnpm typecheck`, then revert; verify it fails naming the file (D10) and the tree is clean again.
