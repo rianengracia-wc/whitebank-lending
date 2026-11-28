@@ -6,10 +6,10 @@ Spec column is filled when an OpenSpec change exists; Tests column when tests ex
 | Slice | Capability | Status | Acceptance | Spec | Tests |
 |---|---|---|---|---|---|
 | S0 | Monorepo scaffold (api, backoffice, packages) | In progress | n/a | - | - |
-| S0 | API health endpoint | Not started | n/a | - | - |
-| S0 | DB connection, empty migrations | Not started | n/a | - | - |
-| S0 | Backoffice shell and shared tokens | Not started | n/a | - | - |
-| S0 | CI (lint/test/build on touched packages) | Not started | n/a | - | - |
+| S0 | API health endpoint | In progress | n/a | - | - |
+| S0 | DB connection, empty migrations | In progress | n/a | - | - |
+| S0 | Backoffice shell and shared tokens | In progress | n/a | - | - |
+| S0 | CI (lint/test/build on touched packages) | In progress | n/a | - | - |
 | S1 | Login, roles, seeded users | Specified | [F1 01-03](acceptance/f1-auto-approve.md) | - | - |
 | S1 | Application intake and validation | Specified | F1 04-10 | - | - |
 | S1 | Policy knockouts | Specified | F1 11 | - | - |

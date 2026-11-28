@@ -28,4 +28,8 @@ Test-engineer: not used in S0. There is no acceptance file to work from, and the
 
 ## Recorded results
 
-(Filled in by `/ship-change`: wave outcomes, the Playwright width check, CI observations.)
+- Wave 1 (a3d5bd1): done. TypeScript 7 rejected, pinned 5.9.3 (typescript-eslint <6.1, ts-jest <7).
+- Wave 2: agents A, B, C merged (a1531d3, 7a05bc8, 1e86a02). Worktrees for A and B started from `main` and fast-forwarded themselves to the feature branch; C's branch started from `main` and only adds new files.
+- Gate after wave 2 (with DATABASE_URL set to a local throwaway database): `pnpm lint` 10/10, `pnpm build` 6/6, `pnpm test` 10/10; api 11 tests passed including H1, D8 and the real-connect forFeature test. `ci-scope` 3/3 via `node --test "scripts/*.test.mjs"` (Node 22 rejects a bare directory).
+- Smoke test of the running API: GET /health 200 {"status":"ok","database":"up"}, X-Request-Id header present, one JSON log line with requestId, method, path, status, durationMs.
+- Spec note for D6: no package is shared by both apps in S0 (core is used by the API only, ui by the backoffice only), so D6 is verified through turbo's dependents expansion, not a literal two-app change.
