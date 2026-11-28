@@ -1,0 +1,19 @@
+{
+  "name": "@whitebank/backoffice",
+  "version": "0.0.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "eslint .",
+    "test": "vitest run --passWithNoTests"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@whitebank/ui": "workspace:^"
+  }
+}

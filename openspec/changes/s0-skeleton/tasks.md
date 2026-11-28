@@ -7,11 +7,11 @@ Scenario ids used in test tasks: H1 to H11 are `platform-health`, B1 to B5 are `
 
 Owner: main session, serial (wave 1). Folders: root files, every package and app manifest, `docs/ai-evidence.md`. After: nothing. Parallel groups 2, 3 and 4 start only when this group is committed.
 
-- [ ] 1.1 Add `tsconfig.base.json`, the root `eslint.config.mjs` (ESLint 9 flat config with typescript-eslint) and update `turbo.json` so `lint`, `test` and `build` run per package with `^build` ordering; verify `pnpm lint` runs across all workspaces without a config error.
-- [ ] 1.2 Create the manifests for `@whitebank/api`, `@whitebank/backoffice`, `@whitebank/core`, `@whitebank/contracts`, `@whitebank/base` and `@whitebank/ui` with `lint`, `test` and `build` scripts and `workspace:*` dependencies; verify `pnpm install` succeeds and `pnpm -r list --depth -1` shows the six workspaces.
-- [ ] 1.3 Freeze the shared contract: `packages/core/src/config.types.ts` exports the `AppConfig` type (`databaseUrl`, `port`), and `packages/contracts/src/index.ts` is an empty placeholder with a README saying ports live here (ADR-002); verify `pnpm --filter @whitebank/core build` and `pnpm --filter @whitebank/contracts build` succeed.
-- [ ] 1.4 Add `.env.example` with `DATABASE_URL` and `PORT`, and confirm real `.env*` files stay ignored; verify `git check-ignore .env` prints `.env` and `.env.example` is tracked.
-- [ ] 1.5 Toolchain check for the root TypeScript 7 pin: install the API and UI toolchains and build one trivial package; if NestJS, ts-jest or typescript-eslint rejects it, pin TypeScript 5.x workspace-wide; verify `pnpm build` passes and record the decision in `docs/ai-evidence.md`.
+- [x] 1.1 Add `tsconfig.base.json`, the root `eslint.config.mjs` (ESLint 9 flat config with typescript-eslint) and update `turbo.json` so `lint`, `test` and `build` run per package with `^build` ordering; verify `pnpm lint` runs across all workspaces without a config error.
+- [x] 1.2 Create the manifests for `@whitebank/api`, `@whitebank/backoffice`, `@whitebank/core`, `@whitebank/contracts`, `@whitebank/base` and `@whitebank/ui` with `lint`, `test` and `build` scripts and `workspace:*` dependencies; verify `pnpm install` succeeds and `pnpm -r list --depth -1` shows the six workspaces.
+- [x] 1.3 Freeze the shared contract: `packages/core/src/config.types.ts` exports the `AppConfig` type (`databaseUrl`, `port`), and `packages/contracts/src/index.ts` is an empty placeholder with a README saying ports live here (ADR-002); verify `pnpm --filter @whitebank/core build` and `pnpm --filter @whitebank/contracts build` succeed.
+- [x] 1.4 Add `.env.example` with `DATABASE_URL` and `PORT`, and confirm real `.env*` files stay ignored; verify `git check-ignore .env` prints `.env` and `.env.example` is tracked.
+- [x] 1.5 Toolchain check for the root TypeScript 7 pin: install the API and UI toolchains and build one trivial package; if NestJS, ts-jest or typescript-eslint rejects it, pin TypeScript 5.x workspace-wide; verify `pnpm build` passes and record the decision in `docs/ai-evidence.md`.
 
 ## 2. platform-health (API, configuration, logging, migrations)
 

@@ -5,7 +5,7 @@ Spec column is filled when an OpenSpec change exists; Tests column when tests ex
 
 | Slice | Capability | Status | Acceptance | Spec | Tests |
 |---|---|---|---|---|---|
-| S0 | Monorepo scaffold (api, backoffice, packages) | Not started | n/a | - | - |
+| S0 | Monorepo scaffold (api, backoffice, packages) | In progress | n/a | - | - |
 | S0 | API health endpoint | Not started | n/a | - | - |
 | S0 | DB connection, empty migrations | Not started | n/a | - | - |
 | S0 | Backoffice shell and shared tokens | Not started | n/a | - | - |
