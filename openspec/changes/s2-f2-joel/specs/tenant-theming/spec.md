@@ -83,7 +83,7 @@ Dates and times SHALL be formatted from the tenant locale, date format and time 
 
 #### Scenario: AC-PLT-08 a timestamp is shown in the tenant time zone
 - **WHEN** 2026-11-27T20:00:00Z is formatted for time zone Asia/Manila and locale en-PH
-- **THEN** it shows 28 Nov 2026 at 4:00 AM
+- **THEN** it shows "Nov 28, 2026, 4:00 AM"
 
 ### Requirement: Components use the shared formatters
 Every place the UI shows an amount, a rate or a date SHALL use the shared formatters. A test SHALL fail when a component formats money or a date itself or contains a hard-coded currency or locale (LND-NFR-007).

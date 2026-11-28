@@ -96,6 +96,8 @@ export async function createApplicationInStatus(dataSource: DataSource, options:
   };
   const hasRecommendation = ['Recommended', 'Approved', 'Escalated'].includes(status);
   const hasApproval = ['Approved', 'Escalated'].includes(status);
+  // A recommended case needs the authority limit, which only rule set v2 carries (ADR-003 R3); the others default to v1.
+  const ruleSetId = options.ruleSetId ?? (hasRecommendation ? SEED_IDS.ruleSetV2 : SEED_IDS.ruleSetV1);
   // The offer: what was requested once approved automatically, what was recommended once approved by an approver.
   const offer: { amount: string; tenor: number } | null =
     ['Auto-approved', 'Offer accepted', 'Pending booking approval'].includes(status)
@@ -110,7 +112,7 @@ export async function createApplicationInStatus(dataSource: DataSource, options:
     await m.query(
       `INSERT INTO applications (id, tenant_id, applicant_id, product_id, ruleset_version_id, amount, tenor_months, status, created_by, offer_accepted_at, offer_accepted_by, offered_amount, offered_tenor_months)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
-      [id, TENANT_ID, options.applicantId ?? SEED_IDS.mariaApplicant, SEED_IDS.product, options.ruleSetId ?? SEED_IDS.ruleSetV1, amount, tenor, status, createdBy, accepted ? new Date() : null, accepted ? createdBy : null, offer?.amount ?? null, offer?.tenor ?? null],
+      [id, TENANT_ID, options.applicantId ?? SEED_IDS.mariaApplicant, SEED_IDS.product, ruleSetId, amount, tenor, status, createdBy, accepted ? new Date() : null, accepted ? createdBy : null, offer?.amount ?? null, offer?.tenor ?? null],
     );
     for (const type of ['credit_check', 'data_processing', 'terms']) {
       await m.query(
@@ -124,7 +126,7 @@ export async function createApplicationInStatus(dataSource: DataSource, options:
       const [row] = await m.query(
         `INSERT INTO decision_records (tenant_id, application_id, ruleset_version, scorecard_version, inputs, rule_results, score, grade, band, factor_points, reason_codes, outcome)
          VALUES ($1,$2,$3,'v1',$4,'[]',$5,$6,$7,'[]',$8,$9) RETURNING id`,
-        [TENANT_ID, id, options.ruleSetId === SEED_IDS.ruleSetV2 ? 'v2' : 'v1', JSON.stringify({ customer: MARIA, application: { amount, tenorMonths: tenor } }), referral ? 612 : 742, referral ? 'C' : 'A', referral ? 'refer' : 'approve', JSON.stringify(referral ? thinFile : []), outcome],
+        [TENANT_ID, id, ruleSetId === SEED_IDS.ruleSetV2 ? 'v2' : 'v1', JSON.stringify({ customer: MARIA, application: { amount, tenorMonths: tenor } }), referral ? 612 : 742, referral ? 'C' : 'A', referral ? 'refer' : 'approve', JSON.stringify(referral ? thinFile : []), outcome],
       );
       decisionRecordId = row.id;
     }
