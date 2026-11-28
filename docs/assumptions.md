@@ -23,7 +23,7 @@ All figures are synthetic.
 | A16 | Money is NUMERIC(18,2) in PostgreSQL, decimal.js in code, decimal strings on the wire. | AC-F1-24 |
 | A17 | Status vocabulary shown to staff: Submitted, Auto-approved, Referred, Recommended, Approved, Declined, Escalated, Offer accepted, Pending booking approval, Booked, Booking failed. | AC-F1-29 |
 | A18 | CI runs lint, test and build only for packages touched by a diff; no deployment job, no seeded users in CI, no containers. Local Postgres is assumed available. | S0 |
-| A19 | The prototype in out-of-reference/ is for understanding only and is not copied. | All |
+| A19 | The prototype (kept outside the repo in ../whitebank-lending-references/out-of-reference/) is for understanding only and is not copied. | All |
 | A20 | A Compliance user (Diane Yu per PRD F6) is seeded, read-only, sees AML escalations; the PLT-001 role list gains one role. | AC-S3-18, 19, 21 |
 | A21 | Retry policy for external calls and automatic booking retries: up to 3 attempts with short backoff, per-call timeout configurable (2 s default); values are a proposal. | AC-S3-05, 15 |
 | A22 | Manual retry of a Booking failed application is done by loan ops with the same idempotency key and needs no second checker approval, because the checker approval already exists. | AC-S3-11, 21, 22 |

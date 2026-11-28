@@ -3,7 +3,7 @@ schema: spec-driven
 context: |
   WhiteBank Lending: white-label loan origination, decisioning and collections for banks (Philippines first).
   Stack: Node 22, NestJS 11, TypeScript, TypeORM on PostgreSQL; Next.js 16, React 19, Tailwind 4, shadcn/ui.
-  Agent guide: AGENTS.md. Binding decisions: docs/adr/. Requirements: references/WhiteBank Lending PRD.md.
+  Agent guide: AGENTS.md. Binding decisions: docs/adr/. Requirements: WhiteBank Lending PRD.md (kept outside the repo in ../whitebank-lending-references/references/; summaries in docs/).
   Layout: apps/ (api, backoffice built in the MVP; web, admin stay empty), packages/ (core, contracts, base, ui).
 
 rules:

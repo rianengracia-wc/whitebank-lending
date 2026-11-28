@@ -1,7 +1,42 @@
+# dependencies and build output
 node_modules
 dist
+build
 .next
+out
 coverage
 .turbo
+*.tsbuildinfo
+
+# environment and secrets
 .env*
 !.env.example
+
+# test artifacts
+playwright-report
+test-results
+.nyc_output
+
+# logs and temp
+*.log
+npm-debug.log*
+pnpm-debug.log*
+tmp
+.cache
+
+# editors and OS
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db
+
+# local-only Claude Code state and generated duplicates
+.claude/settings.local.json
+.claude/worktrees
+.claude/orchestrator
+.agents
+
+# confidential briefing material lives outside the repo (see README); never commit it
+references
+out-of-reference

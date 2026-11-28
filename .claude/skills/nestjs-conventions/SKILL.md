@@ -1,0 +1,17 @@
+---
+name: nestjs-conventions
+description: Conventions for the NestJS API and feature modules in this repo. Use when writing or changing code in apps/api, packages/base, packages/core or packages/contracts.
+---
+# NestJS conventions
+
+- **Placement:** feature modules and migrations in `packages/base`; DTOs, guards, decorators in `packages/core`; port interfaces in `packages/contracts`; module wiring and bootstrap in `apps/api`. One folder per PRD module (PLT, INT, IH, DEC, WF, BKG).
+- **Ports:** external systems (bureau, KYC/AML, core, disbursement) are reached only through a port in `packages/contracts`. The simulated adapter is labelled, deterministic, and has failure switches (ADR-002).
+- **Validation:** class-validator DTOs on every input. Errors are RFC 9457 `application/problem+json` with a readable `detail`.
+- **Auth:** JWT guard then role guard on every route (ADR-003). Business rules (authority limit, state check, maker is not checker, override reason) live in the service, inside the transaction. Never rely on the UI.
+- **Money:** `decimal.js` in code, `NUMERIC(18,2)` in the database, decimal strings in JSON. No `number`, `parseFloat` or `toFixed` on amounts (ADR-001).
+- **Booking:** idempotency key, unique constraints, row lock in one transaction (ADR-004).
+- **History and decisions:** append-only; no update or delete route or repository method (ADR-005).
+- **Persistence:** TypeORM on PostgreSQL; every table carries `tenant_id` (A14). Migrations are owned by the main session, not by parallel agents.
+- **Logging:** never log secrets, tokens or personal data.
+- **Tests:** Jest. Name each test with its AC id from `docs/acceptance/`. Success, invalid and unauthorized for every criterion.
+- **Swagger:** decorate controllers so the OpenAPI document is the contract the UI builds against.

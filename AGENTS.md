@@ -4,7 +4,7 @@
 Specs in openspec/specs/** win over code. Read the relevant spec before
 changing behavior. Non-trivial changes need openspec/changes/<id>/
 (proposal, tasks, spec deltas) before any code is written.
-Product requirements: references/WhiteBank Lending PRD.md (IDs: LND-<module>-<n>).
+Product requirements: WhiteBank Lending PRD.md (IDs: LND-<module>-<n>). The briefing material is confidential and kept outside the repo, in ../whitebank-lending-references/ (references/ and out-of-reference/). Derived summaries are in docs/.
 
 ## Where to edit
 | Change | Location |
