@@ -17,3 +17,10 @@ export function formatPeso(value: string): string {
   const [whole, cents] = normalizeMoney(value).split('.');
   return `PHP ${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}.${cents}`;
 }
+
+/** An annual rate stored as a fraction ("0.1200") shown as a percentage ("12.00%"), by moving digits, never by float maths. */
+export function formatRate(fraction: string): string {
+  const [whole, decimals = ''] = fraction.split('.');
+  const padded = `${decimals}0000`.slice(0, 4);
+  return `${Number(whole) * 100 + Number(padded.slice(0, 2))}.${padded.slice(2)}%`;
+}

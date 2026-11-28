@@ -12,6 +12,10 @@ export interface ConfirmDialogProps {
   description: string;
   confirmLabel: string;
   onConfirm: () => void;
+  /** Facts the person is about to act on, shown between the description and the buttons. */
+  children?: React.ReactNode;
+  /** True while the action runs: the confirm button is disabled so it cannot fire twice. */
+  pending?: boolean;
 }
 
 /** Asks before a consequential action. Cancel (or Escape) closes it and runs nothing. */
@@ -23,6 +27,8 @@ export function ConfirmDialog({
   description,
   confirmLabel,
   onConfirm,
+  children,
+  pending,
 }: ConfirmDialogProps) {
   return (
     <AlertDialog.Root open={open} onOpenChange={onOpenChange}>
@@ -34,12 +40,13 @@ export function ConfirmDialog({
           <AlertDialog.Description className="mt-2 text-sm text-foreground/80">
             {description}
           </AlertDialog.Description>
+          {children}
           <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <AlertDialog.Cancel asChild>
               <Button variant="outline">Cancel</Button>
             </AlertDialog.Cancel>
             <AlertDialog.Action asChild>
-              <Button onClick={onConfirm}>{confirmLabel}</Button>
+              <Button onClick={onConfirm} disabled={pending}>{confirmLabel}</Button>
             </AlertDialog.Action>
           </div>
         </AlertDialog.Content>

@@ -1,25 +1,44 @@
 import * as React from 'react';
-import { cn } from '@whitebank/ui';
+import { Button, cn } from '@whitebank/ui';
 
 export const inputClass =
-  'h-10 w-full rounded-md border border-border bg-background px-3 text-sm focus-visible:outline-2 focus-visible:outline-ring aria-[invalid=true]:border-red-700';
+  'h-11 w-full rounded-md border border-border bg-background px-3 text-sm focus-visible:outline-2 focus-visible:outline-ring aria-[invalid=true]:border-danger';
 
 /** One h1 per page: pages render this and nothing else renders an h1. */
 export function PageHeader({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
     <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-      <h1 className="text-xl font-semibold">{title}</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
       {children}
     </div>
   );
 }
 
-/** An error or notice in words, announced to screen readers. */
-export function Alert({ children, className }: { children: React.ReactNode; className?: string }) {
+/** An error or notice in words, announced to screen readers. With `onRetry` it offers the way out. */
+export function Alert({ children, className, onRetry }: { children: React.ReactNode; className?: string; onRetry?: () => void }) {
   return (
-    <p role="alert" className={cn('rounded-md border border-red-700/40 bg-red-50 px-3 py-2 text-sm text-red-900', className)}>
-      {children}
-    </p>
+    <div role="alert" className={cn('flex flex-wrap items-center justify-between gap-3 rounded-md border border-danger/40 bg-danger-soft px-3 py-2 text-sm text-danger', className)}>
+      <p>{children}</p>
+      {onRetry && (
+        <Button variant="outline" onClick={onRetry} className="h-9">
+          Try again
+        </Button>
+      )}
+    </div>
+  );
+}
+
+/** A quiet loading state: the words stay for screen readers, the bars show where content will land. */
+export function Loading({ label, rows = 3 }: { label: string; rows?: number }) {
+  return (
+    <div role="status" className="max-w-3xl">
+      <p className="text-sm text-foreground/70">{label}</p>
+      <div aria-hidden="true" className="mt-3 space-y-2">
+        {Array.from({ length: rows }, (_, i) => (
+          <div key={i} className="h-12 animate-pulse rounded-md bg-muted motion-reduce:animate-none" />
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -31,8 +50,47 @@ export function SimulatedLabel() {
   );
 }
 
+const TONES = {
+  neutral: 'bg-muted text-foreground',
+  info: 'bg-info-soft text-info',
+  success: 'bg-success-soft text-success',
+  warning: 'bg-warning-soft text-warning',
+  danger: 'bg-danger-soft text-danger',
+};
+
+const STATUS_TONE: Record<string, keyof typeof TONES> = {
+  Submitted: 'neutral',
+  'Auto-approved': 'info',
+  'Offer accepted': 'info',
+  Referred: 'warning',
+  'Pending booking approval': 'warning',
+  Booked: 'success',
+  Declined: 'danger',
+};
+
+/** The status in words with a tone and a dot, so colour is never the only signal. */
 export function StatusBadge({ status }: { status: string }) {
-  return <span className="inline-block rounded-md bg-muted px-2 py-0.5 text-sm font-medium">{status}</span>;
+  return (
+    <span className={cn('inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-sm font-medium', TONES[STATUS_TONE[status] ?? 'neutral'])}>
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+      {status}
+    </span>
+  );
+}
+
+/** A short reference for a case, derived from its id, in the mono face. */
+export function CaseRef({ id }: { id: string }) {
+  return <span className="font-mono text-xs uppercase tracking-wide text-foreground/60">Ref {id.slice(0, 8)}</span>;
+}
+
+/** Initials in a soft disc, so a name is recognisable at a glance in a list. */
+export function Initials({ name }: { name: string }) {
+  const letters = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  return (
+    <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-xs font-bold text-foreground/70">
+      {letters}
+    </span>
+  );
 }
 
 export function formatWhen(iso: string): string {

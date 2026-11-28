@@ -119,7 +119,8 @@ describe('applications list', () => {
     const { unmount } = renderAs('loan_officer', <ApplicationsList />);
     expect(await screen.findByText('Auto-approved')).toBeInTheDocument();
     expect(screen.getByText('Declined')).toBeInTheDocument();
-    expect(screen.getAllByText(/PHP 150,000\.00 over 24 months/)).toHaveLength(2);
+    expect(screen.getAllByText('PHP 150,000.00')).toHaveLength(2);
+    expect(screen.getAllByText(/24 months, opened/)).toHaveLength(2);
     expect(h1s()).toHaveLength(1);
     expect(screen.getByRole('link', { name: 'New application' })).toBeInTheDocument();
     unmount();

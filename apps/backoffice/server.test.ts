@@ -125,7 +125,7 @@ describe('/api/bff proxy', () => {
   it('forwards the read routes and the case actions', async () => {
     const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);
-    for (const path of [['applicants'], ['products'], ['applications'], ['applications', 'a1', 'history'], ['applications', 'a1', 'decision'], ['applications', 'a1', 'loan']])
+    for (const path of [['applicants'], ['products'], ['applications'], ['applications', 'a1'], ['applications', 'a1', 'history'], ['applications', 'a1', 'decision'], ['applications', 'a1', 'loan']])
       expect((await call('GET', path)).status).toBe(200);
     for (const path of [['applications'], ['applications', 'a1', 'decision', 'replay'], ['applications', 'a1', 'accept-offer'], ['applications', 'a1', 'booking']])
       expect((await call('POST', path)).status).toBe(200);

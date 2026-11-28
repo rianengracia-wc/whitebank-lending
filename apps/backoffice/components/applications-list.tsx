@@ -5,44 +5,61 @@ import { Button } from '@whitebank/ui';
 import { api } from '../lib/api';
 import { useLoad } from '../lib/use-load';
 import { useUser } from '../lib/user-context';
-import { Alert, PageHeader, StatusBadge, formatWhen } from './ui';
+import { Alert, CaseRef, Initials, Loading, PageHeader, StatusBadge, formatWhen } from './ui';
 
 const load = () => api<ApplicationDto[]>('/applications');
 
 export function ApplicationsList() {
   const user = useUser();
-  const { data, error } = useLoad(load);
+  const { data, error, reload } = useLoad(load);
+  const canCreate = can(user.role, 'create_application');
   return (
     <>
       <PageHeader title="Applications">
-        {can(user.role, 'create_application') && (
+        {canCreate && (
           <Button asChild>
             <Link href="/applications/new">New application</Link>
           </Button>
         )}
       </PageHeader>
-      {error && <Alert>{error}</Alert>}
-      {!data && !error && <p className="text-sm text-foreground/70">Loading applications</p>}
-      {data && data.length === 0 && <p className="text-sm text-foreground/70">There are no applications yet.</p>}
+      {error && <Alert onRetry={reload}>{error}</Alert>}
+      {!data && !error && <Loading label="Loading applications" />}
+      {data && data.length === 0 && (
+        <div className="max-w-xl rounded-lg border border-dashed border-border p-6 text-sm">
+          <p className="text-foreground/70">There are no applications yet.</p>
+          {canCreate && (
+            <p className="mt-2">
+              <Link href="/applications/new" className="font-medium text-primary underline underline-offset-4">Start the first application</Link>
+            </p>
+          )}
+        </div>
+      )}
       {data && data.length > 0 && (
-        <ul className="divide-y divide-border rounded-md border border-border">
-          {data.map((a) => (
-            <li key={a.id}>
-              <Link
-                href={`/applications/${a.id}`}
-                className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
-              >
-                <span className="min-w-0">
-                  <span className="block font-medium">{a.applicantName}</span>
-                  <span className="block text-sm text-foreground/70">
-                    {formatPeso(a.amount)} over {a.tenorMonths} months, opened {formatWhen(a.createdAt)}
+        <>
+          <p className="mb-2 text-sm text-foreground/70">{data.length} {data.length === 1 ? 'application' : 'applications'}</p>
+          <ul className="max-w-4xl divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+            {data.map((a) => (
+              <li key={a.id}>
+                <Link
+                  href={`/applications/${a.id}`}
+                  className="grid items-center gap-x-4 gap-y-1 px-4 py-3 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring sm:grid-cols-[minmax(0,1fr)_auto_auto]"
+                >
+                  <span className="flex min-w-0 items-center gap-3">
+                    <Initials name={a.applicantName} />
+                    <span className="min-w-0">
+                      <span className="block font-semibold">{a.applicantName}</span>
+                      <span className="block text-sm text-foreground/70">
+                        <CaseRef id={a.id} /> · {a.tenorMonths} months, opened {formatWhen(a.createdAt)}
+                      </span>
+                    </span>
                   </span>
-                </span>
-                <StatusBadge status={a.status} />
-              </Link>
-            </li>
-          ))}
-        </ul>
+                  <span className="num text-lg font-semibold sm:text-right">{formatPeso(a.amount)}</span>
+                  <span className="sm:w-52 sm:text-right"><StatusBadge status={a.status} /></span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </>
   );

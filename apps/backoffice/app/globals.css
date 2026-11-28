@@ -3,16 +3,62 @@
 @source '../../../packages/ui/src';
 
 @theme {
-  --color-background: oklch(0.99 0.003 250);
-  --color-foreground: oklch(0.22 0.02 255);
-  --color-muted: oklch(0.955 0.006 250);
-  --color-border: oklch(0.89 0.008 250);
-  --color-primary: oklch(0.32 0.06 255);
-  --color-primary-foreground: oklch(0.99 0.003 250);
-  --color-ring: oklch(0.5 0.12 255);
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* WhiteBank brand tokens: ink and slate neutrals, gold accent, tinted status colours. */
+  --color-background: #f5f5f9;
+  --color-surface: #ffffff;
+  --color-foreground: #2d2d3d;
+  --color-muted: #ececf2;
+  --color-border: #dedee8;
+  --color-primary: #2d2d3d;
+  --color-primary-foreground: #ffffff;
+  --color-accent: #a5631a;
+  --color-ring: #d88728;
+  --color-sidebar: #1e1e29;
+  --color-sidebar-hover: #2d2d3d;
+  --color-info: #435289;
+  --color-info-soft: #eef1f9;
+  --color-success: #2e7d5b;
+  --color-success-soft: #eaf6f0;
+  --color-warning: #a5631a;
+  --color-warning-soft: #fbf3e3;
+  --color-danger: #b23138;
+  --color-danger-soft: #fcecee;
+  --radius-lg: 14px;
+  --radius-md: 10px;
 }
 
+@theme inline {
+  --font-sans: var(--font-manrope), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: var(--font-bricolage), var(--font-manrope), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
 body {
   font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2 {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+
+/* Browser surfaces take the palette too. */
+::selection {
+  background: #f2d6a8;
+}
+
+input,
+select,
+textarea {
+  caret-color: var(--color-primary);
+}
+
+* {
+  scrollbar-color: var(--color-border) transparent;
+}
+
+/* Money and counts line up in columns. */
+@utility num {
+  font-variant-numeric: tabular-nums;
 }

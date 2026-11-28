@@ -51,9 +51,11 @@ export function LoginForm() {
   }
 
   return (
-    <>
-      <h1 className="text-xl font-semibold">Sign in to WhiteBank Lending</h1>
-      <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-4" noValidate>
+    <div className="pt-6 sm:pt-16">
+      <span aria-hidden="true" className="grid size-10 place-items-center rounded-lg bg-accent font-display text-lg font-bold text-white">W</span>
+      <h1 className="mt-4 text-2xl font-semibold tracking-tight">Sign in to WhiteBank Lending</h1>
+      <p className="mt-1 text-sm text-foreground/70">Staff console for loan origination and booking.</p>
+      <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-4 rounded-lg border border-border bg-surface p-5" noValidate>
         {error && <Alert>{error}</Alert>}
         <div className="flex flex-col gap-1.5">
           <label htmlFor="username" className="text-sm font-medium">User name</label>
@@ -65,17 +67,17 @@ export function LoginForm() {
         </div>
         <Button type="submit" disabled={busy}>{busy ? 'Signing in' : 'Sign in'}</Button>
       </form>
-      <section className="mt-8 border-t border-border pt-4 text-sm">
+      <section className="mt-6 rounded-lg bg-muted p-4 text-sm">
         <h2 className="font-medium">Demo users</h2>
         <p className="mt-1 text-foreground/70">Synthetic accounts. Password for all: <code>{DEMO_PASSWORD}</code></p>
         <ul className="mt-2 space-y-1">
           {DEMO_USERS.map((u) => (
             <li key={u.username}>
-              <code>{u.username}</code> <span className="text-foreground/70">{u.name}, {u.role}</span>
+              <code className="font-medium">{u.username}</code> <span className="text-foreground/70">{u.name}, {u.role}</span>
             </li>
           ))}
         </ul>
       </section>
-    </>
+    </div>
   );
 }

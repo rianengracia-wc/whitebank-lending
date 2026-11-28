@@ -4,7 +4,7 @@ import { formatPeso, type ApplicationDto, type ApplicationStatus } from '@whiteb
 import { api } from '../lib/api';
 import { useLoad } from '../lib/use-load';
 import { CaseActions } from './case-actions';
-import { Alert, PageHeader, StatusBadge } from './ui';
+import { Alert, Loading, PageHeader, StatusBadge } from './ui';
 
 const load = () => api<ApplicationDto[]>('/applications');
 
@@ -19,33 +19,36 @@ export function BookingQueue() {
   return (
     <>
       <PageHeader title="Booking queue" />
-      {error && <Alert>{error}</Alert>}
-      {!data && !error && <p className="text-sm text-foreground/70">Loading the queue</p>}
+      {error && <Alert onRetry={reload}>{error}</Alert>}
+      {!data && !error && <Loading label="Loading the queue" />}
       {data && (
         <div className="flex max-w-3xl flex-col gap-8">
           {GROUPS.map((g) => {
             const rows = data.filter((a) => a.status === g.status);
             return (
               <section key={g.status} aria-labelledby={`g-${g.status}`}>
-                <h2 id={`g-${g.status}`} className="mb-3 text-base font-semibold">
-                  {g.title}
-                </h2>
+                <div className="mb-3 flex items-center gap-2">
+                  <h2 id={`g-${g.status}`} className="text-lg font-semibold tracking-tight">
+                    {g.title}
+                  </h2>
+                  <span aria-label={`${rows.length} cases`} className="num rounded-full bg-muted px-2 py-0.5 text-sm font-medium text-foreground/70">{rows.length}</span>
+                </div>
                 {rows.length === 0 ? (
                   <p className="text-sm text-foreground/70">{g.empty}</p>
                 ) : (
-                  <ul className="divide-y divide-border rounded-md border border-border">
+                  <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
                     {rows.map((a) => (
                       <li key={a.id} className="flex flex-col gap-3 px-4 py-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="min-w-0">
                             <Link
                               href={`/applications/${a.id}`}
-                              className="font-medium text-primary underline underline-offset-4"
+                              className="font-semibold text-accent underline underline-offset-4"
                             >
                               {a.applicantName}
                             </Link>
                             <p className="text-sm text-foreground/70">
-                              {formatPeso(a.amount)} over {a.tenorMonths} months
+                              <span className="num font-semibold text-foreground">{formatPeso(a.amount)}</span> over {a.tenorMonths} months
                             </p>
                           </div>
                           <StatusBadge status={a.status} />
