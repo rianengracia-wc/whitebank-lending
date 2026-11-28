@@ -71,7 +71,7 @@ export function StatusBadge({ status }: { status: string }) {
 
 /** A short reference for a case, derived from its id, in the mono face. */
 export function CaseRef({ id }: { id: string }) {
-  return <span className="font-mono text-xs uppercase tracking-wide text-foreground/60">Ref {id.slice(0, 8)}</span>;
+  return <span className="font-mono text-xs uppercase tracking-wide text-foreground/70">Ref {id.slice(0, 8)}</span>;
 }
 
 /** Initials in a soft disc, so a name is recognisable at a glance in a list. */

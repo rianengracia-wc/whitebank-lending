@@ -46,7 +46,7 @@ export function ApplicationsList() {
                     <Initials name={a.applicantName} />
                     <span className="min-w-0">
                       <span className="block font-semibold">{a.applicantName}</span>
-                      <span className="block text-sm text-foreground/70">
+                      <span className="num block text-sm text-foreground/70">
                         <CaseRef id={a.id} /> · {a.tenorMonths} months, opened {formatWhen(a.createdAt)}
                       </span>
                     </span>

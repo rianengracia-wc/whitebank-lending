@@ -12,7 +12,7 @@ import { Alert, PageHeader, inputClass } from './ui';
 
 function FieldMessage({ id, message }: { id: string; message?: string }) {
   return message ? (
-    <p id={id} className="text-sm text-red-800">
+    <p id={id} className="text-sm text-danger">
       {message}
     </p>
   ) : null;
@@ -121,7 +121,7 @@ export function ApplicationForm() {
           <legend className="mb-1 text-sm font-medium">Consents</legend>
           {CONSENT_TYPES.map((c) => (
             <div key={c} className="flex flex-col gap-1">
-              <label className="flex items-start gap-3 text-sm">
+              <label className="flex min-h-11 items-center gap-3 text-sm">
                 <input type="checkbox" className="mt-0.5 size-5 shrink-0" aria-invalid={invalid(c)} aria-describedby={`${c}-error`} {...register(c)} />
                 <span>{CONSENT_LABELS[c]}</span>
               </label>

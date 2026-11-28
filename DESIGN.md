@@ -9,12 +9,14 @@ colors:
   mist: "#ececf2"
   hairline: "#dedee8"
   gold: "#a5631a"
+  gold-ink: "#8f5514"
   gold-focus: "#d88728"
+  gold-tint: "#f2d6a8"
   info: "#435289"
   info-soft: "#eef1f9"
-  success: "#2e7d5b"
+  success: "#276b4d"
   success-soft: "#eaf6f0"
-  warning: "#a5631a"
+  warning: "#8f5514"
   warning-soft: "#fbf3e3"
   danger: "#b23138"
   danger-soft: "#fcecee"
@@ -134,8 +136,10 @@ An ink-and-slate neutral base with one gold accent and four tinted status colour
 - **Ledger Ink** (#2d2d3d): primary buttons, headings, body text, the active navigation item. The colour of the desk itself.
 
 ### Secondary
-- **Counting-House Gold** (#a5631a): text links, the brand monogram, the warning status ink. Used on a small fraction of any screen; its rarity is the point.
-- **Focus Amber** (#d88728): the keyboard focus ring and the text selection tint, so focus is always visible and always the same.
+- **Counting-House Gold** (#a5631a): the brand monogram and brand moments. Used on a small fraction of any screen; its rarity is the point.
+- **Gold Ink** (#8f5514): gold as text on light surfaces (links, the warning status ink). It is the brand gold darkened to 5.55:1 on paper, because the brand gold itself is 4.39:1 and fails for text.
+- **Focus Amber** (#d88728): the keyboard focus ring on every focusable element, always 2px with a 2px offset.
+- **Gold Tint** (#f2d6a8): the text selection background.
 
 ### Neutral
 - **Night Ink** (#1e1e29): the sidebar.
@@ -146,12 +150,12 @@ An ink-and-slate neutral base with one gold accent and four tinted status colour
 
 ### Status tones
 - **Info** (#435289 on #eef1f9): Auto-approved, Offer accepted.
-- **Success** (#2e7d5b on #eaf6f0): Booked, confirmations.
-- **Warning** (#a5631a on #fbf3e3): Referred, Pending booking approval.
+- **Success** (#276b4d on #eaf6f0): Booked, confirmations.
+- **Warning** (#8f5514 on #fbf3e3): Referred, Pending booking approval.
 - **Danger** (#b23138 on #fcecee): Declined, errors.
 
 ### Named Rules
-**The One Gold Rule.** Gold marks a link, the brand mark, or a warning, and nothing else. It never fills a large area and never decorates.
+**The One Gold Rule.** Gold marks a link, the brand mark, or a warning, and nothing else. It never fills a large area and never decorates. As text it is always Gold Ink.
 **The Words-First Rule.** A status is its words plus a tone and a dot. Never colour alone.
 **The Tint-Pair Rule.** A status colour is always the dark ink on its own soft tint; never the ink on white, never white on the ink.
 

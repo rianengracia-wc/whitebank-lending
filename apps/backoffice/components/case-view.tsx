@@ -77,7 +77,7 @@ export function LoanPanel({ loan }: { loan: LoanDto }) {
         Disbursement <SimulatedLabel />
       </p>
       <details className="mt-5 group">
-      <summary className="cursor-pointer text-sm font-semibold focus-visible:outline-2 focus-visible:outline-ring">Repayment schedule, {loan.schedule.length} instalments</summary>
+      <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold">Repayment schedule, {loan.schedule.length} instalments</summary>
       <div className="mt-2 overflow-x-auto rounded-md border border-border">
         <table className="num w-full min-w-[28rem] text-right text-sm">
           <caption className="sr-only">Repayment schedule, one row per instalment</caption>
@@ -123,14 +123,13 @@ export function CaseView({ id }: { id: string }) {
         <StatusBadge status={a.status} />
       </PageHeader>
       <p className="-mt-3 text-sm">
-        <Link href="/applications" className="text-accent underline underline-offset-4">All applications</Link> <span aria-hidden="true">·</span> <CaseRef id={a.id} />
+        <Link href="/applications" className="inline-flex min-h-11 items-center text-accent-ink underline underline-offset-4">All applications</Link> <span aria-hidden="true">·</span> <CaseRef id={a.id} />
       </p>
+      <p className="num -mt-3 text-3xl font-semibold tracking-tight">{formatPeso(a.amount)}</p>
       <CaseActions application={a} />
 
       <Section title="Offer">
-        <p className="text-sm text-foreground/70">Amount</p>
-        <p className="num text-3xl font-semibold tracking-tight">{formatPeso(a.amount)}</p>
-        <dl className="mt-3 grid grid-cols-2 gap-2">
+        <dl className="grid grid-cols-2 gap-2">
           <Fact label="Tenor" value={`${a.tenorMonths} months`} />
           <Fact label="Annual rate" value={formatRate(a.annualRate)} />
         </dl>
@@ -149,7 +148,7 @@ export function CaseView({ id }: { id: string }) {
             {a.consents.map((c) => (
               <li key={c.type}>
                 <span className="font-medium">{consentLine(c).label}</span>
-                <span className="text-foreground/70">, {formatWhen(c.grantedAt)}, {consentLine(c).detail}</span>
+                <span className="num text-foreground/70">, {formatWhen(c.grantedAt)}, {consentLine(c).detail}</span>
               </li>
             ))}
           </ul>
@@ -164,7 +163,7 @@ export function CaseView({ id }: { id: string }) {
         <ol className="space-y-2 text-sm">
           {(history ?? []).map((h) => (
             <li key={h.id} className="flex flex-col sm:flex-row sm:gap-3">
-              <time className="shrink-0 text-foreground/70 sm:w-40" dateTime={h.createdAt}>{formatWhen(h.createdAt)}</time>
+              <time className="num shrink-0 text-foreground/70 sm:w-40" dateTime={h.createdAt}>{formatWhen(h.createdAt)}</time>
               <span>
                 {historyLine(h)}
               </span>

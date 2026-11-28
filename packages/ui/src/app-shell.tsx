@@ -83,7 +83,7 @@ function NavList({
               aria-current={active ? 'page' : undefined}
               className={cn(
                 'flex items-center gap-3 rounded-md px-3 py-3 text-sm focus-visible:outline-2 focus-visible:outline-ring',
-                dark ? 'text-slate-300 hover:bg-sidebar-hover hover:text-white' : 'hover:bg-muted',
+                dark ? 'text-sidebar-foreground hover:bg-sidebar-hover hover:text-white' : 'hover:bg-muted',
                 active && (dark ? 'bg-sidebar-hover font-semibold text-white' : 'bg-muted font-semibold'),
               )}
             >

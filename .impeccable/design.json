@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-28T16:01:42.204Z",
+  "generatedAt": "2026-11-28T16:07:16.494Z",
   "title": "Design System: WhiteBank Lending",
   "extensions": {
     "colorMeta": {
@@ -109,6 +109,36 @@
           "#fcf3e9"
         ]
       },
+      "gold-ink": {
+        "role": "secondary",
+        "displayName": "Gold Ink",
+        "canonical": "#8f5514",
+        "tonalRamp": [
+          "#432809",
+          "#764611",
+          "#a96518",
+          "#dd831f",
+          "#e69f4f",
+          "#eebb82",
+          "#f5d7b5",
+          "#fcf3e9"
+        ]
+      },
+      "gold-tint": {
+        "role": "secondary",
+        "displayName": "Gold Tint",
+        "canonical": "#f2d6a8",
+        "tonalRamp": [
+          "#432d0a",
+          "#755012",
+          "#a87219",
+          "#db9421",
+          "#e5ad51",
+          "#edc583",
+          "#f4ddb6",
+          "#fcf5e9"
+        ]
+      },
       "gold-focus": {
         "role": "secondary",
         "displayName": "Focus Amber",
@@ -142,30 +172,30 @@
       "success": {
         "role": "status",
         "displayName": "Success Ink",
-        "canonical": "#2e7d5b",
+        "canonical": "#276b4d",
         "tonalRamp": [
-          "#153829",
-          "#246348",
-          "#348d67",
-          "#44b886",
-          "#6dc9a1",
-          "#97d9bd",
-          "#c2e8d8",
+          "#143828",
+          "#246347",
+          "#348d66",
+          "#43b885",
+          "#6cc9a0",
+          "#97d9bc",
+          "#c2e9d7",
           "#ecf8f3"
         ]
       },
       "warning": {
         "role": "status",
         "displayName": "Warning Ink",
-        "canonical": "#a5631a",
+        "canonical": "#8f5514",
         "tonalRamp": [
-          "#42280a",
-          "#744612",
-          "#a7641a",
-          "#d98222",
-          "#e49e52",
-          "#ecbb84",
-          "#f4d7b7",
+          "#432809",
+          "#764611",
+          "#a96518",
+          "#dd831f",
+          "#e69f4f",
+          "#eebb82",
+          "#f5d7b5",
           "#fcf3e9"
         ]
       },
@@ -252,7 +282,7 @@
       "refersTo": "status-chip",
       "description": "A status in words, with a tone and a dot; colour is never the only signal.",
       "html": "<span class=\"ds-chip ds-chip-warning\"><span class=\"ds-dot\"></span>Pending booking approval</span>",
-      "css": ".ds-chip{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:9999px;font-family:Manrope,system-ui,sans-serif;font-size:14px;font-weight:500;white-space:nowrap}.ds-dot{width:6px;height:6px;border-radius:9999px;background:currentColor}.ds-chip-warning{background:#fbf3e3;color:#a5631a}"
+      "css": ".ds-chip{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:9999px;font-family:Manrope,system-ui,sans-serif;font-size:14px;font-weight:500;white-space:nowrap}.ds-dot{width:6px;height:6px;border-radius:9999px;background:currentColor}.ds-chip-warning{background:#fbf3e3;color:#8f5514}"
     },
     {
       "name": "Card",

@@ -41,7 +41,7 @@ export function BookingQueue() {
                           <div className="min-w-0">
                             <Link
                               href={`/applications/${a.id}`}
-                              className="font-semibold text-accent underline underline-offset-4"
+                              className="inline-flex min-h-11 items-center font-semibold text-accent-ink underline underline-offset-4"
                             >
                               {a.applicantName}
                             </Link>
