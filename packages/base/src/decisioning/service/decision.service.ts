@@ -27,7 +27,7 @@ import {
 } from '../../entities';
 import { HISTORY_SERVICE, type IHistoryService } from '../../history';
 import { ageInYears, decide } from '../rules/decide';
-import { manilaDate } from './dates';
+import { tenantToday } from './dates';
 
 export const OUTCOME_STATUS: Record<DecisionOutcome, ApplicationStatus> = {
   auto_approve: 'Auto-approved',
@@ -135,7 +135,7 @@ export class DecisionService {
         creditHistoryYears: bureau.creditHistoryYears,
       },
       kyc: { sanctionsHit: kyc.sanctionsHit },
-      asOf: manilaDate(),
+      asOf: await tenantToday(m),
     };
     const result = decide(inputs, config);
 
