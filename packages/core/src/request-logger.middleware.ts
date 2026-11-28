@@ -3,11 +3,11 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 
 const WELL_FORMED_ID = /^[A-Za-z0-9._-]{1,128}$/;
 
-type Req = IncomingMessage & { originalUrl?: string };
+type Req = IncomingMessage & { baseUrl?: string; route?: { path?: string } };
 
 /**
  * Sets X-Request-Id and writes one JSON line per request.
- * Only id, method, path (no query), status and duration are ever logged.
+ * Only id, method, route pattern, status and duration are ever logged.
  */
 export function requestLogger(write: (line: string) => void = (l) => process.stdout.write(l + '\n')) {
   return (req: Req, res: ServerResponse, next: () => void): void => {
@@ -20,7 +20,8 @@ export function requestLogger(write: (line: string) => void = (l) => process.std
         JSON.stringify({
           requestId,
           method: req.method,
-          path: (req.originalUrl ?? req.url ?? '').split('?')[0],
+          // Route pattern, never the raw path: ids and query strings stay out of the log.
+          route: req.route?.path === undefined ? 'unmatched' : `${req.baseUrl ?? ''}${req.route.path}`,
           status: res.statusCode,
           durationMs: Number(process.hrtime.bigint() - start) / 1e6,
         }),

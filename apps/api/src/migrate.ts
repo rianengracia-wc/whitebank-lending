@@ -9,6 +9,10 @@ async function main(command: string): Promise<void> {
     process.exit(1);
   }
   loadDotEnv();
+  if (command === 'revert' && process.env.ALLOW_MIGRATION_REVERT !== 'true') {
+    console.error('migration:revert is disabled. Set ALLOW_MIGRATION_REVERT=true to allow it.');
+    process.exit(1);
+  }
   let url: string;
   try {
     url = loadDatabaseConfig().databaseUrl;

@@ -44,12 +44,25 @@ describe('requestLogger', () => {
     expect((await call('/x', { 'X-Request-Id': '' })).id).toMatch(UUID);
   });
 
-  it('H9 writes one JSON line with id, method, path (no query), status, duration', async () => {
+  it('AC-F1-31 the log line records the route pattern with no id or query string', () => {
+    const out: string[] = [];
+    const handlers: Record<string, () => void> = {};
+    const res = { statusCode: 200, setHeader: () => undefined, on: (_e: string, f: () => void) => (handlers.finish = f) };
+    const req = { method: 'GET', headers: {}, url: '/applications/123?nric=S1234567D', baseUrl: '', route: { path: '/applications/:id' } };
+    requestLogger((l) => out.push(l))(req as never, res as never, () => undefined);
+    handlers.finish();
+    expect(JSON.parse(out[0]).route).toBe('/applications/:id');
+    expect(out[0]).not.toMatch(/123|S1234567D/);
+  });
+
+  it('H9 writes one JSON line with id, method, route (no query), status, duration', async () => {
     await call('/health?token=secret', { 'X-Request-Id': 'rid-1' });
     expect(lines).toHaveLength(1);
     const entry = JSON.parse(lines[0]);
-    expect(Object.keys(entry).sort()).toEqual(['durationMs', 'method', 'path', 'requestId', 'status']);
-    expect(entry).toMatchObject({ requestId: 'rid-1', method: 'GET', path: '/health', status: 200 });
+    expect(Object.keys(entry).sort()).toEqual(['durationMs', 'method', 'requestId', 'route', 'status']);
+    // The bare http server has no router, so the route is unmatched and the raw path is not logged.
+    expect(entry).toMatchObject({ requestId: 'rid-1', method: 'GET', route: 'unmatched', status: 200 });
+    expect(lines[0]).not.toContain('token');
     expect(typeof entry.durationMs).toBe('number');
   });
 
