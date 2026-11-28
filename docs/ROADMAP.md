@@ -10,7 +10,7 @@ Status legend. MVP phases: **In** = built as written; **Partial** = built with t
 |---|---|---|---|---|
 | S0 Skeleton | Scaffold, API health, DB connection, backoffice shell, CI | none (no seeded users, containers or deployment) | 2 | MVP |
 | S1 F1 Maria | Application to booking, auto-approved | F1 | 34 | MVP |
-| S2 F2 Joel | Referral, recommendation, authority limit, counter-offer | F2 | 7 | MVP |
+| S2 F2 Joel | Referral, recommendation, authority limit, counter-offer, tenant branding and localisation | F2 | 8 | MVP |
 | S3 Hardening | Outage to referral, safe booking retry, sanctions decline, negative tests | F6 + failure cases | 7 | MVP |
 | S4 Deliverables | Design notes, AI evidence, e2e F1 and F2 if time allows | none (not PRD items) | 0 | MVP |
 | S5 Assisted and file intake | Branch-assisted application with OCR and income mismatch; email and file bundle intake | F3, F4 | 7 | Post-MVP |
@@ -19,8 +19,8 @@ Status legend. MVP phases: **In** = built as written; **Partial** = built with t
 | S8 Collections | Delinquency, reminders, contact rules, promise to pay, restructuring, write-off | F7 | 9 | Post-MVP |
 | S9 Configuration and models | Rule editor, publishing, test harness, shadow mode, model governance, kill switch | F8 | 22 | Post-MVP |
 | S10 Reports and compliance | Reports, extracts, consent, privacy, related-party, bureau submission | none (reports) | 10 | Post-MVP |
-| S11 Phase 2 and production | P2 items, multi-tenancy, availability, security, deployment | none | 11 | Post-MVP / Deferred |
-| Total | | | 139 | MVP 50, post-MVP 89 |
+| S11 Phase 2 and production | P2 items, multi-tenancy, availability, security, deployment | none | 10 | Post-MVP / Deferred |
+| Total | | | 139 | MVP 51, post-MVP 88 |
 
 ## Post-MVP groups
 
@@ -28,10 +28,10 @@ Status legend. MVP phases: **In** = built as written; **Partial** = built with t
 |---|---|---|
 | Next | S5, S6 | 19 |
 | Then | S7, S8 | 27 |
-| Later | S9, S10, S11 | 43 |
-| Post-MVP total | S5 to S11 | 89 |
+| Later | S9, S10, S11 | 42 |
+| Post-MVP total | S5 to S11 | 88 |
 
-Check: 7 + 12 = 19; 18 + 9 = 27; 22 + 10 + 11 = 43; 19 + 27 + 43 = 89; MVP 50 + 89 = 139. Verified by counting requirement rows (139) and checking no ID repeats.
+Check: 7 + 12 = 19; 18 + 9 = 27; 22 + 10 + 10 = 42; 19 + 27 + 42 = 88; MVP 51 + 88 = 139 (LND-PLT-003 moved from S11 to S2 on 2026-11-29 by the product owner). Verified by counting requirement rows (139) and checking no ID repeats.
 
 Dependencies: S0 then S1 then S2 then S3; S4 alongside. Post-MVP: S5 and S6 need S2 (S6 also S5 documents); S7 needs S2; S8 needs S7 (notifications, restructuring request); S9 needs S2 and can run parallel to S5 to S8; S10 needs S1 to S3 data and is best after S8; S11 last.
 
@@ -49,13 +49,13 @@ Dependencies: S0 then S1 then S2 then S3; S4 alongside. Post-MVP: S5 and S6 need
 | CLX | 8 | | | | | | | | 7 | | | 1 |
 | RPT | 7 | | | | | | | | | 1 | 6 | |
 | NTF | 3 | | | | | | | 3 | | | | |
-| PLT | 6 | | 2 | | | | | | | 3 | | 1 |
+| PLT | 6 | | 2 | 1 | | | | | | 3 | | |
 | DEC | 9 | | 4 | 1 | | | | | | 3 | | 1 |
 | AIS | 12 | | 4 | 1 | | | | | | 6 | | 1 |
 | IH | 9 | | 4 | | 2 | | | | | 3 | | |
 | NFR | 16 | 2 | 4 | | 3 | | | 1 | | 1 | | 5 |
 | CMP | 12 | | 2 | | 1 | | 1 | | 1 | 2 | 4 | 1 |
-| Total | 139 | 2 | 34 | 7 | 7 | 7 | 12 | 18 | 9 | 22 | 10 | 11 |
+| Total | 139 | 2 | 34 | 8 | 7 | 7 | 12 | 18 | 9 | 22 | 10 | 10 |
 
 Module totals match the PRD: PC 9, INT 9, WF 12, DOC 7, COL 6, BKG 6, SS 8, CLX 8, RPT 7, NTF 3, PLT 6, DEC 9, AIS 12, IH 9, NFR 16, CMP 12 = 139. INT has no 008 or 009 in the PRD (INT-001 to 007, 010, 011).
 
@@ -105,7 +105,7 @@ Module totals match the PRD: PC 9, INT 9, WF 12, DOC 7, COL 6, BKG 6, SS 8, CLX 
 | LND-CMP-010 | CMP | Tamper-evident audit trail | Partial | Append-only, DB rule against update and delete; no hash chain. Rest: S10. |
 | LND-CMP-011 | CMP | Segregation of duties | In | Role design plus maker-checker. Compliance screen: S10. |
 
-## S2 F2 Joel (MVP, 7)
+## S2 F2 Joel (MVP, 8)
 
 | ID | Module | Requirement | Status | Note |
 |---|---|---|---|---|
@@ -116,6 +116,7 @@ Module totals match the PRD: PC 9, INT 9, WF 12, DOC 7, COL 6, BKG 6, SS 8, CLX 
 | LND-WF-009 | WF | Counter-offer accepted or rejected in-app | Partial | Staff-marked simulated acceptance (A9). Rest: S7. |
 | LND-DEC-006 | DEC | Configurable referral triggers | Partial | Thin file, no bureau hit, amount above limit, grey zone. Income mismatch S5, related party S10. |
 | LND-AIS-011 | AIS | Override capture feeding monitoring | Partial | Reason code and rationale stored; no monitoring feed. Rest: S9. |
+| LND-PLT-003 | PLT | Tenant branding and localisation | Partial | One tenant from versioned configuration: name, logo, theme colours, locale, currency, date format, time zone; served by `GET /tenant-config`, applied by the UI with a safe fallback. No translated UI text, no settings editor (no admin console in the MVP), no per-tenant fonts. Rest: S9 (editor) and S11 (multi-tenancy). Criteria: `docs/acceptance/plt-theming.md`. |
 
 ## S3 Hardening (MVP, 7)
 
@@ -203,7 +204,7 @@ Design notes (4 to 6 pages), AI evidence, e2e F1 and F2 if time allows. Mechanic
 | LND-CLX-008 | CLX | Write-off recommendation and recovery | Deferred | Planned. |
 | LND-CMP-009 | CMP | Fair collection practices, complaint logging | Deferred | Planned. |
 
-## Later (post-MVP, 43)
+## Later (post-MVP, 42)
 
 ### S9 Configuration and models (F8; post-MVP, 22)
 
@@ -222,7 +223,6 @@ Design notes (4 to 6 pages), AI evidence, e2e F1 and F2 if time allows. Mechanic
 | LND-AIS-010 | AIS | Fairness testing | Deferred | Planned. |
 | LND-AIS-012 | AIS | Prohibited features list | Deferred | Planned. |
 | LND-RPT-003 | RPT | Decision mix and reason codes | Deferred | Planned; decisioning dashboard for rollout and kill switch. |
-| LND-PLT-003 | PLT | Tenant branding and localisation | Deferred | Planned; MVP hardcodes PHP and en-PH. |
 | LND-PLT-005 | PLT | Holiday calendars, business-day rules | Deferred | Planned; MVP SLA ignores holidays. |
 | LND-PLT-006 | PLT | Feature flags per module | Deferred | Planned. |
 | LND-IH-002 | IH | Per-tenant provider selection, vault credentials | Deferred | Planned. |
@@ -247,7 +247,7 @@ Design notes (4 to 6 pages), AI evidence, e2e F1 and F2 if time allows. Mechanic
 | LND-CMP-004 | CMP | Data privacy, access requests, retention | Deferred | Planned. |
 | LND-CMP-006 | CMP | Related-party and insider controls | Deferred | Planned; adds referral trigger. |
 
-### S11 Phase 2 and production readiness (post-MVP, 11)
+### S11 Phase 2 and production readiness (post-MVP, 10)
 
 | ID | Module | Requirement | Status | Note |
 |---|---|---|---|---|

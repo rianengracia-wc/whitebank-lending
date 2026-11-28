@@ -28,6 +28,7 @@ Spec column is filled when an OpenSpec change exists; Tests column when tests ex
 | S2 | Authority limits, escalation | Specified | F2 12-14 | - | - |
 | S2 | Approval maker-checker | Specified | F2 15-17 | - | - |
 | S2 | Counter-offer through booking | Specified | F2 18-21 | - | - |
+| S2 | Tenant branding and localisation (LND-PLT-003) | Specified | [PLT 01-09](acceptance/plt-theming.md) | - | - |
 | S3 | Bureau outage routes to referral | Specified | [S3 01-09](acceptance/s3-hardening.md) | - | - |
 | S3 | Safe retry of failed booking | Specified | S3 10-15 | - | - |
 | S3 | F6 Ramon sanctions decline | Specified | S3 16-20 | - | - |
@@ -47,4 +48,5 @@ Must = required by the Mechanics doc; Should = cut first if time runs short.
 | f1-auto-approve.md | 24 | 8 | 32 |
 | f2-referral.md | 16 | 8 | 24 |
 | s3-hardening.md | 11 | 22 | 33 |
-| Total | 51 | 38 | 89 |
+| plt-theming.md | 6 | 3 | 9 |
+| Total | 57 | 41 | 98 |
