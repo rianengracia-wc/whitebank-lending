@@ -34,4 +34,13 @@ Test databases: parallel agents must not share one database, because the suites 
 
 ## Recorded results
 
-(Filled in by `/ship-change`: wave outcomes, merges, gate results, the Playwright width check, review rounds.)
+- Wave 1 (contracts freeze, main session): tasks 1.1 to 1.8 done. Gate with the cache bypassed and the real test database: lint 10/10, typecheck 10/10, build 6/6, test 10/10 (core 17, base 8, api 13).
+  - Shared types, DTO classes and money helpers in `packages/core` (a decorator-free `@whitebank/core/shared` entry point for the UI; `Money` is a decimal.js clone with half-up rounding). `loadConfig` now also requires `JWT_SECRET`; migrations and the seed use `loadDatabaseConfig` (database setting only).
+  - Four ports in `packages/contracts` (the write ports take an opaque `context` so the simulated core can write inside the booking transaction).
+  - 14 entities and the first migration in `packages/base` (file `1764000000000_initial_schema.ts`, snake_case by the product owner's convention, recorded in the `nestjs-conventions` skill). `case_history` and `decision_records` are append-only through triggers (verified: UPDATE and DELETE are refused). The data source migration glob now ignores `.d.ts` files.
+  - Idempotent seed (tenant, product, rule set v1, four staff users with a documented synthetic demo password, Maria in the simulated core); run twice it leaves one of each (verified). `pnpm --filter @whitebank/api seed`.
+  - Frozen contracts for the parallel groups: `packages/base/src/history/history.types.ts` (history service) and `packages/base/src/decisioning/rules/decide.contract.ts` (`decide`). Skeleton modules are imported in `apps/api/src/app.module.ts`; `AppModule.register` now takes `{ databaseUrl, jwtSecret }`.
+  - Test helpers exported as `testing` from `@whitebank/base`: `itWithDb` (skips locally, fails in CI), `resetAndSeed`, `createApplicationInStatus`.
+  - OpenAPI document generated from the controllers in a test helper (not served; full route list asserted in 7.1).
+  - Changes to S0 tests the freeze required: the migration D8 test now runs the script twice and expects "No migrations to apply" the second time; tests use `testAppOptions`; a new H11 test names `JWT_SECRET`. `base` and `api` tests run in band. `autoLoadEntities` kept so later modules can register entities.
+  - Per-agent test databases created: `whitebank_lending_test_a`, `_b`, `_d`, `_e`, `_t`.

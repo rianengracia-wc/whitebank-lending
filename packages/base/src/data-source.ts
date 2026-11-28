@@ -1,13 +1,18 @@
 import { DataSource, DataSourceOptions } from 'typeorm';
 import { join } from 'node:path';
+import { ALL_ENTITIES } from './entities';
 
 type PostgresOptions = Extract<DataSourceOptions, { type: 'postgres' }>;
+
+// Compiled output also holds .d.ts files, which a '*.{js,ts}' glob would try to load as migrations.
+const MIGRATION_GLOB = __filename.endsWith('.ts') ? '*.ts' : '*.js';
 
 export function dataSourceOptions(url: string): PostgresOptions {
   return {
     type: 'postgres',
     url,
-    migrations: [join(__dirname, 'migrations', '*.{js,ts}')],
+    entities: ALL_ENTITIES,
+    migrations: [join(__dirname, 'migrations', MIGRATION_GLOB)],
     connectTimeoutMS: 2000,
   };
 }

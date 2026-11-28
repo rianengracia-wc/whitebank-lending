@@ -2,7 +2,7 @@ import { Column, Entity, PrimaryGeneratedColumn, Repository } from 'typeorm';
 import { Test } from '@nestjs/testing';
 import { getRepositoryToken, TypeOrmModule } from '@nestjs/typeorm';
 import { AppModule } from '../app.module';
-import { itWithDb, UNREACHABLE_URL } from '../test-utils';
+import { itWithDb, testAppOptions, UNREACHABLE_URL } from '../test-utils';
 
 @Entity('probe')
 class Probe {
@@ -14,7 +14,7 @@ class Probe {
 describe('forFeature with manualInitialization', () => {
   const build = (url: string) =>
     Test.createTestingModule({
-      imports: [AppModule.register(url), TypeOrmModule.forFeature([Probe])],
+      imports: [AppModule.register(testAppOptions(url)), TypeOrmModule.forFeature([Probe])],
     }).compile();
 
   it('registers a repository while the database is down', async () => {

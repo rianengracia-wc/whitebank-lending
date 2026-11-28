@@ -1,5 +1,5 @@
 import { createDataSource } from '@whitebank/base';
-import { loadConfig } from '@whitebank/core';
+import { loadDatabaseConfig } from '@whitebank/core';
 import { loadDotEnv } from './env';
 
 /** migration:run and migration:revert. (migration:generate uses the TypeORM CLI directly.) */
@@ -11,7 +11,7 @@ async function main(command: string): Promise<void> {
   loadDotEnv();
   let url: string;
   try {
-    url = loadConfig().databaseUrl;
+    url = loadDatabaseConfig().databaseUrl;
   } catch (e) {
     console.error((e as Error).message);
     process.exit(1);
