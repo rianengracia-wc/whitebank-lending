@@ -47,6 +47,23 @@ h2 {
   text-wrap: balance;
 }
 
+/* Tailwind 4 resets buttons to the default arrow; anything you can click shows a pointer, anything disabled says so. */
+@layer base {
+  a[href],
+  button,
+  summary,
+  select,
+  [role='button'],
+  input:is([type='checkbox'], [type='radio']),
+  label:has(input:is([type='checkbox'], [type='radio'])) {
+    cursor: pointer;
+  }
+  :disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+}
+
 /* Keyboard focus is always the same amber ring, on every focusable element. */
 :focus-visible {
   outline: 2px solid var(--color-ring);

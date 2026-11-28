@@ -21,6 +21,7 @@ description: Conventions for the staff UI in this repo. Use when writing or chan
   - Lists, queues and cases fill that column. A case uses two columns from `xl`. A form page is a white card in a centred column (up to 1024 px), fields in two columns from `sm`, consents and actions full width, and a side panel from `xl`.
   - The page header and the content below it share one width and right edge.
   - No browser-default controls: use `Select`, `inputClass` and `Button`. A select has a drawn chevron; a fieldset has no border (use a `hr`).
+  - Interaction basics, on every control: a pointer cursor on anything clickable (the base rule in `globals.css` does it; Tailwind 4 removed it), `not-allowed` when disabled, a hover state, the one amber focus ring, a 44 px target, and a visible disabled state. Never ship a control without them.
   - Run `docs/ui-checks/layout-check.md` for every screen you add or change; it must report no failures.
 - **Design:** use the `impeccable` skill to shape, critique and polish screens. Restrained, banking-appropriate; no decoration for its own sake.
 - **Tests:** Vitest. Mostly unit tests (Zod schemas, status mapping, money formatter), a few component tests (role-based rendering, outcome and reason-code display). Name tests with their AC id. Playwright specs for F1 and F2 only if time allows.

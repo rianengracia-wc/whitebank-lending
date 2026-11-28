@@ -1,6 +1,6 @@
 # Layout check
 
-A mechanical check for the basic layout failures a screenshot review misses: sideways scroll, content that stops short of the right edge on a wide monitor, a header action that floats away from its content, and targets under 44 px. Run it in `/ship-change` step 5 for every screen a slice adds or changes, with the real API running and signed in as a role that can see the screen.
+A mechanical check for the basic UI failures a screenshot review misses: sideways scroll, content that stops short of the right edge on a wide monitor, a header action that floats away from its content, targets under 44 px, and clickable things that do not show a pointer cursor. Run it in `/ship-change` step 5 for every screen a slice adds or changes, with the real API running and signed in as a role that can see the screen.
 
 Run it with the Playwright MCP `browser_run_code_unsafe` tool: paste the function below and change `ROUTES`. It prints only the failures. An empty `failures` list is a pass. Do not skip a width: the 1920 and 2560 px runs are the ones that show a "cut" or left-aligned layout.
 
@@ -11,6 +11,7 @@ Rules it enforces (see `DESIGN.md` Layout):
 - The last item in the page header (its action or status) lines up with the right edge of the content below it, unless the header wrapped onto two lines on a narrow screen.
 - Every interactive element is at least 44 px tall, except the skip link.
 - Exactly one `h1`.
+- Everything clickable (links, buttons, summaries, selects, checkboxes, and the labels around checkboxes) shows `cursor: pointer`; disabled controls show `not-allowed`.
 
 It measures sections, lists, forms and definition lists, not tables: a wide table scrolls inside its own container and would overstate the content's width.
 
@@ -53,6 +54,11 @@ async (page) => {
           wrapped: !!(last && h1 && last.getBoundingClientRect().top >= h1.getBoundingClientRect().bottom - 2),
           headerGap: last && content.length ? Math.round(contentRight - last.getBoundingClientRect().right) : 0,
           h1s: main.querySelectorAll('h1').length,
+          badCursor: [...document.querySelectorAll('a[href], button, summary, select, [role=button], input[type=checkbox], input[type=radio], label')]
+            .filter(visible)
+            .filter((e) => e.tagName !== 'LABEL' || e.querySelector('input[type=checkbox], input[type=radio]'))
+            .filter((e) => { const c = getComputedStyle(e).cursor; return e.disabled || e.getAttribute('aria-disabled') === 'true' ? c !== 'not-allowed' : c !== 'pointer'; })
+            .map((e) => `${e.tagName.toLowerCase()} "${(e.textContent || e.name || '').trim().slice(0, 24)}" cursor ${getComputedStyle(e).cursor}`),
           small,
         };
       });
@@ -63,6 +69,7 @@ async (page) => {
       if (!r.hasForm && !r.wrapped && Math.abs(r.headerGap) > 8) failures.push(`${at}: header action is ${r.headerGap}px from the content's right edge`);
       if (r.h1s !== 1) failures.push(`${at}: ${r.h1s} h1 elements`);
       for (const s of r.small) failures.push(`${at}: target under 44px: ${s}`);
+      for (const s of r.badCursor) failures.push(`${at}: wrong cursor: ${s}`);
     }
   }
   return { checked: ROUTES.length * WIDTHS.length, failures };
