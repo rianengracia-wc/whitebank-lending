@@ -5,10 +5,10 @@ import { DatabaseConnection } from '@whitebank/base';
 import { DataSource } from 'typeorm';
 import request from 'supertest';
 import { AppModule, configureApp } from '../app.module';
-import { itWithDb, UNREACHABLE_URL } from '../test-utils';
+import { itWithDb, testAppOptions, UNREACHABLE_URL } from '../test-utils';
 
 async function createApp(url: string): Promise<INestApplication> {
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule.register(url)] }).compile();
+  const moduleRef = await Test.createTestingModule({ imports: [AppModule.register(testAppOptions(url))] }).compile();
   const app = moduleRef.createNestApplication();
   configureApp(app);
   await app.init();

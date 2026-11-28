@@ -1,0 +1,89 @@
+import * as React from 'react';
+import { Button, cn } from '@whitebank/ui';
+import { statusTone } from '../lib/status';
+
+export const inputClass =
+  'h-11 w-full rounded-md border border-border bg-background px-3 text-sm focus-visible:outline-2 focus-visible:outline-ring aria-[invalid=true]:border-danger';
+
+/** One h1 per page: pages render this and nothing else renders an h1. */
+export function PageHeader({ title, children }: { title: string; children?: React.ReactNode }) {
+  return (
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+      {children}
+    </div>
+  );
+}
+
+/** An error or notice in words, announced to screen readers. With `onRetry` it offers the way out. */
+export function Alert({ children, className, onRetry }: { children: React.ReactNode; className?: string; onRetry?: () => void }) {
+  return (
+    <div role="alert" className={cn('flex flex-wrap items-center justify-between gap-3 rounded-md border border-danger/40 bg-danger-soft px-3 py-2 text-sm text-danger', className)}>
+      <p>{children}</p>
+      {onRetry && (
+        <Button variant="outline" onClick={onRetry} className="h-9">
+          Try again
+        </Button>
+      )}
+    </div>
+  );
+}
+
+/** A quiet loading state: the words stay for screen readers, the bars show where content will land. */
+export function Loading({ label, rows = 3 }: { label: string; rows?: number }) {
+  return (
+    <div role="status" className="max-w-3xl">
+      <p className="text-sm text-foreground/70">{label}</p>
+      <div aria-hidden="true" className="mt-3 space-y-2">
+        {Array.from({ length: rows }, (_, i) => (
+          <div key={i} className="h-12 animate-pulse rounded-md bg-muted motion-reduce:animate-none" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function SimulatedLabel() {
+  return (
+    <span className="ml-2 rounded border border-border px-1.5 py-0.5 text-xs font-normal text-foreground/70">
+      Simulated
+    </span>
+  );
+}
+
+const TONES = {
+  neutral: 'bg-muted text-foreground',
+  info: 'bg-info-soft text-info',
+  success: 'bg-success-soft text-success',
+  warning: 'bg-warning-soft text-warning',
+  danger: 'bg-danger-soft text-danger',
+};
+
+/** The status in words with a tone and a dot, so colour is never the only signal. */
+export function StatusBadge({ status }: { status: string }) {
+  return (
+    <span className={cn('inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-sm font-medium', TONES[statusTone(status)])}>
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+      {status}
+    </span>
+  );
+}
+
+/** A short reference for a case, derived from its id, in the mono face. */
+export function CaseRef({ id }: { id: string }) {
+  return <span className="font-mono text-xs uppercase tracking-wide text-foreground/60">Ref {id.slice(0, 8)}</span>;
+}
+
+/** Initials in a soft disc, so a name is recognisable at a glance in a list. */
+export function Initials({ name }: { name: string }) {
+  const letters = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  return (
+    <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-xs font-bold text-foreground/70">
+      {letters}
+    </span>
+  );
+}
+
+export function formatWhen(iso: string): string {
+  return new Date(iso).toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' });
+}

@@ -31,5 +31,10 @@ All figures are synthetic.
 | A24 | Borrower-safe text for the sanctions decline is generic (no mention of sanctions) so the borrower is not tipped off; sanctions detail is for Compliance only. | AC-S3-17, 19 |
 | A25 | NFR-002 and 003 are checked by a local timing assertion on the test database, not a load test. | AC-S3-31, 32 |
 
+| A26 | The loan officer marks the offer accepted on the borrower's behalf (a simulated e-signature); there is no borrower app. | AC-F1-18 |
+| A27 | The loan ops supervisor may also prepare a booking, so maker-checker (the preparer cannot approve) can be shown and tested with one user. | AC-F1-21 |
+| A28 | Case visibility is minimal in S1: loan officers and approvers see every application; loan ops and the supervisor see only applications from Offer accepted onward; S2 extends this (AC-F2-07). | access-control, AC-F2-07 |
+| A29 | Cold-start scorecard v1 is a points table: base 580; bureau file full +60, thin -30, none -60; delinquencies in 12 months 0 +40, 1 +0, 2 or more -60; debt-to-income under 20% +30, 20% to 35% +10, over 35% to 45% -10; credit history 5 years or more +20, 2 to under 5 +10, under 2 +0; employment 3 years or more +12, 1 to under 3 +6, under 1 +0; grades A 720 or more, B 660 to 719, C 600 to 659, D under 600. Built so the PRD's example scores come out (Maria 742, Joel 612). | AC-F1-12, 13 |
+| A30 | Maria Santos is seeded as age 36 (born 1990-03-14), monthly income 90,000.00, monthly obligations 16,200.00 (debt-to-income 18%), full bureau file, no default, 0 delinquencies in 12 months, 6 years of credit history and 5 years of employment; PHP 150,000.00 over 24 months (the tenor matches the prototype). | AC-F1-12 |
 ## Explicit deferrals against the PRD
 Borrower apps and web/admin apps, collections, collateral, documents and OCR, e-signature, credit committee, information requests, bank statement analysis, notifications, reports, configuration editing UI, AI model, real AML list screening, multi-tenancy, MFA/SSO, deployment (held).

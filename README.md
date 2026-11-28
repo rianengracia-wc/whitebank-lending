@@ -29,6 +29,10 @@ pnpm test
 pnpm build
 ```
 
+`pnpm dev` runs the shared packages in watch mode (`tsc --watch`) next to `next dev`. The apps import `packages/*` from their built `dist`, so without it an edit under `packages/` does not show until you run `pnpm build` (or `pnpm --filter <package> build`). The API still runs from a build: `pnpm --filter @whitebank/api start`.
+
+Tests that need a database read `DATABASE_URL` and empty its tables, so they refuse to run unless the database name contains `test` (for example `whitebank_lending_test`). Use a throwaway database; CI uses `whitebank_test`.
+
 On Windows, clone close to the drive root (for example `C:\src`). pnpm's deep folder names can exceed the 260-character path limit, which makes Vitest fail to start (MAX_PATH).
 
 ## Docs

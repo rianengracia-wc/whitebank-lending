@@ -54,7 +54,7 @@ All bureau, KYC/AML, core and disbursement behavior is SIMULATED (LND-IH-007).
 | ID | Criterion | PRD | Challenge | Tests | Priority |
 |---|---|---|---|---|---|
 | AC-F1-28 | Every state change appends a history entry with actor, action, timestamp and before/after status; entries cannot be edited. | LND-WF-011 | CH-5.4 | S | Must |
-| AC-F1-29 | The case view shows a plain status (Approved, Referred, Declined, Pending booking, Booked) and consequential actions (submit, approve booking) ask for confirmation before execution. | LND-WF-006 | ES-6 | UI test | Must |
+| AC-F1-29 | The case view shows a plain status (Auto-approved, Referred, Declined, Offer accepted, Pending booking approval, Booked) and consequential actions (submit application, accept offer, prepare booking, approve booking) ask for confirmation before execution. | LND-WF-006 | ES-6 | UI test | Must |
 | AC-F1-30 | API errors use RFC 9457 bodies with a human-readable detail; the UI shows them. | Port Kit stack | ES-6 | I | Should |
 | AC-F1-31 | No log line contains tokens, passwords or applicant personal data. | AGENTS.md | ES-8 | inspection + test | Should |
 | AC-F1-32 | The screens used in this flow (sign-in, application form, case view, booking) are usable at phone and desktop widths without horizontal scrolling or hidden actions. | Mechanics responsive application | CH-2, ES-6 | UI test at two widths | Should |

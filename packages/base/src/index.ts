@@ -1,2 +1,14 @@
 export { createDataSource, dataSourceOptions } from './data-source';
 export { DatabaseConnection } from './database-connection';
+export * from './entities';
+export { seed } from './seed';
+export * from './seed-data';
+export * as testing from './test-support';
+export * from './auth';
+export * from './applications';
+export * from './decisioning';
+export * from './decisioning/rules';
+export * from './decisioning/service';
+export * from './booking';
+export * from './history';
+export * from './simulators';

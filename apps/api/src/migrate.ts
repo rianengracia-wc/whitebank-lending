@@ -1,5 +1,5 @@
 import { createDataSource } from '@whitebank/base';
-import { loadConfig } from '@whitebank/core';
+import { loadDatabaseConfig } from '@whitebank/core';
 import { loadDotEnv } from './env';
 
 /** migration:run and migration:revert. (migration:generate uses the TypeORM CLI directly.) */
@@ -9,9 +9,13 @@ async function main(command: string): Promise<void> {
     process.exit(1);
   }
   loadDotEnv();
+  if (command === 'revert' && process.env.ALLOW_MIGRATION_REVERT !== 'true') {
+    console.error('migration:revert is disabled. Set ALLOW_MIGRATION_REVERT=true to allow it.');
+    process.exit(1);
+  }
   let url: string;
   try {
-    url = loadConfig().databaseUrl;
+    url = loadDatabaseConfig().databaseUrl;
   } catch (e) {
     console.error((e as Error).message);
     process.exit(1);

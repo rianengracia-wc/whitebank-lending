@@ -1,7 +1,17 @@
 import { spawnSync } from 'node:child_process';
+import { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import { DEMO_PASSWORD } from '@whitebank/base';
+import request from 'supertest';
+import { AppModule, configureApp } from './app.module';
 import { join } from 'node:path';
 
 export const UNREACHABLE_URL = 'postgres://wb:topsecretpw@127.0.0.1:1/whitebank';
+
+export const TEST_JWT_SECRET = 'a-test-secret-at-least-32-chars-long';
+
+/** Options for AppModule.register in tests. */
+export const testAppOptions = (databaseUrl: string) => ({ databaseUrl, jwtSecret: TEST_JWT_SECRET });
 
 /**
  * Tests that need a real database: run when DATABASE_URL is set; skipped with a
@@ -25,4 +35,29 @@ export function runScript(file: string, args: string[], env: Record<string, stri
     ['-r', 'ts-node/register/transpile-only', join(__dirname, file), ...args],
     { env: { ...process.env, ...env }, encoding: 'utf8', timeout: 30000, cwd: join(__dirname, '..') },
   );
+}
+
+/**
+ * The whole application as the API serves it, with the data source connected. Shared by every HTTP test so they
+ * compose the app the same way. Pass the test database URL; reset and seed it first with `testing.resetAndSeed`.
+ */
+export async function createTestApp(databaseUrl: string): Promise<INestApplication> {
+  const moduleRef = await Test.createTestingModule({ imports: [AppModule.register(testAppOptions(databaseUrl))] }).compile();
+  const app = moduleRef.createNestApplication();
+  configureApp(app);
+  await app.init();
+  // The data source connects in the background (the API starts without a database); wait until it is up.
+  for (let i = 0; i < 100; i++) {
+    const res = await request(app.getHttpServer()).get('/health');
+    if (res.status === 200) return app;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  throw new Error('The test database did not connect in time');
+}
+
+/** Signs in as a seeded user (paolo, rina, marco or ella) with the demo password and returns the token. */
+export async function signIn(app: INestApplication, username: 'paolo' | 'rina' | 'marco' | 'ella'): Promise<string> {
+  const res = await request(app.getHttpServer()).post('/auth/login').send({ username, password: DEMO_PASSWORD });
+  if (res.status !== 200 && res.status !== 201) throw new Error(`Sign-in as ${username} failed with ${res.status}`);
+  return res.body.token as string;
 }

@@ -1,0 +1,15 @@
+import { Module } from '@nestjs/common';
+import { BUREAU_PORT, CORE_PORT, DISBURSEMENT_PORT, KYC_AML_PORT } from '@whitebank/contracts';
+import { SimulatedBureau, SimulatedCore, SimulatedDisbursement, SimulatedKycAml } from './adapters';
+
+/** Binds the four ports to their deterministic simulated adapters (ADR-002). Needs a DataSource in scope. */
+@Module({
+  providers: [
+    { provide: BUREAU_PORT, useClass: SimulatedBureau },
+    { provide: KYC_AML_PORT, useClass: SimulatedKycAml },
+    { provide: CORE_PORT, useClass: SimulatedCore },
+    { provide: DISBURSEMENT_PORT, useClass: SimulatedDisbursement },
+  ],
+  exports: [BUREAU_PORT, KYC_AML_PORT, CORE_PORT, DISBURSEMENT_PORT],
+})
+export class SimulatorsModule {}

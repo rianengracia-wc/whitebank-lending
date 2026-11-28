@@ -5,7 +5,13 @@ description: Conventions for the staff UI in this repo. Use when writing or chan
 # Web conventions
 
 - **Stack:** Next.js 16, React 19, TypeScript, Tailwind CSS 4, shadcn/ui on Radix, react-hook-form with Zod. Shared components live in `packages/ui`; screens in `apps/backoffice`. `apps/web` and `apps/admin` stay empty.
-- **Build against the contract:** use the API's OpenAPI document and DTO types. Do not start a screen before its API contract is frozen.
+- **Layers in `apps/backoffice` (follow them for every new screen):** components render only; hooks hold state and data; pure functions decide and word things; one typed module owns the API calls.
+  - `lib/resources.ts`: one typed function per API call. Components and hooks never write an endpoint path or call `fetch`. A new route also needs an entry in the proxy allow-list (`app/api/bff/[...path]/route.ts`), or the screen gets a 404.
+  - `lib/queries.ts`: TanStack Query hooks over the resources (`useApplications`, `useCase`, mutations that invalidate the `applications` key). Use them for every read and write; no `useEffect` fetching, no hand-rolled loading state. The provider is in `app/layout.tsx` (`lib/providers.tsx`) and the cache is cleared on sign-out.
+  - `lib/*.ts` (pure, no React): what a screen decides or says: which action fits a status and role (`case-model.ts`), wording, status tone (`status.ts`), form schema and mapping (`application-form.ts`). Unit-test these (Vitest, no rendering). If a component has an `if` that decides what to say or do, it belongs here.
+  - Components: JSX, classes and the trivial show or hide. They take data from a hook and text from a pure function.
+  - Test a component only for what it renders from given data and for its role-based display; test the logic where it lives. Component tests use `renderAs` (it provides a fresh query cache); mock the network with `mockApi`.
+  - `pnpm dev` watch-builds the shared packages. The apps import `packages/*` from `dist`.- **Build against the contract:** use the API's OpenAPI document and DTO types. Do not start a screen before its API contract is frozen.
 - **Money is display only.** The API sends decimal strings. Show them with the shared formatter in `packages/ui`. Never `parseFloat`, `Number()` or do arithmetic on money in the UI; a schedule or total comes from the API.
 - **Roles:** hiding actions by role is cosmetic. The API enforces permissions (ADR-003). Navigation and actions follow the role, and a 403 from the API is shown as a readable message.
 - **Outcomes:** plain status (Approved, Referred, Declined, Pending booking, Booked), the reason codes, and a confirmation step before consequential actions (submit, approve, book). Show RFC 9457 `detail` text for errors. Simulated results carry their label.

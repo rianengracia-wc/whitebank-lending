@@ -13,7 +13,7 @@ async function bootstrap(): Promise<void> {
     console.error((e as Error).message);
     process.exit(1);
   }
-  const app = await NestFactory.create(AppModule.register(config.databaseUrl));
+  const app = await NestFactory.create(AppModule.register({ databaseUrl: config.databaseUrl, jwtSecret: config.jwtSecret }));
   configureApp(app);
   app.enableShutdownHooks();
   await app.listen(config.port);

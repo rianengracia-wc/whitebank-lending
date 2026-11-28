@@ -24,7 +24,7 @@ Product requirements: WhiteBank Lending PRD.md (IDs: LND-<module>-<n>). The brie
 MVP scope: only apps/api and apps/backoffice (plus packages/) are built. apps/web and apps/admin stay empty; do not scaffold them. Plan and status: docs/PLAN.md, docs/ROADMAP.md, docs/STATUS.md.
 
 ## Working process
-1. Read the spec and the module's code.
+1. Read the spec and the module's code. For frontend work load the `web-conventions` skill first; for API work, `nestjs-conventions`.
 2. Propose (/openspec-propose). Verify with the proposal-verifier agent. Plan the waves with /plan-change, run them with /ship-change.
 3. Implement strictly per tasks.md. No drive-by refactors.
 4. Every Scenario gets a test. Docs change in the same PR.
@@ -35,6 +35,7 @@ MVP scope: only apps/api and apps/backoffice (plus packages/) are built. apps/we
 - Config changes are versioned and maker-checker approved; in-flight applications keep their config version (PRD P1).
 - External providers are reached only through the integration hub adapters in packages/contracts.
 - Never log secrets, tokens or personal data.
+- Frontend components only render. Data goes through `lib/queries.ts` and `lib/resources.ts`; screen logic lives in pure functions in `lib/`. No `fetch` in components.
 
 ## Commits and PRs
 - Commits: Conventional Commits, e.g. feat(auth): add lockout

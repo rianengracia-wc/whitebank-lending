@@ -1,0 +1,163 @@
+# Spec Delta
+
+## Purpose
+Decides every submitted personal loan application at once with deterministic rules: knockouts, a cold-start scorecard and decision bands. Each decision keeps an immutable, reproducible record. This is a new capability.
+
+## ADDED Requirements
+
+### Requirement: A submitted application is decided at once
+Submitting an application SHALL create it with status Submitted and decide it in the same request, so the response carries the decided status: Auto-approved, Referred or Declined (LND-DEC-001, LND-DEC-005).
+
+#### Scenario: AC-F1-12 auto-approved outcome sets the status
+- **GIVEN** Maria Santos applies for PHP 150,000.00 over 24 months
+- **WHEN** the application is submitted
+- **THEN** the response status is Auto-approved and the history shows Submitted then Auto-approved
+
+#### Scenario: AC-F1-13 referred outcome sets the status
+- **GIVEN** an applicant whose score falls in the refer band
+- **WHEN** the application is submitted
+- **THEN** the response status is Referred
+
+#### Scenario: AC-F1-11 declined outcome sets the status
+- **GIVEN** an applicant aged 19
+- **WHEN** the application is submitted
+- **THEN** the response status is Declined
+
+### Requirement: Knockout rules run before any score
+The system SHALL evaluate the knockout rules first: age under 21 or over 65, a sanctions hit, an existing default, and debt-to-income above 45% (monthly obligations divided by monthly income). Any hit SHALL decline the application, and no score SHALL be computed (LND-DEC-002).
+
+#### Scenario: AC-F1-11 age under 21 is declined before any score
+- **GIVEN** an applicant aged 19 whose other data is clean
+- **WHEN** the application is submitted
+- **THEN** the outcome is Declined with reason code KO_AGE and the record holds no score
+
+#### Scenario: AC-F1-11 age over 65 is declined before any score
+- **GIVEN** an applicant aged 66 whose other data is clean
+- **WHEN** the application is submitted
+- **THEN** the outcome is Declined with reason code KO_AGE and the record holds no score
+
+#### Scenario: AC-F1-11 sanctions hit is declined before any score
+- **GIVEN** an applicant with a sanctions hit
+- **WHEN** the application is submitted
+- **THEN** the outcome is Declined with reason code KO_SANCTIONS and the record holds no score
+
+#### Scenario: AC-F1-11 existing default is declined before any score
+- **GIVEN** an applicant with an existing default
+- **WHEN** the application is submitted
+- **THEN** the outcome is Declined with reason code KO_DEFAULT and the record holds no score
+
+#### Scenario: AC-F1-11 debt-to-income above 45% is declined before any score
+- **GIVEN** an applicant whose debt-to-income is 50%
+- **WHEN** the application is submitted
+- **THEN** the outcome is Declined with reason code KO_DTI and the record holds no score
+
+#### Scenario: AC-F1-11 debt-to-income at exactly 45% passes the knockout
+- **GIVEN** an applicant whose debt-to-income is exactly 45% and who hits no other knockout
+- **WHEN** the application is submitted
+- **THEN** the debt-to-income rule passes and a score is computed
+
+### Requirement: Cold-start scorecard v1 scores the applicant
+When no knockout hits, the system SHALL score the applicant with scorecard v1: base 580 plus points per factor, and SHALL record the points each factor contributed. Grade is A at 720 or more, B at 660 to 719, C at 600 to 659, D under 600 (LND-AIS-004).
+
+#### Scenario: AC-F1-12 Maria scores 742 grade A
+- **GIVEN** Maria Santos with a full bureau file, no delinquencies in 12 months, debt-to-income 18%, 6 years of credit history and 5 years of employment
+- **WHEN** her application is decided
+- **THEN** the score is 742, the grade is A and the outcome is Auto-approved
+
+#### Scenario: AC-F1-12 per-factor points are listed
+- **GIVEN** Maria's decision
+- **WHEN** staff read the decision record
+- **THEN** it lists base 580, bureau file +60, delinquencies +40, debt-to-income +30, credit history +20 and employment +12, summing to 742
+
+#### Scenario: AC-F1-12 points tables follow scorecard v1
+- **GIVEN** an applicant with a thin bureau file, 1 delinquency, debt-to-income 40%, 1 year of credit history and 0 years of employment
+- **WHEN** the application is decided
+- **THEN** the points are -30, 0, -10, 0 and 0, the score is 540 and the grade is D
+
+### Requirement: Decision bands map score and amount to an outcome
+After scoring, the system SHALL auto-approve a score of 700 or more when the requested amount is at most PHP 150,000.00, refer a score of 600 to 699, and auto-decline a score under 600. An amount above PHP 150,000.00 SHALL refer even in the approve band (LND-DEC-005).
+
+#### Scenario: AC-F1-13 score 700 auto-approves and 699 refers
+- **GIVEN** applicants scoring 700 and 699 who each request PHP 100,000.00
+- **WHEN** each application is decided
+- **THEN** the score 700 is Auto-approved and the score 699 is Referred with RF_GREY_ZONE
+
+#### Scenario: AC-F1-13 score 600 refers and 599 declines
+- **GIVEN** applicants scoring 600 and 599 who each request PHP 100,000.00
+- **WHEN** each application is decided
+- **THEN** the score 600 is Referred with RF_GREY_ZONE and the score 599 is Declined with SC_LOW_SCORE
+
+#### Scenario: AC-F1-13 amount 150,000.00 auto-approves and 150,000.01 refers
+- **GIVEN** an applicant in the approve band
+- **WHEN** one application requests PHP 150,000.00 and another requests PHP 150,000.01
+- **THEN** the first is Auto-approved and the second is Referred with RF_AMOUNT_ABOVE_LIMIT
+
+### Requirement: Every decline and referral carries reason codes
+Every Declined or Referred decision SHALL carry at least one reason code with staff text and borrower-safe text. Codes: KO_AGE, KO_SANCTIONS, KO_DEFAULT, KO_DTI, SC_LOW_SCORE, RF_GREY_ZONE, RF_AMOUNT_ABOVE_LIMIT (LND-DEC-007, LND-CMP-007).
+
+#### Scenario: AC-F1-14 every decline and referral has a reason code
+- **GIVEN** a Declined decision and a Referred decision
+- **WHEN** staff read each decision record
+- **THEN** each lists at least one of the seven reason codes with its staff text
+
+#### Scenario: AC-F1-14 borrower-safe text hides internals
+- **GIVEN** a decline for SC_LOW_SCORE and a referral for RF_GREY_ZONE
+- **WHEN** the borrower-safe text is read
+- **THEN** it shows no score, no threshold and no rule name
+
+#### Scenario: AC-F1-14 sanctions text does not mention sanctions
+- **GIVEN** a decline for KO_SANCTIONS
+- **WHEN** the borrower-safe text is read
+- **THEN** it does not mention sanctions or screening
+
+### Requirement: Each decision creates one immutable decision record
+Each decision SHALL create exactly one decision record holding the inputs snapshot, rule-set version, scorecard version, a pass or fail result per knockout, score, grade, band, per-factor points, reason codes, outcome, the label "simulated" and the time (LND-NFR-011).
+
+#### Scenario: AC-F1-15 record holds all fields
+- **GIVEN** Maria's application has been decided
+- **WHEN** a user calls GET /applications/{id}/decision
+- **THEN** the record shows inputs, rule-set v1, scorecard v1, knockout results, score 742, grade A, band, per-factor points, outcome, the label "simulated" and the time
+
+#### Scenario: AC-F1-15 one record per decision
+- **GIVEN** an application has been decided once
+- **WHEN** the record is read repeatedly
+- **THEN** the same single record is returned and no second record exists
+
+### Requirement: A decision can be reproduced by replay
+POST /applications/{id}/decision/replay SHALL recompute the outcome and score from the stored inputs and the stored rule-set and scorecard versions, and return them. They MUST equal the stored outcome and score (LND-NFR-011).
+
+#### Scenario: AC-F1-16 replay reproduces Maria's decision
+- **GIVEN** Maria's decided application
+- **WHEN** a user calls POST /applications/{id}/decision/replay
+- **THEN** the response shows score 742 and outcome Auto-approved, equal to the stored record
+
+#### Scenario: AC-F1-16 replay of a knockout decline
+- **GIVEN** an application declined by a knockout
+- **WHEN** a user calls POST /applications/{id}/decision/replay
+- **THEN** the response shows the same Declined outcome and no score, equal to the stored record
+
+#### Scenario: AC-F1-16 replay does not change the record
+- **GIVEN** a decided application
+- **WHEN** a user replays the decision
+- **THEN** the stored decision record is unchanged
+
+### Requirement: A decision record cannot be changed or removed
+No endpoint SHALL update or delete a decision record, and the database SHALL refuse any update or delete of one (LND-CMP-010).
+
+#### Scenario: AC-F1-17 no endpoint changes a record
+- **GIVEN** a decided application
+- **WHEN** a client sends PUT, PATCH or DELETE to /applications/{id}/decision
+- **THEN** the response is a problem+json error and the record is unchanged
+
+#### Scenario: AC-F1-17 the database refuses direct changes
+- **GIVEN** a stored decision record
+- **WHEN** an update or delete is attempted directly against the database
+- **THEN** the database refuses it and the record is unchanged
+
+### Requirement: The pinned rule-set version decides the application
+The decision SHALL use the rule-set version pinned to the application at creation, even if a newer version has since been seeded, and the record SHALL name that version (LND-PC-006).
+
+#### Scenario: AC-F1-10 decision uses the pinned version
+- **GIVEN** an application pinned to rule set v1 and a newer rule set v2 now in force
+- **WHEN** the application is decided and later replayed
+- **THEN** the record names v1 and the replay uses v1

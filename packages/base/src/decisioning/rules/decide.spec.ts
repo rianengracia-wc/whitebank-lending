@@ -1,0 +1,177 @@
+import type { DecisionInputs, DecisionResult, RuleSetConfig } from '@whitebank/core';
+import { RULESET_V1 } from '../../seed-data';
+import { MARIA_PERSONA, TEST_PERSONAS } from '../../simulators/personas';
+import type { Persona } from '../../simulators/personas';
+import { decide } from './decide';
+
+const AS_OF = '2026-11-28';
+
+const inputsFor = (p: Persona, amount = '150000.00', over: Partial<DecisionInputs> = {}): DecisionInputs => ({
+  application: { amount, tenorMonths: 24 },
+  customer: { dateOfBirth: p.dateOfBirth, monthlyIncome: p.monthlyIncome, employmentYears: p.employmentYears },
+  bureau: { ...p.bureau },
+  kyc: { sanctionsHit: p.kyc.sanctionsHit },
+  asOf: AS_OF,
+  ...over,
+});
+
+const run = (p: Persona, amount?: string, rs: RuleSetConfig = RULESET_V1): DecisionResult => decide(inputsFor(p, amount), rs);
+const failedRules = (r: DecisionResult): string[] => r.ruleResults.filter((x) => !x.passed).map((x) => x.rule);
+const codes = (r: DecisionResult): string[] => r.reasonCodes.map((c) => c.code);
+const withBase = (base: number): RuleSetConfig => ({ ...RULESET_V1, scorecard: { ...RULESET_V1.scorecard, base } });
+
+describe('decide knockouts', () => {
+  it('AC-F1-11 age knockout declines the age-19 persona with KO_AGE only', () => {
+    const r = run(TEST_PERSONAS.age19);
+    expect(failedRules(r)).toEqual(['age']);
+    expect(r.outcome).toBe('decline');
+    expect(codes(r)).toEqual(['KO_AGE']);
+  });
+
+  it('AC-F1-11 age knockout declines the age-66 persona with KO_AGE only', () => {
+    const r = run(TEST_PERSONAS.age66);
+    expect(failedRules(r)).toEqual(['age']);
+    expect(codes(r)).toEqual(['KO_AGE']);
+  });
+
+  it('AC-F1-11 sanctions knockout declines with KO_SANCTIONS only', () => {
+    const r = run(TEST_PERSONAS.sanctionsHit);
+    expect(failedRules(r)).toEqual(['sanctions']);
+    expect(codes(r)).toEqual(['KO_SANCTIONS']);
+  });
+
+  it('AC-F1-11 existing default knockout declines with KO_DEFAULT only', () => {
+    const r = run(TEST_PERSONAS.existingDefault);
+    expect(failedRules(r)).toEqual(['existing_default']);
+    expect(codes(r)).toEqual(['KO_DEFAULT']);
+  });
+
+  it('AC-F1-11 debt-to-income 50% declines with KO_DTI only', () => {
+    const r = run(TEST_PERSONAS.dti50);
+    expect(failedRules(r)).toEqual(['debt_to_income']);
+    expect(codes(r)).toEqual(['KO_DTI']);
+  });
+
+  it('AC-F1-11 age boundaries: 20 fails, 21 passes, 65 passes, 66 fails', () => {
+    const ageAt = (dob: string) => decide(inputsFor(MARIA_PERSONA, '150000.00', { customer: { dateOfBirth: dob, monthlyIncome: '90000.00', employmentYears: 5 } }), RULESET_V1);
+    expect(failedRules(ageAt('2006-11-29'))).toEqual(['age']); // 20 until tomorrow
+    expect(failedRules(ageAt('2005-11-28'))).toEqual([]); // 21 today
+    expect(failedRules(ageAt('1961-11-29'))).toEqual([]); // 65 until tomorrow
+    expect(failedRules(ageAt('1960-11-28'))).toEqual(['age']); // 66 today
+    expect(failedRules(ageAt('1960-11-29'))).toEqual([]); // 65
+  });
+
+  it('AC-F1-11 debt-to-income exactly 0.45 passes and just above fails', () => {
+    const dtiAt = (obligations: string) => decide(inputsFor(MARIA_PERSONA, '150000.00', { bureau: { ...MARIA_PERSONA.bureau, monthlyObligations: obligations } }), RULESET_V1);
+    expect(failedRules(dtiAt('40500.00'))).toEqual([]);
+    expect(failedRules(dtiAt('40500.01'))).toEqual(['debt_to_income']);
+  });
+
+  it('AC-F1-11 a knockout computes no score, grade, band or factor points and all four rules are recorded', () => {
+    const r = run(TEST_PERSONAS.dti50);
+    expect(r).toMatchObject({ score: null, grade: null, band: null, factorPoints: [] });
+    expect(r.ruleResults.map((x) => x.rule)).toEqual(['age', 'sanctions', 'existing_default', 'debt_to_income']);
+  });
+
+  it('AC-F1-11 several failed knockouts all appear as reason codes', () => {
+    const p: Persona = { ...TEST_PERSONAS.age19, kyc: { kyc: 'pass', sanctionsHit: true, fraud: 'low' } };
+    expect(codes(run(p))).toEqual(['KO_AGE', 'KO_SANCTIONS']);
+  });
+});
+
+describe('decide scorecard and bands', () => {
+  it('AC-F1-12 Maria scores 742, grade A, auto-approve', () => {
+    const r = run(MARIA_PERSONA);
+    expect(r.score).toBe(742);
+    expect(r.grade).toBe('A');
+    expect(r.band).toBe('approve');
+    expect(r.outcome).toBe('auto_approve');
+    expect(r.reasonCodes).toEqual([]);
+    expect(r.factorPoints.map((f) => f.points)).toEqual([60, 40, 30, 20, 12]);
+  });
+
+  it('AC-F1-13 score 700 auto-approves and 699 refers (grey zone)', () => {
+    const at700 = run(TEST_PERSONAS.score700);
+    expect(at700.score).toBe(700);
+    expect(at700.outcome).toBe('auto_approve');
+    const at699 = run(TEST_PERSONAS.score700, '150000.00', withBase(579));
+    expect(at699.score).toBe(699);
+    expect(at699.outcome).toBe('refer');
+    expect(codes(at699)).toEqual(['RF_GREY_ZONE']);
+  });
+
+  it('AC-F1-13 score 600 refers and 599 declines', () => {
+    const at600 = run(TEST_PERSONAS.joel, '150000.00', withBase(568));
+    expect(at600.score).toBe(600);
+    expect(at600.outcome).toBe('refer');
+    const at599 = run(TEST_PERSONAS.joel, '150000.00', withBase(567));
+    expect(at599.score).toBe(599);
+    expect(at599.outcome).toBe('decline');
+    expect(at599.band).toBe('decline');
+    expect(codes(at599)).toEqual(['SC_LOW_SCORE']);
+  });
+
+  it('AC-F1-13 amount 150000.00 auto-approves and 150000.01 refers with RF_AMOUNT_ABOVE_LIMIT', () => {
+    expect(run(MARIA_PERSONA, '150000.00').outcome).toBe('auto_approve');
+    const over = run(MARIA_PERSONA, '150000.01');
+    expect(over.outcome).toBe('refer');
+    expect(over.score).toBe(742);
+    expect(codes(over)).toEqual(['RF_AMOUNT_ABOVE_LIMIT']);
+  });
+
+  it('AC-F1-13 the thin-file persona scores 612 with the expected factor points', () => {
+    const r = run(TEST_PERSONAS.joel);
+    expect(r.factorPoints.map((f) => [f.factor, f.points])).toEqual([
+      ['bureauFile', -30],
+      ['delinquencies12m', 40],
+      ['debtToIncome', 10],
+      ['creditHistoryYears', 0],
+      ['employmentYears', 12],
+    ]);
+    expect(r.score).toBe(612);
+    expect(r.grade).toBe('C');
+    expect(r.outcome).toBe('refer');
+    expect(codes(r)).toEqual(['RF_GREY_ZONE']);
+  });
+
+  it('AC-F1-13 the refer-band persona scores 646 and is grade C', () => {
+    const r = run(TEST_PERSONAS.referBand);
+    expect(r.score).toBe(646);
+    expect(r.grade).toBe('C');
+    expect(r.band).toBe('refer');
+  });
+});
+
+describe('decide reason codes', () => {
+  const NOT_FOR_BORROWER = /\d|score|threshold|knockout|sanction|debt|default|income|\bage\b|bureau/i;
+
+  it('AC-F1-14 every decline and referral has a reason code with staff and borrower text', () => {
+    const results = [
+      ...Object.values(TEST_PERSONAS).map((p) => run(p)),
+      run(MARIA_PERSONA, '150000.01'),
+      run(TEST_PERSONAS.joel, '150000.00', withBase(567)),
+    ].filter((r) => r.outcome !== 'auto_approve');
+    expect(results.length).toBeGreaterThanOrEqual(8);
+    for (const r of results) {
+      expect(r.reasonCodes.length).toBeGreaterThan(0);
+      for (const c of r.reasonCodes) {
+        expect(c.staffText).not.toBe('');
+        expect(c.borrowerText).not.toBe('');
+      }
+    }
+  });
+
+  it('AC-F1-14 borrower text never shows the score, a threshold or a rule name', () => {
+    for (const c of Object.values(RULESET_V1.reasonCodes)) expect(c.borrowerText).not.toMatch(NOT_FOR_BORROWER);
+    for (const p of Object.values(TEST_PERSONAS)) {
+      for (const c of run(p).reasonCodes) expect(c.borrowerText).not.toMatch(NOT_FOR_BORROWER);
+    }
+  });
+
+  it('AC-F1-14 the sanctions borrower text does not mention sanctions', () => {
+    const r = run(TEST_PERSONAS.sanctionsHit);
+    expect(r.reasonCodes[0].code).toBe('KO_SANCTIONS');
+    expect(r.reasonCodes[0].borrowerText).not.toMatch(/sanction|screening|watch/i);
+    expect(r.reasonCodes[0].staffText).toMatch(/sanction/i);
+  });
+});

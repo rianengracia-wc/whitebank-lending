@@ -1,6 +1,6 @@
 # Architecture
 
-Status: S0 skeleton built (API health, config, request logging, database connection, migrations, backoffice shell, CI); everything else is planned. Update with reality at the end of each slice.
+Status: S0 skeleton and S1 (flow F1, Maria) built; F2 referral and counter-offer, hardening (S3) and everything after are planned. Update with reality at the end of each slice.
 SIMULATED = built in this repo to stand in for an external service (LND-IH-007). Layout per AGENTS.md; MVP builds `apps/api` and `apps/backoffice` only.
 
 ## 1. Components and ports
@@ -105,6 +105,11 @@ Simulated output is labelled in the UI, the decision record and history.
 - `packages/core`: config loader and the request id and logging middleware. `packages/contracts`: empty placeholder; ports arrive in S1.
 - `apps/backoffice` and `packages/ui`: an empty application shell (`AppShell`) with a navigation placeholder, usable at phone and desktop widths.
 - CI: GitHub Actions on pull requests runs lint, test and build for the packages a change touches (`scripts/ci-scope.mjs`), with a Postgres service. Tests that need a database read `DATABASE_URL` and fail in CI if it is missing.
+## Built in S1 (flow F1)
+- `packages/base`: modules for auth, applications (intake, duplicate check, consents, rule-set version pinned at creation), decisioning (pure `decide(inputs, ruleSet)`: knockouts, then the cold-start scorecard, bands, reason codes; immutable decision records with replay), booking (offer acceptance, prepare, maker-checker approve in one transaction with a row lock and an idempotency key), history (append-only), and the simulated adapters (bureau, KYC/AML, core with exact schedule and loan account, disbursement) behind the ports in `packages/contracts`. Two migrations; append-only and one-core-record-per-application rules are enforced in the database.
+- `packages/core`: default-deny JWT guard and role guard (a route needs `@Public()` or `@Roles()`), problem+json filter, validation pipe, money type, shared DTOs. `apps/api`: wires the modules; 15 routes, asserted exactly by a test.
+- `apps/backoffice`: sign-in, applications list, new application, case view (offer, consents, decision, loan and schedule, history), booking queue, confirmation dialogs; the browser reaches the API only through a Next route handler that holds the session cookie and forwards an allow-listed set of routes (a backend-for-frontend, chosen to keep the token out of browser scripts). Inside the app: components render, TanStack Query hooks hold data, one typed resources module owns the API calls and pure functions hold the screen logic. `packages/ui`: shell, button, confirm dialog, brand tokens in the app.
+- Tests: 20 core, 52 base, 237 api, 11 ui, 43 backoffice, including an F1 journey test and 154 acceptance tests written independently from the criteria.
 ## Known technical limitations
 - Idempotency and locking assume a single Postgres instance; no distributed locks, no outbox or reconciliation job.
 - Config is seeded and versioned in the database but there is no editor or maker-checker for config.
@@ -112,5 +117,9 @@ Simulated output is labelled in the UI, the decision record and history.
 - No rate limiting beyond a basic throttler; no MFA; no field-level encryption.
 - Bureau retries and circuit breaker are minimal (single timeout then refer).
 - No deployment yet (held).
-- S0: errors are not yet RFC 9457 problem+json and there is no default-deny auth guard; both arrive with the first real route in S1.
-- S0: the shell navigation is a single static placeholder; data-driven navigation and the active state arrive with the first screens.
+- The duplicate-open-application check is application-level, so two simultaneous submits could both pass; a partial unique index needs a migration and was left out in S1.
+- PUT, PATCH and DELETE on the decision resource answer 404 problem+json, not 405.
+- The booking approval calls the simulated core inside the transaction; recovery from a partial failure and the bureau outage path are S3.
+- No persona can score exactly 699, 599 or 600 (all scorecard values are even); those band edges are tested at unit level on a copy of the rule set.
+- The UI proxy tests are mocked; a route the screens need but the allow-list lacks is caught only by walking the app (it was, in S1). A browser end-to-end suite is out of scope unless time allows.
+- The apps import packages/* from dist; use pnpm dev for watch builds.
