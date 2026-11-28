@@ -21,7 +21,6 @@ export interface AppModuleOptions {
 
 /**
  * Module wiring only: the feature modules live in packages/base and are imported here by the main session.
- * (S1 contracts freeze: the modules are skeletons until their groups fill them in.)
  */
 @Module({})
 export class AppModule {

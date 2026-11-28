@@ -2,7 +2,7 @@ import { Body, Controller, Get, INestApplication, Module, NotFoundException, Pos
 import { JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
 import { DEMO_PASSWORD, SEED_USERS, createDataSource, testing } from '@whitebank/base';
-import { CreateApplicationRequest, Public, Roles, requestLogger } from '@whitebank/core';
+import { CreateApplicationRequest, Public, ROLES, Roles, requestLogger } from '@whitebank/core';
 import request from 'supertest';
 import { AppModule } from '../app.module';
 import { TEST_JWT_SECRET } from '../test-utils';
@@ -29,19 +29,19 @@ class ProbeController {
     changes++;
     return { changed: true };
   }
-  @Get('things/:id') thing() {
+  @Roles(...ROLES) @Get('things/:id') thing() {
     return { ok: true };
   }
-  @Get('missing') missing() {
+  @Roles(...ROLES) @Get('missing') missing() {
     throw new NotFoundException('That application does not exist.');
   }
-  @Get('conflict') conflict() {
+  @Roles(...ROLES) @Get('conflict') conflict() {
     throw Object.assign(new Error('duplicate key value violates unique constraint "uq_x"'), { driverError: { code: '23505' } });
   }
-  @Get('boom') boom() {
+  @Roles(...ROLES) @Get('boom') boom() {
     throw new Error('select * from users where nric = S1234567D failed at postgres://wb:topsecretpw@10.0.0.5:5432/db');
   }
-  @Post('validate') validate(@Body() body: CreateApplicationRequest) {
+  @Roles(...ROLES) @Post('validate') validate(@Body() body: CreateApplicationRequest) {
     return body;
   }
 }
@@ -190,6 +190,20 @@ describe('security and errors (the app module registers AuthModule)', () => {
   itDb('AC-F1-02 a route added without being marked open is closed; @Public() opens it', async () => {
     expect((await request(app.getHttpServer()).get('/test-only/unmarked')).status).toBe(401);
     expect((await request(app.getHttpServer()).get('/test-only/open')).status).toBe(200);
+  });
+
+  itDb('AC-F1-02 a signed-in user on a route with no role permissions is refused with 403', async () => {
+    const res = await request(app.getHttpServer()).get('/test-only/unmarked').set('Authorization', `Bearer ${await tokenFor('paolo')}`);
+    expect(res.status).toBe(403);
+    expect(res.headers['content-type']).toMatch(PROBLEM);
+  });
+
+  itDb('AC-F1-02 sign-in with malformed JSON is a 400 problem, and a 73-character password is a 422', async () => {
+    const bad = await request(app.getHttpServer()).post('/auth/login').set('Content-Type', 'application/json').send('{"username":');
+    expect(bad.status).toBe(400);
+    expect(bad.headers['content-type']).toMatch(PROBLEM);
+    const long = await request(app.getHttpServer()).post('/auth/login').send({ username: 'paolo', password: 'x'.repeat(73) });
+    expect(long.status).toBe(422);
   });
 
   // ---- AC-F1-03 (guard part) ------------------------------------------------------------------------------------

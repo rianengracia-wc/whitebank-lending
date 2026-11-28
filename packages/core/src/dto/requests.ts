@@ -1,4 +1,4 @@
-import { IsArray, IsIn, IsInt, IsNotEmpty, IsString, IsUUID, Min, registerDecorator, ValidationOptions } from 'class-validator';
+import { IsArray, IsIn, IsInt, IsNotEmpty, IsString, IsUUID, MaxLength, Min, registerDecorator, ValidationOptions } from 'class-validator';
 import { isMoneyString } from '../shared/money';
 import { CONSENT_TYPES, type ConsentType } from '../shared/status';
 
@@ -20,10 +20,13 @@ export function IsMoneyString(options?: ValidationOptions) {
 export class LoginRequest {
   @IsString()
   @IsNotEmpty()
+  @MaxLength(64)
   username!: string;
 
+  /** bcrypt only uses the first 72 bytes; capping stops unbounded hashing work per request. */
   @IsString()
   @IsNotEmpty()
+  @MaxLength(72)
   password!: string;
 }
 

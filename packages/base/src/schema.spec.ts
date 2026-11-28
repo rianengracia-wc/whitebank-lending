@@ -1,6 +1,6 @@
 import { DataSource } from 'typeorm';
 import { createDataSource } from './data-source';
-import { MARIA, SEED_IDS } from './seed-data';
+import { MARIA, SEED_IDS, TENANT_ID } from './seed-data';
 import { seed } from './seed';
 import { createApplicationInStatus, itWithDb, resetAndSeed } from './test-support';
 
@@ -57,7 +57,20 @@ describe('schema, seed and append-only triggers (contracts freeze)', () => {
     ]);
   });
 
+  itWithDb('the core holds one loan account and one disbursement per application', async () => {
+    const id = await createApplicationInStatus(ds, { status: 'Offer accepted' });
+    const account = (key: string) =>
+      ds.query(
+        `INSERT INTO sim_loan_accounts (tenant_id, idempotency_key, application_id, account_number, principal, tenor_months, annual_rate, total_interest, total_paid)
+         VALUES ($1,$2,$3,$4,'1000.00',6,'12.00','10.00','1010.00')`,
+        [TENANT_ID, key, id, `ACC-${key}`],
+      );
+    await account('k1');
+    await expect(account('k2')).rejects.toMatchObject({ code: '23505' });
+  });
+
   itWithDb('revert drops the schema and the migration applies again', async () => {
+    await ds.undoLastMigration();
     await ds.undoLastMigration();
     const gone = await ds.query(`SELECT to_regclass('public.case_history') AS t`);
     expect(gone[0].t).toBeNull();

@@ -5,8 +5,7 @@ import { AuthedRequest, IS_PUBLIC_KEY, ROLES_KEY } from './auth';
 import { ROLES, type Role } from './shared';
 
 /**
- * Default deny: every route needs a valid token unless it carries @Public() or is the health probe.
- * The health probe is matched by method and path so the S0 controller needs no change.
+ * Default deny: every route needs a valid token unless it carries @Public() (sign-in and the health probe).
  */
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
@@ -18,7 +17,7 @@ export class JwtAuthGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const req = context.switchToHttp().getRequest<AuthedRequest>();
     const open = this.reflector.getAllAndOverride<boolean | undefined>(IS_PUBLIC_KEY, [context.getHandler(), context.getClass()]);
-    if (open || (req.method === 'GET' && req.path === '/health')) return true;
+    if (open) return true;
 
     const header = req.headers.authorization;
     const [scheme, token] = typeof header === 'string' ? header.split(' ') : [];
@@ -36,14 +35,16 @@ export class JwtAuthGuard implements CanActivate {
   }
 }
 
-/** Enforces @Roles(...). A route without @Roles accepts any signed-in user. */
+/** Enforces @Roles(...). A route must declare its roles or be @Public(); one that declares neither is closed. */
 @Injectable()
 export class RolesGuard implements CanActivate {
   constructor(private readonly reflector: Reflector) {}
 
   canActivate(context: ExecutionContext): boolean {
-    const roles = this.reflector.getAllAndOverride<Role[] | undefined>(ROLES_KEY, [context.getHandler(), context.getClass()]);
-    if (!roles?.length) return true;
+    const targets = [context.getHandler(), context.getClass()];
+    if (this.reflector.getAllAndOverride<boolean | undefined>(IS_PUBLIC_KEY, targets)) return true;
+    const roles = this.reflector.getAllAndOverride<Role[] | undefined>(ROLES_KEY, targets);
+    if (!roles?.length) throw new ForbiddenException('This route has no role permissions configured, so it is closed.');
     const user = context.switchToHttp().getRequest<AuthedRequest>().user;
     if (!user || !roles.includes(user.role)) {
       throw new ForbiddenException('Your role is not allowed to perform this action.');

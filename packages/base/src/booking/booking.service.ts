@@ -37,7 +37,7 @@ export class BookingService {
 
   private mustBe(app: ApplicationEntity, status: ApplicationStatus, what: string): void {
     if (app.status !== status) {
-      throw new ConflictException(`Cannot ${what}: the application is "${app.status}", it must be "${status}".`);
+      throw new ConflictException(`Cannot ${what}: the application is not in a state that allows it.`);
     }
   }
 

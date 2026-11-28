@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util';
-import { Inject, Injectable } from '@nestjs/common';
+import { ConflictException, Inject, Injectable } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
 import {
   BUREAU_PORT,
@@ -26,6 +26,7 @@ import {
 } from '../../entities';
 import { HISTORY_SERVICE, type IHistoryService } from '../../history';
 import { decide } from '../rules';
+import { manilaDate } from './dates';
 
 export const OUTCOME_STATUS: Record<DecisionOutcome, ApplicationStatus> = {
   auto_approve: 'Auto-approved',
@@ -112,7 +113,7 @@ export class DecisionService {
         creditHistoryYears: bureau.creditHistoryYears,
       },
       kyc: { sanctionsHit: kyc.sanctionsHit },
-      asOf: new Date().toISOString().slice(0, 10),
+      asOf: manilaDate(),
     };
     const result = decide(inputs, config);
 
@@ -164,6 +165,7 @@ export class DecisionService {
        WHERE a.id = $1 AND rv.version = $2`,
       [applicationId, record.ruleSetVersion],
     );
+    if (!rows[0]) throw new ConflictException('The rule set version used for this decision is no longer available, so it cannot be replayed.');
     const result = decide(record.inputs as DecisionInputs, rows[0].config);
     return { ...toDecisionDto(record), ...result, matchesStored: matchesRecord(result, record) };
   }

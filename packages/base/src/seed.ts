@@ -7,6 +7,9 @@ import { DEMO_PASSWORD, MARIA, PRODUCT, RULESET_V1, SEED_IDS, SEED_USERS, TENANT
  * the four staff users and Maria Santos in the simulated core. Synthetic data only.
  */
 export async function seed(dataSource: DataSource): Promise<void> {
+  if (process.env.NODE_ENV === 'production' && process.env.ALLOW_DEMO_SEED !== 'true') {
+    throw new Error('Refusing to seed demo users in production. Set ALLOW_DEMO_SEED=true to override.');
+  }
   const hash = bcrypt.hashSync(DEMO_PASSWORD, 10);
   await dataSource.transaction(async (m) => {
     await m.query(

@@ -1,6 +1,6 @@
 import { loadConfig, loadDatabaseConfig } from './config';
 
-const SECRET = 'a-test-secret-at-least-16-chars';
+const SECRET = 'a-test-secret-at-least-32-chars-long';
 
 describe('loadConfig', () => {
   it('H11 fails with a message naming the missing DATABASE_URL', () => {
@@ -15,6 +15,12 @@ describe('loadConfig', () => {
     const attempt = () => loadConfig({ DATABASE_URL: 'postgres://x', JWT_SECRET: 'short-secret' });
     expect(attempt).toThrow(/JWT_SECRET/);
     expect(attempt).not.toThrow(/short-secret/);
+  });
+
+  it('H11 refuses the placeholder secret in production but not in development', () => {
+    const env = { DATABASE_URL: 'postgres://x', JWT_SECRET: 'change-me-to-a-long-random-local-secret' };
+    expect(() => loadConfig({ ...env, NODE_ENV: 'production' })).toThrow(/JWT_SECRET/);
+    expect(loadConfig({ ...env, NODE_ENV: 'development' }).jwtSecret).toBe(env.JWT_SECRET);
   });
 
   it('defaults PORT to 3001 and reads the settings', () => {

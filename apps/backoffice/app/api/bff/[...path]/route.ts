@@ -2,9 +2,31 @@ import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { SESSION_COOKIE, apiBaseUrl } from '../../../../lib/server';
 
+const ID = '[A-Za-z0-9-]{1,64}';
+/** The only API routes the browser may reach through this proxy; sign-in goes through /api/session, never here. */
+const ALLOWED: Record<string, RegExp> = {
+  GET: new RegExp(`^(applicants|products|applications|applications/${ID}/(history|decision|loan))$`),
+  POST: new RegExp(`^(applications|applications/${ID}/(decision/replay|accept-offer|booking|booking/approve))$`),
+};
+
+function problem(status: number, title: string, detail: string, instance: string) {
+  return NextResponse.json(
+    { type: 'about:blank', title, status, detail, instance },
+    { status, headers: { 'Content-Type': 'application/problem+json' } },
+  );
+}
+
 /** Forwards to the API with the bearer token from the cookie; status and body pass through unchanged. */
 async function forward(request: Request, { params }: { params: Promise<{ path: string[] }> }) {
   const { path } = await params;
+  const instance = new URL(request.url).pathname;
+  const allowed = ALLOWED[request.method];
+  if (!allowed) return problem(405, 'Method Not Allowed', 'This method is not available here.', instance);
+  if (!allowed.test(path.join('/'))) return problem(404, 'Not Found', 'That route is not available here.', instance);
+  // A browser sends Origin on a cross-site POST; a different origin is never one of our own pages.
+  const origin = request.headers.get('origin');
+  if (request.method === 'POST' && origin && origin !== new URL(request.url).origin)
+    return problem(403, 'Forbidden', 'This request did not come from this site.', instance);
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   const url = new URL(request.url);
   const headers: Record<string, string> = {};

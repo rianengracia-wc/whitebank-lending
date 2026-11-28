@@ -44,6 +44,8 @@ function actionFor(app: ApplicationDto, can_: (a: Parameters<typeof can>[1]) => 
 export function CaseActions({ application, onDone }: { application: ApplicationDto; onDone: () => void }) {
   const user = useUser();
   const [error, setError] = React.useState<string | null>(null);
+  // One key per approval attempt: a retry after a timeout reuses it, so the API treats it as the same request.
+  const approvalKey = React.useRef<string | null>(null);
   const action = actionFor(application, (a) => can(user.role, a));
   if (!action) return null;
 
@@ -52,9 +54,9 @@ export function CaseActions({ application, onDone }: { application: ApplicationD
     try {
       await api(`/applications/${application.id}/${a.path}`, {
         method: 'POST',
-        // A fresh key per confirmed approval; the API treats a repeat of the same key as the same request.
-        idempotencyKey: a.idempotent ? crypto.randomUUID() : undefined,
+        idempotencyKey: a.idempotent ? (approvalKey.current ??= crypto.randomUUID()) : undefined,
       });
+      approvalKey.current = null;
       onDone();
     } catch (e) {
       setError(errorMessage(e));

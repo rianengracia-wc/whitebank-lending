@@ -74,7 +74,7 @@ describe('loan booking (HTTP, real database)', () => {
       const res = await accept(id);
       expect(res.status).toBe(409);
       expect(res.headers['content-type']).toMatch(PROBLEM);
-      expect(res.body.detail).toContain(s);
+      expect(res.body.detail).not.toContain(s); // a refused write must not reveal the case status
       expect(await statusOf(id)).toBe(s);
     }
   });

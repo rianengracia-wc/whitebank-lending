@@ -42,6 +42,9 @@ const TABLES = [
 
 /** Migrates, empties every table and reseeds, so each suite starts from the same state. */
 export async function resetAndSeed(dataSource: DataSource): Promise<void> {
+  const url = (dataSource.options as { url?: string }).url ?? '';
+  const name = decodeURIComponent(new URL(url.replace(/^postgres(ql)?:/, 'http:')).pathname.slice(1));
+  if (!/test/i.test(name)) throw new Error('Refusing to truncate a database whose name does not contain "test".');
   await dataSource.runMigrations();
   await dataSource.query(`TRUNCATE ${TABLES.join(', ')} RESTART IDENTITY CASCADE`);
   await seed(dataSource);

@@ -81,7 +81,7 @@ export class SimulatedCore implements CorePort {
         built.totalPaid,
       ],
     );
-    if (inserted.length === 0) return this.existingAccount(db, request.idempotencyKey);
+    if (inserted.length === 0) return this.existingAccount(db, request.idempotencyKey, false, request.applicationId);
 
     const id = inserted[0].id;
     for (const r of built.rows) {
@@ -93,12 +93,13 @@ export class SimulatedCore implements CorePort {
     return this.existingAccount(db, request.idempotencyKey, true);
   }
 
-  private async existingAccount(db: DataSource | EntityManager, key: string, created = false): Promise<LoanAccountResult> {
+  private async existingAccount(db: DataSource | EntityManager, key: string, created = false, applicationId?: string): Promise<LoanAccountResult> {
     const [a] = await db.query(
-      `SELECT id, account_number, principal, tenor_months, annual_rate, total_interest, total_paid
+      `SELECT id, application_id, account_number, principal, tenor_months, annual_rate, total_interest, total_paid
        FROM sim_loan_accounts WHERE tenant_id = $1 AND idempotency_key = $2`,
       [TENANT_ID, key],
     );
+    if (applicationId && a.application_id !== applicationId) throw new Error('This idempotency key was already used for another application.');
     const schedule: ScheduleRow[] = (
       await db.query(
         `SELECT number, instalment, interest, principal, balance FROM sim_schedule_rows WHERE account_id = $1 ORDER BY number`,
@@ -137,9 +138,10 @@ export class SimulatedDisbursement implements DisbursementPort {
       [TENANT_ID, request.idempotencyKey, request.applicationId, request.accountNumber, request.amount],
     );
     const [d] = await db.query(
-      `SELECT id, account_number, amount FROM sim_disbursements WHERE tenant_id = $1 AND idempotency_key = $2`,
+      `SELECT id, application_id, account_number, amount FROM sim_disbursements WHERE tenant_id = $1 AND idempotency_key = $2`,
       [TENANT_ID, request.idempotencyKey],
     );
+    if (d.application_id !== request.applicationId) throw new Error('This idempotency key was already used for another application.');
     return {
       simulated: true,
       disbursementId: d.id,

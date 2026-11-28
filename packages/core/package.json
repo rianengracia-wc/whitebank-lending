@@ -1,48 +1,48 @@
 {
-    "name":  "@whitebank/core",
-    "version":  "0.0.0",
-    "private":  true,
-    "main":  "dist/index.js",
-    "types":  "dist/index.d.ts",
-    "scripts":  {
-                    "build":  "tsc -p tsconfig.build.json",
-                    "lint":  "eslint .",
-                    "typecheck":  "tsc --noEmit -p tsconfig.json",
-                    "test":  "jest --passWithNoTests"
-                },
-    "devDependencies":  {
-                            "@types/jest":  "^30.0.0",
-                            "@types/node":  "^22",
-                            "jest":  "^30.5.2",
-                            "ts-jest":  "^29.4.15"
-                        },
-    "dependencies":  {
-                         "@nestjs/common":  "^11",
-                         "@nestjs/core":  "^11",
-                         "@nestjs/jwt":  "^11",
-                         "class-transformer":  "^0.5",
-                         "class-validator":  "^0.14",
-                         "decimal.js":  "^10",
-                         "reflect-metadata":  "^0.2.2",
-                         "rxjs":  "^7.8.2",
-                         "zod":  "^4.6.7"
-                     },
-    "exports":  {
-                    ".":  {
-                              "types":  "./dist/index.d.ts",
-                              "default":  "./dist/index.js"
-                          },
-                    "./shared":  {
-                                     "types":  "./dist/shared/index.d.ts",
-                                     "default":  "./dist/shared/index.js"
-                                 },
-                    "./package.json":  "./package.json"
-                },
-    "typesVersions":  {
-                          "*":  {
-                                    "shared":  [
-                                                   "dist/shared/index.d.ts"
-                                               ]
-                                }
-                      }
+  "name": "@whitebank/core",
+  "version": "0.0.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "jest --passWithNoTests"
+  },
+  "devDependencies": {
+    "@types/jest": "^30.0.0",
+    "@types/node": "^22",
+    "jest": "^30.5.2",
+    "ts-jest": "^29.4.15"
+  },
+  "dependencies": {
+    "@nestjs/common": "^11",
+    "@nestjs/core": "^11",
+    "@nestjs/jwt": "^11",
+    "class-transformer": "^0.5",
+    "class-validator": "^0.14",
+    "decimal.js": "^10",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "zod": "^4.6.7"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./shared": {
+      "types": "./dist/shared/index.d.ts",
+      "default": "./dist/shared/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "typesVersions": {
+    "*": {
+      "shared": [
+        "dist/shared/index.d.ts"
+      ]
+    }
+  }
 }

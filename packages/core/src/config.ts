@@ -5,10 +5,18 @@ const databaseSchema = z.object({
   DATABASE_URL: z.string().min(1),
 });
 
-const schema = databaseSchema.extend({
-  PORT: z.coerce.number().int().min(1).max(65535).default(3001),
-  JWT_SECRET: z.string().min(16),
-});
+const schema = databaseSchema
+  .extend({
+    PORT: z.coerce.number().int().min(1).max(65535).default(3001),
+    JWT_SECRET: z.string().min(32),
+    NODE_ENV: z.string().optional(),
+  })
+  .superRefine((env, ctx) => {
+    // The .env.example placeholder must never sign tokens in production.
+    if (env.NODE_ENV === 'production' && /change-me/i.test(env.JWT_SECRET)) {
+      ctx.addIssue({ code: 'custom', path: ['JWT_SECRET'], message: 'placeholder secret' });
+    }
+  });
 
 function failNaming(issues: { path: PropertyKey[] }[]): never {
   const names = [...new Set(issues.map((i) => String(i.path[0])))];

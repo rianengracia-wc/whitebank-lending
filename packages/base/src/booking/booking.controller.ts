@@ -1,5 +1,5 @@
 import { Controller, Get, Headers, HttpCode, Param, Post } from '@nestjs/common';
-import { CurrentUser, Roles } from '@whitebank/core';
+import { CurrentUser, ROLES, Roles } from '@whitebank/core';
 import type { ApplicationDto, AuthUser, LoanDto } from '@whitebank/core';
 import { BookingService } from './booking.service';
 
@@ -28,6 +28,7 @@ export class BookingController {
   }
 
   /** Any signed-in role; the service decides who may see the case. */
+  @Roles(...ROLES)
   @Get('loan')
   loan(@Param('id') id: string, @CurrentUser() user: AuthUser): Promise<LoanDto> {
     return this.booking.getLoan(id, user);

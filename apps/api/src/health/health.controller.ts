@@ -1,8 +1,10 @@
 import { Controller, Get, Res } from '@nestjs/common';
+import { Public } from '@whitebank/core';
 import type { Response } from 'express';
 import { HealthService } from './health.service';
 
-// Open on purpose: no auth guard. ADR-003 R1 exemption for the health probe.
+// Open on purpose (ADR-003 R1 exemption for the health probe), marked with @Public() like the sign-in route.
+@Public()
 @Controller('health')
 export class HealthController {
   constructor(private readonly health: HealthService) {}

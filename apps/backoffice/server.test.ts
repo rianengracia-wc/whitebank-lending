@@ -100,6 +100,44 @@ describe('/api/bff proxy', () => {
     expect(url).toBe('http://localhost:3001/applications?x=1');
     expect(init.headers.Authorization).toBeUndefined();
   });
+
+  const call = (method: 'GET' | 'POST', path: string[], headers: Record<string, string> = {}) =>
+    (method === 'GET' ? bffGet : bffPost)(
+      new Request(`http://localhost:3000/api/bff/${path.join('/')}`, { method, headers }),
+      { params: Promise.resolve({ path }) },
+    );
+
+  it('only forwards the routes the screens use; everything else is a problem+json 404 or 405 and never reaches the API', async () => {
+    const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    for (const path of [['auth', 'login'], ['auth', 'me'], ['health'], ['applications', 'a1', 'x'], ['applications', '..', 'booking']]) {
+      const res = await call('GET', path);
+      expect(res.status).toBe(404);
+      expect(res.headers.get('content-type')).toBe('application/problem+json');
+    }
+    expect((await call('POST', ['auth', 'login'])).status).toBe(404);
+    expect((await call('GET', ['applications', 'a1', 'booking', 'approve'])).status).toBe(404);
+    const put = await bffPost(new Request('http://localhost:3000/api/bff/applications', { method: 'PUT' }), { params: Promise.resolve({ path: ['applications'] }) });
+    expect(put.status).toBe(405);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('forwards the read routes and the case actions', async () => {
+    const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    for (const path of [['applicants'], ['products'], ['applications'], ['applications', 'a1', 'history'], ['applications', 'a1', 'decision'], ['applications', 'a1', 'loan']])
+      expect((await call('GET', path)).status).toBe(200);
+    for (const path of [['applications'], ['applications', 'a1', 'decision', 'replay'], ['applications', 'a1', 'accept-offer'], ['applications', 'a1', 'booking']])
+      expect((await call('POST', path)).status).toBe(200);
+  });
+
+  it('refuses a POST from another origin', async () => {
+    const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    const res = await call('POST', ['applications', 'a1', 'booking', 'approve'], { origin: 'https://evil.example' });
+    expect(res.status).toBe(403);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
 });
 
 describe('role homes and current user', () => {

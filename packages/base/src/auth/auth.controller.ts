@@ -1,5 +1,5 @@
 import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
-import { type AuthUser, CurrentUser, LoginRequest, Public } from '@whitebank/core';
+import { ROLES, type AuthUser, CurrentUser, LoginRequest, Public, Roles } from '@whitebank/core';
 import { AuthService } from './auth.service';
 
 @Controller('auth')
@@ -13,6 +13,7 @@ export class AuthController {
     return this.auth.login(body.username, body.password);
   }
 
+  @Roles(...ROLES)
   @Get('me')
   me(@CurrentUser() user: AuthUser) {
     return this.auth.me(user);
