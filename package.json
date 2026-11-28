@@ -8,7 +8,8 @@
   "scripts": {
     "build": "turbo build",
     "test": "turbo test",
-    "lint": "turbo lint"
+    "lint": "turbo lint",
+    "prepare": "git config core.hooksPath .githooks"
   },
   "devDependencies": {
     "@fission-ai/openspec": "^2.2.0",
