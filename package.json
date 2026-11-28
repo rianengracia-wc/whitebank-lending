@@ -9,11 +9,16 @@
     "build": "turbo build",
     "test": "turbo test",
     "lint": "turbo lint",
+    "typecheck": "turbo typecheck",
     "prepare": "git config core.hooksPath .githooks"
   },
   "devDependencies": {
+    "@eslint/js": "^9",
     "@fission-ai/openspec": "^2.2.0",
+    "eslint": "^9",
+    "globals": "^17.14.0",
     "turbo": "^2.11.13",
-    "typescript": "^7.0.2"
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.74.0"
   }
 }

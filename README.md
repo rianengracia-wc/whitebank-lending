@@ -17,14 +17,19 @@ Node 22, NestJS 11, TypeScript, TypeORM on PostgreSQL, `decimal.js` for money. N
 
 `apps/web` and `apps/admin` are intentionally empty in the MVP.
 
+Running each app: [apps/api/README.md](apps/api/README.md) and [apps/backoffice/README.md](apps/backoffice/README.md).
+
 ## Commands
 ```
 corepack enable
 pnpm install
 pnpm lint
+pnpm typecheck
 pnpm test
 pnpm build
 ```
+
+On Windows, clone close to the drive root (for example `C:\src`). pnpm's deep folder names can exceed the 260-character path limit, which makes Vitest fail to start (MAX_PATH).
 
 ## Docs
 - [docs/PLAN.md](docs/PLAN.md): slices, priorities, definition of done

@@ -1,6 +1,6 @@
 # Architecture
 
-Status: planned (nothing built yet). Update with reality at the end of each slice.
+Status: S0 skeleton built (API health, config, request logging, database connection, migrations, backoffice shell, CI); everything else is planned. Update with reality at the end of each slice.
 SIMULATED = built in this repo to stand in for an external service (LND-IH-007). Layout per AGENTS.md; MVP builds `apps/api` and `apps/backoffice` only.
 
 ## 1. Components and ports
@@ -99,6 +99,12 @@ flowchart TB
 | Decision, roles, maker-checker, history, idempotency | Real, implemented in this repo |
 Simulated output is labelled in the UI, the decision record and history.
 
+## Built in S0 (skeleton)
+- `apps/api`: NestJS app with `GET /health` (open, status fields only, ADR-003 R1), configuration read from the environment and validated at start (fails naming the missing setting), one structured JSON log line per request with a request id and no personal data, migration scripts.
+- `packages/base`: the TypeORM data source, connected in the background with a retry, and the empty `migrations/` folder. The API starts when the database is down and reports it.
+- `packages/core`: config loader and the request id and logging middleware. `packages/contracts`: empty placeholder; ports arrive in S1.
+- `apps/backoffice` and `packages/ui`: an empty application shell (`AppShell`) with a navigation placeholder, usable at phone and desktop widths.
+- CI: GitHub Actions on pull requests runs lint, test and build for the packages a change touches (`scripts/ci-scope.mjs`), with a Postgres service. Tests that need a database read `DATABASE_URL` and fail in CI if it is missing.
 ## Known technical limitations
 - Idempotency and locking assume a single Postgres instance; no distributed locks, no outbox or reconciliation job.
 - Config is seeded and versioned in the database but there is no editor or maker-checker for config.
@@ -106,3 +112,5 @@ Simulated output is labelled in the UI, the decision record and history.
 - No rate limiting beyond a basic throttler; no MFA; no field-level encryption.
 - Bureau retries and circuit breaker are minimal (single timeout then refer).
 - No deployment yet (held).
+- S0: errors are not yet RFC 9457 problem+json and there is no default-deny auth guard; both arrive with the first real route in S1.
+- S0: the shell navigation is a single static placeholder; data-driven navigation and the active state arrive with the first screens.

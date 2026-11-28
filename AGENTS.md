@@ -17,12 +17,15 @@ Product requirements: WhiteBank Lending PRD.md (IDs: LND-<module>-<n>). The brie
 | Port interfaces for external systems (bureaus, core banking) | packages/contracts/ |
 | Feature modules and migrations | packages/base/ |
 | Shared React components | packages/ui/ |
+| CI workflow | .github/workflows/ |
+| CI helper scripts and their tests | scripts/ |
+| Root config (turbo, tsconfig base, eslint, env example) | repo root; owned by the main session, never by a parallel agent |
 
 MVP scope: only apps/api and apps/backoffice (plus packages/) are built. apps/web and apps/admin stay empty; do not scaffold them. Plan and status: docs/PLAN.md, docs/ROADMAP.md, docs/STATUS.md.
 
 ## Working process
 1. Read the spec and the module's code.
-2. Propose (/opsx:propose). Verify with the proposal-verifier agent.
+2. Propose (/openspec-propose). Verify with the proposal-verifier agent. Plan the waves with /plan-change, run them with /ship-change.
 3. Implement strictly per tasks.md. No drive-by refactors.
 4. Every Scenario gets a test. Docs change in the same PR.
 5. /spec-review, manual test, /code-review until each is clean.
@@ -35,7 +38,7 @@ MVP scope: only apps/api and apps/backoffice (plus packages/) are built. apps/we
 
 ## Commits and PRs
 - Commits: Conventional Commits, e.g. feat(auth): add lockout
-- PR title: [KEY-123] Short imperative summary
+- PR title: Conventional Commits too, `type(scope): summary` (no ticket keys in this project); squash-merged into develop. Branches and flow: CONTRIBUTING.md.
 - Agents never approve or merge.
 
 ## Output requirements

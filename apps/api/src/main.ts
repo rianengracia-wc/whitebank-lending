@@ -1,0 +1,22 @@
+import 'reflect-metadata';
+import { NestFactory } from '@nestjs/core';
+import { loadConfig } from '@whitebank/core';
+import { AppModule, configureApp } from './app.module';
+import { loadDotEnv } from './env';
+
+async function bootstrap(): Promise<void> {
+  loadDotEnv();
+  let config;
+  try {
+    config = loadConfig();
+  } catch (e) {
+    console.error((e as Error).message);
+    process.exit(1);
+  }
+  const app = await NestFactory.create(AppModule.register(config.databaseUrl));
+  configureApp(app);
+  app.enableShutdownHooks();
+  await app.listen(config.port);
+}
+
+void bootstrap();

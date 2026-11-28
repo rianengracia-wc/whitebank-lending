@@ -1,0 +1,25 @@
+{
+  "name": "@whitebank/base",
+  "version": "0.0.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "jest --passWithNoTests"
+  },
+  "devDependencies": {
+    "@types/jest": "^30.0.0",
+    "@types/node": "^22",
+    "jest": "^30.5.2",
+    "ts-jest": "^29.4.15"
+  },
+  "dependencies": {
+    "@whitebank/contracts": "workspace:^",
+    "@whitebank/core": "workspace:^",
+    "pg": "^8.23.1",
+    "typeorm": "~1.1.3"
+  }
+}

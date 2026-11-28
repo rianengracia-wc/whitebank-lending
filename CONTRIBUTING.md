@@ -23,6 +23,6 @@ Never push directly to `main` or `develop`. The pre-push hook blocks it (enabled
 Conventional Commits: `type(scope): summary`, for example `feat(auth): add lockout`. Types: `feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `ci`. The PR title uses the same format because the squash commit takes it. This project has no ticket keys.
 
 ## Before you open a PR
-- `pnpm lint`, `pnpm test`, `pnpm build` pass.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` pass.
 - Every Scenario in the change has a test; docs change in the same PR.
 - No secrets, tokens or personal data in code, logs or fixtures. The confidential briefing material stays outside the repo (see `AGENTS.md`).

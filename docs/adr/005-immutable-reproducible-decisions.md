@@ -1,6 +1,6 @@
 # ADR-005: Decision records are immutable and reproducible
 
-Status: Proposed (2026-11-28)
+Status: Accepted (2026-11-28)
 
 ## Context
 Credit Risk needs every decision to be consistent, explainable and reproducible; 100% of decisions must be reproducible (LND-NFR-011, Mechanics 3.4, standard 3).

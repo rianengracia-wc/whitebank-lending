@@ -1,6 +1,6 @@
 # ADR-004: Idempotent booking and disbursement
 
-Status: Proposed (2026-11-28)
+Status: Accepted (2026-11-28)
 
 ## Context
 Loan operations and Finance will not accept a loan booked twice or a duplicate disbursement. Retries after a timeout or a failure must be safe (ADR-001 R3, LND-BKG-004).

@@ -5,11 +5,11 @@ Spec column is filled when an OpenSpec change exists; Tests column when tests ex
 
 | Slice | Capability | Status | Acceptance | Spec | Tests |
 |---|---|---|---|---|---|
-| S0 | Monorepo scaffold (api, backoffice, packages) | Not started | n/a | - | - |
-| S0 | API health endpoint | Not started | n/a | - | - |
-| S0 | DB connection, empty migrations | Not started | n/a | - | - |
-| S0 | Backoffice shell and shared tokens | Not started | n/a | - | - |
-| S0 | CI (lint/test/build on touched packages) | Not started | n/a | - | - |
+| S0 | Monorepo scaffold (api, backoffice, packages) | In test | n/a | [s0-skeleton](../openspec/changes/s0-skeleton/) | [waves.md](../openspec/changes/s0-skeleton/waves.md) |
+| S0 | API health endpoint | In test | n/a | [s0-skeleton](../openspec/changes/s0-skeleton/) | [waves.md](../openspec/changes/s0-skeleton/waves.md) |
+| S0 | DB connection, empty migrations | In test | n/a | [s0-skeleton](../openspec/changes/s0-skeleton/) | [waves.md](../openspec/changes/s0-skeleton/waves.md) |
+| S0 | Backoffice shell and shared tokens | In test | n/a | [s0-skeleton](../openspec/changes/s0-skeleton/) | [waves.md](../openspec/changes/s0-skeleton/waves.md) |
+| S0 | CI (lint/test/build on touched packages) | In test | n/a | [s0-skeleton](../openspec/changes/s0-skeleton/) | [waves.md](../openspec/changes/s0-skeleton/waves.md) |
 | S1 | Login, roles, seeded users | Specified | [F1 01-03](acceptance/f1-auto-approve.md) | - | - |
 | S1 | Application intake and validation | Specified | F1 04-10 | - | - |
 | S1 | Policy knockouts | Specified | F1 11 | - | - |
@@ -45,6 +45,6 @@ Must = required by the Mechanics doc; Should = cut first if time runs short.
 | File | Must | Should | Total |
 |---|---|---|---|
 | f1-auto-approve.md | 24 | 8 | 32 |
-| f2-referral.md | 16 | 7 | 23 |
+| f2-referral.md | 16 | 8 | 24 |
 | s3-hardening.md | 11 | 22 | 33 |
-| Total | 51 | 37 | 88 |
+| Total | 51 | 38 | 89 |

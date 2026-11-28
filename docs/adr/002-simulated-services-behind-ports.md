@@ -1,6 +1,6 @@
 # ADR-002: Simulated external services behind ports
 
-Status: Proposed (2026-11-28)
+Status: Accepted (2026-11-28)
 
 ## Context
 No external provider is available or allowed in the MVP (Mechanics: simulate everything, call no real API). A real provider must be able to replace a simulator later without changing workflow or decision logic (LND-IH-001, IH-007, Mechanics standard 9).
