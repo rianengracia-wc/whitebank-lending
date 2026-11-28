@@ -4,9 +4,10 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CONSENT_TYPES, formatPeso, formatRate } from '@whitebank/core/shared';
+import { CONSENT_TYPES } from '@whitebank/core/shared';
 import { Button, ConfirmDialog } from '@whitebank/ui';
 import { applicationSchema, CONSENT_LABELS, EMPTY_FORM, placeApiError, toNewApplication, type FieldName, type FormValues } from '../lib/application-form';
+import { useFormat } from '../lib/tenant-context';
 import { errorMessage } from '../lib/api';
 import { useCreateApplication, useFormLists } from '../lib/queries';
 import { Alert, PageHeader, Select, inputClass } from './ui';
@@ -20,6 +21,7 @@ function FieldMessage({ id, message }: { id: string; message?: string }) {
 }
 
 export function ApplicationForm() {
+  const fmt = useFormat();
   const router = useRouter();
   const { data: lists, error: loadError } = useFormLists();
   const create = useCreateApplication();
@@ -99,11 +101,11 @@ export function ApplicationForm() {
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="amount" className="text-sm font-medium">Amount (PHP)</label>
+              <label htmlFor="amount" className="text-sm font-medium">Amount ({fmt.currencyCode})</label>
               <input id="amount" inputMode="decimal" autoComplete="off" className={inputClass} aria-invalid={invalid('amount')} aria-describedby="amount-hint amount-error" {...register('amount')} />
               {product && (
                 <p id="amount-hint" className="num text-sm text-foreground/70">
-                  {formatPeso(product.minAmount)} to {formatPeso(product.maxAmount)}
+                  {fmt.money(product.minAmount)} to {fmt.money(product.maxAmount)}
                 </p>
               )}
               <FieldMessage id="amount-error" message={err('amount')} />
@@ -150,7 +152,7 @@ export function ApplicationForm() {
           </ol>
           {product && (
             <p className="num mt-4 border-t border-border pt-4">
-              <span className="text-foreground/70">Annual rate</span> <span className="font-semibold">{formatRate(product.annualRate)}</span>
+              <span className="text-foreground/70">Annual rate</span> <span className="font-semibold">{fmt.rate(product.annualRate)}</span>
             </p>
           )}
         </aside>

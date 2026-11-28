@@ -5,12 +5,14 @@ import { useQueryClient } from '@tanstack/react-query';
 import { ROLE_LABELS, type UserDto } from '@whitebank/core/shared';
 import { AppShell } from '@whitebank/ui';
 import { navItemsFor } from '../lib/nav';
+import { useTenant } from '../lib/tenant-context';
 import { UserProvider } from '../lib/user-context';
 
 export function StaffShell({ user, children }: { user: UserDto; children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const queries = useQueryClient();
+  const tenant = useTenant();
 
   async function signOut() {
     await fetch('/api/session', { method: 'DELETE' });
@@ -26,6 +28,8 @@ export function StaffShell({ user, children }: { user: UserDto; children: React.
         activePath={pathname}
         linkComponent={Link}
         user={{ name: user.fullName, roleLabel: ROLE_LABELS[user.role] }}
+        productName={tenant.productName}
+        logoUrl={tenant.logoUrl}
         onSignOut={signOut}
       >
         {children}

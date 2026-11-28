@@ -1,7 +1,8 @@
 'use client';
 import Link from 'next/link';
-import { formatPeso, type ApplicationStatus } from '@whitebank/core/shared';
+import { type ApplicationStatus } from '@whitebank/core/shared';
 import { errorMessage } from '../lib/api';
+import { useFormat } from '../lib/tenant-context';
 import { useApplications } from '../lib/queries';
 import { CaseActions } from './case-actions';
 import { Alert, Loading, PageHeader, StatusBadge } from './ui';
@@ -13,6 +14,7 @@ const GROUPS: { title: string; status: ApplicationStatus; empty: string }[] = [
 ];
 
 export function BookingQueue() {
+  const fmt = useFormat();
   const { data, error, refetch } = useApplications();
   return (
     <>
@@ -46,7 +48,7 @@ export function BookingQueue() {
                               {a.applicantName}
                             </Link>
                             <p className="text-sm text-foreground/70">
-                              <span className="num font-semibold text-foreground">{formatPeso(a.amount)}</span> over {a.tenorMonths} months
+                              <span className="num font-semibold text-foreground">{fmt.money(a.amount)}</span> over {a.tenorMonths} months
                             </p>
                           </div>
                           <StatusBadge status={a.status} />

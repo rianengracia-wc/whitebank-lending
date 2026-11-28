@@ -1,13 +1,15 @@
 'use client';
 import Link from 'next/link';
-import { formatPeso, can } from '@whitebank/core/shared';
+import { can } from '@whitebank/core/shared';
 import { Button } from '@whitebank/ui';
 import { errorMessage } from '../lib/api';
+import { useFormat } from '../lib/tenant-context';
 import { useApplications } from '../lib/queries';
 import { useUser } from '../lib/user-context';
-import { Alert, CaseRef, Initials, Loading, PageHeader, StatusBadge, formatWhen } from './ui';
+import { Alert, CaseRef, Initials, Loading, PageHeader, StatusBadge } from './ui';
 
 export function ApplicationsList() {
+  const fmt = useFormat();
   const user = useUser();
   const { data, error, refetch } = useApplications();
   const canCreate = can(user.role, 'create_application');
@@ -47,11 +49,11 @@ export function ApplicationsList() {
                     <span className="min-w-0">
                       <span className="block font-semibold">{a.applicantName}</span>
                       <span className="num block text-sm text-foreground/70">
-                        <CaseRef id={a.id} /> · {a.tenorMonths} months, opened {formatWhen(a.createdAt)}
+                        <CaseRef id={a.id} /> · {a.tenorMonths} months, opened {fmt.dateTime(a.createdAt)}
                       </span>
                     </span>
                   </span>
-                  <span className="num text-lg font-semibold sm:text-right">{formatPeso(a.amount)}</span>
+                  <span className="num text-lg font-semibold sm:text-right">{fmt.money(a.amount)}</span>
                   <span className="sm:w-52 sm:text-right"><StatusBadge status={a.status} /></span>
                 </Link>
               </li>

@@ -1,12 +1,13 @@
 'use client';
 import * as React from 'react';
 import Link from 'next/link';
-import { formatPeso, formatRate, type DecisionDto, type LoanDto } from '@whitebank/core/shared';
+import { type DecisionDto, type LoanDto } from '@whitebank/core/shared';
 import { errorMessage } from '../lib/api';
+import { useFormat } from '../lib/tenant-context';
 import { acceptedBy as acceptedByName, consentLine, historyLine, OUTCOME_WORDS } from '../lib/case-model';
 import { useCase } from '../lib/queries';
 import { CaseActions } from './case-actions';
-import { Alert, CaseRef, Loading, PageHeader, SimulatedLabel, StatusBadge, formatWhen } from './ui';
+import { Alert, CaseRef, Loading, PageHeader, SimulatedLabel, StatusBadge } from './ui';
 
 function Section({ title, children, simulated }: { title: string; children: React.ReactNode; simulated?: boolean }) {
   return (
@@ -30,6 +31,7 @@ function Fact({ label, value }: { label: string; value: React.ReactNode }) {
 }
 
 export function DecisionPanel({ decision }: { decision: DecisionDto }) {
+  const fmt = useFormat();
   const declined = decision.outcome === 'decline';
   return (
     <Section title="Decision" simulated={decision.simulated}>
@@ -58,20 +60,21 @@ export function DecisionPanel({ decision }: { decision: DecisionDto }) {
         </ul>
       )}
       <p className="mt-2 text-xs text-foreground/70">
-        Rule set {decision.ruleSetVersion}, decided {formatWhen(decision.createdAt)}
+        Rule set {decision.ruleSetVersion}, decided {fmt.dateTime(decision.createdAt)}
       </p>
     </Section>
   );
 }
 
 export function LoanPanel({ loan }: { loan: LoanDto }) {
+  const fmt = useFormat();
   return (
     <Section title="Loan account" simulated={loan.simulated}>
       <dl className="grid gap-2 sm:grid-cols-4">
         <Fact label="Account number" value={loan.accountNumber} />
-        <Fact label="Total interest" value={formatPeso(loan.totalInterest)} />
-        <Fact label="Total to repay" value={formatPeso(loan.totalPaid)} />
-        <Fact label="Disbursement" value={`${formatPeso(loan.disbursement.amount)}, ${loan.disbursement.status}`} />
+        <Fact label="Total interest" value={fmt.money(loan.totalInterest)} />
+        <Fact label="Total to repay" value={fmt.money(loan.totalPaid)} />
+        <Fact label="Disbursement" value={`${fmt.money(loan.disbursement.amount)}, ${loan.disbursement.status}`} />
       </dl>
       <p className="mt-2 text-sm">
         Disbursement <SimulatedLabel />
@@ -94,10 +97,10 @@ export function LoanPanel({ loan }: { loan: LoanDto }) {
             {loan.schedule.map((r) => (
               <tr key={r.number} className="border-t border-border">
                 <th scope="row" className="px-3 py-1.5 text-left font-normal">{r.number}</th>
-                <td className="px-3 py-1.5">{formatPeso(r.instalment)}</td>
-                <td className="px-3 py-1.5">{formatPeso(r.interest)}</td>
-                <td className="px-3 py-1.5">{formatPeso(r.principal)}</td>
-                <td className="px-3 py-1.5">{formatPeso(r.balance)}</td>
+                <td className="px-3 py-1.5">{fmt.money(r.instalment)}</td>
+                <td className="px-3 py-1.5">{fmt.money(r.interest)}</td>
+                <td className="px-3 py-1.5">{fmt.money(r.principal)}</td>
+                <td className="px-3 py-1.5">{fmt.money(r.balance)}</td>
               </tr>
             ))}
           </tbody>
@@ -109,6 +112,7 @@ export function LoanPanel({ loan }: { loan: LoanDto }) {
 }
 
 export function CaseView({ id }: { id: string }) {
+  const fmt = useFormat();
   const { data, error, refetch } = useCase(id);
   const reload = () => refetch();
 
@@ -125,7 +129,7 @@ export function CaseView({ id }: { id: string }) {
       <p className="-mt-3 text-sm">
         <Link href="/applications" className="inline-flex min-h-11 items-center text-accent-ink underline underline-offset-4">All applications</Link> <span aria-hidden="true">·</span> <CaseRef id={a.id} />
       </p>
-      <p className="num -mt-3 text-3xl font-semibold tracking-tight">{formatPeso(a.amount)}</p>
+      <p className="num -mt-3 text-3xl font-semibold tracking-tight">{fmt.money(a.amount)}</p>
       <CaseActions application={a} />
       {loan && <LoanPanel loan={loan} />}
 
@@ -134,11 +138,11 @@ export function CaseView({ id }: { id: string }) {
       <Section title="Offer">
         <dl className="grid grid-cols-2 gap-2">
           <Fact label="Tenor" value={`${a.tenorMonths} months`} />
-          <Fact label="Annual rate" value={formatRate(a.annualRate)} />
+          <Fact label="Annual rate" value={fmt.rate(a.annualRate)} />
         </dl>
         {a.offerAcceptedAt && (
           <p className="mt-3 text-sm">
-            Accepted{acceptedBy ? ` by ${acceptedBy}` : ''} on {formatWhen(a.offerAcceptedAt)} <SimulatedLabel />
+            Accepted{acceptedBy ? ` by ${acceptedBy}` : ''} on {fmt.dateTime(a.offerAcceptedAt)} <SimulatedLabel />
           </p>
         )}
       </Section>
@@ -151,7 +155,7 @@ export function CaseView({ id }: { id: string }) {
             {a.consents.map((c) => (
               <li key={c.type}>
                 <span className="font-medium">{consentLine(c).label}</span>
-                <span className="num text-foreground/70">, {formatWhen(c.grantedAt)}, {consentLine(c).detail}</span>
+                <span className="num text-foreground/70">, {fmt.dateTime(c.grantedAt)}, {consentLine(c).detail}</span>
               </li>
             ))}
           </ul>
@@ -166,7 +170,7 @@ export function CaseView({ id }: { id: string }) {
         <ol className="space-y-2 text-sm">
           {(history ?? []).map((h) => (
             <li key={h.id} className="flex flex-col sm:flex-row sm:gap-3">
-              <time className="num shrink-0 text-foreground/70 sm:w-40" dateTime={h.createdAt}>{formatWhen(h.createdAt)}</time>
+              <time className="num shrink-0 text-foreground/70 sm:w-40" dateTime={h.createdAt}>{fmt.dateTime(h.createdAt)}</time>
               <span>
                 {historyLine(h)}
               </span>
