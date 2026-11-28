@@ -122,6 +122,20 @@ describe('/api/bff proxy', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('AC-F2-04 forwards the S2 routes: the queues, the recommendation, the approval, the decline, the override reasons and the tenant config', async () => {
+    const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    for (const path of [['queues', 'referral'], ['queues', 'approval'], ['override-reasons'], ['tenant-config'], ['applications', 'a1', 'recommendation']])
+      expect((await call('GET', path)).status).toBe(200);
+    for (const path of [['applications', 'a1', 'recommendation'], ['applications', 'a1', 'approval'], ['applications', 'a1', 'decline']])
+      expect((await call('POST', path)).status).toBe(200);
+    // near misses are still refused and never reach the API
+    fetchMock.mockClear();
+    for (const path of [['queues'], ['queues', 'other'], ['tenant-config', 'x'], ['applications', 'a1', 'approve']]) expect((await call('GET', path)).status).toBe(404);
+    expect((await call('POST', ['queues', 'referral'])).status).toBe(404);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('forwards the read routes and the case actions', async () => {
     const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);

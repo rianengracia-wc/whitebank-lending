@@ -195,6 +195,14 @@ export class BookingService {
       createdBy: r.created_by,
       offerAcceptedAt: r.offer_accepted_at ? r.offer_accepted_at.toISOString() : null,
       offerAcceptedBy: r.offer_accepted_by,
+      offer:
+        r.offered_amount !== null && r.offered_tenor_months !== null
+          ? { amount: r.offered_amount, tenorMonths: r.offered_tenor_months, annualRate: r.annual_rate }
+          : null,
+      referral: null,
+      recommendation: null,
+      approval: null,
+      authorityLimit: null,
       simulated: true,
     };
   }

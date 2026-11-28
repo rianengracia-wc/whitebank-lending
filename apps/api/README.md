@@ -33,6 +33,22 @@ Errors are `application/problem+json`: `{type: "about:blank", title, status, det
 
 Request logs hold the route pattern (for example `/applications/:id`, or `unmatched`), never the raw path, query string, body or headers.
 
+## What the seed creates
+
+`pnpm --filter @whitebank/api seed` is idempotent: every row has a fixed id and is inserted with `ON CONFLICT DO NOTHING`, so a second run changes nothing, and a seed value changed later does not update a row that already exists. It refuses to run when `NODE_ENV=production` unless `ALLOW_DEMO_SEED=true`. It creates synthetic data only:
+
+| Data | Rows |
+|---|---|
+| Product | Personal loan (PHP 20,000 to 500,000, 6 to 60 months, 12.00% a year) |
+| Rule set v1 | knockouts, scorecard v1, bands, reason codes (S1) |
+| Rule set v2 | v1 plus the referral triggers (thin file first), RF_THIN_FILE and the approver authority limits (Rina PHP 1,000,000.00); newest, so new applications pin it |
+| Users | paolo (loan officer), rina (approver), marco (loan ops), ella (loan ops supervisor), password `Demo#2026` |
+| Applicants and simulated customers | Maria Santos (F1) and Joel Reyes (F2, thin file) |
+| Override reasons | OV_MITIGATING_FACTORS, OV_RELATIONSHIP, OV_POLICY_EXCEPTION, OV_DATA_CORRECTION, OV_OTHER |
+| Tenant settings | WhiteBank version 1: name, default theme, en-PH, PHP, medium dates, Asia/Manila |
+
+Known limitation: this reference data would be safer as migrations (versioned and tracked), and only the demo users and applicants would stay in the seed.
+
 ## Settings
 
 Read from the environment, or from `.env` in `apps/api` or the repo root (variables already set win). See `.env.example`.

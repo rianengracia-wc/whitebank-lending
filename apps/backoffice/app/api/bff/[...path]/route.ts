@@ -5,8 +5,12 @@ import { SESSION_COOKIE, apiBaseUrl } from '../../../../lib/server';
 const ID = '[A-Za-z0-9-]{1,64}';
 /** The only API routes the browser may reach through this proxy; sign-in goes through /api/session, never here. */
 const ALLOWED: Record<string, RegExp> = {
-  GET: new RegExp(`^(applicants|products|applications|applications/${ID}|applications/${ID}/(history|decision|loan))$`),
-  POST: new RegExp(`^(applications|applications/${ID}/(decision/replay|accept-offer|booking|booking/approve))$`),
+  GET: new RegExp(
+    `^(applicants|products|applications|applications/${ID}|applications/${ID}/(history|decision|loan|recommendation)|queues/(referral|approval)|override-reasons|tenant-config)$`,
+  ),
+  POST: new RegExp(
+    `^(applications|applications/${ID}/(decision/replay|accept-offer|booking|booking/approve|recommendation|approval|decline))$`,
+  ),
 };
 
 function problem(status: number, title: string, detail: string, instance: string) {

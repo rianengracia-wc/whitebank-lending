@@ -197,6 +197,15 @@ export class ApplicationsService {
         createdBy: a.createdBy,
         offerAcceptedAt: a.offerAcceptedAt?.toISOString() ?? null,
         offerAcceptedBy: a.offerAcceptedBy,
+        offer:
+          a.offeredAmount !== null && a.offeredTenorMonths !== null
+            ? { amount: a.offeredAmount, tenorMonths: a.offeredTenorMonths, annualRate: products.get(a.productId)?.annualRate ?? '' }
+            : null,
+        // Filled by the referral, recommendation and approval modules (waves 2 and 3); the contract is frozen here.
+        referral: null,
+        recommendation: null,
+        approval: null,
+        authorityLimit: null,
         simulated: true,
       };
     });

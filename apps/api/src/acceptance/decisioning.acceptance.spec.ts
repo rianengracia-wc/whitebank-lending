@@ -31,8 +31,9 @@ describe('F1 acceptance: decisioning', () => {
       ]);
     }
   }
+  // The API computes age on the Manila calendar date, so the test builds its birth dates from the same date.
   const yearsAgo = (years: number, extraDays = 0): string => {
-    const d = new Date();
+    const d = new Date(`${new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Manila' })}T00:00:00Z`);
     d.setUTCFullYear(d.getUTCFullYear() - years);
     d.setUTCDate(d.getUTCDate() + extraDays);
     return d.toISOString().slice(0, 10);
@@ -225,7 +226,7 @@ describe('F1 acceptance: decisioning', () => {
     const res = await call(ctx, 'get', `/applications/${app.id}/decision`, ctx.tokens.rina);
     expect(res.status).toBe(200);
     const d = res.body as DecisionDto;
-    expect(d).toMatchObject({ applicationId: app.id, ruleSetVersion: 'v1', scorecardVersion: 'v1', score: 742, grade: 'A', outcome: 'auto_approve', simulated: true });
+    expect(d).toMatchObject({ applicationId: app.id, ruleSetVersion: 'v2', scorecardVersion: 'v1', score: 742, grade: 'A', outcome: 'auto_approve', simulated: true });
     expect(d.band).toBe('approve');
     expect(d.ruleResults.map((r) => r.rule).sort()).toEqual(['age', 'debt_to_income', 'existing_default', 'sanctions']);
     expect(d.factorPoints.length).toBeGreaterThanOrEqual(5);

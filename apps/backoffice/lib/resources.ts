@@ -3,6 +3,11 @@ import type {
   ApplicationDto,
   ConsentType,
   DecisionDto,
+  OverrideReasonDto,
+  QueueRowDto,
+  RecommendationDecision,
+  RecommendationDto,
+  TenantSettingsDto,
   HistoryEntryDto,
   LoanDto,
   ProductDto,
@@ -23,6 +28,19 @@ export interface NewApplication {
   consents: ConsentType[];
 }
 
+export interface NewRecommendation {
+  decision: RecommendationDecision;
+  amount?: string;
+  tenorMonths?: number;
+  reasonCode: string;
+  rationale: string;
+}
+
+export interface NewDecline {
+  reasonCode: string;
+  rationale: string;
+}
+
 /** The action routes on a case. Booking approval is the only one that sends an idempotency key. */
 export type CaseActionPath = 'accept-offer' | 'booking' | 'booking/approve';
 
@@ -36,6 +54,16 @@ export const resources = {
   loan: (id: string) => api<LoanDto>(`/applications/${id}/loan`),
   createApplication: (body: NewApplication) =>
     api<ApplicationDto>('/applications', { method: 'POST', body: JSON.stringify(body) }),
+  referralQueue: () => api<QueueRowDto[]>('/queues/referral'),
+  approvalQueue: () => api<QueueRowDto[]>('/queues/approval'),
+  recommendation: (id: string) => api<RecommendationDto | null>(`/applications/${id}/recommendation`),
+  overrideReasons: () => api<OverrideReasonDto[]>('/override-reasons'),
+  recommend: (id: string, body: NewRecommendation) =>
+    api<RecommendationDto>(`/applications/${id}/recommendation`, { method: 'POST', body: JSON.stringify(body) }),
+  approve: (id: string) => api<ApplicationDto>(`/applications/${id}/approval`, { method: 'POST' }),
+  decline: (id: string, body: NewDecline) =>
+    api<ApplicationDto>(`/applications/${id}/decline`, { method: 'POST', body: JSON.stringify(body) }),
+  tenantConfig: () => api<TenantSettingsDto>('/tenant-config'),
   caseAction: (id: string, path: CaseActionPath, idempotencyKey?: string) =>
     api<unknown>(`/applications/${id}/${path}`, { method: 'POST', idempotencyKey }),
 };

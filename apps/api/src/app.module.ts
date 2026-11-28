@@ -2,11 +2,15 @@ import { DynamicModule, INestApplication, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import {
   ApplicationsModule,
+  ApprovalsModule,
   AuthModule,
   BookingModule,
   DecisioningModule,
   HistoryModule,
+  RecommendationsModule,
+  ReferralModule,
   SimulatorsModule,
+  TenantSettingsModule,
   dataSourceOptions,
 } from '@whitebank/base';
 import { requestLogger } from '@whitebank/core';
@@ -39,6 +43,10 @@ export class AppModule {
         DecisioningModule,
         ApplicationsModule,
         BookingModule,
+        ReferralModule,
+        RecommendationsModule,
+        ApprovalsModule,
+        TenantSettingsModule,
       ],
       controllers: [HealthController],
       providers: [HealthService],

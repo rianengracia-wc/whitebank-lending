@@ -1,4 +1,4 @@
-import type { RuleSetConfig, Role } from '@whitebank/core';
+import { DEFAULT_TENANT_SETTINGS, type RuleSetConfig, type Role, type TenantSettingsDto } from '@whitebank/core';
 
 /** Synthetic seed data only. Fixed ids so tests and docs can refer to them. */
 export const TENANT_ID = 'bank-1';
@@ -6,12 +6,14 @@ export const TENANT_ID = 'bank-1';
 export const SEED_IDS = {
   product: '1a000000-0000-4000-8000-000000000001',
   ruleSetV1: '1b000000-0000-4000-8000-000000000001',
+  ruleSetV2: '1b000000-0000-4000-8000-000000000002',
   paolo: '1c000000-0000-4000-8000-000000000001',
   rina: '1c000000-0000-4000-8000-000000000002',
   marco: '1c000000-0000-4000-8000-000000000003',
   ella: '1c000000-0000-4000-8000-000000000004',
   mariaApplicant: '1d000000-0000-4000-8000-000000000001',
   mariaCustomer: '1e000000-0000-4000-8000-000000000001',
+  joelApplicant: '1d000000-0000-4000-8000-000000000002',
 } as const;
 
 /** The demo password for every seeded user. It is synthetic and documented; there is no single sign-on. */
@@ -86,3 +88,34 @@ export const RULESET_V1: RuleSetConfig = {
     },
   },
 };
+
+/**
+ * Rule set v2 (S2): v1 plus the referral triggers (thin file first, LND-DEC-006) and the per-approver authority limits,
+ * which are pinned to each application with the rule set (ADR-003 R3). v1 stays seeded: applications pinned to it replay
+ * exactly as before.
+ */
+export const RULESET_V2: RuleSetConfig = {
+  ...RULESET_V1,
+  version: 'v2',
+  referral: { triggers: ['thin_file', 'amount_above_limit', 'grey_zone'] },
+  authorityLimits: { [SEED_IDS.rina]: '1000000.00' },
+  reasonCodes: {
+    ...RULESET_V1.reasonCodes,
+    RF_THIN_FILE: {
+      staffText: 'The bureau file is thin, so the score cannot be relied on alone',
+      borrowerText: 'Your application needs a further review by our team.',
+    },
+  },
+};
+
+/** The reasons a loan officer or approver may give for departing from the automated outcome (A31, A36). */
+export const OVERRIDE_REASONS: { code: string; label: string }[] = [
+  { code: 'OV_MITIGATING_FACTORS', label: 'Mitigating factors outweigh the thin file' },
+  { code: 'OV_RELATIONSHIP', label: 'Established relationship with the bank' },
+  { code: 'OV_POLICY_EXCEPTION', label: 'Policy exception' },
+  { code: 'OV_DATA_CORRECTION', label: 'The data on file is being corrected' },
+  { code: 'OV_OTHER', label: 'Other (explain in the rationale)' },
+];
+
+/** The WhiteBank tenant settings, version 1: the default theme and formats (LND-PLT-003). */
+export const WHITEBANK_TENANT_SETTINGS: TenantSettingsDto = { ...DEFAULT_TENANT_SETTINGS };

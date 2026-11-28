@@ -22,13 +22,13 @@ Spec column is filled when an OpenSpec change exists; Tests column when tests ex
 | S1 | Idempotent booking | Done | F1 26-27 | [s1-f1-maria](../openspec/changes/archive/2026-11-28-s1-f1-maria/) | [waves.md](../openspec/changes/archive/2026-11-28-s1-f1-maria/waves.md) |
 | S1 | Case history | Done | F1 28 | [s1-f1-maria](../openspec/changes/archive/2026-11-28-s1-f1-maria/) | [waves.md](../openspec/changes/archive/2026-11-28-s1-f1-maria/waves.md) |
 | S1 | Backoffice UI for F1 (status, confirmations, errors) | Done | F1 29-30 | [s1-f1-maria](../openspec/changes/archive/2026-11-28-s1-f1-maria/) | [waves.md](../openspec/changes/archive/2026-11-28-s1-f1-maria/waves.md) |
-| S2 | Referral routing and queues | Specified | [F2 01-05](acceptance/f2-referral.md) | - | - |
-| S2 | Case review view | Specified | F2 06-07 | - | - |
-| S2 | Recommendation and override reason | Specified | F2 08-11 | - | - |
-| S2 | Authority limits, escalation | Specified | F2 12-14 | - | - |
-| S2 | Approval maker-checker | Specified | F2 15-17 | - | - |
-| S2 | Counter-offer through booking | Specified | F2 18-21 | - | - |
-| S2 | Tenant branding and localisation (LND-PLT-003) | Specified | [PLT 01-09](acceptance/plt-theming.md) | - | - |
+| S2 | Referral routing and queues | In progress | [F2 01-05](acceptance/f2-referral.md) | - | - |
+| S2 | Case review view | In progress | F2 06-07 | - | - |
+| S2 | Recommendation and override reason | In progress | F2 08-11 | - | - |
+| S2 | Authority limits, escalation | In progress | F2 12-14 | - | - |
+| S2 | Approval maker-checker | In progress | F2 15-17 | - | - |
+| S2 | Counter-offer through booking | In progress | F2 18-21 | - | - |
+| S2 | Tenant branding and localisation (LND-PLT-003) | In progress | [PLT 01-09](acceptance/plt-theming.md) | - | - |
 | S3 | Bureau outage routes to referral | Specified | [S3 01-09](acceptance/s3-hardening.md) | - | - |
 | S3 | Safe retry of failed booking | Specified | S3 10-15 | - | - |
 | S3 | F6 Ramon sanctions decline | Specified | S3 16-20 | - | - |

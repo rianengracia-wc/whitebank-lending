@@ -4,8 +4,8 @@ import { AppModule, configureApp } from './app.module';
 import { buildOpenApi, routeList } from './openapi';
 import { testAppOptions, UNREACHABLE_URL } from './test-utils';
 
-/** Every S1 route (the roles are enforced and tested per route in the AC-named suites). */
-const S1_ROUTES = [
+/** Every route (the roles are enforced and tested per route in the AC-named suites). GET /tenant-config needs a sign-in like the rest: only health and sign-in are open (ADR-003 R1). */
+const ROUTES = [
   'GET /health',
   'POST /auth/login',
   'GET /auth/me',
@@ -21,6 +21,15 @@ const S1_ROUTES = [
   'POST /applications/{id}/booking',
   'POST /applications/{id}/booking/approve',
   'GET /applications/{id}/loan',
+  // S2
+  'GET /queues/referral',
+  'GET /queues/approval',
+  'POST /applications/{id}/recommendation',
+  'GET /applications/{id}/recommendation',
+  'GET /override-reasons',
+  'POST /applications/{id}/approval',
+  'POST /applications/{id}/decline',
+  'GET /tenant-config',
 ];
 
 describe('OpenAPI document', () => {
@@ -36,7 +45,7 @@ describe('OpenAPI document', () => {
     await app.close();
   });
 
-  it('is built from the controllers and lists exactly the S1 routes, so no route is open by accident', () => {
-    expect(routeList(buildOpenApi(app))).toEqual([...S1_ROUTES].sort());
+  it('is built from the controllers and lists exactly the routes of S1 and S2, so no route is open by accident', () => {
+    expect(routeList(buildOpenApi(app))).toEqual([...ROUTES].sort());
   });
 });

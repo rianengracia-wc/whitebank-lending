@@ -15,6 +15,11 @@ export const ACTIONS = [
   'approve_booking',
   'view_all_applications',
   'view_accepted_applications',
+  'view_recommended_applications',
+  'recommend',
+  'decide_referral',
+  'view_referral_queue',
+  'view_approval_queue',
 ] as const;
 export type Action = (typeof ACTIONS)[number];
 
@@ -23,8 +28,9 @@ export type Action = (typeof ACTIONS)[number];
  * The supervisor may also prepare a booking so maker-checker can be shown with one user (assumption A27).
  */
 export const ROLE_ACTIONS: Record<Role, readonly Action[]> = {
-  loan_officer: ['create_application', 'accept_offer', 'view_all_applications'],
-  approver: ['view_all_applications'],
+  loan_officer: ['create_application', 'accept_offer', 'view_all_applications', 'recommend', 'view_referral_queue'],
+  // 'view_all_applications' stays until task 3.3 replaces it with the recommendation visibility rule (A34).
+  approver: ['view_all_applications', 'view_recommended_applications', 'decide_referral', 'view_approval_queue'],
   loan_ops: ['prepare_booking', 'view_accepted_applications'],
   loan_ops_supervisor: ['prepare_booking', 'approve_booking', 'view_accepted_applications'],
 };

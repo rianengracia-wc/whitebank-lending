@@ -11,6 +11,9 @@ export interface ReasonCodeText {
   borrowerText: string;
 }
 
+/** The referral triggers a rule set evaluates, in priority order (LND-DEC-006). */
+export type ReferralTrigger = 'thin_file' | 'amount_above_limit' | 'grey_zone';
+
 export interface RuleSetConfig {
   version: string;
   scorecardVersion: string;
@@ -37,5 +40,9 @@ export interface RuleSetConfig {
     /** An amount above this refers even in the approve band (inclusive limit). */
     maxAutoAmount: string;
   };
+  /** Absent in v1: only the grey-zone band and the amount limit refer, exactly as before. */
+  referral?: { triggers: ReferralTrigger[] };
+  /** Approver user id to the largest amount she may approve (a decimal string). Pinned with the rule set (ADR-003 R3). */
+  authorityLimits?: Record<string, string>;
   reasonCodes: Record<string, ReasonCodeText>;
 }

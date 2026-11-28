@@ -68,7 +68,7 @@ describe('applications, decisions and history over HTTP', () => {
   itDb('AC-F1-04 create an application for Maria, read it back and see it in the list', async () => {
     const res = await submit(body(SEED_IDS.mariaApplicant));
     expect(res.status).toBe(201);
-    expect(res.body).toMatchObject({ applicantName: 'Maria Santos', amount: '150000.00', tenorMonths: 24, status: 'Auto-approved', ruleSetVersion: 'v1', simulated: true });
+    expect(res.body).toMatchObject({ applicantName: 'Maria Santos', amount: '150000.00', tenorMonths: 24, status: 'Auto-approved', ruleSetVersion: 'v2', simulated: true });
     expect(res.body.id).toEqual(expect.any(String));
 
     const again = await http().get(`/applications/${res.body.id}`).set(as(tokens.paolo));
@@ -264,7 +264,7 @@ describe('applications, decisions and history over HTTP', () => {
     const first: DecisionDto = (await http().get(`/applications/${maria.id}/decision`).set(as(tokens.paolo))).body;
     const second: DecisionDto = (await http().get(`/applications/${maria.id}/decision`).set(as(tokens.paolo))).body;
     expect(second).toEqual(first);
-    expect(first).toMatchObject({ applicationId: maria.id, ruleSetVersion: 'v1', scorecardVersion: 'v1', outcome: 'auto_approve', score: 742, grade: 'A', band: 'approve', simulated: true });
+    expect(first).toMatchObject({ applicationId: maria.id, ruleSetVersion: 'v2', scorecardVersion: 'v1', outcome: 'auto_approve', score: 742, grade: 'A', band: 'approve', simulated: true });
     expect(first.ruleResults.map((r) => r.rule)).toEqual(['age', 'sanctions', 'existing_default', 'debt_to_income']);
     expect(first.factorPoints.map((f) => f.points)).toEqual([60, 40, 30, 20, 12]);
     expect(Number.isNaN(Date.parse(first.createdAt))).toBe(false);
@@ -305,25 +305,25 @@ describe('applications, decisions and history over HTTP', () => {
     expect((await http().get(`/applications/${maria.id}/decision`).set(as(tokens.paolo))).body).toEqual(before);
   });
 
-  // ---- pinned versions (last: it leaves a v2 rule set in the database) ----
+  // ---- pinned versions (last: it leaves a v3 rule set in the database) ----
 
-  itDb('AC-F1-10 a newer rule set v2 leaves an earlier application on v1, decided and replayed under v1', async () => {
+  itDb('AC-F1-10 a newer rule set v3 leaves an earlier application on v2, decided and replayed under v2', async () => {
     const earlier = await submitFor();
-    expect(earlier.ruleSetVersion).toBe('v1');
+    expect(earlier.ruleSetVersion).toBe('v2');
 
-    // v2 only lowers the auto-approval ceiling, so under v2 the same 150,000.00 request would be referred.
-    const v2 = { ...RULESET_V1, version: 'v2', termsVersion: 'v4.0', bands: { ...RULESET_V1.bands, maxAutoAmount: '100000.00' } };
-    await ds.query(`INSERT INTO ruleset_versions (tenant_id, product_id, version, config, created_at) VALUES ($1,$2,'v2',$3, now() + interval '1 second')`, [TENANT_ID, SEED_IDS.product, JSON.stringify(v2)]);
+    // v3 only lowers the auto-approval ceiling, so under v3 the same 150,000.00 request would be referred.
+    const v3 = { ...RULESET_V1, version: 'v3', termsVersion: 'v4.0', bands: { ...RULESET_V1.bands, maxAutoAmount: '100000.00' } };
+    await ds.query(`INSERT INTO ruleset_versions (tenant_id, product_id, version, config, created_at) VALUES ($1,$2,'v3',$3, now() + interval '1 second')`, [TENANT_ID, SEED_IDS.product, JSON.stringify(v3)]);
 
     const read = (await http().get(`/applications/${earlier.id}`).set(as(tokens.paolo))).body as ApplicationDto;
-    expect(read.ruleSetVersion).toBe('v1');
+    expect(read.ruleSetVersion).toBe('v2');
     const record: DecisionDto = (await http().get(`/applications/${earlier.id}/decision`).set(as(tokens.paolo))).body;
-    expect(record).toMatchObject({ ruleSetVersion: 'v1', outcome: 'auto_approve' });
+    expect(record).toMatchObject({ ruleSetVersion: 'v2', outcome: 'auto_approve' });
     const replay = await http().post(`/applications/${earlier.id}/decision/replay`).set(as(tokens.paolo));
-    expect(replay.body).toMatchObject({ ruleSetVersion: 'v1', outcome: 'auto_approve', matchesStored: true });
+    expect(replay.body).toMatchObject({ ruleSetVersion: 'v2', outcome: 'auto_approve', matchesStored: true });
 
     const later = await submitFor();
-    expect(later.ruleSetVersion).toBe('v2');
+    expect(later.ruleSetVersion).toBe('v3');
     expect(later.status).toBe('Referred');
     expect(later.consents[0].termsVersion).toBe('v4.0');
   });

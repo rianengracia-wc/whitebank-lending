@@ -214,27 +214,27 @@ describe('F1 acceptance: application intake', () => {
     expect(await countApplications(ctx, applicantId)).toBe(0);
   });
 
-  // ---- AC-F1-10 (kept last: it seeds a rule set v2 that stays in force) ----
-  itDb('AC-F1-10 the application stores the version in force and keeps it when v2 is added', async () => {
+  // ---- AC-F1-10 (kept last: it seeds a rule set v3 that stays in force) ----
+  itDb('AC-F1-10 the application stores the version in force and keeps it when v3 is added', async () => {
     const first = await created(ctx, await newApplicant(ctx));
-    expect(first.ruleSetVersion).toBe('v1');
+    expect(first.ruleSetVersion).toBe('v2');
 
-    await ctx.ds.query(`INSERT INTO ruleset_versions (tenant_id, product_id, version, config) VALUES ($1,$2,'v2',$3)`, [
+    await ctx.ds.query(`INSERT INTO ruleset_versions (tenant_id, product_id, version, config) VALUES ($1,$2,'v3',$3)`, [
       TENANT_ID,
       SEED_IDS.product,
-      JSON.stringify({ ...RULESET_V1, version: 'v2' }),
+      JSON.stringify({ ...RULESET_V1, version: 'v3' }),
     ]);
 
     const reread = await call(ctx, 'get', `/applications/${first.id}`, ctx.tokens.paolo);
-    expect(reread.body.ruleSetVersion).toBe('v1');
+    expect(reread.body.ruleSetVersion).toBe('v2');
     const decision = await call(ctx, 'get', `/applications/${first.id}/decision`, ctx.tokens.paolo);
-    expect(decision.body.ruleSetVersion).toBe('v1');
+    expect(decision.body.ruleSetVersion).toBe('v2');
     const replay = await call(ctx, 'post', `/applications/${first.id}/decision/replay`, ctx.tokens.paolo);
     expect(OK).toContain(replay.status);
     expect(replay.body.score).toBe(decision.body.score);
 
     const second = await created(ctx, await newApplicant(ctx));
-    expect(second.ruleSetVersion).toBe('v2');
+    expect(second.ruleSetVersion).toBe('v3');
   });
 
   itDb('AC-F1-10 a list and an unauthenticated read never expose another version', async () => {

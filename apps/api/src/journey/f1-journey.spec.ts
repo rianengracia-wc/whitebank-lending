@@ -44,7 +44,7 @@ describe('F1 journey: Maria Santos, PHP 150,000, auto-approved and booked', () =
 
     // The decision: score 742, grade A, auto-approve, simulated.
     const decision = (await http().get(`/applications/${id}/decision`).set(as(paolo))).body as DecisionDto;
-    expect(decision).toMatchObject({ outcome: 'auto_approve', score: 742, grade: 'A', band: 'approve', simulated: true, ruleSetVersion: 'v1' });
+    expect(decision).toMatchObject({ outcome: 'auto_approve', score: 742, grade: 'A', band: 'approve', simulated: true, ruleSetVersion: 'v2' });
     expect((await http().post(`/applications/${id}/decision/replay`).set(as(paolo))).body.matchesStored).toBe(true);
 
     // Loan ops cannot see the case until the offer is accepted; Rina (approver) can.

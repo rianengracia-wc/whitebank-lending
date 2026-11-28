@@ -5,3 +5,4 @@ export * from './money';
 export * from './ruleset';
 export * from './decision';
 export * from './dto';
+export * from './tenant';

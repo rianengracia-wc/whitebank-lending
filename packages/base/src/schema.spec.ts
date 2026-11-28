@@ -39,13 +39,20 @@ describe('schema, seed and append-only triggers (contracts freeze)', () => {
     expect(row.amount).toBe('20000.10');
   });
 
-  itWithDb('the seed is idempotent and holds Maria and the four staff users', async () => {
+  itWithDb('the seed is idempotent and holds Maria, Joel, rule sets v1 and v2 and the four staff users', async () => {
     await seed(ds);
     await seed(ds);
     expect(await count(ds, 'users')).toBe(4);
     expect(await count(ds, 'products')).toBe(1);
-    expect(await count(ds, 'ruleset_versions')).toBe(1);
-    expect(await count(ds, 'applicants')).toBe(1);
+    expect(await count(ds, 'ruleset_versions')).toBe(2);
+    expect(await count(ds, 'applicants')).toBe(2);
+    expect(await count(ds, 'override_reason_codes')).toBe(5);
+    expect(await count(ds, 'tenant_settings')).toBe(1);
+    // v2 carries the referral triggers and Rina's limit; v1 carries neither, so its decisions replay as before.
+    const sets = (await ds.query(`SELECT version, config FROM ruleset_versions ORDER BY version`)) as { version: string; config: { referral?: unknown; authorityLimits?: Record<string, string> } }[];
+    expect(sets.map((r) => r.version)).toEqual(['v1', 'v2']);
+    expect(sets[0].config.referral).toBeUndefined();
+    expect(sets[1].config.authorityLimits).toEqual({ [SEED_IDS.rina]: '1000000.00' });
     const [maria] = await ds.query(`SELECT name, to_char(date_of_birth, 'YYYY-MM-DD') AS dob, monthly_income, employment_years FROM sim_customers WHERE id = $1`, [SEED_IDS.mariaCustomer]);
     expect(maria).toEqual({ name: MARIA.name, dob: MARIA.dateOfBirth, monthly_income: MARIA.monthlyIncome, employment_years: MARIA.employmentYears });
     const roles = (await ds.query(`SELECT username, role FROM users ORDER BY username`)) as { username: string; role: string }[];
@@ -69,9 +76,32 @@ describe('schema, seed and append-only triggers (contracts freeze)', () => {
     await expect(account('k2')).rejects.toMatchObject({ code: '23505' });
   });
 
+  itWithDb('a recommendation and an approval are append-only, one per application, and reference the decision record', async () => {
+    const id = await createApplicationInStatus(ds, { status: 'Approved' });
+    const [rec] = await ds.query(`SELECT id, decision_record_id FROM recommendations WHERE application_id = $1`, [id]);
+    const [dec] = await ds.query(`SELECT id FROM decision_records WHERE application_id = $1`, [id]);
+    expect(rec.decision_record_id).toBe(dec.id);
+    await expect(ds.query(`UPDATE recommendations SET rationale = 'tampered' WHERE id = $1`, [rec.id])).rejects.toThrow(/append-only/);
+    await expect(ds.query(`DELETE FROM approvals WHERE application_id = $1`, [id])).rejects.toThrow(/append-only/);
+    await expect(
+      ds.query(`INSERT INTO recommendations (tenant_id, application_id, decision_record_id, decision, amount, tenor_months, reason_code, rationale, author_id) VALUES ('bank-1', $1, $2, 'counter_offer', '1.00', 6, 'OV_OTHER', 'second row', $3)`, [id, dec.id, SEED_IDS.paolo]),
+    ).rejects.toMatchObject({ code: '23505' });
+  });
+
+  itWithDb('a counter-offer recommendation needs its terms, and the offer terms sit beside the request', async () => {
+    const id = await createApplicationInStatus(ds, { status: 'Referred' });
+    const [dec] = await ds.query(`SELECT id FROM decision_records WHERE application_id = $1`, [id]);
+    await expect(
+      ds.query(`INSERT INTO recommendations (tenant_id, application_id, decision_record_id, decision, reason_code, rationale, author_id) VALUES ('bank-1', $1, $2, 'counter_offer', 'OV_OTHER', 'no terms given', $3)`, [id, dec.id, SEED_IDS.paolo]),
+    ).rejects.toMatchObject({ code: '23514' });
+    const approved = await createApplicationInStatus(ds, { status: 'Approved', amount: '200000.00', tenorMonths: 36 });
+    const [row] = await ds.query(`SELECT amount, tenor_months, offered_amount, offered_tenor_months FROM applications WHERE id = $1`, [approved]);
+    expect(row).toEqual({ amount: '200000.00', tenor_months: 36, offered_amount: '120000.00', offered_tenor_months: 36 });
+  });
+
   itWithDb('revert drops the schema and the migration applies again', async () => {
-    await ds.undoLastMigration();
-    await ds.undoLastMigration();
+    // Every migration is undone, newest first: S2's two, then S1's two.
+    for (let i = 0; i < 4; i++) await ds.undoLastMigration();
     const gone = await ds.query(`SELECT to_regclass('public.case_history') AS t`);
     expect(gone[0].t).toBeNull();
     await ds.runMigrations();

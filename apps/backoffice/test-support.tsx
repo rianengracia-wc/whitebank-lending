@@ -48,6 +48,11 @@ export const application = (over: Partial<ApplicationDto> = {}): ApplicationDto 
   createdBy: 'Paolo Tan',
   offerAcceptedAt: null,
   offerAcceptedBy: null,
+  offer: null,
+  referral: null,
+  recommendation: null,
+  approval: null,
+  authorityLimit: null,
   simulated: true,
   ...over,
 });

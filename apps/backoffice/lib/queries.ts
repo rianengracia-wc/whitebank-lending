@@ -1,10 +1,13 @@
 'use client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { resources, type CaseActionPath, type NewApplication } from './resources';
+import { resources, type CaseActionPath, type NewApplication, type NewDecline, type NewRecommendation } from './resources';
 
 /** Cache keys. A case lives under its application, so invalidating `applications` refreshes the list and every open case. */
 export const keys = {
   applications: ['applications'] as const,
+  referralQueue: ['queues', 'referral'] as const,
+  approvalQueue: ['queues', 'approval'] as const,
+  overrideReasons: ['override-reasons'] as const,
   case: (id: string) => ['applications', id, 'case'] as const,
   formLists: ['form-lists'] as const,
 };
@@ -54,5 +57,35 @@ export function useCaseAction() {
     mutationFn: (v: { id: string; path: CaseActionPath; idempotencyKey?: string }) =>
       resources.caseAction(v.id, v.path, v.idempotencyKey),
     onSuccess: () => client.invalidateQueries({ queryKey: keys.applications }),
+  });
+}
+export function useReferralQueue() {
+  return useQuery({ queryKey: keys.referralQueue, queryFn: resources.referralQueue });
+}
+
+export function useApprovalQueue() {
+  return useQuery({ queryKey: keys.approvalQueue, queryFn: resources.approvalQueue });
+}
+
+export function useOverrideReasons() {
+  return useQuery({ queryKey: keys.overrideReasons, queryFn: resources.overrideReasons, staleTime: 5 * 60_000 });
+}
+
+/** Records the recommendation; the queues and every case refresh afterwards. */
+export function useRecommend() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { id: string; body: NewRecommendation }) => resources.recommend(v.id, v.body),
+    onSuccess: () => Promise.all([client.invalidateQueries({ queryKey: keys.applications }), client.invalidateQueries({ queryKey: ['queues'] })]),
+  });
+}
+
+/** Approve (within her limit) or decline; an approval above the limit is refused with 403 and the case becomes Escalated, so the same refresh applies. */
+export function useDecide() {
+  const client = useQueryClient();
+  const refresh = () => Promise.all([client.invalidateQueries({ queryKey: keys.applications }), client.invalidateQueries({ queryKey: ['queues'] })]);
+  return useMutation({
+    mutationFn: (v: { id: string; decline?: NewDecline }) => (v.decline ? resources.decline(v.id, v.decline) : resources.approve(v.id)),
+    onSettled: refresh,
   });
 }
