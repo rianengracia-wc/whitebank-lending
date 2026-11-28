@@ -1,6 +1,6 @@
 # ADR-003: Permissions and business limits are enforced on the backend
 
-Status: Proposed (2026-11-28)
+Status: Accepted (2026-11-28)
 
 ## Context
 Compliance is strict about who can do what. Mechanics: role permissions, maker-checker and authority limits must hold even if someone bypasses the UI; hiding buttons is not enough.
