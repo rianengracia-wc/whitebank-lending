@@ -11,9 +11,9 @@ Not repeated here, already covered: loan officer cannot approve (AC-F2-16), appr
 | ID | Module | Criterion | PRD | Challenge | Tests | Priority |
 |---|---|---|---|---|---|---|
 | AC-S3-01 | IH | With the bureau outage switch on, Maria's application is Referred with trigger "bureau unavailable", not Declined, and no score is computed. | LND-IH-003, LND-DEC-006 | CH-6.1, ES-9 | S | Must |
-| AC-S3-02 | WF | The case history records the outage: actor system, action, reason "bureau unavailable", status before and after, and the "simulated" label. | LND-WF-011 | CH-6.1, CH-5.4 | S | Should |
-| AC-S3-03 | NFR | The application is saved before any external check runs, so it still exists and can be re-read after an outage. | LND-NFR-005 | CH-6.1, ES-4 | S | Should |
-| AC-S3-04 | NFR | A decision record is stored for the outage referral, marking the bureau as not consulted and holding versions and outcome. | LND-NFR-011 | CH-3.4, ES-3 | S | Should |
+| AC-S3-02 | WF | The case history records the outage: actor system, action, reason "bureau unavailable", status before and after, and the "simulated" label. | LND-WF-011 | CH-6.1, CH-5.4 | S | Must |
+| AC-S3-03 | NFR | The application is saved before any external check runs, so it still exists and can be re-read after an outage. | LND-NFR-005 | CH-6.1, ES-4 | S | Must |
+| AC-S3-04 | NFR | A decision record is stored for the outage referral, marking the bureau as not consulted and holding versions and outcome. | LND-NFR-011 | CH-3.4, ES-3 | S | Must |
 | AC-S3-05 | IH | A bureau call exceeding the timeout is retried up to the bounded limit (A21), then the case is Referred; the number of attempts is in the history. | LND-IH-003 | CH-6.1 | S | Should |
 | AC-S3-06 | IH | A malformed bureau reply is treated as unavailable: the case is Referred, the API returns no 500, and the raw reply is stored with the check result. | LND-IH-007, LND-IH-004 | CH-6.1, ES-9 | S, I | Should |
 | AC-S3-07 | IH | A transient failure that clears within the retry bound lets the normal decision proceed (Maria auto-approved) and the retry appears in the history. | LND-IH-003 | CH-6.1 | S | Should |
@@ -33,7 +33,7 @@ Not repeated here, already covered: loan officer cannot approve (AC-F2-16), appr
 ## F6 Ramon Cruz sanctions decline
 | ID | Module | Criterion | PRD | Challenge | Tests | Priority |
 |---|---|---|---|---|---|---|
-| AC-S3-16 | CMP | Ramon's PHP 50,000 application gets a simulated sanctions hit; the knockout auto-declines it before any score, status Declined. | LND-CMP-005, LND-DEC-002 | CH-3.1, CH-3.2 | S | Should |
+| AC-S3-16 | CMP | Ramon's PHP 50,000 application gets a simulated sanctions hit; the knockout auto-declines it before any score, status Declined. | LND-CMP-005, LND-DEC-002 | CH-3.1, CH-3.2 | S | Must |
 | AC-S3-17 | DEC | The decline carries a staff reason code for the sanctions knockout and borrower-safe text that shows no score, rule name or mention of sanctions (A24). | LND-DEC-007 | CH-3.3, ES-6 | S | Should |
 | AC-S3-18 | CMP | The declined case is flagged read-only and escalated to the Compliance queue; no role can recommend, approve, edit or book it. | LND-CMP-005 | CH-1.3, ES-1 | S, U | Should |
 | AC-S3-19 | CMP | The Compliance user (A20) can open the escalated case with the sanctions detail; other roles see only the status and borrower-safe reason. | LND-CMP-005, LND-CMP-011 | CH-1.2, ES-1 | S, U | Should |

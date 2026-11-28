@@ -46,5 +46,5 @@ Must = required by the Mechanics doc; Should = cut first if time runs short.
 |---|---|---|---|
 | f1-auto-approve.md | 24 | 8 | 32 |
 | f2-referral.md | 16 | 7 | 23 |
-| s3-hardening.md | 7 | 26 | 33 |
-| Total | 47 | 41 | 88 |
+| s3-hardening.md | 11 | 22 | 33 |
+| Total | 51 | 37 | 88 |
