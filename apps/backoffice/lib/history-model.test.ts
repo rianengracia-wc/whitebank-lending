@@ -1,0 +1,26 @@
+import { describe, expect, it } from 'vitest';
+import type { HistoryEntryDto } from '@whitebank/core/shared';
+import { historyView } from './history-model';
+
+const money = (v: string) => `PHP ${v}`;
+const entry = (over: Partial<HistoryEntryDto>): HistoryEntryDto => ({
+  id: 'h', applicationId: 'a', actorType: 'user', actorName: 'Paolo Tan', action: 'recommend', fromStatus: 'Referred', toStatus: 'Recommended',
+  note: null, simulated: false, createdAt: '2026-11-28T01:00:00.000Z', ...over,
+});
+
+describe('AC-F2-21 history wording', () => {
+  it('words a counter-offer recommendation with its terms, reason and rationale', () => {
+    const v = historyView(entry({ note: { decision: 'counter_offer', amount: '120000.00', tenorMonths: 36, reasonCode: 'OV-INCOME', rationale: 'Stable income for years' } }), money);
+    expect(v.sentence).toBe('Recommended a counter-offer of PHP 120000.00 over 36 months');
+    expect(v.reason).toEqual({ code: 'OV-INCOME', rationale: 'Stable income for years' });
+  });
+  it('carries the amount and the limit of an escalation', () => {
+    const v = historyView(entry({ action: 'escalate', actorName: 'Rina Aquino', note: { amount: '1000100.00', limit: '1000000.00' } }), money);
+    expect(v.escalation).toEqual({ amount: 'PHP 1000100.00', limit: 'PHP 1000000.00' });
+  });
+  it('falls back to the generic line and keeps the simulated flag for system entries', () => {
+    const v = historyView(entry({ action: 'decided', actorType: 'system', actorName: 'System', simulated: true }), money);
+    expect(v.sentence).toContain('System');
+    expect(v.simulated).toBe(true);
+  });
+});
