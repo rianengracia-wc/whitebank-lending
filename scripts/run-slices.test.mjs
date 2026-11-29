@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseState, statusLine, sessionCommand, nextStep, stepCommand, slicePlan, planLine } from './run-slices.mjs';
+import { parseState, statusLine, sessionCommand, nextStep, stepCommand, slicePlan, planLine, planProblems, addSlice } from './run-slices.mjs';
 
 const md = `# Ship state: s3\nStatus: waiting-human\nWave: 2 of 5\nOpen decisions: UI check gate\nLast result: wave 2 merged abc1234, scoped gate green\n`;
 
@@ -41,4 +41,18 @@ test('slicePlan: merged, running, ready and blocked follow dependsOn and what ex
 test('planLine names what a blocked slice waits for', () => {
   assert.equal(planLine({ id: 's4', state: 'blocked', waitingOn: ['s3'] }), 's4 | blocked | waiting for s3');
   assert.equal(planLine({ id: 's5', state: 'ready', waitingOn: [] }), 's5 | ready');
+});
+
+test('planProblems finds an unknown dependency, a duplicate, a bad id and a loop; a sound plan has none', () => {
+  assert.deepEqual(planProblems([{ id: 's2' }, { id: 's3', dependsOn: ['s2'] }]), []);
+  assert.match(planProblems([{ id: 's3', dependsOn: ['s2'] }])[0], /unknown slice s2/);
+  assert.match(planProblems([{ id: 's2' }, { id: 's2' }])[0], /duplicate slice: s2/);
+  assert.match(planProblems([{ id: 'S2' }])[0], /bad slice id/);
+  assert.match(planProblems([{ id: 'a', dependsOn: ['b'] }, { id: 'b', dependsOn: ['a'] }]).join(), /loop/);
+});
+test('addSlice appends a sound entry and refuses one that breaks the plan', () => {
+  const base = [{ id: 's2' }];
+  assert.deepEqual(addSlice(base, { id: 's5', dependsOn: ['s2'], scope: 'x' }).at(-1), { id: 's5', dependsOn: ['s2'], scope: 'x' });
+  assert.throws(() => addSlice(base, { id: 's5', dependsOn: ['s9'] }), /unknown slice s9/);
+  assert.throws(() => addSlice(base, { id: 's2' }), /duplicate/);
 });
