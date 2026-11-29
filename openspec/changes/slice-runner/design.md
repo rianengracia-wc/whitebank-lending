@@ -32,5 +32,5 @@ Per wave: `turbo run lint typecheck test --filter=...[<sha-before-wave>]`. The f
 ## 6. Out of scope
 Auto-launching sessions, `claude -p` headless runs, a Herdr template, merging or pushing, auto-answering gates, a scheduler, and editing AGENTS.md or ADRs.
 
-## 7. Proposed wording for the human (not applied)
+## 7. Wording for AGENTS.md (approved by the human, applied)
 AGENTS.md, Working process, add: "Several slices: `scripts/run-slices.mjs` prepares one worktree and session per slice; each slice resumes from `openspec/changes/<id>/ship-state.md`. Only independent slices run in parallel; see openspec/changes/slice-runner/design.md."

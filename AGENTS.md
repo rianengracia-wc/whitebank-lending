@@ -29,6 +29,7 @@ MVP scope: only apps/api and apps/backoffice (plus packages/) are built. apps/we
 3. Implement strictly per tasks.md. No drive-by refactors.
 4. Every Scenario gets a test. Docs change in the same PR.
 5. /spec-review, manual test, /code-review until each is clean.
+6. Several slices: `scripts/run-slices.mjs` prepares one worktree and session per slice; each slice resumes from `openspec/changes/<id>/ship-state.md`. Only independent slices run in parallel; see openspec/changes/slice-runner/design.md.
 
 ## Non-negotiables
 - Money uses decimal.js, never floats. Schedules and balances come from the core, never computed in lending code; in the MVP the core is simulated behind the contracts port (PRD P2, ADR-001).
