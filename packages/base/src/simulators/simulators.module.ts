@@ -1,10 +1,11 @@
 import { Module } from '@nestjs/common';
-import { BUREAU_PORT, CORE_PORT, DISBURSEMENT_PORT, KYC_AML_PORT, VIRUS_SCAN_PORT } from '@whitebank/contracts';
+import { BUREAU_PORT, CORE_PORT, DISBURSEMENT_PORT, KYC_AML_PORT, OCR_PORT, VIRUS_SCAN_PORT } from '@whitebank/contracts';
 import { SimulatedBureau, SimulatedCore, SimulatedDisbursement, SimulatedKycAml } from './adapters';
 import { SimulatorSwitches } from './switches';
+import { SimulatedOcr } from './ocr.adapter';
 import { SimulatedVirusScan } from './virus-scan.adapter';
 
-/** Binds the four ports to their deterministic simulated adapters (ADR-002). Needs a DataSource in scope. */
+/** Binds the five ports to their deterministic simulated adapters (ADR-002). Needs a DataSource in scope. */
 @Module({
   providers: [
     SimulatorSwitches,
@@ -13,7 +14,8 @@ import { SimulatedVirusScan } from './virus-scan.adapter';
     { provide: CORE_PORT, useClass: SimulatedCore },
     { provide: DISBURSEMENT_PORT, useClass: SimulatedDisbursement },
     { provide: VIRUS_SCAN_PORT, useClass: SimulatedVirusScan },
+    { provide: OCR_PORT, useClass: SimulatedOcr },
   ],
-  exports: [SimulatorSwitches, BUREAU_PORT, KYC_AML_PORT, CORE_PORT, DISBURSEMENT_PORT, VIRUS_SCAN_PORT],
+  exports: [SimulatorSwitches, BUREAU_PORT, KYC_AML_PORT, CORE_PORT, DISBURSEMENT_PORT, VIRUS_SCAN_PORT, OCR_PORT],
 })
 export class SimulatorsModule {}
