@@ -139,8 +139,8 @@ describe('schema, seed and append-only triggers (contracts freeze)', () => {
   });
 
   itWithDb('revert drops the schema and the migration applies again', async () => {
-    // Every migration is undone, newest first: S9a's two, S3's one, S2's two, then S1's two.
-    for (let i = 0; i < 7; i++) await ds.undoLastMigration();
+    // Every migration is undone, newest first: the test-run one, S9a's two, S3's one, S2's two, then S1's two.
+    for (let i = 0; i < 8; i++) await ds.undoLastMigration();
     const gone = await ds.query(`SELECT to_regclass('public.case_history') AS t`);
     expect(gone[0].t).toBeNull();
     await ds.runMigrations();

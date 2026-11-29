@@ -1,6 +1,7 @@
 import type { FieldError } from './problem';
 import { compareMoney, isMoneyString, normalizeMoney } from './money';
 import type { RuleSetConfig } from './ruleset';
+import type { DecisionBand, DecisionOutcome, DecisionResult } from './decision';
 
 /** Rule-set versions and their review states (LND-DEC-003, LND-PC-005). */
 export const RULESET_STATUSES = ['draft', 'in_review', 'published', 'archived'] as const;
@@ -58,7 +59,7 @@ export interface RuleSetDetailDto extends RuleSetVersionDto {
   note: string;
 }
 
-export const RULESET_CHANGE_ACTIONS = ['draft', 'edit', 'submit', 'reject', 'publish', 'rollback'] as const;
+export const RULESET_CHANGE_ACTIONS = ['draft', 'edit', 'submit', 'reject', 'publish', 'rollback', 'test_run'] as const;
 export type RuleSetChangeAction = (typeof RULESET_CHANGE_ACTIONS)[number];
 
 export interface RuleSetChangeLogDto {
@@ -162,3 +163,137 @@ export function diffRuleSets(published: EditableRuleSet, draft: EditableRuleSet)
   }
   return rows;
 }
+
+/** The decision harness (LND-DEC-004, S9b): a rule-set version re-decides stored inputs and is compared with stored and live decisions. */
+export const TEST_RUN_NOT_RUN_REASON = 'The stored inputs are incomplete or cannot be evaluated.';
+
+/** What one decision gave, reduced to what the comparison looks at. Reason codes are sorted codes. */
+export interface TestRunResult {
+  outcome: DecisionOutcome;
+  score: number | null;
+  band: DecisionBand | null;
+  reasonCodes: string[];
+}
+
+export interface FromTo<T> {
+  from: T;
+  to: T;
+}
+
+/** What differs between a base decision and the tested one; a field is null when it does not differ. */
+export interface DecisionChanges {
+  outcome: FromTo<DecisionOutcome> | null;
+  score: FromTo<number | null> | null;
+  band: FromTo<DecisionBand | null> | null;
+  reasonCodesAdded: string[];
+  reasonCodesRemoved: string[];
+}
+
+export type TestRunRowStatus = 'unchanged' | 'changed' | 'not_run';
+
+export interface TestRunRow {
+  applicationId: string;
+  applicantName: string;
+  /** The version the application was pinned to and decided with. */
+  storedVersion: string;
+  stored: TestRunResult;
+  /** The live version (Published, in force) run over the same stored inputs; null when not run. */
+  live: TestRunResult | null;
+  /** The tested version run over the same stored inputs; null when not run. */
+  tested: TestRunResult | null;
+  /** unchanged: no difference against either; changed: a difference against the stored decision or the live version. */
+  status: TestRunRowStatus;
+  changesVsStored: DecisionChanges | null;
+  changesVsLive: DecisionChanges | null;
+  /** Set only when status is not_run. */
+  reason: string | null;
+}
+
+export interface OutcomeChangeCount {
+  from: DecisionOutcome;
+  to: DecisionOutcome;
+  count: number;
+}
+
+export interface ComparisonSummary {
+  unchanged: number;
+  changed: number;
+  outcomeChanges: OutcomeChangeCount[];
+}
+
+export interface TestRunSummary {
+  /** Every decided application considered; notRun of them could not be run. */
+  tested: number;
+  notRun: number;
+  /** Row counts by status: changed is a difference against the stored decision or the live version. */
+  unchanged: number;
+  changed: number;
+  vsStored: ComparisonSummary;
+  vsLive: ComparisonSummary;
+}
+
+export interface RuleSetTestRunDto {
+  /** The version that was run. */
+  ruleSetVersion: string;
+  /** The live version it was compared with; null only when none is in force. */
+  inForceVersion: string | null;
+  /** The past applications and their inputs are simulated data. */
+  simulated: true;
+  summary: TestRunSummary;
+  rows: TestRunRow[];
+}
+
+export const toTestRunResult = (r: DecisionResult): TestRunResult => ({
+  outcome: r.outcome,
+  score: r.score,
+  band: r.band,
+  reasonCodes: r.reasonCodes.map((c) => c.code).sort(),
+});
+
+/** Compares the outcome, score, band and set of reason codes; pure, no rounding. */
+export function compareDecision(base: TestRunResult, tested: TestRunResult): DecisionChanges {
+  const b = new Set(base.reasonCodes);
+  const t = new Set(tested.reasonCodes);
+  return {
+    outcome: base.outcome === tested.outcome ? null : { from: base.outcome, to: tested.outcome },
+    score: base.score === tested.score ? null : { from: base.score, to: tested.score },
+    band: base.band === tested.band ? null : { from: base.band, to: tested.band },
+    reasonCodesAdded: [...t].filter((c) => !b.has(c)).sort(),
+    reasonCodesRemoved: [...b].filter((c) => !t.has(c)).sort(),
+  };
+}
+
+export const hasChanges = (c: DecisionChanges | null): boolean =>
+  c !== null && (c.outcome !== null || c.score !== null || c.band !== null || c.reasonCodesAdded.length > 0 || c.reasonCodesRemoved.length > 0);
+
+function summariseComparison(changes: (DecisionChanges | null)[]): ComparisonSummary {
+  const counts = new Map<string, OutcomeChangeCount>();
+  let changed = 0;
+  for (const c of changes) {
+    if (c === null) continue;
+    if (hasChanges(c)) changed += 1;
+    if (c.outcome) {
+      const key = `${c.outcome.from}>${c.outcome.to}`;
+      const entry = counts.get(key) ?? { from: c.outcome.from, to: c.outcome.to, count: 0 };
+      entry.count += 1;
+      counts.set(key, entry);
+    }
+  }
+  const run = changes.filter((c) => c !== null).length;
+  return { unchanged: run - changed, changed, outcomeChanges: [...counts.values()].sort((a, b) => `${a.from}>${a.to}`.localeCompare(`${b.from}>${b.to}`)) };
+}
+
+export function summariseTestRun(rows: TestRunRow[]): TestRunSummary {
+  const notRun = rows.filter((r) => r.status === 'not_run').length;
+  return {
+    tested: rows.length,
+    notRun,
+    unchanged: rows.filter((r) => r.status === 'unchanged').length,
+    changed: rows.filter((r) => r.status === 'changed').length,
+    vsStored: summariseComparison(rows.map((r) => r.changesVsStored)),
+    vsLive: summariseComparison(rows.map((r) => r.changesVsLive)),
+  };
+}
+
+/** The change-log note of a run, for example `tested 12, changed 2, not run 0`. */
+export const testRunNote = (s: TestRunSummary): string => `tested ${s.tested}, changed ${s.changed}, not run ${s.notRun}`;

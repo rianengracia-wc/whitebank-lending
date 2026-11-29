@@ -1,11 +1,11 @@
 ## 1. Contracts (core, first; frozen before anything else)
 
-- [ ] 1.1 Add `test_run` to `RULESET_CHANGE_ACTIONS` and the DTOs `RuleSetTestRunDto`, summary and row in `packages/core/src/shared/rulesets.ts` (AC-S9B-01, 02, 07)
-- [ ] 1.2 Add the pure `compareDecision` and `summariseTestRun` in `packages/core` with unit tests: outcome, score, band, reason-code set, knockout nulls, outcome-change counts, both comparisons (stored and live) (AC-S9B-02, 06)
+- [x] 1.1 Add `test_run` to `RULESET_CHANGE_ACTIONS` and the DTOs `RuleSetTestRunDto`, summary and row in `packages/core/src/shared/rulesets.ts` (AC-S9B-01, 02, 07)
+- [x] 1.2 Add the pure `compareDecision` and `summariseTestRun` in `packages/core` with unit tests: outcome, score, band, reason-code set, knockout nulls, outcome-change counts, both comparisons (stored and live) (AC-S9B-02, 06)
 
 ## 2. Data
 
-- [ ] 2.1 Migration `packages/base/src/migrations/1764008000000_ruleset_test_run.ts`: replace the action CHECK on `ruleset_change_log` to allow `test_run`; down restores it (valid only with no `test_run` rows); update the migration count in `schema.spec.ts` (AC-S9B-07)
+- [x] 2.1 Migration `packages/base/src/migrations/1764008000000_ruleset_test_run.ts`: replace the action CHECK on `ruleset_change_log` to allow `test_run`; down restores it (valid only with no `test_run` rows); update the migration count in `schema.spec.ts` (AC-S9B-07)
 
 ## 3. Backend
 
