@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { DecisionChanges, RuleSetTestRunDto, TestRunResult, TestRunRow } from '@whitebank/core/shared';
-import { comparisonLine, emptyText, listedRows, moveLines, rowLines, staleAfterSave, summarySentence } from './ruleset-test-model';
+import { comparisonLine, emptyText, listedRows, moveLines, moveViews, rowLines, staleAfterSave, summarySentence, testRunNote } from './ruleset-test-model';
 
 const res = (outcome: TestRunResult['outcome'], score: number, reasonCodes: string[] = []): TestRunResult => ({ outcome, score, band: null, reasonCodes });
 const none: DecisionChanges = { outcome: null, score: null, band: null, reasonCodesAdded: [], reasonCodesRemoved: [] };
@@ -58,3 +58,31 @@ describe('ruleset test model', () => {
     expect(staleAfterSave(undefined, 'v3')).toBe(false);
   });
 });
+
+describe('AC-S9B-09 one statement when stored and live agree', () => {
+  const agree = { vsLive: { unchanged: 11, changed: 1, outcomeChanges: [{ from: 'auto_approve' as const, to: 'refer' as const, count: 1 }] }, vsStored: { unchanged: 11, changed: 1, outcomeChanges: [{ from: 'auto_approve' as const, to: 'refer' as const, count: 1 }] } };
+
+  it('lists a move once, without a baseline, when the live version and the stored decisions give the same counts', () => {
+    expect(moveViews(dto(agree))).toEqual([{ from: 'auto_approve', to: 'refer', count: 1, against: null }]);
+    expect(moveLines(dto(agree))).toEqual(['Auto-approved to Referred: 1']);
+  });
+
+  it('says a row once when it was decided under the live version', () => {
+    const t = rowLines(dto(), row({ storedVersion: 'v2', stored: res('auto_approve', 742), tested: res('refer', 742, ['RF_GREY_ZONE']), changesVsStored: { ...none, outcome: { from: 'auto_approve', to: 'refer' }, reasonCodesAdded: ['RF_GREY_ZONE'] } }));
+    expect(t).toEqual({ both: expect.stringMatching(/^Against the stored decision and the live version \(v2\): Auto-approved to Referred \(score 742 unchanged\)\./) });
+  });
+
+  it('prints a score once when only the outcome moved, and both scores when the score moved', () => {
+    const base = { outcome: 'auto_approve' as const, score: 742, band: 'approve' as const, reasonCodes: [] };
+    const moved = { outcome: 'refer' as const, score: 742, band: 'refer' as const, reasonCodes: ['RF_GREY_ZONE'] };
+    const c = { outcome: { from: 'auto_approve' as const, to: 'refer' as const }, score: null, band: { from: 'approve' as const, to: 'refer' as const }, reasonCodesAdded: ['RF_GREY_ZONE'], reasonCodesRemoved: [] };
+    expect(comparisonLine('Against X', base, moved, c)).toBe('Against X: Auto-approved to Referred (score 742 unchanged). Reason codes added: RF_GREY_ZONE.');
+    expect(comparisonLine('Against X', base, { ...moved, score: 650 }, { ...c, score: { from: 742, to: 650 } })).toContain('score 742 to Referred, score 650');
+  });
+
+  it('only a Draft is told to run again after an edit', () => {
+    expect(testRunNote('draft')).toBe('Results are not saved. Run again after you edit this draft.');
+    for (const s of ['in_review', 'published', 'archived'] as const) expect(testRunNote(s)).toBe('Results are not saved.');
+  });
+});
+

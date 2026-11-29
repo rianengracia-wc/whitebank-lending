@@ -72,14 +72,16 @@ describe('test-run panel', () => {
     expect(await screen.findByRole('status')).toHaveTextContent('Tested 12 past applications (simulated): 1 changed, 10 unchanged, 1 not run.');
     expect(api.sent('POST /rulesets/r4/test-run')).toHaveLength(1);
     expect(api.sent('POST /rulesets/r4/test-run')[0].init?.body).toBeUndefined();
-    expect(screen.getByText('Auto-approved to Referred: 2 against the live version v2')).toBeInTheDocument();
+    expect(screen.getByText('2 applications')).toBeInTheDocument(); // the move, with its outcome badges
+    expect(screen.getByText('against the live version v2')).toBeInTheDocument();
+    expect(screen.getByText('against the stored decision')).toBeInTheDocument();
     expect(screen.getByText('Against the stored decision (v1): Auto-approved, score 720 to Referred, score 650. Reason codes added: RF_GREY_ZONE. Removed: AP_OK.')).toBeInTheDocument();
     expect(screen.getByText('Against the live version (v2): no difference.')).toBeInTheDocument();
     expect(screen.getByText('Stored inputs are incomplete')).toBeInTheDocument();
     expect(screen.queryByText('Same Person')).toBeNull();
     const names = screen.getAllByText(/Ana Reyes|Not Run/).map((e) => e.textContent);
     expect(names).toEqual(['Ana Reyes', 'Not Run']);
-    expect(screen.getByText('Results are not saved. Run again after you edit this draft.')).toBeInTheDocument();
+    expect(screen.getByText('Results are not saved.')).toBeInTheDocument(); // a version in review cannot be edited, so no run-again hint
     expect(screen.getByRole('button', { name: 'Run again' })).toBeInTheDocument();
   });
 
@@ -91,8 +93,7 @@ describe('test-run panel', () => {
     renderAs('tenant_admin', <RuleSetsScreen />);
     await open('v4');
     await userEvent.click(await screen.findByRole('button', { name: 'Run test' }));
-    expect(await screen.findByText(/^No differences\. All 12 past applications decide the same/)).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('Tested 12 past applications (simulated): 0 changed, 12 unchanged, 0 not run.');
+    expect(await screen.findByRole('status')).toHaveTextContent(/^No differences\. All 12 past applications decide the same/);
   });
 
   it('AC-S9B-09 with no decided applications it says there is nothing to test against', async () => {
@@ -112,8 +113,8 @@ describe('test-run panel', () => {
     await open('v4');
     await userEvent.click(await screen.findByRole('button', { name: 'Run test' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Your role cannot run a test.');
-    expect(screen.queryByRole('status')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Run test' })).toBeEnabled();
+    expect(screen.getByRole('status')).toBeEmptyDOMElement(); // the live region stays mounted but says nothing
+    expect(screen.getByRole('button', { name: 'Run test' })).not.toHaveAttribute('aria-disabled');
   });
 
   it('AC-S9B-09 the result is dropped when the draft is saved', async () => {

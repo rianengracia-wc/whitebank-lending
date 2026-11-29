@@ -209,7 +209,7 @@ function DetailBody({ detail, editable, onMessage }: { detail: RuleSetDetailDto;
         )}
         <p className="mt-2 text-sm text-foreground/70">{detail.note}</p>
       </section>
-      <TestRunPanel version={detail.version} result={test.data} running={test.isPending} error={test.error} onRun={() => test.mutate(detail.id)} />
+      <TestRunPanel version={detail.version} status={detail.status} result={test.data} running={test.isPending} error={test.error} onRun={() => test.mutate(detail.id)} />
       {!editable && (
         <dl className="grid gap-2 text-sm sm:grid-cols-3">
           <div><dt className="text-foreground/70">Approve from score</dt><dd className="num font-medium">{detail.bands.approveMin}</dd></div>

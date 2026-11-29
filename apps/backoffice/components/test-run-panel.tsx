@@ -1,28 +1,35 @@
 'use client';
-import type { RuleSetTestRunDto } from '@whitebank/core/shared';
+import type { RuleSetStatus, RuleSetTestRunDto } from '@whitebank/core/shared';
 import { Button } from '@whitebank/ui';
 import { errorMessage } from '../lib/api';
-import { TEST_RUN_NOTE, emptyText, listedRows, moveLines, rowLines, summarySentence } from '../lib/ruleset-test-model';
-import { Alert, CaseRef, Loading, SimulatedLabel } from './ui';
+import { OUTCOME_WORDS, emptyText, listedRows, moveViews, rowLines, summarySentence, testRunNote } from '../lib/ruleset-test-model';
+import { Alert, CaseRef, Loading, SimulatedLabel, StatusBadge } from './ui';
 
 /** Re-decides past applications with a version and shows what would move (AC-S9B-09). Rendering only: wording and ordering live in lib/ruleset-test-model. */
-export function TestRunPanel({ version, result, running, error, onRun }: { version: string; result: RuleSetTestRunDto | undefined; running: boolean; error: unknown; onRun: () => void }) {
+export function TestRunPanel({ version, status, result, running, error, onRun }: { version: string; status: RuleSetStatus; result: RuleSetTestRunDto | undefined; running: boolean; error: unknown; onRun: () => void }) {
   const empty = result ? emptyText(result) : null;
-  const moves = result ? moveLines(result) : [];
+  const moves = result ? moveViews(result) : [];
   return (
-    <section aria-label={`Test of ${version}`} className="rounded-md border border-border p-3">
+    <section aria-label={`Test of ${version}`} className="border-t border-border pt-4">
       <h3 className="text-sm font-semibold">Test against past applications<SimulatedLabel /></h3>
       <p className="mt-1 text-sm text-foreground/70">Re-decides every past decision from its stored inputs with this version. Nothing is changed or sent to the bureau.</p>
-      <Button variant="outline" onClick={onRun} disabled={running} className="mt-3 min-h-11 w-full sm:w-auto">{result ? 'Run again' : 'Run test'}</Button>
+      <Button variant="outline" onClick={() => { if (!running) onRun(); }} aria-disabled={running || undefined} className="mt-3 min-h-11 w-full sm:w-auto aria-disabled:opacity-60">{result ? 'Run again' : 'Run test'}</Button>
       {running && <Loading label="Running the test" rows={1} />}
       {error != null && !running && <Alert className="mt-3">{errorMessage(error)}</Alert>}
-      {result && !running && (
-        <div className="mt-3 space-y-3">
-          <p role="status" className="text-sm font-medium">{empty && result.summary.tested === 0 ? empty : summarySentence(result)}</p>
-          {empty && result.summary.tested > 0 && <p className="text-sm">{empty}</p>}
+      <p role="status" aria-live="polite" className="mt-3 text-base font-semibold empty:hidden">{result && !running ? (empty ?? summarySentence(result)) : ''}</p>
+      {result && (
+        <div aria-busy={running} className={running ? 'mt-3 space-y-3 opacity-60' : 'mt-3 space-y-3'}>
           {moves.length > 0 && (
-            <ul className="space-y-1 text-sm">
-              {moves.map((l) => <li key={l}>{l}</li>)}
+            <ul className="space-y-2 text-sm">
+              {moves.map((m) => (
+                <li key={`${m.from}-${m.to}-${m.against}`} className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <StatusBadge status={OUTCOME_WORDS[m.from]} />
+                  <span aria-hidden="true">→</span><span className="sr-only">changed to</span>
+                  <StatusBadge status={OUTCOME_WORDS[m.to]} />
+                  <span className="font-medium">{m.count} {m.count === 1 ? 'application' : 'applications'}</span>
+                  {m.against && <span className="text-foreground/70">against {m.against}</span>}
+                </li>
+              ))}
             </ul>
           )}
           {!empty && (
@@ -37,6 +44,8 @@ export function TestRunPanel({ version, result, running, error, onRun }: { versi
                     </div>
                     {'notRun' in t ? (
                       <p className="text-foreground/70 md:col-span-2 xl:col-span-2">{t.notRun}</p>
+                    ) : 'both' in t ? (
+                      <p className="md:col-span-2 xl:col-span-2">{t.both}</p>
                     ) : (
                       <div className="grid gap-2 md:grid-cols-2 xl:col-span-2 xl:grid-cols-subgrid xl:gap-4">
                         <p>{t.stored}</p>
@@ -48,7 +57,7 @@ export function TestRunPanel({ version, result, running, error, onRun }: { versi
               })}
             </ul>
           )}
-          <p className="text-sm text-foreground/70">{TEST_RUN_NOTE}</p>
+          <p className="text-sm text-foreground/70">{testRunNote(status)}</p>
         </div>
       )}
     </section>
