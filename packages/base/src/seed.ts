@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import { DataSource, EntityManager } from 'typeorm';
-import { CONSENT_TEXTS, CONSENT_TEXT_VERSION, DEMO_PASSWORD, MARIA, OVERRIDE_REASONS, PRODUCT, RULESET_V1, RULESET_V2, SEED_IDS, SEED_USERS, TENANT_ID, WHITEBANK_TENANT_SETTINGS } from './seed-data';
+import { CONSENT_TEXTS, CONSENT_TEXT_VERSION, DEMO_PASSWORD, DOCUMENT_CHECKLIST_V1, DOCUMENT_RETENTION_YEARS, MARIA, OVERRIDE_REASONS, PRODUCT, RULESET_V1, RULESET_V2, SEED_IDS, SEED_USERS, TENANT_ID, WHITEBANK_TENANT_SETTINGS } from './seed-data';
 import { TEST_PERSONAS } from './simulators/personas';
 
 /** One named unit of seed data. It runs at most once per database, recorded in the seeders table; it must be insert-only. */
@@ -37,6 +37,21 @@ const referenceData: Seeder = {
        VALUES ($1,$2,true,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT (tenant_id, version) DO NOTHING`,
       [TENANT_ID, t.version, t.productName, t.logoUrl, JSON.stringify(t.theme), t.locale, t.currency, t.dateStyle, t.timeZone],
     );
+  },
+};
+
+/** S5a: the document checklist and retention rules. Its own seeder so a database where reference-data already ran still gets them. */
+const documentReferenceData: Seeder = {
+  name: 'document-reference-data',
+  async run(m) {
+    await m.query(
+      `INSERT INTO document_checklists (tenant_id, product_id, version, items)
+       VALUES ($1,$2,$3,$4) ON CONFLICT (product_id, version) DO NOTHING`,
+      [TENANT_ID, SEED_IDS.product, DOCUMENT_CHECKLIST_V1.version, JSON.stringify(DOCUMENT_CHECKLIST_V1.items)],
+    );
+    for (const [documentType, years] of Object.entries(DOCUMENT_RETENTION_YEARS)) {
+      await m.query(`INSERT INTO document_retention_rules (document_type, tenant_id, years) VALUES ($1,$2,$3) ON CONFLICT (document_type) DO NOTHING`, [documentType, TENANT_ID, years]);
+    }
   },
 };
 
@@ -98,7 +113,7 @@ const consentTexts: Seeder = {
 };
 
 /** In the order they run: later ones refer to rows of earlier ones. Append a new seeder; never edit one that has shipped. */
-export const SEEDERS: Seeder[] = [referenceData, demoUsers, demoApplicants, consentTexts];
+export const SEEDERS: Seeder[] = [referenceData, demoUsers, demoApplicants, documentReferenceData, consentTexts];
 
 /**
  * Runs every seeder not yet recorded in the seeders table, in order, in one transaction with its record, and returns

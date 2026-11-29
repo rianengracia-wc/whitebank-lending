@@ -15,6 +15,7 @@ import { ApprovalReview } from './approval-review';
 import { BookingFailedPanel } from './booking-failed-panel';
 import { ComplianceCase } from './compliance-case';
 import { ConsentPanel } from './consent-panel';
+import { DocumentsPanel } from './documents-panel';
 import { HistoryPanel } from './history-panel';
 import { OfferCard } from './offer-card';
 import { ReferralReview } from './referral-review';
@@ -134,6 +135,8 @@ export function CaseView({ id, from }: { id: string; from?: string }) {
       <div className="grid items-start gap-4 xl:grid-cols-2">
         <div className="flex flex-col gap-4">
       <OfferCard application={a} history={history} />
+
+      <DocumentsPanel applicationId={a.id} applicantName={a.applicantName} />
 
       <Section title="Consent">
         {consentChanged ? null : a.consents.length === 0 ? (

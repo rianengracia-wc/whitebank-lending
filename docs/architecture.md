@@ -13,6 +13,8 @@ flowchart LR
   BASE -->|BureauPort| BUR[SIMULATED bureau\npersonas, outage switch]
   BASE -->|KycAmlPort| KYC[SIMULATED KYC/AML]
   BASE -->|CorePort| CORE[SIMULATED core\naccount, schedule, disbursement\nown tables]
+  BASE -->|VirusScanPort| SCAN[SIMULATED virus scan\nEICAR test string]
+  BASE -->|DocumentStoragePort| DOCS[Document store\nPostgres adapter]
   CON[packages/contracts\nport interfaces] -.defines.- BUR
   CON -.defines.- KYC
   CON -.defines.- CORE
@@ -131,6 +133,14 @@ Simulated output is labelled in the UI, the decision record and history.
 - `packages/base/src/reports`: `ReportsService` runs four on-request SQL aggregates over `case_history`, `decision_records`, `recommendations` and `compliance_escalations` (no table, no migration); `ReportsController` has three GET routes under `/reports` (funnel, turnaround, decision-mix), each `@Roles('loan_ops_supervisor')`, with an optional `from` and `to` (UTC days, 400 on a bad range). Escalated sanctions declines count as `DECLINED_RESTRICTED`. Limit: no index or read model (`shortcut:` in the service).
 - Related party: `KycAmlResult.relatedParty` (optional, simulated) is stored in the decision inputs when true; `decide` adds the code-owned `RF_RELATED_PARTY` after the knockouts (before thin file; after the unavailable codes on an outage referral). A knockout or a score under 600 still declines. No rule-set version change.
 - Staff console: `/reports` (supervisor navigation entry), `lib/reports-model.ts` for the pure display logic, three report queries behind the BFF allow-list (GET only).
+
+## Built in S5a (case documents)
+- `packages/base/src/documents`: `DocumentsService` and `DocumentsController` (four routes under `applications/{id}/documents`: read the checklist and versions, upload, download a version, review a version). Case visibility is `ApplicationsService.canSee`; only the loan officer uploads and reviews (A53, A56).
+- Ports in `packages/contracts`: `VirusScanPort` (SIMULATED adapter, `simulated: true`, a `virus_scan` switch behind `/dev/simulators`) and `DocumentStoragePort` (`put` and `get`, the Postgres adapter writes inside the caller's transaction; an object-store adapter can replace it). A scan call goes through `IntegrationService` before the transaction; an infected file or an unreachable scan stores nothing.
+- Data (migration `1764005000000`): seeded `document_checklists` and `document_retention_rules`; append-only `case_document_requirements`, `document_blobs`, `document_versions` and `document_reviews` (the `forbid_change()` trigger). The checklist is the version in force at the application's creation, pinned on first read or write.
+- Rules (`documents/rules`, pure): content-signature sniffing, strict base64, file-name sanitising, `resolveChecklist` (amount compared as decimals, employment years from the stored decision inputs), `rowStatus`, `retainUntil`. After an upload commits, `DocumentStoredHooks` runs registered handlers with ids and the storage key only (the attachment point for S5b, OCR).
+- `GET /applications/{id}/documents` writes once: the first read of a case pins its checklist rows (idempotent, unique per case and type). Case history gets one entry per document action with the status unchanged (`document_uploaded`, `document_upload_refused`, `document_upload_failed`, `document_verified`, `document_rejected`); two case-history requirements were modified for it.
+- Staff console: a Documents panel on the case page (`components/documents-panel.tsx`, `lib/documents-model.ts`); the data hook is off until the panel is opened and always off for Compliance and the demo operator. Upload and download travel as base64 JSON through the proxy (A53).
 
 ## Known technical limitations
 - The per-call timeout does not cancel work already running: a slow-but-alive core call keeps writing on the booking transaction while a retry reads, so a real core adapter must be idempotent and atomic on its side. A booking approval can hold its transaction and the application row lock for up to the bounded attempts (about 6.6 s with the defaults).

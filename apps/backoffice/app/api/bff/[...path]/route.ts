@@ -6,11 +6,11 @@ const ID = '[A-Za-z0-9-]{1,64}';
 /** The only API routes the browser may reach through this proxy; sign-in goes through /api/session, never here. */
 const ALLOWED: Record<string, RegExp> = {
   GET: new RegExp(
-    `^(applicants|products|applications|applications/${ID}|applications/${ID}/(history|decision|loan|recommendation|compliance|consents)|consent-records|queues/(referral|approval|booking-failed|compliance)|reports/(funnel|turnaround|decision-mix)|override-reasons|tenant-config|rulesets|rulesets/${ID})$`,
+    `^(applicants|products|applications|applications/${ID}|applications/${ID}/(history|decision|loan|recommendation|compliance|consents|documents)|applications/${ID}/documents/${ID}/content|consent-records|queues/(referral|approval|booking-failed|compliance)|reports/(funnel|turnaround|decision-mix)|override-reasons|tenant-config|rulesets|rulesets/${ID})$`,
   ),
   PUT: new RegExp(`^rulesets/${ID}$`),
   POST: new RegExp(
-    `^(applications|applications/${ID}/(decision/replay|accept-offer|booking|booking/approve|booking/retry|recommendation|approval|decline|consents/[a-z_]{1,32}/(grant|revoke))|rulesets|rulesets/${ID}/(submit|approve|reject|rollback))$`,
+    `^(applications|applications/${ID}/(decision/replay|accept-offer|booking|booking/approve|booking/retry|recommendation|approval|decline|documents|consents/[a-z_]{1,32}/(grant|revoke))|applications/${ID}/documents/${ID}/review|rulesets|rulesets/${ID}/(submit|approve|reject|rollback))$`,
   ),
 };
 

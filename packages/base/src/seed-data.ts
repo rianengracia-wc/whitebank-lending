@@ -1,4 +1,4 @@
-import { DEFAULT_TENANT_SETTINGS, type RuleSetConfig, type Role, type TenantSettingsDto } from '@whitebank/core';
+import { DEFAULT_TENANT_SETTINGS, type ChecklistItem, type DocumentType, type RuleSetConfig, type Role, type TenantSettingsDto } from '@whitebank/core';
 
 /** Synthetic seed data only. Fixed ids so tests and docs can refer to them. */
 export const TENANT_ID = 'bank-1';
@@ -145,3 +145,23 @@ export const CONSENT_TEXTS: { type: string; text: string }[] = [
   { type: 'marketing', text: 'SIMULATED SAMPLE TEXT. I allow the bank to send me offers about other products and services.' },
   { type: 'data_sharing', text: 'SIMULATED SAMPLE TEXT. I allow the bank to share my data with its partners for the purposes stated in the privacy notice.' },
 ];
+
+/** S5a: the Personal loan's document checklist v1 (LND-PC-004). Amount and employment conditions only (assumption A-docs). */
+export const DOCUMENT_CHECKLIST_V1: { version: string; items: ChecklistItem[] } = {
+  version: 'v1',
+  items: [
+    { documentType: 'valid_id', label: 'Valid ID', condition: { kind: 'always' } },
+    { documentType: 'proof_of_income', label: 'Proof of income', condition: { kind: 'always' } },
+    { documentType: 'bank_statement', label: 'Bank statement', condition: { kind: 'amount_above', amount: '150000.00' } },
+    { documentType: 'employment_certificate', label: 'Employment certificate', condition: { kind: 'employment_years_below', years: 1 } },
+  ],
+};
+
+/** How long a stored version must be kept, in years per document type; synthetic values (LND-DOC-006). */
+export const DOCUMENT_RETENTION_YEARS: Record<DocumentType, number> = {
+  valid_id: 5,
+  proof_of_income: 5,
+  bank_statement: 5,
+  employment_certificate: 5,
+  other: 3,
+};

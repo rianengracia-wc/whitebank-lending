@@ -1,4 +1,5 @@
 import { DynamicModule, INestApplication, Module } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import {
   ApplicationsModule,
@@ -9,6 +10,7 @@ import {
   ConsentsModule,
   DecisioningModule,
   DevModule,
+  DocumentsModule,
   HistoryModule,
   IntegrationModule,
   RecommendationsModule,
@@ -68,6 +70,7 @@ export class AppModule {
         RuleSetsModule,
         ComplianceModule,
         ConsentsModule,
+        DocumentsModule,
         ReportsModule,
       ],
       controllers: [HealthController],
@@ -78,4 +81,6 @@ export class AppModule {
 
 export function configureApp(app: INestApplication): void {
   app.use(requestLogger());
+  // S5a: a document travels as base64 text, so a 5 MiB file is about 7 MB of JSON (design D8). The limit applies to every route.
+  (app as NestExpressApplication).useBodyParser('json', { limit: '8mb' });
 }

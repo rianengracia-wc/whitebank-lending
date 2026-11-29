@@ -10,6 +10,8 @@ import { bureauChecks, runBureauConformance } from './bureau.conformance';
 import { coreChecks, runCoreConformance } from './core.conformance';
 import type { ConformanceHarness } from './harness';
 import { kycAmlChecks, runKycAmlConformance } from './kyc-aml.conformance';
+import { runVirusScanConformance } from './virus-scan.conformance';
+import { SimulatedVirusScan } from '../virus-scan.adapter';
 
 runBureauConformance(() => {
   const switches = new SimulatorSwitches();
@@ -26,6 +28,11 @@ runKycAmlConformance(() => {
     otherCustomerIds: [TEST_PERSONAS.joel.customerId, TEST_PERSONAS.ramon.customerId],
     setMode: (m, t) => void switches.set('kyc_aml', m, t),
   };
+});
+
+runVirusScanConformance(() => {
+  const switches = new SimulatorSwitches();
+  return { port: new SimulatedVirusScan(switches), customerId: '', setMode: (m, t) => void switches.set('virus_scan', m, t) };
 });
 
 if (process.env.DATABASE_URL) {
