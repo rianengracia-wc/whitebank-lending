@@ -37,6 +37,10 @@ LND-DOC-001 and LND-PC-004 stay in scope as **Partial**, each with one named cut
 
 roles.ts, entities.ts, seed-data.ts, app.module.ts, case-view.tsx, openapi.spec.ts, simulators.ts, STATUS.md and ROADMAP.md are shared with parallel slices: rebase on develop before the PR and edit only this slice's rows and entries.
 
+## Stored values the tests rely on
+
+History `action`: `document_uploaded`, `document_upload_refused`, `document_upload_failed`, `document_verified`, `document_rejected`; `note`: `{documentType, version, reason?}` (the type as its code, for example `valid_id`); `simulated: true`; status before and after equal. 422 field names: `documentType`, `fileName`, `contentBase64` (signature, base64, empty and size problems), `reason` (rejection reason); the infected-file 422 and the scan-unavailable 503 say "simulated virus scan". The history panel words for these actions are added in `lib/history-model.ts` (main session).
+
 ## Existing tests affected
 
 - `apps/api/src/dev/dev.spec.ts`, `packages/base/src/simulators/switches.spec.ts` and the S3 simulators-roles suite: read; they index one switch by name, so the fourth switch needs no edit; they are run to prove it (a test that does assert the key set is MODIFIED and listed in the PR).
