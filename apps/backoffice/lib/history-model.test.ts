@@ -50,3 +50,22 @@ describe('failed booking attempts shown as one row (critique P2)', () => {
     expect(collapseAttempts([attempt('1', 1), other, attempt('2', 2)])).toHaveLength(3);
   });
 });
+
+describe('AC-S5A-24 document history wording', () => {
+  const doc = (action: string, note: Record<string, unknown>) => entry({ action, fromStatus: 'Referred', toStatus: 'Referred', simulated: true, note });
+  it('words each document action with the document and version, never a file name', () => {
+    expect(historyView(doc('document_uploaded', { documentType: 'valid_id', version: 2 }), money).sentence).toBe('Uploaded Valid ID, version 2');
+    expect(historyView(doc('document_verified', { documentType: 'proof_of_income', version: 1 }), money).sentence).toBe('Verified Proof of income, version 1');
+    expect(historyView(doc('document_rejected', { documentType: 'proof_of_income', version: 1, reason: 'The payslip is cut off' }), money).sentence).toBe(
+      'Rejected Proof of income, version 1: The payslip is cut off',
+    );
+  });
+  it('words a refused and an unfinished upload, and keeps the simulated label', () => {
+    const refused = historyView(doc('document_upload_refused', { documentType: 'bank_statement' }), money);
+    expect(refused.sentence).toBe('Upload of Bank statement refused: the simulated virus scan found a threat');
+    expect(refused.simulated).toBe(true);
+    expect(historyView(doc('document_upload_failed', { documentType: 'other' }), money).sentence).toBe(
+      'Upload of Other not completed: the simulated virus scan could not be reached',
+    );
+  });
+});

@@ -286,6 +286,82 @@ export class TenantSettingsEntity {
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' }) createdAt!: Date;
 }
 
+/** S5a: the checklist of a product, as seeded configuration. A case uses the latest version created at or before it. */
+@Entity('document_checklists')
+export class DocumentChecklistEntity {
+  @PrimaryGeneratedColumn('uuid') id!: string;
+  @Column({ name: 'tenant_id' }) tenantId!: string;
+  @Column({ name: 'product_id', type: 'uuid' }) productId!: string;
+  @Column() version!: string;
+  @Column({ type: 'jsonb' }) items!: unknown;
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' }) createdAt!: Date;
+}
+
+@Entity('document_retention_rules')
+export class DocumentRetentionRuleEntity {
+  @PrimaryColumn({ name: 'document_type' }) documentType!: string;
+  @Column({ name: 'tenant_id' }) tenantId!: string;
+  @Column({ type: 'int' }) years!: number;
+}
+
+/** Append-only: the checklist rows resolved for one case, so reading it again never changes it. */
+@Entity('case_document_requirements')
+export class CaseDocumentRequirementEntity {
+  @PrimaryGeneratedColumn('uuid') id!: string;
+  @Column({ name: 'tenant_id' }) tenantId!: string;
+  @Column({ name: 'application_id', type: 'uuid' }) applicationId!: string;
+  @Column({ name: 'checklist_version' }) checklistVersion!: string;
+  @Column({ name: 'document_type' }) documentType!: string;
+  @Column() label!: string;
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' }) createdAt!: Date;
+}
+
+/** Append-only (the document bytes). Written through the storage port, never overwritten. */
+@Entity('document_blobs')
+export class DocumentBlobEntity {
+  @PrimaryColumn({ name: 'storage_key' }) storageKey!: string;
+  @Column({ name: 'tenant_id' }) tenantId!: string;
+  @Column({ type: 'bytea' }) content!: Buffer;
+  @Column({ name: 'size_bytes', type: 'int' }) sizeBytes!: number;
+  @Column() sha256!: string;
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' }) createdAt!: Date;
+}
+
+/** Append-only: version n+1 is a new row; an earlier version is never changed. */
+@Entity('document_versions')
+export class DocumentVersionEntity {
+  @PrimaryGeneratedColumn('uuid') id!: string;
+  @Column({ name: 'tenant_id' }) tenantId!: string;
+  @Column({ name: 'application_id', type: 'uuid' }) applicationId!: string;
+  @Column({ name: 'document_type' }) documentType!: string;
+  @Column({ type: 'int' }) version!: number;
+  @Column({ name: 'file_name' }) fileName!: string;
+  @Column({ name: 'media_type' }) mediaType!: string;
+  @Column({ name: 'size_bytes', type: 'int' }) sizeBytes!: number;
+  @Column() sha256!: string;
+  @Column({ name: 'storage_key' }) storageKey!: string;
+  @Column({ name: 'scan_verdict' }) scanVerdict!: string;
+  @Column({ name: 'scan_simulated', type: 'boolean' }) scanSimulated!: boolean;
+  @Column({ name: 'uploaded_by', type: 'uuid' }) uploadedBy!: string;
+  @Column({ name: 'uploaded_by_name' }) uploadedByName!: string;
+  @Column({ name: 'retain_until', type: 'timestamptz' }) retainUntil!: Date;
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' }) createdAt!: Date;
+}
+
+/** Append-only: the latest review of a version wins; an earlier review stays readable. */
+@Entity('document_reviews')
+export class DocumentReviewEntity {
+  @PrimaryGeneratedColumn('uuid') id!: string;
+  @Column({ name: 'tenant_id' }) tenantId!: string;
+  @Column({ name: 'application_id', type: 'uuid' }) applicationId!: string;
+  @Column({ name: 'version_id', type: 'uuid' }) versionId!: string;
+  @Column() decision!: string;
+  @Column({ type: 'text', nullable: true }) reason!: string | null;
+  @Column({ name: 'reviewer_id', type: 'uuid' }) reviewerId!: string;
+  @Column({ name: 'reviewer_name' }) reviewerName!: string;
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' }) createdAt!: Date;
+}
+
 export const ALL_ENTITIES = [
   UserEntity,
   ProductEntity,
@@ -307,4 +383,10 @@ export const ALL_ENTITIES = [
   ApprovalEntity,
   TenantSettingsEntity,
   ComplianceEscalationEntity,
+  DocumentChecklistEntity,
+  DocumentRetentionRuleEntity,
+  CaseDocumentRequirementEntity,
+  DocumentBlobEntity,
+  DocumentVersionEntity,
+  DocumentReviewEntity,
 ];

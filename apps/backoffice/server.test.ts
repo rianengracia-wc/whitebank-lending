@@ -153,17 +153,30 @@ describe('/api/bff proxy', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('AC-S5A-22 forwards the document routes and refuses near misses', async () => {
+    const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    for (const path of [['applications', 'a1', 'documents'], ['applications', 'a1', 'documents', 'v1', 'content']]) expect((await call('GET', path)).status).toBe(200);
+    for (const path of [['applications', 'a1', 'documents'], ['applications', 'a1', 'documents', 'v1', 'review']]) expect((await call('POST', path)).status).toBe(200);
+    fetchMock.mockClear();
+    for (const path of [['applications', 'a1', 'documents', 'v1'], ['applications', 'a1', 'documents', 'v1', 'content', 'x'], ['applications', 'a1', 'documents', 'v1', 'review']])
+      expect((await call('GET', path)).status).toBe(404);
+    for (const path of [['applications', 'a1', 'documents', 'v1', 'content'], ['applications', 'a1', 'documents', 'v1']]) expect((await call('POST', path)).status).toBe(404);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('AC-S9A-17 forwards the rule-set routes and nothing near them', async () => {
     const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);
     const put = (path: string[]) => bffPost(new Request(`http://localhost:3000/api/bff/${path.join('/')}`, { method: 'PUT' }), { params: Promise.resolve({ path }) });
     for (const path of [['rulesets'], ['rulesets', 'r1'], ['rulesets', 'change-log'], ['rulesets', 'approvers']]) expect((await call('GET', path)).status).toBe(200);
-    for (const verb of ['submit', 'approve', 'reject', 'rollback']) expect((await call('POST', ['rulesets', 'r1', verb])).status).toBe(200);
+    for (const verb of ['submit', 'approve', 'reject', 'rollback', 'test-run']) expect((await call('POST', ['rulesets', 'r1', verb])).status).toBe(200);
     expect((await call('POST', ['rulesets'])).status).toBe(200);
     expect((await put(['rulesets', 'r1'])).status).toBe(200);
     fetchMock.mockClear();
     for (const path of [['rulesets', 'r1', 'x'], ['rulesets', 'r1', 'approve']]) expect((await call('GET', path)).status).toBe(404);
     expect((await call('POST', ['rulesets', 'r1', 'delete'])).status).toBe(404);
+    expect((await call('GET', ['rulesets', 'r1', 'test-run'])).status).toBe(404);
     expect((await put(['rulesets'])).status).toBe(404);
     expect(fetchMock).not.toHaveBeenCalled();
   });

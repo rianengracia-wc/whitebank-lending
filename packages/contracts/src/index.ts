@@ -123,11 +123,47 @@ export interface DelinquencyFeedPort {
   getFeed(asOf: string): Promise<DelinquencyFeedResult>;
 }
 
+/** S5a: the virus scan is SIMULATED (a file containing the EICAR test string is infected); a real scanner returns `simulated: false` through a new contract revision. */
+export interface VirusScanResult extends Simulated {
+  verdict: 'clean' | 'infected';
+  /** Names the threat when infected. */
+  signature?: string;
+}
+
+export interface VirusScanPort {
+  scan(content: Uint8Array): Promise<VirusScanResult>;
+}
+
+export interface PutObjectRequest {
+  tenantId: string;
+  applicationId: string;
+  content: Uint8Array;
+}
+
+export interface StoredObject {
+  /** Opaque and never derived from a file name. */
+  storageKey: string;
+  sha256: string;
+  sizeBytes: number;
+}
+
+/**
+ * Document bytes (LND-DOC-006). `put` always writes a new object and never overwrites. The optional `context` is the
+ * caller's unit of work (opaque here): the database adapter writes inside it so the bytes commit with the version
+ * row; an object-store adapter ignores it.
+ */
+export interface DocumentStoragePort {
+  put(request: PutObjectRequest, context?: unknown): Promise<StoredObject>;
+  get(storageKey: string, context?: unknown): Promise<Uint8Array>;
+}
+
 export const BUREAU_PORT = Symbol('BUREAU_PORT');
 export const KYC_AML_PORT = Symbol('KYC_AML_PORT');
 export const CORE_PORT = Symbol('CORE_PORT');
 export const DISBURSEMENT_PORT = Symbol('DISBURSEMENT_PORT');
 export const DELINQUENCY_FEED_PORT = Symbol('DELINQUENCY_FEED_PORT');
+export const VIRUS_SCAN_PORT = Symbol('VIRUS_SCAN_PORT');
+export const DOCUMENT_STORAGE_PORT = Symbol('DOCUMENT_STORAGE_PORT');
 
 export * from './errors';
 export * from './validators';

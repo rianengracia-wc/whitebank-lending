@@ -10,5 +10,6 @@ export * from './format';
 export * from './theme';
 export * from './simulators';
 export * from './redact';
+export * from './documents';
 export * from './rulesets';
 export * from './collections';

@@ -1,7 +1,7 @@
 'use client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { LogContactBody } from '@whitebank/core/shared';
-import { resources, type RuleSetVerb, type CaseActionPath, type NewApplication, type NewDecline, type NewRecommendation } from './resources';
+import { resources, type RuleSetVerb, type CaseActionPath, type NewApplication, type NewDecline, type NewDocument, type NewDocumentReview, type NewRecommendation } from './resources';
 
 /** Cache keys. A case lives under its application, so invalidating `applications` refreshes the list and every open case. */
 export const keys = {
@@ -20,6 +20,7 @@ export const keys = {
   collectionCase: (id: string) => ['collections', 'case', id] as const,
   overrideReasons: ['override-reasons'] as const,
   case: (id: string) => ['applications', id, 'case'] as const,
+  documents: (id: string) => ['applications', id, 'documents'] as const,
   formLists: ['form-lists'] as const,
   ruleSets: ['rulesets'] as const,
   ruleSet: (id: string) => ['rulesets', id] as const,
@@ -141,6 +142,33 @@ export function useDecide() {
   });
 }
 
+/** The checklist and versions of one case; fetched only while the Documents panel is open (`enabled`). */
+export function useDocuments(id: string, enabled: boolean) {
+  return useQuery({ queryKey: keys.documents(id), queryFn: () => resources.documents(id), enabled });
+}
+
+/** An upload or a review changes the documents and writes a history entry, so the case refreshes too. */
+export function useUploadDocument(id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: NewDocument) => resources.uploadDocument(id, body),
+    onSettled: () => Promise.all([client.invalidateQueries({ queryKey: keys.documents(id) }), client.invalidateQueries({ queryKey: keys.case(id) })]),
+  });
+}
+
+export function useReviewDocument(id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { versionId: string; body: NewDocumentReview }) => resources.reviewDocument(id, v.versionId, v.body),
+    onSettled: () => Promise.all([client.invalidateQueries({ queryKey: keys.documents(id) }), client.invalidateQueries({ queryKey: keys.case(id) })]),
+  });
+}
+
+/** A download is a one-off read, not cached state. */
+export function useDocumentContent(id: string) {
+  return useMutation({ mutationFn: (versionId: string) => resources.documentContent(id, versionId) });
+}
+
 export function useRuleSets() {
   return useQuery({ queryKey: keys.ruleSets, queryFn: resources.ruleSets });
 }
@@ -170,6 +198,11 @@ export function useEditRuleSet() {
     mutationFn: (v: { id: string; body: unknown }) => resources.editRuleSet(v.id, v.body),
     onSuccess: () => client.invalidateQueries({ queryKey: keys.ruleSets }),
   });
+}
+
+/** A safe read through POST: nothing is stored, so nothing is invalidated. */
+export function useRunRuleSetTest() {
+  return useMutation({ mutationFn: resources.runRuleSetTest });
 }
 
 /** Submit, approve, reject or roll back; every one changes the list and the diffs, so the whole rule-set cache refreshes. */

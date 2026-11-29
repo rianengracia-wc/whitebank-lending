@@ -1,6 +1,18 @@
 import { ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
-import { RULESET_NEW_APPLICATIONS_NOTE, ValidationFailedException, can, diffRuleSets, validateDraftChanges } from '@whitebank/core';
+import {
+  RULESET_NEW_APPLICATIONS_NOTE,
+  TEST_RUN_NOT_RUN_REASON,
+  ValidationFailedException,
+  can,
+  compareDecision,
+  diffRuleSets,
+  hasChanges,
+  summariseTestRun,
+  testRunNote,
+  toTestRunResult,
+  validateDraftChanges,
+} from '@whitebank/core';
 import type {
   ApproverDto,
   AuthUser,
@@ -8,11 +20,18 @@ import type {
   RuleSetChangeAction,
   RuleSetChangeLogDto,
   RuleSetConfig,
+  DecisionBand,
+  DecisionInputs,
+  DecisionOutcome,
   RuleSetDetailDto,
+  RuleSetTestRunDto,
+  TestRunResult,
+  TestRunRow,
   RuleSetStatus,
   RuleSetVersionDto,
 } from '@whitebank/core';
 import { RuleSetChangeLogEntity, RuleSetVersionEntity } from '../entities';
+import { decide } from '../decisioning/rules/decide';
 import { TENANT_ID } from '../seed-data';
 
 const editable = (config: RuleSetConfig): EditableRuleSet => ({ bands: config.bands, authorityLimits: config.authorityLimits ?? {} });
@@ -216,6 +235,68 @@ export class RuleSetsService {
       await this.log(m, draft.id, 'rollback', user, `Rolled back to ${target.version}`);
       return (await this.dtos(m, [draft]))[0];
     });
+  }
+
+  /**
+   * LND-DEC-004: re-decides every stored decision input with this version and with the live one, and compares with the stored
+   * decision. Reads inside one read-only transaction and writes nothing but a change-log row afterwards; no port is called.
+   * shortcut: all records are loaded in memory, each run decides twice and logs one row, with no rate limit; page the records and
+   * limit the runs when the history grows.
+   */
+  async testRun(user: AuthUser, id: string): Promise<RuleSetTestRunDto> {
+    this.guard(user);
+    const qr = this.dataSource.createQueryRunner();
+    await qr.connect();
+    let dto: RuleSetTestRunDto;
+    let versionId: string;
+    try {
+      await qr.query('START TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY'); // one snapshot, so the live version and the records agree; takes no lock
+      try {
+        const m = qr.manager;
+        const tested = await this.load(m, id);
+        versionId = tested.id;
+        const live = await this.inForce(m, tested.productId, await this.clock(m));
+        const records: {
+          application_id: string;
+          applicant_name: string;
+          ruleset_version: string;
+          inputs: unknown;
+          outcome: DecisionOutcome;
+          score: number | null;
+          band: DecisionBand | null;
+          reason_codes: { code: string }[] | null;
+        }[] = await m.query(
+          `SELECT d.application_id, ap.name AS applicant_name, d.ruleset_version, d.inputs, d.outcome, d.score, d.band, d.reason_codes
+           FROM decision_records d JOIN applications a ON a.id = d.application_id JOIN applicants ap ON ap.id = a.applicant_id
+           WHERE a.product_id = $1 AND a.tenant_id = $2 ORDER BY d.created_at ASC, d.id ASC`,
+          [tested.productId, TENANT_ID],
+        );
+        const rows = records.map((r): TestRunRow => {
+          const stored: TestRunResult = { outcome: r.outcome, score: r.score, band: r.band, reasonCodes: (r.reason_codes ?? []).map((c) => c.code).sort() };
+          const base = { applicationId: r.application_id, applicantName: r.applicant_name, storedVersion: r.ruleset_version, stored };
+          try {
+            const inputs = (r.inputs ?? {}) as DecisionInputs;
+            const liveResult = live ? toTestRunResult(decide(inputs, live.config as RuleSetConfig)) : null;
+            const testedResult = toTestRunResult(decide(inputs, tested.config as RuleSetConfig));
+            const changesVsStored = compareDecision(stored, testedResult);
+            const changesVsLive = liveResult ? compareDecision(liveResult, testedResult) : null;
+            const status = hasChanges(changesVsStored) || hasChanges(changesVsLive) ? 'changed' : 'unchanged';
+            return { ...base, live: liveResult, tested: testedResult, status, changesVsStored, changesVsLive, reason: null };
+          } catch {
+            // Never the raw error: it could carry applicant data from the stored inputs.
+            return { ...base, live: null, tested: null, status: 'not_run', changesVsStored: null, changesVsLive: null, reason: TEST_RUN_NOT_RUN_REASON };
+          }
+        });
+        dto = { ruleSetVersion: tested.version, inForceVersion: live?.version ?? null, simulated: true, summary: summariseTestRun(rows), rows };
+      } finally {
+        // a failed rollback must not hide the error that got us here; release() ends the transaction anyway
+        await qr.query('ROLLBACK').catch(() => undefined);
+      }
+    } finally {
+      await qr.release();
+    }
+    await this.dataSource.transaction((m) => this.log(m, versionId, 'test_run', user, testRunNote(dto.summary)));
+    return dto;
   }
 
   /** The approvers by name, for the screen's limit list and diff (an approver id never reaches the user). */

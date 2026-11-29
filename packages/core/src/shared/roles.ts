@@ -34,6 +34,9 @@ export const ACTIONS = [
   'view_compliance_detail',
   'control_simulators',
   'view_reports',
+  'view_documents',
+  'upload_document',
+  'review_document',
   'manage_rulesets',
   'work_collections',
 ] as const;
@@ -44,12 +47,12 @@ export type Action = (typeof ACTIONS)[number];
  * The supervisor may also prepare a booking so maker-checker can be shown with one user (assumption A27).
  */
 export const ROLE_ACTIONS: Record<Role, readonly Action[]> = {
-  loan_officer: ['create_application', 'accept_offer', 'view_all_applications', 'recommend', 'view_referral_queue'],
+  loan_officer: ['create_application', 'accept_offer', 'view_all_applications', 'recommend', 'view_referral_queue', 'view_documents', 'upload_document', 'review_document'],
   // The approver sees only cases that have a recommendation (design D7, A34); the predicate lives in the applications service.
-  approver: ['view_recommended_applications', 'decide_referral', 'view_approval_queue'],
+  approver: ['view_recommended_applications', 'decide_referral', 'view_approval_queue', 'view_documents'],
   // Only loan ops retries a failed booking; the supervisor may read the exception queue (A41).
-  loan_ops: ['prepare_booking', 'view_accepted_applications', 'retry_booking', 'view_booking_failed_queue'],
-  loan_ops_supervisor: ['prepare_booking', 'approve_booking', 'view_accepted_applications', 'view_booking_failed_queue', 'view_reports'],
+  loan_ops: ['prepare_booking', 'view_accepted_applications', 'retry_booking', 'view_booking_failed_queue', 'view_documents'],
+  loan_ops_supervisor: ['prepare_booking', 'approve_booking', 'view_accepted_applications', 'view_booking_failed_queue', 'view_reports', 'view_documents'],
   // Read-only; sees only cases escalated to Compliance (A20).
   compliance: ['view_compliance_queue', 'view_compliance_detail'],
   demo_operator: ['control_simulators'],

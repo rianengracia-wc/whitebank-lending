@@ -10,7 +10,8 @@ What the MVP does not build, and why. Everything below is a whole requirement le
 | Data subject requests, retention (LND-CMP-004) | S10b, S10 | A separate requirement; no time |
 | Consent report and regulatory extracts (LND-RPT-007) | S10b, S10 | Reports beyond S10a: no time |
 | OCR with mismatch flags (LND-DOC-002) | S5a | Planned as S5b, starts after S5a merges |
-| Rule-set test harness (LND-DEC-004) | S9a | Planned as S9b, starts after S9a merges |
+| Upload from borrower apps (clause of LND-DOC-001, Partial) | S5a | Needs a borrower app and login; the staff upload is built |
+| Checklist configuration (clause of LND-PC-004, Partial) | S5a | Needs the admin console and maker-checker; the checklist is seeded and pinned per case |
 | Versioning of all configuration: products, workflows, templates (LND-PC-005) | S9a, S9 | Those configuration types have no editor in the MVP, so there is nothing to version; the draft, review, publish and rollback pattern is built for rule sets under LND-DEC-003 |
 | Reminders (LND-CLX-003), restructuring (LND-CLX-005, LND-SS-007), write-off (LND-CLX-008), fair collection and complaint logging (LND-CMP-009), collection strategies (LND-CLX-002), agency assignment (LND-CLX-006, P2) | S8a | Reminders need notifications; the rest are further collections requirements. Booked loans into collections is planned as S8b and collections reports as S10c |
 
@@ -22,7 +23,7 @@ What the MVP does not build, and why. Everything below is a whole requirement le
 | Notifications (LND-NTF-001 to 003) | Borrower and staff notifications, delivery log | Part of S7. A simulated, in-app version is possible later |
 | Assisted and file intake (S5 rest) | F3, F4: branch-assisted application, email and file bundle intake, loan calculator | Not needed for F1, F2 or F6 |
 | Secured home loan (S6) | F5: collateral, LTV, credit committee, e-sign, staged third-party disbursement | A whole new flow, and it needs documents first |
-| Configuration and models (S9 rest) | Rule editor UI, shadow mode, model registry, drift, fairness testing, kill switch, tenant models, feature flags, provider selection | Too large; the cold-start scorecard stays |
+| Configuration and models (S9 rest) | Rule editor UI, shadow mode, champion/challenger (LND-DEC-009), model registry, drift, fairness testing, kill switch, tenant models, feature flags, provider selection | Too large; the cold-start scorecard stays |
 | Reports and compliance (S10 rest) | Portfolio and collections reports, scheduled exports, bureau submission files, privacy and retention | Needs collections data or has no demo value in the time |
 | Phase 2 and production (S11) | Multi-tenancy, availability, security hardening, containers (LND-NFR-015) | Production work, out of scope for the MVP |
 | e2e Playwright for F1 and F2 | Optional (P2) | The real-API walkthroughs and the acceptance suites cover the same ground |

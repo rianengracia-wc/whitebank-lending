@@ -42,7 +42,8 @@ The product owner decided that later-phase requirements we build before the dead
 | Slice | Phase | Requirements built | Planned next, not started |
 |---|---|---|---|
 | S10a | S10 | LND-RPT-001, 002, 003, LND-CMP-006 (merged) | |
-| S9a | S9 | LND-DEC-003 | S9b: LND-DEC-004; LND-PC-005 deferred whole |
+| S9a | S9 | LND-DEC-003 | LND-PC-005 deferred whole |
+| S9b | S9 | LND-DEC-004 | |
 | S10b | S10 | LND-CMP-001 | |
 | S5a | S5 | LND-PC-004, LND-DOC-001, 003, 006 | S5b: LND-DOC-002 |
 | S8a | S8 | LND-CLX-001, 004, 007 | |
@@ -126,7 +127,7 @@ Module totals match the PRD: PC 9, INT 9, WF 12, DOC 7, COL 6, BKG 6, SS 8, CLX 
 | LND-WF-002 | WF | Work queues by role, branch, product, priority | Partial | Role queues only; no assignment rules. Rest: S9. |
 | LND-WF-003 | WF | SLA timers with escalation and breach alerts | Partial | Informational timer on the case; no breach alerts or escalation. Rest: S7 with NTF-002. |
 | LND-WF-004 | WF | Approval matrix, delegated authority | Partial | Per-approver amount limit from seeded config (Rina PHP 1,000,000); no risk grade or exception dimensions. Rest: S9. |
-| LND-WF-006 | WF | Unified case view | Partial | Applicant, rules, score, reasons, trigger, bureau summary; no documents. Rest: S5. |
+| LND-WF-006 | WF | Unified case view | Partial | Applicant, rules, score, reasons, trigger, bureau summary, and (S5a) a Documents panel with the checklist, versions and review. Rest: S5 (OCR, S5b). |
 | LND-WF-009 | WF | Counter-offer accepted or rejected in-app | Partial | Staff-marked simulated acceptance (A9). Rest: S7. |
 | LND-DEC-006 | DEC | Configurable referral triggers | Partial | Thin file, no bureau hit, amount above limit, grey zone, related party (S10a, code-owned, not configurable). Income mismatch S5. |
 | LND-AIS-011 | AIS | Override capture feeding monitoring | Partial | Reason code and rationale stored; no monitoring feed. Rest: S9. |
@@ -154,13 +155,13 @@ Design notes (4 to 6 pages), AI evidence, e2e F1 and F2 if time allows. Mechanic
 
 | ID | Module | Requirement | Status | Note |
 |---|---|---|---|---|
-| LND-PC-004 | PC | Document checklists per product with conditions | Deferred | Planned. |
+| LND-PC-004 | PC | Document checklists per product with conditions | Partial | S5a: seeded checklist with amount and employment-years conditions, pinned to each case by creation time. No checklist configuration (needs the admin console and maker-checker). |
 | LND-INT-004 | INT | Loan calculator and indicative offer via core | Deferred | Planned; F3 step 1. |
 | LND-INT-010 | INT | Email and file intake with OCR, draft applications | Deferred | Planned; F4. |
-| LND-DOC-001 | DOC | Upload with type, size, format validation, virus scan | Deferred | Planned. |
+| LND-DOC-001 | DOC | Upload with type, size, format validation, virus scan | Partial | S5a: staff upload in the backoffice with a simulated virus scan. No upload from borrower apps (needs a borrower app and login). |
 | LND-DOC-002 | DOC | OCR with mismatch flags | Deferred | Planned; F3 income mismatch trigger. |
-| LND-DOC-003 | DOC | Document checklist tracking | Deferred | Planned. |
-| LND-DOC-006 | DOC | Versioned immutable storage, retention | Deferred | Planned; retention config in S10. |
+| LND-DOC-003 | DOC | Document checklist tracking | In | S5a: Missing, Received, Verified, Rejected with a reason, per version, with case-history entries and a Documents panel on the case. |
+| LND-DOC-006 | DOC | Versioned immutable storage, retention | In | S5a: append-only versions and bytes in Postgres behind a storage port, a retention rule per type recorded as `retain_until`, download of any version. A purge job and editable retention rules stay with S10. |
 
 ### S6 Secured home loan (F5; post-MVP, 12)
 
@@ -228,7 +229,7 @@ Design notes (4 to 6 pages), AI evidence, e2e F1 and F2 if time allows. Mechanic
 | LND-PC-005 | PC | Versioning: draft, review, publish, rollback | Deferred | Deferred as a whole requirement (docs/deferrals.md): products, workflows and templates have no editor in the MVP, so there is nothing to version. The same pattern is built for rule sets under LND-DEC-003. |
 | LND-PC-007 | PC | Config export and import between environments | Deferred | Planned. |
 | LND-DEC-003 | DEC | Rule sets versioned, published under maker-checker | In | S9a: versioned, published under maker-checker with effective dates, rollback, change log; in-flight applications keep their version. Criteria: `docs/acceptance/s9a-ruleset-publish.md`. |
-| LND-DEC-004 | DEC | Test harness against historical applications | Deferred | Planned. |
+| LND-DEC-004 | DEC | Test harness against historical applications | In | S9b: a rule-set version is re-decided from the stored inputs of every decided application and compared with the stored decision and with the live version; shown to the checker on the review screen; every run is in the change log. "Sample or historical" is met by the historical applications. Criteria: `docs/acceptance/s9b-decision-test-harness.md`. |
 | LND-DEC-008 | DEC | External decision engine option | Deferred | Planned. |
 | LND-AIS-005 | AIS | Tenant-specific models | Deferred | Planned. |
 | LND-AIS-007 | AIS | Shadow mode | Deferred | Planned. |

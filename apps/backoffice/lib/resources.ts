@@ -1,4 +1,9 @@
 import type {
+  DocumentContentDto,
+  DocumentType,
+  DocumentVersionDto,
+  DocumentsViewDto,
+  ReviewDecision,
   ApplicantDto,
   CollectionCaseDetailDto,
   CollectionQueueDto,
@@ -25,6 +30,7 @@ import type {
   ApproverDto,
   RuleSetChangeLogDto,
   RuleSetDetailDto,
+  RuleSetTestRunDto,
   RuleSetVersionDto,
 } from '@whitebank/core/shared';
 import { api } from './api';
@@ -51,6 +57,18 @@ export interface NewRecommendation {
   rationale: string;
 }
 
+export interface NewDocument {
+  documentType: DocumentType;
+  fileName: string;
+  /** The file as base64 text; the staff proxy forwards text only. */
+  contentBase64: string;
+}
+
+export interface NewDocumentReview {
+  decision: ReviewDecision;
+  reason?: string;
+}
+
 export interface NewDecline {
   reasonCode: string;
   rationale: string;
@@ -68,6 +86,7 @@ export const resources = {
   ruleSetChangeLog: () => api<RuleSetChangeLogDto[]>('/rulesets/change-log'),
   createRuleSetDraft: () => api<RuleSetVersionDto>('/rulesets', { method: 'POST', body: '{}' }),
   editRuleSet: (id: string, body: unknown) => api<RuleSetVersionDto>(`/rulesets/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
+  runRuleSetTest: (id: string) => api<RuleSetTestRunDto>(`/rulesets/${id}/test-run`, { method: 'POST' }),
   ruleSetAction: (id: string, verb: RuleSetVerb, body?: unknown) =>
     api<RuleSetVersionDto>(`/rulesets/${id}/${verb}`, { method: 'POST', body: body === undefined ? undefined : JSON.stringify(body) }),
   applicants: () => api<ApplicantDto[]>('/applicants'),
@@ -104,6 +123,12 @@ export const resources = {
   logCollectionContact: (id: string, body: LogContactBody) =>
     api<CollectionCaseDetailDto>(`/collections/cases/${id}/contacts`, { method: 'POST', body: JSON.stringify(body) }),
   tenantConfig: () => api<TenantSettingsDto>('/tenant-config'),
+  documents: (id: string) => api<DocumentsViewDto>(`/applications/${id}/documents`),
+  uploadDocument: (id: string, body: NewDocument) =>
+    api<DocumentVersionDto>(`/applications/${id}/documents`, { method: 'POST', body: JSON.stringify(body) }),
+  documentContent: (id: string, versionId: string) => api<DocumentContentDto>(`/applications/${id}/documents/${versionId}/content`),
+  reviewDocument: (id: string, versionId: string, body: NewDocumentReview) =>
+    api<DocumentVersionDto>(`/applications/${id}/documents/${versionId}/review`, { method: 'POST', body: JSON.stringify(body) }),
   caseAction: (id: string, path: CaseActionPath, idempotencyKey?: string) =>
     api<unknown>(`/applications/${id}/${path}`, { method: 'POST', idempotencyKey }),
 };

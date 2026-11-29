@@ -71,14 +71,14 @@ export async function signIn(app: INestApplication, username: 'paolo' | 'rina' |
 }
 
 /** Sets one simulator switch through the real endpoint, as the demo operator (the endpoint is exercised by every failure test). */
-export async function setSwitch(app: INestApplication, name: 'bureau' | 'kyc_aml' | 'core' | 'delinquency_feed', mode: string, times?: number): Promise<request.Response> {
+export async function setSwitch(app: INestApplication, name: 'bureau' | 'kyc_aml' | 'core' | 'virus_scan' | 'delinquency_feed', mode: string, times?: number): Promise<request.Response> {
   const token = await signIn(app, 'demo');
   return request(app.getHttpServer()).put(`/dev/simulators/${name}`).set('Authorization', `Bearer ${token}`).send(times === undefined ? { mode } : { mode, times });
 }
 
 /** Puts every switch back to off; call it in beforeEach. */
 export async function resetSwitches(app: INestApplication): Promise<void> {
-  for (const name of ['bureau', 'kyc_aml', 'core', 'delinquency_feed'] as const) await setSwitch(app, name, 'off');
+  for (const name of ['bureau', 'kyc_aml', 'core', 'virus_scan', 'delinquency_feed'] as const) await setSwitch(app, name, 'off');
 }
 
 /** Submits an application as Paolo for a seeded applicant; returns the raw response so tests can assert 201 or an error. */

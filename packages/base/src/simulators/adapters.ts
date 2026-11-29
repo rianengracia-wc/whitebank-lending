@@ -24,7 +24,7 @@ import { buildSchedule } from './schedule';
 import { SimulatorSwitches } from './switches';
 
 /** Applies this call's switch mode: outage throws, timeout never answers; returns the mode the adapter itself must act on. */
-async function misbehave(switches: SimulatorSwitches, name: SimulatorName): Promise<'malformed' | 'failure_after_commit' | undefined> {
+export async function misbehave(switches: SimulatorSwitches, name: SimulatorName): Promise<'malformed' | 'failure_after_commit' | undefined> {
   const mode = switches.take(name);
   if (mode === 'outage') throw new Error(`The simulated ${name} is down (outage switch).`);
   if (mode === 'timeout') {

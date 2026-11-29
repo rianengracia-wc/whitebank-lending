@@ -37,6 +37,10 @@ Spec column is filled when an OpenSpec change exists; Tests column when tests ex
 | S3 | Conformance, timing, responsive UI | Done | S3 30-33 | [s3-hardening](../openspec/changes/archive/2026-11-29-s3-hardening/) | [waves.md](../openspec/changes/archive/2026-11-29-s3-hardening/waves.md) |
 | S4 | Design notes (4-6 pages) | Done | n/a | [submission-deliverables](../openspec/specs/submission-deliverables/spec.md) | [design-notes.md](submission/design-notes.md), `scripts/check-deliverables.test.mjs` |
 | S4 | AI evidence log | Done | n/a | [submission-deliverables](../openspec/specs/submission-deliverables/spec.md) | [ai-evidence.md](submission/ai-evidence.md), `scripts/check-deliverables.test.mjs` |
+| S5a | Document checklist per product with conditions (Partial: no configuration) | Done | [S5A 01-03](acceptance/s5a-case-documents.md) | [s5a-case-documents](../openspec/changes/archive/2026-11-29-s5a-case-documents/) | acceptance tests `apps/api/src/acceptance/s5a`, panel tests, waves.md in the [archived change](../openspec/changes/archive/2026-11-29-s5a-case-documents/waves.md) |
+| S5a | Upload with validation and simulated virus scan (Partial: staff channel only) | Done | S5A 04-08 | [s5a-case-documents](../openspec/changes/archive/2026-11-29-s5a-case-documents/) | acceptance tests `apps/api/src/acceptance/s5a`, panel tests, waves.md in the [archived change](../openspec/changes/archive/2026-11-29-s5a-case-documents/waves.md) |
+| S5a | Checklist tracking: verify, reject, history | Done | S5A 13-17, 24, 25 | [s5a-case-documents](../openspec/changes/archive/2026-11-29-s5a-case-documents/) | acceptance tests `apps/api/src/acceptance/s5a`, panel tests, waves.md in the [archived change](../openspec/changes/archive/2026-11-29-s5a-case-documents/waves.md) |
+| S5a | Versioned immutable storage, retention | Done | S5A 09-12, 23 | [s5a-case-documents](../openspec/changes/archive/2026-11-29-s5a-case-documents/) | acceptance tests `apps/api/src/acceptance/s5a`, panel tests, waves.md in the [archived change](../openspec/changes/archive/2026-11-29-s5a-case-documents/waves.md) |
 | S4 | e2e Playwright F1, F2 (if time) | Not started | - | - | - |
 | S10a | Origination funnel, turnaround and SLA, decision mix (supervisor, GET only) | Done | [S10a RPT-01 to 10](acceptance/s10a-reports.md) | [s10a-reports](../openspec/changes/archive/2026-11-29-s10a-reports/) | [waves.md](../openspec/changes/archive/2026-11-29-s10a-reports/waves.md) |
 | S10a | Reports screen in the staff console | Done | S10a RPT-11 | [s10a-reports](../openspec/changes/archive/2026-11-29-s10a-reports/) | [waves.md](../openspec/changes/archive/2026-11-29-s10a-reports/waves.md) |
@@ -44,9 +48,9 @@ Spec column is filled when an OpenSpec change exists; Tests column when tests ex
 | S8a | Contact log, promise to pay, case history (LND-CLX-004) | Done | S8A 09-13, 25-26 | [s8a-collections-core](../openspec/changes/archive/2026-11-29-s8a-collections-core/) | api acceptance specs `acceptance/s8a` |
 | S8a | Contact rules: hours and frequency (LND-CLX-007), Collections role and screens | Done | S8A 14-22 | [s8a-collections-core](../openspec/changes/archive/2026-11-29-s8a-collections-core/) | api acceptance specs, backoffice `collections-screens.test.tsx` |
 | S10a | Related-party referral trigger (RF_RELATED_PARTY) | Done | S10a CMP-01 to 06 | [s10a-reports](../openspec/changes/archive/2026-11-29-s10a-reports/) | [waves.md](../openspec/changes/archive/2026-11-29-s10a-reports/waves.md) |
+| S9b | Decision test harness: a rule-set version run over stored decision inputs, compared with the stored decisions and the live version, on the review screen, logged (LND-DEC-004) | Done | [S9b 01-10](acceptance/s9b-decision-test-harness.md) | [s9b-decision-test-harness](../openspec/changes/archive/2026-11-29-s9b-decision-test-harness/) | API: `apps/api/src/acceptance/s9b/`; core `testrun.spec.ts`; console: `rulesets-test-run-screens.test.tsx`, `lib/ruleset-test-model.test.ts` |
 | S9a | Rule-set versions: draft, review, publish, rollback under maker-checker with effective dates, change log and approver limits on the screen (LND-DEC-003; LND-PC-005 deferred whole) | In test | [S9a 01-28](acceptance/s9a-ruleset-publish.md) | [s9a-ruleset-publish](../openspec/changes/archive/2026-11-29-s9a-ruleset-publish/), [s9a-effective-dates](../openspec/changes/archive/2026-11-29-s9a-effective-dates/) | API: `apps/api/src/acceptance/s9a/`; core and base unit tests; console: `rulesets-screens.test.tsx`, `lib/ruleset-model.test.ts` |
 | S10b | Versioned, revocable consent management (LND-CMP-001) | In progress | S10b (docs/acceptance/s10b-consent-management.md when written) | `s10b-consent-management` (in progress) | - |
-| S5a | Case documents: checklist, validated upload, simulated virus scan, tracking, versioned storage | In progress | S5a (docs/acceptance/s5a-case-documents.md when written) | `s5a-case-documents` (in progress) | - |
 | S4b | Deployment to the dev environment (Vercel console, Render API and PostgreSQL), runbook, smoke test, tracked seeders | In test: configured as code and tested locally; not yet deployed or verified on Render and Vercel | n/a | [s4b-deployment](../openspec/changes/archive/2026-11-29-s4b-deployment/), [runbook](deployment.md) | [seed.spec.ts](../packages/base/src/seed.spec.ts), [smoke.test.mjs](../scripts/smoke.test.mjs), [check-deploy-config.test.mjs](../scripts/check-deploy-config.test.mjs) |
 | Held | Video walkthrough | Not started | - | - | - |
 
@@ -61,5 +65,6 @@ Must = required by the Mechanics doc; Should = cut first if time runs short.
 | plt-theming.md | 6 | 3 | 9 |
 | s10a-reports.md | 13 | 4 | 17 |
 | s9a-ruleset-publish.md | 23 | 5 | 28 |
+| s5a-case-documents.md | 19 | 6 | 25 |
 | s8a-collections-core.md | 18 | 9 | 27 |
-| Total | 111 | 59 | 170 |
+| Total | 130 | 65 | 195 |
