@@ -1,5 +1,5 @@
-Status: waiting-human
+Status: running
 Wave: 1 of 4
 Gates: proposal APPROVE (2nd run); waves.md approved by the user; wave 1 scoped gate @ 472eb6e (core 85, base 145 with DB whitebank_test_s9b; backoffice reports-screens timeout was a load flake, passes alone)
-Open decisions: confirm screens.md (impeccable shape of the test-run panel) before the UI agent in wave 2c starts
-Last result: contracts (DTOs, compareDecision, summariseTestRun, test_run action) and migration 1764008000000 committed; wave 2 not started
+Open decisions: none
+Last result: screens.md confirmed by the user; wave 2a (backend) and 2b (test-engineer) running; 2c (UI) starting
