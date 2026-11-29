@@ -79,7 +79,7 @@ function Review({ application: a, decision, userId }: { application: Application
         </Alert>
       )}
       {!escalated && error && <Alert>{error}</Alert>}
-      <Section title="Decision">
+      <Section title="Recommendation">
         <p className="text-sm">
           Recommended by <span className="font-medium">{rec.authorName}</span>: <span className="font-medium">{DECISION_WORDS[rec.decision]}</span>
         </p>
@@ -167,8 +167,8 @@ function Review({ application: a, decision, userId }: { application: Application
       </Section>
 
       {decision && (
-        <details className="rounded-lg border border-border bg-surface p-4 sm:p-5">
-          <summary className="flex min-h-11 cursor-pointer items-center text-lg font-semibold tracking-tight">Applicant and bureau</summary>
+        <details className="group rounded-lg border border-border bg-surface p-4 sm:p-5">
+          <summary className="flex min-h-11 cursor-pointer items-center justify-between text-lg font-semibold tracking-tight after:text-foreground/70 after:content-['+'] group-open:after:content-['–']">Applicant and bureau</summary>
           <dl className="mt-2 grid gap-2 sm:grid-cols-3">
             <Fact label="Age" value={decision.inputs.age} />
             <Fact label="Monthly income" value={fmt.money(decision.inputs.monthlyIncome)} />
@@ -181,8 +181,8 @@ function Review({ application: a, decision, userId }: { application: Application
         </details>
       )}
       {decision && (
-        <details className="rounded-lg border border-border bg-surface p-4 sm:p-5">
-          <summary className="flex min-h-11 cursor-pointer items-center text-lg font-semibold tracking-tight">Rules and score</summary>
+        <details className="group rounded-lg border border-border bg-surface p-4 sm:p-5">
+          <summary className="flex min-h-11 cursor-pointer items-center justify-between text-lg font-semibold tracking-tight after:text-foreground/70 after:content-['+'] group-open:after:content-['–']">Rules and score</summary>
           {decision.score !== null && <p className="mt-2 text-sm">Score {decision.score}{decision.grade ? `, grade ${decision.grade}` : ''}</p>}
           <ul className="mt-2 space-y-1 text-sm">
             {decision.ruleResults.map((r) => <li key={r.rule}>{r.rule.replaceAll('_', ' ')}: {r.passed ? 'passed' : 'failed'}</li>)}

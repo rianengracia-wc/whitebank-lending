@@ -123,13 +123,14 @@ describe('F2 acceptance: recommendation and override', () => {
     ]);
   });
 
-  itDb('AC-F2-10 the override reasons are served to the officer (five seeded codes), refused to other roles (403) and anonymous (401)', async () => {
+  itDb('AC-F2-10 the override reasons are served to the officer and the approver (five seeded codes; the approver needs them to decline), refused to loan ops and the supervisor (403) and anonymous (401)', async () => {
     const res = await call(ctx, 'get', '/override-reasons', ctx.tokens.paolo);
     expect(res.status).toBe(200);
     expect((res.body as OverrideReasonDto[]).map((r) => r.code).sort()).toEqual(
       ['OV_DATA_CORRECTION', 'OV_MITIGATING_FACTORS', 'OV_OTHER', 'OV_POLICY_EXCEPTION', 'OV_RELATIONSHIP'],
     );
-    for (const u of ['rina', 'marco', 'ella'] as const) expect((await call(ctx, 'get', '/override-reasons', ctx.tokens[u])).status).toBe(403);
+    expect((await call(ctx, 'get', '/override-reasons', ctx.tokens.rina)).status).toBe(200);
+    for (const u of ['marco', 'ella'] as const) expect((await call(ctx, 'get', '/override-reasons', ctx.tokens[u])).status).toBe(403);
     expect((await call(ctx, 'get', '/override-reasons')).status).toBe(401);
   });
 

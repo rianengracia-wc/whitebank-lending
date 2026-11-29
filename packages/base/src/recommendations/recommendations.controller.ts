@@ -20,7 +20,7 @@ export class RecommendationsController {
     return this.recommendations.get(id, user);
   }
 
-  @Roles('loan_officer')
+  @Roles('loan_officer', 'approver')
   @Get('override-reasons')
   overrideReasons(): Promise<OverrideReasonDto[]> {
     return this.recommendations.overrideReasons();

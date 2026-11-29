@@ -111,6 +111,7 @@ describe('recommendations over HTTP (task 4.1)', () => {
     for (const who of ['rina', 'marco', 'ella'] as const) expect((await rec(id, COUNTER, who)).status).toBe(403);
     expect(await countRows(ctx, 'recommendations', id)).toBe(0);
     expect(await statusOf(ctx, id)).toBe('Referred');
-    expect((await call(ctx, 'get', '/override-reasons', ctx.tokens.rina)).status).toBe(403);
+    expect((await call(ctx, 'get', '/override-reasons', ctx.tokens.rina)).status).toBe(200); // the approver needs the reasons to decline
+    expect((await call(ctx, 'get', '/override-reasons', ctx.tokens.marco)).status).toBe(403);
   });
 });
