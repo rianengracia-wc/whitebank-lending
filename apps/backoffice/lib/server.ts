@@ -11,6 +11,7 @@ export function homeFor(role: Role): string {
   if (role === 'approver') return '/approvals';
   if (role === 'compliance') return '/compliance';
   if (role === 'demo_operator') return '/demo';
+  if (role === 'credit_risk_manager' || role === 'tenant_admin') return '/rulesets';
   return role === 'loan_officer' ? '/applications' : '/booking';
 }
 

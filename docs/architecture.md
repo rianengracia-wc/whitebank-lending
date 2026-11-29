@@ -70,6 +70,8 @@ erDiagram
   APPLICATION ||--o{ CASE_HISTORY : logs
   USER }o--|| ROLE : has
 ```
+Rule sets (S9a): `ruleset_versions` holds one row per version with a state (draft, in_review, published, archived), its maker and checker; approval records an effective date and archives nothing: the version in force is the Published row with the latest date not after now (a later one is scheduled), intake pins that row, and a unique index allows one version per effective date. A draft changes only the bands and approver limits; the maker submits, a different credit risk manager or tenant administrator publishes (checked in the service, inside the transaction, under a product-row lock), and every step is appended to `ruleset_change_log` (insert-only). Rollback creates a new Draft from an earlier version; no version is edited or deleted, so a decision record's version always loads and replays.
+
 Every table except `sim_schedule_rows` (reached through its account) carries tenant_id (A14). Money is NUMERIC(18,2). LOAN_ACCOUNT, SCHEDULE_ROW, DISBURSEMENT belong to the SIMULATED core (own tables); lending stores only the account reference. DECISION_RECORD holds inputs snapshot, ruleset version, scorecard version, rule results, score, band, reason codes, outcome, mode=simulated.
 
 ## 4. Security boundaries

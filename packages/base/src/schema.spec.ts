@@ -39,10 +39,10 @@ describe('schema, seed and append-only triggers (contracts freeze)', () => {
     expect(row.amount).toBe('20000.10');
   });
 
-  itWithDb('the seed is idempotent and holds Maria, Joel, Ramon, rule sets v1 and v2 and the six users', async () => {
+  itWithDb('the seed is idempotent and holds Maria, Joel, Ramon, rule sets v1 and v2 and the nine users', async () => {
     await seed(ds);
     await seed(ds);
-    expect(await count(ds, 'users')).toBe(7);
+    expect(await count(ds, 'users')).toBe(9);
     expect(await count(ds, 'products')).toBe(1);
     expect(await count(ds, 'ruleset_versions')).toBe(2);
     expect(await count(ds, 'applicants')).toBe(3);
@@ -60,13 +60,36 @@ describe('schema, seed and append-only triggers (contracts freeze)', () => {
     const roles = (await ds.query(`SELECT username, role FROM users ORDER BY username`)) as { username: string; role: string }[];
     expect(roles).toEqual([
       { username: 'carlos', role: 'approver' },
+      { username: 'celia', role: 'credit_risk_manager' },
       { username: 'demo', role: 'demo_operator' },
       { username: 'diane', role: 'compliance' },
       { username: 'ella', role: 'loan_ops_supervisor' },
+      { username: 'leo', role: 'tenant_admin' },
       { username: 'marco', role: 'loan_ops' },
       { username: 'paolo', role: 'loan_officer' },
       { username: 'rina', role: 'approver' },
     ]);
+  });
+
+  itWithDb('AC-S9A-12 AC-S9A-09 v2 is the one Published rule set, the database refuses a second, a version that left Draft cannot change or go, and the change log is append-only', async () => {
+    const rows = (await ds.query(`SELECT version, status FROM ruleset_versions ORDER BY version`)) as { version: string; status: string }[];
+    expect(rows).toEqual([{ version: 'v1', status: 'archived' }, { version: 'v2', status: 'published' }]);
+    // Two Published versions may not take effect together, and a Published version needs a date (AC-S9A-22, 23).
+    await expect(
+      ds.query(`INSERT INTO ruleset_versions (tenant_id, product_id, version, config, status, effective_from) VALUES ($1,$2,'v9','{}','published',(SELECT effective_from FROM ruleset_versions WHERE id = $3))`, [TENANT_ID, SEED_IDS.product, SEED_IDS.ruleSetV2]),
+    ).rejects.toMatchObject({ code: '23505' });
+    await expect(
+      ds.query(`INSERT INTO ruleset_versions (tenant_id, product_id, version, config, status) VALUES ($1,$2,'v9','{}','published')`, [TENANT_ID, SEED_IDS.product]),
+    ).rejects.toMatchObject({ code: '23514' });
+    await ds.query(`INSERT INTO ruleset_versions (tenant_id, product_id, version, config, status, effective_from) VALUES ($1,$2,'v9','{}','published', now() + interval '1 day')`, [TENANT_ID, SEED_IDS.product]);
+    await expect(ds.query(`UPDATE ruleset_versions SET effective_from = now() + interval '2 day' WHERE version = 'v9'`)).rejects.toThrow(/effective date/);
+    await expect(ds.query(`UPDATE ruleset_versions SET config = '{}' WHERE id = $1`, [SEED_IDS.ruleSetV1])).rejects.toThrow(/append-only/);
+    await expect(ds.query(`DELETE FROM ruleset_versions WHERE id = $1`, [SEED_IDS.ruleSetV1])).rejects.toThrow(/append-only/);
+    await ds.query(`UPDATE ruleset_versions SET status = 'archived' WHERE id = $1`, [SEED_IDS.ruleSetV1]); // a status change is allowed
+    await ds.query(`INSERT INTO ruleset_change_log (tenant_id, ruleset_version_id, action, actor_id) VALUES ($1,$2,'draft',$3)`, [TENANT_ID, SEED_IDS.ruleSetV2, SEED_IDS.celia]);
+    await expect(ds.query(`UPDATE ruleset_change_log SET note = 'x'`)).rejects.toThrow(/append-only/);
+    await expect(ds.query(`DELETE FROM ruleset_change_log`)).rejects.toThrow(/append-only/);
+    await resetAndSeed(ds);
   });
 
   itWithDb('the core holds one loan account and one disbursement per application', async () => {

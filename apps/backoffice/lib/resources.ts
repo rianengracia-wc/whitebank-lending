@@ -17,6 +17,10 @@ import type {
   HistoryEntryDto,
   LoanDto,
   ProductDto,
+  ApproverDto,
+  RuleSetChangeLogDto,
+  RuleSetDetailDto,
+  RuleSetVersionDto,
 } from '@whitebank/core/shared';
 import { api } from './api';
 
@@ -52,8 +56,17 @@ export type CaseActionPath = 'accept-offer' | 'booking' | 'booking/approve';
 
 /** Withdraw (the borrower asked to stop) or cancel (the bank stopped) an open case; the reason goes to the history. */
 export type CloseKind = 'withdraw' | 'cancel';
+export type RuleSetVerb = 'submit' | 'approve' | 'reject' | 'rollback';
 
 export const resources = {
+  ruleSets: () => api<RuleSetVersionDto[]>('/rulesets'),
+  ruleSet: (id: string) => api<RuleSetDetailDto>(`/rulesets/${id}`),
+  ruleSetApprovers: () => api<ApproverDto[]>('/rulesets/approvers'),
+  ruleSetChangeLog: () => api<RuleSetChangeLogDto[]>('/rulesets/change-log'),
+  createRuleSetDraft: () => api<RuleSetVersionDto>('/rulesets', { method: 'POST', body: '{}' }),
+  editRuleSet: (id: string, body: unknown) => api<RuleSetVersionDto>(`/rulesets/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
+  ruleSetAction: (id: string, verb: RuleSetVerb, body?: unknown) =>
+    api<RuleSetVersionDto>(`/rulesets/${id}/${verb}`, { method: 'POST', body: body === undefined ? undefined : JSON.stringify(body) }),
   applicants: () => api<ApplicantDto[]>('/applicants'),
   products: () => api<ProductDto[]>('/products'),
   applications: () => api<ApplicationDto[]>('/applications'),

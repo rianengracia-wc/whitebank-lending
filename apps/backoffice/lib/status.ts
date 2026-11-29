@@ -12,6 +12,11 @@ const STATUS_TONE: Record<string, Tone> = {
   Withdrawn: 'neutral',
   Cancelled: 'neutral',
   Expired: 'warning',
+  // Rule-set versions (S9a)
+  Draft: 'neutral',
+  'In review': 'warning',
+  Published: 'success',
+  Archived: 'neutral',
 };
 
 /** The tone a status is shown in; an unknown status is neutral. */
