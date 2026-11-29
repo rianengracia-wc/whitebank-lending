@@ -1,14 +1,65 @@
 {
   "slices": [
-    { "id": "s0-skeleton", "dependsOn": [] },
-    { "id": "s1-f1-maria", "dependsOn": ["s0-skeleton"] },
-    { "id": "s2-f2-joel", "dependsOn": ["s1-f1-maria"] },
+    {
+      "id": "s0-skeleton",
+      "dependsOn": []
+    },
+    {
+      "id": "s1-f1-maria",
+      "dependsOn": [
+        "s0-skeleton"
+      ]
+    },
+    {
+      "id": "s2-f2-joel",
+      "dependsOn": [
+        "s1-f1-maria"
+      ]
+    },
     {
       "id": "s3-hardening",
-      "dependsOn": ["s2-f2-joel"],
+      "dependsOn": [
+        "s2-f2-joel"
+      ],
       "migrations": "1764001000000-1764001999999",
       "scope": "slice S3 of docs/PLAN.md: bureau and KYC outage routes to referral, safe booking retry, F6 Ramon sanctions decline, failure switches, conformance suites, unauthorized and invalid-input cases (docs/acceptance/s3-hardening.md)"
     },
-    { "id": "s4-deliverables", "dependsOn": ["s3-hardening"], "scope": "slice S4 of docs/PLAN.md: design notes (at most 6 pages) and AI evidence (at most 500 words) from the project docs" }
+    {
+      "id": "s4-deliverables",
+      "dependsOn": [
+        "s3-hardening"
+      ],
+      "scope": "slice S4 of docs/PLAN.md: design notes (at most 6 pages) and AI evidence (at most 500 words) from the project docs"
+    },
+    {
+      "id": "s3b-escalation-demo",
+      "dependsOn": [
+        "s3-hardening"
+      ],
+      "scope": "make escalation demonstrable: seed one extra approver (role approver) with a low authority limit (PHP 100,000) in the existing rule set, so a PHP 150,000 case recommended to them is refused with 403 and becomes Escalated, shown in the case history. Do not change Rina Aquino's limit or the F1/F2 flows. Seed data and tests only: no new screens, no migration. Check who picks up an Escalated case and say so if that is a gap. Also confirm AC-S3-26 (replay) covers the offered terms and fingerprint, add a test if not. Do not edit AGENTS.md, docs/adr, openspec/config.yaml or agent files; read the briefing material by absolute path C:/Users/User/Desktop/work/whitecloak/project-challenge."
+    },
+    {
+      "id": "s10a-reports",
+      "dependsOn": [
+        "s3-hardening"
+      ],
+      "migrations": "1764002000000-1764002999999",
+      "scope": "read-only reports for the loan ops supervisor over existing data: origination funnel (LND-RPT-001), turnaround and SLA compliance (LND-RPT-002), decision mix and reason codes (LND-RPT-003), plus the related-party referral trigger (LND-CMP-006) on the S2 referral flow. Staff console only, reports are GET-only and role-guarded. Planning artifacts first; do NOT push. Do not edit AGENTS.md, docs/adr, openspec/config.yaml or agent files. Read the briefing material by absolute path C:/Users/User/Desktop/work/whitecloak/project-challenge (references/). Write the acceptance criteria file under docs/acceptance/ first, from the PRD. Keep the slice small; say what is cut. Must not change F1, F2 or F6 behaviour."
+    },
+    {
+      "id": "s9a-ruleset-publish",
+      "dependsOn": [
+        "s3-hardening"
+      ],
+      "migrations": "1764003000000-1764003999999",
+      "scope": "rule sets versioned and published under maker-checker (LND-DEC-003) with draft, review, publish and rollback (LND-PC-005): a maker drafts, a different checker approves, publish creates a new version, in-flight applications keep their pinned version (PRD P1). Backend rules first; minimal staff screen. Decision records and replay stay unchanged. Planning artifacts first; do NOT push. Do not edit AGENTS.md, docs/adr, openspec/config.yaml or agent files. Read the briefing material by absolute path C:/Users/User/Desktop/work/whitecloak/project-challenge (references/). Write the acceptance criteria file under docs/acceptance/ first, from the PRD. Keep the slice small; say what is cut. Must not change F1, F2 or F6 behaviour."
+    },
+    {
+      "id": "s4b-deployment",
+      "dependsOn": [
+        "s3-hardening"
+      ],
+      "scope": "deploy the MVP to the dev environment: staff console (apps/backoffice) on Vercel, API (apps/api) and PostgreSQL on Render. Prepare everything as code and a runbook: render.yaml blueprint (API web service, Postgres, health check on GET /health, build and start commands, migrations run on deploy), vercel settings for the monorepo (root directory apps/backoffice, build filter, install command), the full env var list for each side with no secrets committed (JWT secret, DATABASE_URL, API base URL for the BFF, NODE_ENV, ALLOW_DEMO_SEED=true because the seeded demo users are synthetic), how to seed once, CORS or same-origin handling through the BFF, and a post-deploy smoke test script that logs in as each role and walks F1, F2 and F6 against the deployed URLs. The account steps (creating Render and Vercel projects, pasting secrets) are the user's: list them as numbered steps and stop for the user. Redeploy must be possible after s3b, s10a and s9a merge. Free-tier limits: note cold starts and the Render free Postgres expiry.  Do NOT push. Do not edit AGENTS.md, docs/adr, openspec/config.yaml or agent files. Read the briefing material by absolute path C:/Users/User/Desktop/work/whitecloak/project-challenge. Must not change application behaviour."
+    }
   ]
 }
