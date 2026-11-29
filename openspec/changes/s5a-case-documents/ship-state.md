@@ -1,5 +1,5 @@
 Status: running
-Wave: 1 of 5
-Gates: proposal APPROVE; wave 1 scoped gate (contracts 7, core 69, base 142, api 558 tests, lint, typecheck) passed
+Wave: 2 of 5 (wave 3 in progress: agent D merged, agent B running)
+Gates: proposal APPROVE; wave 1 scoped gate (contracts 7, core 69, base 142, api 558 tests, lint, typecheck) passed @ 14dcf72; wave 2 agents A and C merged (base 157 tests, 12 model tests) @ 7074a80; screens.md confirmed by the user; agent D merged, panel tests 9 passed, lint and typecheck green @ e54f195
 Open decisions: none
-Last result: wave 1 (contracts freeze) built: ports, DTOs, roles, virus_scan switch, migration 1764005000000, entities, seed, documents module skeleton, proxy allow-list, resources and queries; waves 2 (agents A, C, T) next
+Last result: test-engineer acceptance tests (86 tests, 66 fail until the service lands) held on worktree-agent-acb8d6ce74d6a526a; agent B (service and controller) running; next: merge B, run the held tests, wave 4 integration
