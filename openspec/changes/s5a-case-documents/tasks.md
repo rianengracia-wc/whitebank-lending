@@ -1,19 +1,19 @@
 ## 1. Contracts and shared types (first, serial)
 
-- [ ] 1.1 `packages/contracts/src/index.ts`: add `VirusScanResult` (`verdict: 'clean' | 'infected'`, `simulated: true`), `VirusScanPort`, `StoredObject`, `DocumentStoragePort` (put and get take an opaque `context`), and the `VIRUS_SCAN_PORT` and `DOCUMENT_STORAGE_PORT` symbols; `errors.ts`: add `virus_scan` to `PortName`.
-- [ ] 1.2 `packages/core/src/shared`: add actions `view_documents`, `upload_document`, `review_document` to `ROLE_ACTIONS` (officer, approver, loan ops, supervisor read; officer only writes); add the document DTOs (`DocumentsViewDto`, `DocumentRowDto`, `DocumentVersionDto`, `UploadDocumentBody`, `ReviewDocumentBody`, `DocumentContentDto`) and the document type and status lists.
+- [x] 1.1 `packages/contracts/src/index.ts`: add `VirusScanResult` (`verdict: 'clean' | 'infected'`, `simulated: true`), `VirusScanPort`, `StoredObject`, `DocumentStoragePort` (put and get take an opaque `context`), and the `VIRUS_SCAN_PORT` and `DOCUMENT_STORAGE_PORT` symbols; `errors.ts`: add `virus_scan` to `PortName`.
+- [x] 1.2 `packages/core/src/shared`: add actions `view_documents`, `upload_document`, `review_document` to `ROLE_ACTIONS` (officer, approver, loan ops, supervisor read; officer only writes); add the document DTOs (`DocumentsViewDto`, `DocumentRowDto`, `DocumentVersionDto`, `UploadDocumentBody`, `ReviewDocumentBody`, `DocumentContentDto`) and the document type and status lists.
 - [ ] 1.3 Pure rules with unit tests in `packages/base/src/documents/`: `sniff(bytes)` (PDF, JPEG, PNG), the size cap, `resolveChecklist(items, {requestedAmount, employmentYears | null})` using the decimal helper (amount and employment conditions), and `rowStatus(latestVersion, latestReview)`.
 
 ## 2. Data
 
-- [ ] 2.1 `packages/base/src/migrations/1764005000000_case_documents.ts` (own range 1764005000000-1764005999999 only): tables `document_checklists`, `document_retention_rules`, `case_document_requirements`, `document_blobs`, `document_versions` (unique application, type, version, `retain_until`), `document_reviews`; `forbid_change()` trigger on all but `document_checklists`; `down` drops them. Register it where the other migrations are listed.
-- [ ] 2.2 Entities in `packages/base/src/entities.ts`; seed checklist `v1` (four rows) and the retention rules in `seed-data.ts` and `seed.ts` (ON CONFLICT DO NOTHING).
+- [x] 2.1 `packages/base/src/migrations/1764005000000_case_documents.ts` (own range 1764005000000-1764005999999 only): tables `document_checklists`, `document_retention_rules`, `case_document_requirements`, `document_blobs`, `document_versions` (unique application, type, version, `retain_until`), `document_reviews`; `forbid_change()` trigger on all but `document_checklists`; `down` drops them. Register it where the other migrations are listed.
+- [x] 2.2 Entities in `packages/base/src/entities.ts`; seed checklist `v1` (four rows) and the retention rules in `seed-data.ts` and `seed.ts` (ON CONFLICT DO NOTHING).
 
 ## 3. API implementation
 
 - [ ] 3.1 Simulated scanner in `packages/base/src/simulators/` (EICAR string is infected; reads the `virus_scan` switch for outage, timeout and malformed); add `virus_scan` to `SIMULATOR_NAMES` and `MODES_FOR` (off, outage, timeout, malformed) in `packages/core/src/shared/simulators.ts`; database storage adapter; provide both in the simulators module.
 - [ ] 3.2 `packages/base/src/documents/` module: `DocumentsService` (visibility through `ApplicationsService.canSee`, idempotent requirement pinning, scan through `IntegrationService.call` before the transaction, version insert under a row lock with `retain_until`, review, content read, history entries through `HistoryService.append` with equal before and after status, the scan-refused and scan-unreachable entries in their own transaction; the view groups non-required documents as Additional documents) and `DocumentsController` with the four routes and `@Roles`; export from `packages/base/src/index.ts`; wire `DocumentsModule` in `apps/api/src/app.module.ts` and set the JSON body limit to 8 MB in `configureApp`.
-- [ ] 3.2a `DOCUMENT_STORED_HOOK` multi-provider token (empty by default) called after commit with ids, type, media type and storage key only (design decision 13); a throwing handler is logged without content and does not fail the upload.
+- [ ] 3.2a `DOCUMENT_STORED_HOOK` registry (a `DocumentStoredHooks` provider with `register(handler)`, empty by default) called after commit with ids, type, media type and storage key only (design decision 13); a throwing handler is logged without content and does not fail the upload.
 - [ ] 3.3 Request validation with field errors (422) and file name handling (trim, length limit, never a path); make sure nothing logs a file name or content.
 
 ## 4. Tests (each Scenario of the delta specs)
@@ -33,8 +33,8 @@
 - [ ] 4.11b AC-S5A-24 (case-history MODIFIED requirements): a failed upload leaves no version and no entry; history entries for upload, scan-refused upload, scan-unreachable upload, verify and reject with equal before and after status, no file name or content, in order.
 - [ ] 4.11 AC-S5A-19, 20: logs hold no file name or content and the storage key holds no part of the name; status and decision are unchanged after upload and review.
 - [ ] 4.11c Hook (S5b attachment point): a registered handler is called once after a stored upload with no bytes or file name, not after a refused or failed one, and a throwing handler leaves the upload stored.
-- [ ] 4.12a Widen `setSwitch` and `resetSwitches` in `apps/api/src/test-utils.ts` to `virus_scan` before the scan tests, and reset it after each.
-- [ ] 4.12 AC-S5A-03 route list: update the exact route list in `apps/api/src/openapi.spec.ts` with the four routes and their roles.
+- [x] 4.12a Widen `setSwitch` and `resetSwitches` in `apps/api/src/test-utils.ts` to `virus_scan` before the scan tests, and reset it after each.
+- [x] 4.12 AC-S5A-03 route list: update the exact route list in `apps/api/src/openapi.spec.ts` with the four routes and their roles.
 - [ ] 4.13 AC-S5A-21: run the F1, F2 and S3 acceptance suites unedited, plus the whole api and base suites, lint and typecheck; paste the counts in the PR description.
 
 ## 5. Staff screen (apps/backoffice; load the `web-conventions` skill first)

@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import { DataSource } from 'typeorm';
-import { DEMO_PASSWORD, MARIA, OVERRIDE_REASONS, PRODUCT, RULESET_V1, RULESET_V2, SEED_IDS, SEED_USERS, TENANT_ID, WHITEBANK_TENANT_SETTINGS } from './seed-data';
+import { DEMO_PASSWORD, DOCUMENT_CHECKLIST_V1, DOCUMENT_RETENTION_YEARS, MARIA, OVERRIDE_REASONS, PRODUCT, RULESET_V1, RULESET_V2, SEED_IDS, SEED_USERS, TENANT_ID, WHITEBANK_TENANT_SETTINGS } from './seed-data';
 import { TEST_PERSONAS } from './simulators/personas';
 
 /**
@@ -29,6 +29,14 @@ export async function seed(dataSource: DataSource): Promise<void> {
        VALUES ($1,$2,$3,$4,$5, now() + interval '1 second') ON CONFLICT (id) DO NOTHING`,
       [SEED_IDS.ruleSetV2, TENANT_ID, SEED_IDS.product, RULESET_V2.version, JSON.stringify(RULESET_V2)],
     );
+    await m.query(
+      `INSERT INTO document_checklists (tenant_id, product_id, version, items)
+       VALUES ($1,$2,$3,$4) ON CONFLICT (product_id, version) DO NOTHING`,
+      [TENANT_ID, SEED_IDS.product, DOCUMENT_CHECKLIST_V1.version, JSON.stringify(DOCUMENT_CHECKLIST_V1.items)],
+    );
+    for (const [documentType, years] of Object.entries(DOCUMENT_RETENTION_YEARS)) {
+      await m.query(`INSERT INTO document_retention_rules (document_type, tenant_id, years) VALUES ($1,$2,$3) ON CONFLICT (document_type) DO NOTHING`, [documentType, TENANT_ID, years]);
+    }
     for (const o of OVERRIDE_REASONS) {
       await m.query(`INSERT INTO override_reason_codes (code, tenant_id, label) VALUES ($1,$2,$3) ON CONFLICT (code) DO NOTHING`, [o.code, TENANT_ID, o.label]);
     }

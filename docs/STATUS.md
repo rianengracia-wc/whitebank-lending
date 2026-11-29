@@ -37,6 +37,10 @@ Spec column is filled when an OpenSpec change exists; Tests column when tests ex
 | S3 | Conformance, timing, responsive UI | Done | S3 30-33 | [s3-hardening](../openspec/changes/archive/2026-11-29-s3-hardening/) | [waves.md](../openspec/changes/archive/2026-11-29-s3-hardening/waves.md) |
 | S4 | Design notes (4-6 pages) | Done | n/a | [submission-deliverables](../openspec/specs/submission-deliverables/spec.md) | [design-notes.md](submission/design-notes.md), `scripts/check-deliverables.test.mjs` |
 | S4 | AI evidence log | Done | n/a | [submission-deliverables](../openspec/specs/submission-deliverables/spec.md) | [ai-evidence.md](submission/ai-evidence.md), `scripts/check-deliverables.test.mjs` |
+| S5a | Document checklist per product with conditions (Partial: no configuration) | In progress | [S5A 01-03](acceptance/s5a-case-documents.md) | [s5a-case-documents](../openspec/changes/s5a-case-documents/) | |
+| S5a | Upload with validation and simulated virus scan (Partial: staff channel only) | In progress | S5A 04-08 | [s5a-case-documents](../openspec/changes/s5a-case-documents/) | |
+| S5a | Checklist tracking: verify, reject, history | In progress | S5A 13-17, 24, 25 | [s5a-case-documents](../openspec/changes/s5a-case-documents/) | |
+| S5a | Versioned immutable storage, retention | In progress | S5A 09-12, 23 | [s5a-case-documents](../openspec/changes/s5a-case-documents/) | |
 | S4 | e2e Playwright F1, F2 (if time) | Not started | - | - | - |
 | S10a | Origination funnel, turnaround and SLA, decision mix (supervisor, GET only) | Done | [S10a RPT-01 to 10](acceptance/s10a-reports.md) | [s10a-reports](../openspec/changes/archive/2026-11-29-s10a-reports/) | [waves.md](../openspec/changes/archive/2026-11-29-s10a-reports/waves.md) |
 | S10a | Reports screen in the staff console | Done | S10a RPT-11 | [s10a-reports](../openspec/changes/archive/2026-11-29-s10a-reports/) | [waves.md](../openspec/changes/archive/2026-11-29-s10a-reports/waves.md) |

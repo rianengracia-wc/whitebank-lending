@@ -8,6 +8,11 @@ import { testAppOptions, UNREACHABLE_URL } from './test-utils';
 /** Every route (the roles are enforced and tested per route in the AC-named suites). GET /tenant-config needs a sign-in like the rest: only health and sign-in are open (ADR-003 R1). */
 const ROUTES = [
   'GET /health',
+  // S5a
+  'GET /applications/{id}/documents',
+  'POST /applications/{id}/documents',
+  'GET /applications/{id}/documents/{versionId}/content',
+  'POST /applications/{id}/documents/{versionId}/review',
   'POST /auth/login',
   'GET /auth/me',
   'GET /applicants',

@@ -151,6 +151,18 @@ describe('/api/bff proxy', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('AC-S5A-22 forwards the document routes and refuses near misses', async () => {
+    const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    for (const path of [['applications', 'a1', 'documents'], ['applications', 'a1', 'documents', 'v1', 'content']]) expect((await call('GET', path)).status).toBe(200);
+    for (const path of [['applications', 'a1', 'documents'], ['applications', 'a1', 'documents', 'v1', 'review']]) expect((await call('POST', path)).status).toBe(200);
+    fetchMock.mockClear();
+    for (const path of [['applications', 'a1', 'documents', 'v1'], ['applications', 'a1', 'documents', 'v1', 'content', 'x'], ['applications', 'a1', 'documents', 'v1', 'review']])
+      expect((await call('GET', path)).status).toBe(404);
+    for (const path of [['applications', 'a1', 'documents', 'v1', 'content'], ['applications', 'a1', 'documents', 'v1']]) expect((await call('POST', path)).status).toBe(404);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('forwards the read routes and the case actions', async () => {
     const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);
