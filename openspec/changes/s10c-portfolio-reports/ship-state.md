@@ -1,5 +1,5 @@
 Status: running
-Wave: 1 of 4
-Gates: proposal APPROVE; waves approved; wave 1 (contracts freeze) eslint and typecheck pass
+Wave: 1 of 4 (wave 2 agents running: API and independent tests)
+Gates: proposal APPROVE; waves approved; wave 1 narrow gate @ 0f0dd6a
 Open decisions: none
-Last result: DTO, route lists, BFF allow-list, resources and queries frozen; openapi.spec canary stays red until the route exists in wave 2
+Last result: contracts frozen; Agent A (API) and test-engineer spawned in worktrees
