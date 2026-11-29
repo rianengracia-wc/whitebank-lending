@@ -36,8 +36,8 @@ export const viewOk = async (ctx: S3Ctx, id: string): Promise<DocumentsViewDto> 
   expect(res.status).toBe(200);
   return res.body as DocumentsViewDto;
 };
-export const review = (ctx: S3Ctx, id: string, versionId: string, body: unknown, user: S3User = 'paolo') =>
-  call(ctx, 'post', `/applications/${id}/documents/${versionId}/review`, ctx.tokens[user], body);
+export const review = (ctx: S3Ctx, id: string, versionId: string, body: unknown, user: S3User | null = 'paolo') =>
+  call(ctx, 'post', `/applications/${id}/documents/${versionId}/review`, user === null ? undefined : ctx.tokens[user], body);
 export const download = (ctx: S3Ctx, id: string, versionId: string, user: S3User = 'paolo') =>
   call(ctx, 'get', `/applications/${id}/documents/${versionId}/content`, ctx.tokens[user]);
 

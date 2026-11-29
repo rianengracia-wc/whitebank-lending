@@ -95,7 +95,7 @@ describe('S5a acceptance: review', () => {
     itDb('AC-S5A-16 a review with no token is 401', async () => {
       const id = await newCase(ctx);
       const v = await put(ctx, id, 'valid_id');
-      const res = await review(ctx, id, v.id, { decision: 'verified' }, undefined as unknown as S3User);
+      const res = await review(ctx, id, v.id, { decision: 'verified' }, null);
       expect(res.status).toBe(401);
     });
   });
