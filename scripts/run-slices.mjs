@@ -1,6 +1,6 @@
-// Slice runner: `node scripts/run-slices.mjs [--base <ref>] <id>...` makes a worktree and branch per slice
-// and prints the command that starts its Claude session. `--status <id>...` prints one line per slice.
-// It never launches a session: /ship-change has human gates, so a person starts and answers each one.
+// Slice runner: `node scripts/run-slices.mjs [--base <ref>] [--scope <text>] [--hc] <id>...` makes a worktree and branch
+// per slice and starts (or prints the command for) the Claude session at the step the slice is at: propose, plan or ship.
+// `--status <id>...` prints one line per slice. The session still stops at the human gates of each step.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -24,18 +24,48 @@ export function statusLine(id, md) {
   return `${id} | ${g('status')} | wave ${g('wave')} | open: ${g('open decisions')} | last: ${g('last result')}`;
 }
 
-export function sessionCommand(id, dir) {
-  return `cd "${dir}" && claude "/ship-change ${id}"`;
+/** Where a slice is: no finished proposal -> propose; no approved waves.md -> plan; else ship. `wavesMd` is null when absent. */
+export function nextStep({ hasProposal, hasTasks, wavesMd }) {
+  if (!hasProposal || !hasTasks) return 'propose';
+  if (wavesMd == null || !/^Status:\s*approved\s*$/im.test(wavesMd)) return 'plan';
+  return 'ship';
+}
+
+/** The slash command that runs a step. A proposal takes the scope as its description when one is given. */
+export function stepCommand(step, id, scope) {
+  if (step === 'propose') return scope ? `/openspec-propose ${id}: ${scope}` : `/openspec-propose ${id}`;
+  if (step === 'plan') return `/plan-change ${id}`;
+  return `/ship-change ${id}`;
+}
+
+export function sessionCommand(id, dir, step = 'ship', scope) {
+  return `cd "${dir}" && claude "${stepCommand(step, id, scope)}"`;
 }
 
 const git = (...a) => execFileSync('git', a, { encoding: 'utf8' }).trim();
 
+function stepOf(id, dir) {
+  const change = join(dir, 'openspec', 'changes', id);
+  const waves = join(change, 'waves.md');
+  return nextStep({
+    hasProposal: existsSync(join(change, 'proposal.md')),
+    hasTasks: existsSync(join(change, 'tasks.md')),
+    wavesMd: existsSync(waves) ? readFileSync(waves, 'utf8') : null,
+  });
+}
+
+function takeOption(argv, name) {
+  const at = argv.indexOf(name);
+  return at >= 0 ? argv.splice(at, 2)[1] : undefined;
+}
+
 function main(argv) {
-  const baseAt = argv.indexOf('--base');
-  const base = baseAt >= 0 ? argv.splice(baseAt, 2)[1] : 'develop';
+  const base = takeOption(argv, '--base') ?? 'develop';
+  const scope = takeOption(argv, '--scope');
   const status = argv.includes('--status');
+  const launch = argv.includes('--hc');
   const ids = argv.filter((a) => !a.startsWith('--'));
-  if (!ids.length) throw new Error('usage: run-slices.mjs [--status] [--base <ref>] <id>...');
+  if (!ids.length) throw new Error('usage: run-slices.mjs [--status] [--base <ref>] [--scope <text>] [--hc] <id>...');
   for (const id of ids) {
     if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) throw new Error(`bad slice id: ${id}`);
     const dir = join(ROOT, id);
@@ -45,7 +75,14 @@ function main(argv) {
       continue;
     }
     if (!existsSync(dir)) git('worktree', 'add', dir, '-b', `feat/${id}`, base);
-    console.log(`${id}: ${sessionCommand(id, dir)}`);
+    const step = stepOf(id, dir);
+    if (launch) {
+      // shortcut: assumes `hc` is on PATH and a name is free; a name clash makes hc fail loudly, rename the old terminal.
+      execFileSync('hc', ['run', '--bg', '--name', id, '--cwd', dir, '--outlive-parent', 'claude', stepCommand(step, id, scope)], { stdio: 'inherit' });
+      console.log(`${id}: started the ${step} step in ${dir} (hc attach ${id})`);
+    } else {
+      console.log(`${id} [${step}]: ${sessionCommand(id, dir, step, scope)}`);
+    }
   }
 }
 
