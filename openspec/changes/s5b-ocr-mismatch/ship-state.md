@@ -1,5 +1,5 @@
 Status: running
-Wave: 1 of 5
-Gates: proposal APPROVE (verifier, two non-blocking fixes applied); waves.md approved; wave 1 narrow gate (eslint clean, typecheck 9 tasks, contracts validators 13, base schema and seed 18, own db whitebank_test_s5b_ocr_mismatch) at the wave 1 commit
+Wave: 4 of 5
+Gates: proposal APPROVE; waves.md approved; wave 1 narrow gate; waves 2-4 narrow gate at the merge commit: eslint clean, typecheck 7 tasks, S5b acceptance 63, S5a acceptance 86 unedited, F2/S3/decisioning/intake/booking/auth/s9b + openapi canary 349, base related 96 (schema canary included), core 91, contracts 13, backoffice related 126 + new screen tests 4 (own db whitebank_test_s5b_ocr_mismatch)
 Open decisions: none
-Last result: contracts freeze committed; wave 2 (agents A, C, T and 5.0 screens brief) next
+Last result: implementation merged and green; criteria check, fresh-agent reviews, UI check next
