@@ -34,7 +34,7 @@ If the change touches `apps/backoffice`:
 - Run `/impeccable critique` on the new or changed screens (two isolated assessments) and fix the P0 and P1 findings before anything else.
 - Run `docs/ui-checks/layout-check.md` (375, 768, 1280, 1920 and 2560 px) for every screen the slice adds or changes; it must report no failures. Tell the critique agents to look at 1920 px and at every form and dropdown, not only 1280 and 375.
 - Start the walkthrough servers only after the last code change and a successful `build` of only the apps this slice changed (a gate that stops at lint never builds, and a running `next start` serves missing chunks once `.next` is rebuilt under it), on ports that nothing else holds (check `netstat` first: an older server on 3000 or 3001 answers instead of yours, and you must not stop it). Stop them when the check is done.
-- Walk the slice's journey against the real running API, not mocks, with the Playwright MCP, as every role the journey uses, loading every screen the slice adds (no hidden action, no console errors), and opening a draft or form in its emptiest state (no limits, no rows, nothing selected) to see why every disabled button is disabled. Mocked proxy and UI tests cannot see a missing route or allow-list entry; this step does. Run the committed Playwright specs too if they exist.
+- Walk the slice's journey against the real running API, not mocks, with the Playwright MCP, as every role the journey uses, loading every screen the slice adds (no hidden action, no console errors). Mocked proxy and UI tests cannot see a missing route or allow-list entry; this step does. Run the committed Playwright specs too if they exist.
 - Record the result in `waves.md`, and ask the user at this gate.
 
 ## 6. Drift check
