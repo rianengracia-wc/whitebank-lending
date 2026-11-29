@@ -47,3 +47,9 @@ Wave 2 has three agents, the cap. They start only after wave 1 is committed. Tes
 - Independent test-engineer pass on the Must criteria, spec-review, code-review, `rules-auditor`, each in a fresh agent.
 - Under the heavy lock: `/impeccable critique` of the rule-set screen, layout check at five widths, real-API walkthrough as Celia (maker) and Leo (checker): draft, edit, submit, approve with a date (scheduled), approve without a date, rollback to v1 refused. Release the lock.
 - Drift check, retro (propose-only), merge develop, archive on the branch, PR draft. No push.
+
+## UI check result (wave 4, heavy lock taken and released)
+- Walkthrough against the real API (own DB `whitebank_test_s9a_fixes`, API 4101, web 3101): Celia rolled back to v1 and was refused with the reason; she drafted v3 with a date typed as 09:00 in the tenant zone (shown as 9:00 AM Asia/Manila), saved, submitted; Leo saw the test-run panel, the approve dialog and approved: v3 Scheduled, v2 in force. No console errors other than the expected 422.
+- Layout check at 375, 768, 1280, 1920, 2560 on `/rulesets`: no failures, also with the edit form open (no overflow, all targets 44 px).
+- Critique (two isolated assessments): no P0. Fixed here: a draft with no limits now says why Save is off (found by the walkthrough); a refused action shows the field reason; the scheduled badge reads "Scheduled"; the approve dialog states its real outcome (now, or at the date); "Unsaved changes" and "Fix N fields to save" status line; empty-list message; form width capped; unique reject-hint ids.
+- Not fixed, whole and listed as polish for a later slice (not requirements, so not in `docs/deferrals.md`): form as card with side panel at xl, currency unit on money inputs, message next to the acting row, test panel after Save, Submit blocked while dirty, remove-limit control, constant Details label, rollback wording, "Seeded" byline.

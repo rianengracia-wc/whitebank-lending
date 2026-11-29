@@ -186,3 +186,9 @@ export const CONFIRMATIONS = {
   reject: { title: 'Reject this version?', description: 'It goes back to Draft with your reason.', confirmLabel: 'Reject' },
   rollback: { title: 'Start a rollback?', description: 'This creates a new Draft with the values of this version. It needs the same review before it is published.', confirmLabel: 'Create draft' },
 } as const;
+
+/** What approving this version will do, in its own words: at its date, or now (a date that has passed counts as now). */
+export function approveOutcome(v: Pick<RuleSetVersionDto, 'version' | 'effectiveFrom'>, when: (iso: string) => string, now: Date = new Date()): string {
+  const ahead = v.effectiveFrom !== null && Date.parse(v.effectiveFrom) > now.getTime();
+  return `${v.version} ${ahead ? `takes effect ${when(v.effectiveFrom as string)} and the current version stays in force until then` : 'takes effect now and replaces the current version'}. Applications already in flight keep their version.`;
+}

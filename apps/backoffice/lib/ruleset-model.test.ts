@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RuleSetVersionDto } from '@whitebank/core/shared';
-import { CONFIRMATIONS, actionsFor, addableApprovers, approverLimitLabel, approverName, changeLogLine, checkForm, diffView, effectiveNote, formFromVersion, formToBody, fromLocalInput, rejectHint, statusLabel, toLocalInput, versionByline } from './ruleset-model';
+import { CONFIRMATIONS, actionsFor, approveOutcome, addableApprovers, approverLimitLabel, approverName, changeLogLine, checkForm, diffView, effectiveNote, formFromVersion, formToBody, fromLocalInput, rejectHint, statusLabel, toLocalInput, versionByline } from './ruleset-model';
 import { statusTone } from './status';
 
 const RINA = '1c000000-0000-4000-8000-000000000002';
@@ -178,5 +178,17 @@ describe('AC-S9A-31 an unchanged passed date is not flagged', () => {
     expect(checkForm({ ...form, approveMin: '710' }, ver, APPROVERS, NOW, 'Asia/Manila')).toEqual({});
     const moved = { ...form, effectiveFrom: toLocalInput('2026-11-02T01:00:00.000Z', 'Asia/Manila') };
     expect(Object.keys(checkForm(moved, ver, APPROVERS, NOW, 'Asia/Manila'))).toEqual(['effectiveFrom']);
+  });
+});
+
+describe('approveOutcome', () => {
+  const when = (iso: string) => `at ${iso}`;
+  const now = new Date('2026-11-30T00:00:00Z');
+  it('AC-S9A-05 says the version takes effect now and replaces the current one when it has no date or the date has passed', () => {
+    expect(approveOutcome({ version: 'v3', effectiveFrom: null }, when, now)).toMatch(/v3 takes effect now and replaces the current version/);
+    expect(approveOutcome({ version: 'v3', effectiveFrom: '2026-11-29T00:00:00Z' }, when, now)).toMatch(/takes effect now/);
+  });
+  it('AC-S9A-05 says the current version stays in force until a date ahead', () => {
+    expect(approveOutcome({ version: 'v3', effectiveFrom: '2026-12-01T00:00:00Z' }, when, now)).toMatch(/takes effect at 2026-12-01T00:00:00Z and the current version stays in force until then/);
   });
 });

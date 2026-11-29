@@ -128,7 +128,7 @@ describe('rule-set screen', () => {
     await screen.findByRole('heading', { name: 'v3' });
     expect(within(row('v2')).getByText(/^In force since /)).toBeInTheDocument();
     expect(within(row('v3')).getByText(/^Scheduled: takes effect /)).toBeInTheDocument();
-    expect(within(row('v3')).getByText('Published')).toBeInTheDocument();
+    expect(within(row('v3')).getByText('Scheduled', { selector: 'span' })).toBeInTheDocument();
     expect(within(row('v3')).queryByRole('button', { name: /Roll back/ })).toBeNull();
     expect(within(row('v4')).getByText(/^Asks to take effect /)).toBeInTheDocument();
   });
@@ -243,5 +243,16 @@ describe('rule-set screen', () => {
     const err = document.getElementById(amount.getAttribute('aria-describedby') as string);
     expect(err).toHaveTextContent(/\S/);
     expect(err?.id).toBe(`r3-limit-${CARLOS}-err`);
+  });
+  it('AC-S9A-29 a draft with no limits says why Save is off, and a refused rollback names the reason', async () => {
+    const noLimits = version({ ...own, authorityLimits: {} });
+    mockApi({ ...BASE, 'GET /rulesets': [noLimits, archived], 'GET /rulesets/r3': detail(noLimits), 'POST /rulesets/r0/rollback': fail(422, problem(422, 'The request has invalid fields.', [{ field: 'authorityLimits', message: 'needs at least one approver limit' }])) });
+    renderAs('credit_risk_manager', <RuleSetsScreen />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Show details of v3' }));
+    expect(await screen.findByText(/needs at least one approver limit\. Add a limit/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save draft' })).toBeDisabled();
+    await userEvent.click(within(row('v1')).getByRole('button', { name: 'Roll back to this v1' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Create draft' }));
+    expect(await screen.findByText(/invalid fields\. needs at least one approver limit/)).toBeInTheDocument();
   });
 });
