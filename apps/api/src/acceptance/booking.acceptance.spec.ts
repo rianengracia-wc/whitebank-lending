@@ -257,6 +257,18 @@ describe('F1 acceptance: offer, booking and history', () => {
     expect(await statusOf(ctx, id)).toBe('Booked');
   });
 
+  itDb('AC-S3B-04 the replay carries the offered amount and tenor', async () => {
+    const id = await acceptedFixture(ctx, '120000.00', 36);
+    await prepare(ctx, id);
+    const first = await approve(ctx, id, 'k-terms-1');
+    expect(OK).toContain(first.status);
+    const again = await approve(ctx, id, 'k-terms-1');
+    expect(again.body).toEqual(first.body);
+    expect(again.body).toMatchObject({ principal: '120000.00', tenorMonths: 36 });
+    expect(await accountCount(id)).toBe(1);
+    expect(await tableCount('sim_disbursements', id)).toBe(1);
+  });
+
   itDb('AC-F1-26 ten simultaneous identical approvals book exactly once and all get the same result', async () => {
     const id = await acceptedMaria(ctx);
     await prepare(ctx, id);

@@ -12,9 +12,10 @@ export const SEED_IDS = {
   marco: '1c000000-0000-4000-8000-000000000003',
   ella: '1c000000-0000-4000-8000-000000000004',
   diane: '1c000000-0000-4000-8000-000000000005',
+  carlos: '1c000000-0000-4000-8000-000000000007',
   demo: '1c000000-0000-4000-8000-000000000006',
-  celia: '1c000000-0000-4000-8000-000000000007',
-  leo: '1c000000-0000-4000-8000-000000000008',
+  celia: '1c000000-0000-4000-8000-000000000008',
+  leo: '1c000000-0000-4000-8000-000000000009',
   mariaApplicant: '1d000000-0000-4000-8000-000000000001',
   mariaCustomer: '1e000000-0000-4000-8000-000000000001',
   joelApplicant: '1d000000-0000-4000-8000-000000000002',
@@ -29,6 +30,8 @@ export const SEED_USERS: { id: string; username: string; fullName: string; role:
   { id: SEED_IDS.rina, username: 'rina', fullName: 'Rina Aquino', role: 'approver' },
   { id: SEED_IDS.marco, username: 'marco', fullName: 'Marco Bautista', role: 'loan_ops' },
   { id: SEED_IDS.ella, username: 'ella', fullName: 'Ella Reyes', role: 'loan_ops_supervisor' },
+  // S3b: a second approver with a low limit, so an escalation can be shown with the seed (AC-S3B-01).
+  { id: SEED_IDS.carlos, username: 'carlos', fullName: 'Carlos Mendoza', role: 'approver' },
   // S3: Compliance is read-only (A20); the demo operator only drives the simulator switches (A23, A40).
   { id: SEED_IDS.diane, username: 'diane', fullName: 'Diane Yu', role: 'compliance' },
   { id: SEED_IDS.demo, username: 'demo', fullName: 'Demo Operator', role: 'demo_operator' },
@@ -109,7 +112,7 @@ export const RULESET_V2: RuleSetConfig = {
   ...RULESET_V1,
   version: 'v2',
   referral: { triggers: ['thin_file', 'amount_above_limit', 'grey_zone'] },
-  authorityLimits: { [SEED_IDS.rina]: '1000000.00' },
+  authorityLimits: { [SEED_IDS.rina]: '1000000.00', [SEED_IDS.carlos]: '100000.00' },
   reasonCodes: {
     ...RULESET_V1.reasonCodes,
     RF_THIN_FILE: {

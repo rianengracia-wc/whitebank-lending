@@ -4,6 +4,7 @@ import {
   Ctx, PROBLEM, RATIONALE, approveCase, boot, call, countRows, declineCase, fixture, historyCount, itDb, joelReferred, recBody, recommend,
   recommendedAt, shutdown, statusOf,
 } from './f2-support';
+import { signIn } from '../../test-utils';
 
 describe('F2 acceptance: approval and authority', () => {
   let ctx: Ctx;
@@ -21,6 +22,8 @@ describe('F2 acceptance: approval and authority', () => {
 
   const readApp = async (id: string, user: 'paolo' | 'rina' = 'paolo') => (await call(ctx, 'get', `/applications/${id}`, ctx.tokens[user])).body as ApplicationDto;
   const historyOf = async (id: string) => (await call(ctx, 'get', `/applications/${id}/history`, ctx.tokens.paolo)).body as HistoryEntryDto[];
+  // Carlos is signed in on demand: the shared token map holds the four F1 users only.
+  const approveAsCarlos = async (id: string) => call(ctx, 'post', `/applications/${id}/approval`, await signIn(ctx.app, 'carlos'), {});
   const nApprovals = (id: string) => countRows(ctx, 'approvals', id);
 
   itDb('AC-F2-12 Rina approves Joel counter-offer: Approved, offer 120000.00 over 36, request still 200000.00', async () => {
@@ -92,6 +95,33 @@ describe('F2 acceptance: approval and authority', () => {
     expect(await statusOf(ctx, id)).toBe('Escalated');
     expect(await historyCount(ctx, id)).toBe(before + 1);
     expect(await nApprovals(id)).toBe(1);
+  });
+
+  itDb('AC-S3B-01 a PHP 150,000 case is escalated for Carlos (limit 100,000) and approved by Rina', async () => {
+    const id = await recommendedAt(ctx, '150000.00');
+    const before = await historyCount(ctx, id);
+    const res = await approveAsCarlos(id);
+    expect(res.status).toBe(403);
+    expect(res.body.detail).toMatch(/100[, ]?000\.00/);
+    expect(await statusOf(ctx, id)).toBe('Escalated');
+    const last = (await historyOf(id)).at(-1);
+    expect(last).toMatchObject({ toStatus: 'Escalated', actorName: 'Carlos Mendoza' });
+    expect(JSON.stringify(last)).toContain('150000.00');
+    expect(JSON.stringify(last)).toContain('100000.00');
+    expect(await historyCount(ctx, id)).toBe(before + 1);
+    expect(await ctx.ds.query(`SELECT outcome, limit_amount::text FROM approvals WHERE application_id = $1`, [id])).toEqual([{ outcome: 'escalated', limit_amount: '100000.00' }]);
+    const other = await recommendedAt(ctx, '150000.00');
+    expect([200, 201]).toContain((await approveCase(ctx, other, 'rina')).status);
+    expect(await statusOf(ctx, other)).toBe('Approved');
+  });
+
+  itDb('AC-S3B-02 Carlos is approved at exactly 100,000.00 and escalated at 100,000.01', async () => {
+    const at = await recommendedAt(ctx, '100000.00');
+    const over = await recommendedAt(ctx, '100000.01');
+    expect([200, 201]).toContain((await approveAsCarlos(at)).status);
+    expect(await statusOf(ctx, at)).toBe('Approved');
+    expect((await approveAsCarlos(over)).status).toBe(403);
+    expect(await statusOf(ctx, over)).toBe('Escalated');
   });
 
   itDb('AC-F2-13 an approval of an unknown application is 404; without a token 401', async () => {
