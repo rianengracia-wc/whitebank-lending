@@ -26,6 +26,7 @@ Spec column is filled when an OpenSpec change exists; Tests column when tests ex
 | S2 | Case review view | Done | F2 06-07 | [s2-f2-joel](../openspec/changes/archive/2026-11-29-s2-f2-joel/) | [waves.md](../openspec/changes/archive/2026-11-29-s2-f2-joel/waves.md) |
 | S2 | Recommendation and override reason | Done | F2 08-11 | [s2-f2-joel](../openspec/changes/archive/2026-11-29-s2-f2-joel/) | [waves.md](../openspec/changes/archive/2026-11-29-s2-f2-joel/waves.md) |
 | S2 | Authority limits, escalation | Done | F2 12-14 | [s2-f2-joel](../openspec/changes/archive/2026-11-29-s2-f2-joel/) | [waves.md](../openspec/changes/archive/2026-11-29-s2-f2-joel/waves.md) |
+| S3b | Demonstrable escalation: seeded approver with a PHP 100,000 limit, replay terms test | Done | S3B 01-04 | [s3b-escalation-demo](../openspec/changes/s3b-escalation-demo/) | api acceptance specs (api 486 and base 137 tests pass against Postgres) |
 | S2 | Approval maker-checker | Done | F2 15-17 | [s2-f2-joel](../openspec/changes/archive/2026-11-29-s2-f2-joel/) | [waves.md](../openspec/changes/archive/2026-11-29-s2-f2-joel/waves.md) |
 | S2 | Counter-offer through booking | Done | F2 18-21 | [s2-f2-joel](../openspec/changes/archive/2026-11-29-s2-f2-joel/) | [waves.md](../openspec/changes/archive/2026-11-29-s2-f2-joel/waves.md) |
 | S2 | Tenant branding and localisation (LND-PLT-003) | Done | [PLT 01-09](acceptance/plt-theming.md) | [s2-f2-joel](../openspec/changes/archive/2026-11-29-s2-f2-joel/) | [waves.md](../openspec/changes/archive/2026-11-29-s2-f2-joel/waves.md) |

@@ -92,7 +92,7 @@ flowchart TB
 ## Money and idempotency
 - decimal.js in code, NUMERIC(18,2) in the database, decimal strings in JSON; no floats (ADR-001 R1).
 - Schedule: reducing balance, monthly rate annual/12, level payment rounded half-up to centavo, last instalment absorbs residual so the total equals principal plus interest (A5). Computed only inside the SIMULATED core adapter (see PLAN flag on ADR-001 R2).
-- Booking: client sends an idempotency key; the table has a unique constraint on (tenant, key) and on application id. In one transaction: lock the application row, check status, create account, schedule, disbursement, history. A replay with the same key and same fingerprint returns the stored result; a different key for a booked application is refused. A core failure after commit is recovered by retrying with the same key; the core adapter is itself idempotent on key.
+- Booking: client sends an idempotency key; the table has a unique constraint on (tenant, key) and on application id. In one transaction: lock the application row, check status, create account, schedule, disbursement, history. A replay with the same key for the same application returns the stored result; a different key for a booked application is refused. A core failure after commit is recovered by retrying with the same key; the core adapter is itself idempotent on key.
 
 ## Simulated vs real
 | Item | Status |

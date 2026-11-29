@@ -49,12 +49,12 @@ Outcome counts are over `decision_records.outcome`; reason codes are counted fro
 - "Per user" turnaround shows staff names in a report; it is visible to the supervisor only, who already sees history.
 - The related-party flag comes from a simulated KYC/AML port, not a real register (ADR-002).
 
-## Assumptions (to add to docs/assumptions.md as A46 onward)
+## Assumptions (to add to docs/assumptions.md as A47 onward)
 
-- A46: Reports are for the loan ops supervisor only; the PRD names no report role. The report totals are aggregates over every stage and are exempt from the per-application visibility rule of A28 (the supervisor otherwise sees cases from Offer accepted on); no per-application row is returned. Product-owner confirmation pending.
-- A47: "Started" equals "submitted" and the only channel is the staff console, so the funnel has no channel split.
-- A48: The referral SLA of A35 is the only SLA; other stages report turnaround only.
-- A49: The related-party flag comes from the simulated KYC/AML port; the trigger is code-owned (no rule-set v3), and related-party applicants still go through the normal authority limits. Product-owner confirmation pending.
+- A47: Reports are for the loan ops supervisor only; the PRD names no report role. The report totals are aggregates over every stage and are exempt from the per-application visibility rule of A28 (the supervisor otherwise sees cases from Offer accepted on); no per-application row is returned. Product-owner confirmation pending.
+- A48: "Started" equals "submitted" and the only channel is the staff console, so the funnel has no channel split.
+- A49: The referral SLA of A35 is the only SLA; other stages report turnaround only.
+- A50: The related-party flag comes from the simulated KYC/AML port; the trigger is code-owned (no rule-set v3), and related-party applicants still go through the normal authority limits. Product-owner confirmation pending.
 
 ## Existing tests affected
 
