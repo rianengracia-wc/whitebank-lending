@@ -5,7 +5,7 @@ import { type DecisionDto, type LoanDto } from '@whitebank/core/shared';
 import { errorMessage } from '../lib/api';
 import { useFormat } from '../lib/tenant-context';
 import { can } from '@whitebank/core/shared';
-import { consentLine, OUTCOME_WORDS, showDecisionCard } from '../lib/case-model';
+import { consentLine, loanTerms, OUTCOME_WORDS, showDecisionCard } from '../lib/case-model';
 import { useUser } from '../lib/user-context';
 import { useCase } from '../lib/queries';
 import { CaseActions } from './case-actions';
@@ -114,7 +114,7 @@ export function CaseView({ id }: { id: string }) {
       <p className="-mt-3 text-sm">
         <Link href="/applications" className="inline-flex min-h-11 items-center text-accent-ink underline underline-offset-4">All applications</Link> <span aria-hidden="true">·</span> <CaseRef id={a.id} />
       </p>
-      <p className="num -mt-3 text-3xl font-semibold tracking-tight">{fmt.money(a.amount)}</p>
+      <p className="num -mt-3 text-3xl font-semibold tracking-tight">{fmt.money(loanTerms(a).amount)}</p>
       <CaseActions application={a} />
       <ReferralReview application={a} decision={decision} />
       <ApprovalReview application={a} decision={decision} />

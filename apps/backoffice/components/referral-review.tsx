@@ -255,9 +255,9 @@ function RecommendationCard({ application: a }: { application: ApplicationDto })
 /** The referred-case review and the recommendation form for the loan officer (screens.md section 2). Renders nothing when it does not apply. */
 export function ReferralReview({ application: a, decision }: { application: ApplicationDto; decision: DecisionDto | null }) {
   const user = useUser();
-  const reasons = useOverrideReasons();
-  if (!can(user.role, 'recommend')) return null;
-  if (a.status !== 'Referred' && a.status !== 'Recommended') return null;
+  const applies = can(user.role, 'recommend') && (a.status === 'Referred' || a.status === 'Recommended');
+  const reasons = useOverrideReasons(applies);
+  if (!applies) return null;
   return (
     <div className="grid items-start gap-4 xl:grid-cols-2">
       {decision && <Evidence application={a} decision={decision} />}

@@ -20,6 +20,11 @@ const ACTION_WORDS: Record<string, string> = {
   approve_booking: 'Booking approved',
 };
 
+/** What the loan is about: the offered terms once there is an offer (a counter-offer differs from the request), else the request. */
+export function loanTerms(app: ApplicationDto): { amount: string; tenorMonths: number } {
+  return app.offer ? { amount: app.offer.amount, tenorMonths: app.offer.tenorMonths } : { amount: app.amount, tenorMonths: app.tenorMonths };
+}
+
 /** The referral review already shows the score and reason codes, so the separate Decision card would repeat them. */
 export function showDecisionCard(app: ApplicationDto, canRecommend: boolean): boolean {
   return !(canRecommend && (app.status === 'Referred' || app.status === 'Recommended'));

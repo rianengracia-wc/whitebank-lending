@@ -5,13 +5,14 @@ import { Button, ConfirmDialog } from '@whitebank/ui';
 import { errorMessage } from '../lib/api';
 import { useFormat } from '../lib/tenant-context';
 import { useCaseAction } from '../lib/queries';
-import { nextAction, type CaseAction } from '../lib/case-model';
+import { loanTerms, nextAction, type CaseAction } from '../lib/case-model';
 import { useUser } from '../lib/user-context';
 import { Alert } from './ui';
 
 /** The facts the person is about to act on, repeated in the dialog so a confirmation is an informed one. */
 function Summary({ application: a }: { application: ApplicationDto }) {
   const fmt = useFormat();
+  const terms = loanTerms(a);
   return (
     <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 rounded-md bg-muted p-3 text-sm">
       <div className="col-span-2">
@@ -20,11 +21,11 @@ function Summary({ application: a }: { application: ApplicationDto }) {
       </div>
       <div>
         <dt className="text-foreground/70">Amount</dt>
-        <dd className="num text-base font-semibold">{fmt.money(a.amount)}</dd>
+        <dd className="num text-base font-semibold">{fmt.money(terms.amount)}</dd>
       </div>
       <div>
         <dt className="text-foreground/70">Tenor and rate</dt>
-        <dd className="num font-medium">{a.tenorMonths} months at {fmt.rate(a.annualRate)}</dd>
+        <dd className="num font-medium">{terms.tenorMonths} months at {fmt.rate(a.annualRate)}</dd>
       </div>
     </dl>
   );

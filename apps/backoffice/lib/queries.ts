@@ -67,8 +67,9 @@ export function useApprovalQueue() {
   return useQuery({ queryKey: keys.approvalQueue, queryFn: resources.approvalQueue });
 }
 
-export function useOverrideReasons() {
-  return useQuery({ queryKey: keys.overrideReasons, queryFn: resources.overrideReasons, staleTime: 5 * 60_000 });
+/** The API serves the reasons to the officer and the approver only, so a screen for another role passes `enabled: false`. */
+export function useOverrideReasons(enabled = true) {
+  return useQuery({ queryKey: keys.overrideReasons, queryFn: resources.overrideReasons, staleTime: 5 * 60_000, enabled });
 }
 
 /** Records the recommendation; the queues and every case refresh afterwards. */

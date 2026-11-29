@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { can } from '@whitebank/core/shared';
 import { application, history } from '../test-support';
-import { acceptedBy, consentLine, historyLine, nextAction, showDecisionCard } from './case-model';
+import { acceptedBy, consentLine, historyLine, nextAction, showDecisionCard, loanTerms } from './case-model';
 
 const allowed = (role: Parameters<typeof can>[0]) => (a: Parameters<typeof can>[1]) => can(role, a);
 
@@ -51,5 +51,13 @@ describe('AC-F2-06 the decision card', () => {
     expect(showDecisionCard(app('Referred'), true)).toBe(false);
     expect(showDecisionCard(app('Referred'), false)).toBe(true);
     expect(showDecisionCard(app('Approved'), true)).toBe(true);
+  });
+});
+
+describe('AC-F2-19 loan terms', () => {
+  it('uses the offered terms of a counter-offer, else the request', () => {
+    const base = { amount: '200000.00', tenorMonths: 36 };
+    expect(loanTerms({ ...base, offer: { amount: '120000.00', tenorMonths: 24, annualRate: '12.00' } } as never)).toEqual({ amount: '120000.00', tenorMonths: 24 });
+    expect(loanTerms({ ...base, offer: null } as never)).toEqual(base);
   });
 });
