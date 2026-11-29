@@ -1,6 +1,6 @@
 # Architecture
 
-Status: S0 skeleton, S1 (flow F1, Maria) and S2 (flow F2, Joel referral and counter-offer, plus tenant theming) built; hardening (S3) and everything after are planned. Update with reality at the end of each slice.
+Status: S0 skeleton, S1 (flow F1, Maria), S2 (flow F2, Joel referral and counter-offer, plus tenant theming) and S3 (hardening: failure handling, safe booking retry, sanctions decline) built; everything after is planned. Update with reality at the end of each slice.
 SIMULATED = built in this repo to stand in for an external service (LND-IH-007). Layout per AGENTS.md; MVP builds `apps/api` and `apps/backoffice` only.
 
 ## 1. Components and ports
@@ -27,6 +27,7 @@ stateDiagram-v2
   Submitted --> AutoApproved: band approve
   Submitted --> Referred: band refer / trigger / bureau outage
   Submitted --> Declined: knockout or band decline
+  Declined --> Declined: sanctions hit escalated to Compliance (flag, read-only)
   Referred --> Recommended: loan officer + reason if override
   Recommended --> Approved: approver within limit
   Recommended --> Declined: approver declines
@@ -35,8 +36,8 @@ stateDiagram-v2
   Approved --> OfferAccepted: simulated acceptance
   OfferAccepted --> PendingBooking: loan ops prepares
   PendingBooking --> Booked: supervisor approves (different user)
-  PendingBooking --> BookingFailed: core error
-  BookingFailed --> PendingBooking: safe retry, same key
+  PendingBooking --> BookingFailed: core did not confirm after bounded attempts
+  BookingFailed --> Booked: loan ops retries, same stored key
   Booked --> [*]
   Declined --> [*]
 ```
@@ -55,6 +56,7 @@ erDiagram
   DECISION_RECORD ||--o{ APPROVAL : references
   TENANT ||--o{ TENANT_SETTINGS : "versioned branding"
   APPLICATION ||--o| BOOKING_REQUEST : prepares
+  APPLICATION ||--o| COMPLIANCE_ESCALATION : "sanctions decline"
   BOOKING_REQUEST ||--o| LOAN_ACCOUNT : creates
   LOAN_ACCOUNT ||--|{ SCHEDULE_ROW : has
   LOAN_ACCOUNT ||--|| DISBURSEMENT : has
@@ -114,16 +116,25 @@ Simulated output is labelled in the UI, the decision record and history.
 - `packages/core`: default-deny JWT guard and role guard (a route needs `@Public()` or `@Roles()`), problem+json filter, validation pipe, money type, shared DTOs. `apps/api`: wires the modules; 15 routes, asserted exactly by a test.
 - `apps/backoffice`: sign-in, applications list, new application, case view (offer, consents, decision, loan and schedule, history), booking queue, confirmation dialogs; the browser reaches the API only through a Next route handler that holds the session cookie and forwards an allow-listed set of routes (a backend-for-frontend, chosen to keep the token out of browser scripts). Inside the app: components render, TanStack Query hooks hold data, one typed resources module owns the API calls and pure functions hold the screen logic. `packages/ui`: shell, button, confirm dialog, brand tokens in the app.
 - Tests: 20 core, 52 base, 237 api, 11 ui, 43 backoffice, including an F1 journey test and 154 acceptance tests written independently from the criteria.
+## Built in S3 (hardening)
+- Failure handling (ADR-006): every bureau, KYC/AML and core call goes through `IntegrationService` (`packages/base/src/integration`): a timeout per call (2 s), up to 3 attempts for an outage or a timeout with pauses of 200 and 400 ms, a reply check against the contract validators in `packages/contracts`, then a typed `PortUnavailableError`. A malformed reply is not retried.
+- Intake saves first, decides second: the application, consents and Submitted history entry commit before any external call; the decision step runs outside a transaction while it gathers data, then records the decision in a second transaction. An unavailable bureau or KYC/AML makes the decision a referral with a code-owned reason (RF_BUREAU_UNAVAILABLE, RF_KYC_UNAVAILABLE), no score when the bureau was not consulted, and a record that marks the service not consulted.
+- Simulator failure switches (`SimulatorSwitches`, in memory): outage, timeout, malformed and, for the core, failure after commit, with an optional call count. Only the demo operator role can read or change them, through `GET` and `PUT /dev/simulators`, and only when `DEMO_MODE=true`.
+- Booking failure: a core failure leaves the application Booking failed with the approval and the idempotency key kept, after the bounded attempts; `GET /queues/booking-failed` lists it for loan ops and the supervisor; `POST /applications/{id}/booking/retry` (loan ops) reuses the stored key and books once, also when the core had already committed (the simulated core writes a failure-after-commit account on its own connection, and its create is idempotent on the key).
+- Sanctions decline (F6): KO_SANCTIONS declines before any score and, in the same transaction, writes an append-only `compliance_escalations` row; the case is read-only (`ApplicationDto.readOnly`, `ComplianceService.assertWritable` in every action). Compliance (Diane) reads the queue and the detail; every other role sees the decision as a generic borrower-safe decline and the history without notes (`redactForRole`, applied to the case, decision, replay and history reads).
+- Tests: contracts 7, core 68, base 136, api 480 and more, backoffice 18 files or more at the end of wave 3b; one conformance suite per port, local timing assertions (`apps/api/src/acceptance/s3/timing.acceptance.spec.ts`, no load test).
 ## Known technical limitations
+- The per-call timeout does not cancel work already running: a slow-but-alive core call keeps writing on the booking transaction while a retry reads, so a real core adapter must be idempotent and atomic on its side. A booking approval can hold its transaction and the application row lock for up to the bounded attempts (about 6.6 s with the defaults).
+- The simulator switches live in one API process and reset on restart; no persistence, no circuit breaker, no reconciliation job or report (LND-BKG-005 rest: S10).
+- An application whose decision step crashes unexpectedly stays Submitted; no sweeper picks it up.
 - Idempotency and locking assume a single Postgres instance; no distributed locks, no outbox or reconciliation job.
 - Config is seeded and versioned in the database but there is no editor or maker-checker for config.
 - History immutability is by API design and a DB rule, not tamper-evident.
 - No rate limiting beyond a basic throttler; no MFA; no field-level encryption.
-- Bureau retries and circuit breaker are minimal (single timeout then refer).
 - No deployment yet (held).
 - The duplicate-open-application check is application-level, so two simultaneous submits could both pass; a partial unique index needs a migration and was left out in S1.
 - PUT, PATCH and DELETE on the decision resource answer 404 problem+json, not 405.
-- The booking approval calls the simulated core inside the transaction; recovery from a partial failure and the bureau outage path are S3.
+- The booking approval calls the simulated core inside the transaction (ADR-004 R3); recovery from a partial failure is the safe retry above.
 - No persona can score exactly 699, 599 or 600 (all scorecard values are even); those band edges are tested at unit level on a copy of the rule set.
 - The UI proxy tests are mocked; a route the screens need but the allow-list lacks is caught only by walking the app (it was, in S1). A browser end-to-end suite is out of scope unless time allows.
 - The apps import packages/* from dist; use pnpm dev for watch builds.
