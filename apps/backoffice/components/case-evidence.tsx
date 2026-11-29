@@ -5,7 +5,7 @@ import { Disclosure } from './ui';
 
 /** The rules, score and reason codes of a decision in staff words, shared by the officer's and the approver's review so labels match. Failed rules stand out; passed ones collapse. */
 export function RulesEvidence({ decision }: { decision: DecisionDto }) {
-  const { failed, passed, passedLine } = ruleGroups(decision.ruleResults);
+  const { failed, passed, notEvaluated, passedLine } = ruleGroups(decision.ruleResults);
   return (
     <>
       {failed.length > 0 && (
@@ -20,6 +20,11 @@ export function RulesEvidence({ decision }: { decision: DecisionDto }) {
             </li>
           ))}
         </ul>
+      )}
+      {notEvaluated.length > 0 && (
+        <p className="mt-2 text-sm">
+          <span className="font-medium">Not evaluated</span>, no data: {notEvaluated.map((r) => ruleWords(r.rule)).join(', ')}
+        </p>
       )}
       {passedLine && (
         <Disclosure summary={passedLine}>

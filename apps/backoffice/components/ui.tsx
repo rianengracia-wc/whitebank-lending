@@ -115,7 +115,7 @@ export function Fact({ label, value }: { label: string; value: React.ReactNode }
   return (
     <div className="flex justify-between gap-4 text-sm sm:block">
       <dt className="text-foreground/70">{label}</dt>
-      <dd className="num font-medium">{value}</dd>
+      <dd className="num min-w-0 font-medium [overflow-wrap:anywhere]">{value}</dd>
     </div>
   );
 }

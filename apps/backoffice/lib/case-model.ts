@@ -64,10 +64,12 @@ export function consentSummary(consents: ConsentDto[], when: (iso: string) => st
 }
 
 /** Rules split for the evidence list: the ones that failed stand out, the passed ones collapse to a count. */
-export function ruleGroups<T extends { passed: boolean }>(rules: T[]): { failed: T[]; passed: T[]; passedLine: string | null } {
-  const failed = rules.filter((r) => !r.passed);
-  const passed = rules.filter((r) => r.passed);
-  return { failed, passed, passedLine: passed.length ? `${passed.length} ${passed.length === 1 ? 'check' : 'checks'} passed` : null };
+/** A rule whose data was not available (`evaluated: false`) is neither passed nor failed: it is listed apart so a count of passed checks stays honest. */
+export function ruleGroups<T extends { passed: boolean; evaluated?: false }>(rules: T[]): { failed: T[]; passed: T[]; notEvaluated: T[]; passedLine: string | null } {
+  const notEvaluated = rules.filter((r) => r.evaluated === false);
+  const failed = rules.filter((r) => r.evaluated !== false && !r.passed);
+  const passed = rules.filter((r) => r.evaluated !== false && r.passed);
+  return { failed, passed, notEvaluated, passedLine: passed.length ? `${passed.length} ${passed.length === 1 ? 'check' : 'checks'} passed` : null };
 }
 
 export function historyLine(h: HistoryEntryDto): string {

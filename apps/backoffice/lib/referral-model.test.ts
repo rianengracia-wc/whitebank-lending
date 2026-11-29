@@ -91,3 +91,19 @@ describe('wave 4 additions', () => {
     expect(m.termsDiffer(m.termsChange(req, { ...req, amount: '120000.00' }))).toBe(true);
   });
 });
+
+describe('outage triggers in words (AC-S3-01, AC-S3-09)', () => {
+  it('names the unavailable triggers and puts the bureau one first in the sentence', () => {
+    expect(triggerWords('RF_BUREAU_UNAVAILABLE')).toBe('Credit bureau unavailable');
+    expect(triggerWords('RF_KYC_UNAVAILABLE')).toBe('KYC/AML screening unavailable');
+    const sentence = triggerSentence({
+      primaryTrigger: 'RF_BUREAU_UNAVAILABLE',
+      referredAt: null,
+      triggers: [
+        { code: 'RF_BUREAU_UNAVAILABLE', staffText: 'x', borrowerText: 'y' },
+        { code: 'RF_AMOUNT_ABOVE_LIMIT', staffText: 'x', borrowerText: 'y' },
+      ],
+    });
+    expect(sentence).toBe('Referred because the credit bureau could not be reached, so there is no score and the amount is above the automatic limit');
+  });
+});
