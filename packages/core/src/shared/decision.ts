@@ -2,14 +2,16 @@
 export interface DecisionInputs {
   application: { amount: string; tenorMonths: number };
   customer: { dateOfBirth: string; monthlyIncome: string; employmentYears: number };
+  /** Null when the bureau was not consulted (unavailable); never an empty file (AC-S3-04). */
   bureau: {
     file: 'full' | 'thin' | 'none';
     monthlyObligations: string;
     existingDefault: boolean;
     delinquencies12m: number;
     creditHistoryYears: number;
-  };
-  kyc: { sanctionsHit: boolean };
+  } | null;
+  /** Null when KYC/AML was not consulted. */
+  kyc: { sanctionsHit: boolean } | null;
   /** The date used to compute the age, kept so a replay gives the same answer. */
   asOf: string;
 }
@@ -21,6 +23,8 @@ export interface RuleResult {
   rule: 'age' | 'sanctions' | 'existing_default' | 'debt_to_income';
   passed: boolean;
   detail?: string;
+  /** False when the data the rule needs was not available; the rule is then neither passed nor failed. */
+  evaluated?: false;
 }
 
 export interface FactorPoints {
@@ -48,3 +52,18 @@ export interface DecisionResult {
   factorPoints: FactorPoints[];
   reasonCodes: ReasonCodeEntry[];
 }
+
+/**
+ * Reason codes owned by the code, not by a rule set: an unavailable service is a system outcome, not policy, so
+ * no rule-set version is needed and a pinned v1 or v2 behaves the same (A42).
+ */
+export const SYSTEM_REASON_CODES = {
+  RF_BUREAU_UNAVAILABLE: {
+    staffText: 'The credit bureau was unavailable, so the application was referred without a score',
+    borrowerText: 'Your application needs a further review by our team.',
+  },
+  RF_KYC_UNAVAILABLE: {
+    staffText: 'KYC/AML screening was unavailable, so the application was referred',
+    borrowerText: 'Your application needs a further review by our team.',
+  },
+} as const satisfies Record<string, { staffText: string; borrowerText: string }>;

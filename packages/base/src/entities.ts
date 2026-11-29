@@ -153,6 +153,22 @@ export class BookingRequestEntity {
   @Column({ name: 'approved_at', type: 'timestamptz', nullable: true }) approvedAt!: Date | null;
   @Column({ name: 'idempotency_key', type: 'text', nullable: true }) idempotencyKey!: string | null;
   @Column({ name: 'loan_account_number', type: 'text', nullable: true }) loanAccountNumber!: string | null;
+  /** Core attempts so far, across the automatic ones and every manual retry (A43). */
+  @Column({ type: 'int', default: 0 }) attempts!: number;
+  @Column({ name: 'last_failure_reason', type: 'text', nullable: true }) lastFailureReason!: string | null;
+  @Column({ name: 'last_attempt_at', type: 'timestamptz', nullable: true }) lastAttemptAt!: Date | null;
+}
+
+/** A case declined by the sanctions knockout and escalated to Compliance. Append-only; its existence makes the case read-only (D9). */
+@Entity('compliance_escalations')
+export class ComplianceEscalationEntity {
+  @PrimaryGeneratedColumn('uuid') id!: string;
+  @Column({ name: 'tenant_id' }) tenantId!: string;
+  @Column({ name: 'application_id', type: 'uuid' }) applicationId!: string;
+  @Column({ name: 'decision_record_id', type: 'uuid' }) decisionRecordId!: string;
+  @Column({ name: 'reason_code' }) reasonCode!: string;
+  @Column({ type: 'jsonb' }) detail!: unknown;
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' }) createdAt!: Date;
 }
 
 @Entity('sim_loan_accounts')
@@ -268,4 +284,5 @@ export const ALL_ENTITIES = [
   RecommendationEntity,
   ApprovalEntity,
   TenantSettingsEntity,
+  ComplianceEscalationEntity,
 ];

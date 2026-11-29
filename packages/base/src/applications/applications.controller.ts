@@ -1,5 +1,5 @@
 import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post } from '@nestjs/common';
-import { CreateApplicationRequest, CurrentUser, ROLES, Roles, type AuthUser } from '@whitebank/core';
+import { CreateApplicationRequest, CurrentUser, CASE_ROLES, Roles, type AuthUser } from '@whitebank/core';
 import { ApplicationsService } from './applications.service';
 
 // An unparseable id is a case that cannot exist: answer 404, not 400.
@@ -21,23 +21,23 @@ export class ApplicationsController {
     return this.service.create(user, body);
   }
 
-  @Roles(...ROLES) @Get('applications') list(@CurrentUser() user: AuthUser) {
+  @Roles(...CASE_ROLES) @Get('applications') list(@CurrentUser() user: AuthUser) {
     return this.service.list(user);
   }
 
-  @Roles(...ROLES) @Get('applications/:id') get(@CurrentUser() user: AuthUser, @Id() id: string) {
+  @Roles(...CASE_ROLES) @Get('applications/:id') get(@CurrentUser() user: AuthUser, @Id() id: string) {
     return this.service.get(user, id);
   }
 
-  @Roles(...ROLES) @Get('applications/:id/history') history(@CurrentUser() user: AuthUser, @Id() id: string) {
+  @Roles(...CASE_ROLES) @Get('applications/:id/history') history(@CurrentUser() user: AuthUser, @Id() id: string) {
     return this.service.getHistory(user, id);
   }
 
-  @Roles(...ROLES) @Get('applications/:id/decision') decision(@CurrentUser() user: AuthUser, @Id() id: string) {
+  @Roles(...CASE_ROLES) @Get('applications/:id/decision') decision(@CurrentUser() user: AuthUser, @Id() id: string) {
     return this.service.getDecision(user, id);
   }
 
-  @Roles(...ROLES) @Post('applications/:id/decision/replay') @HttpCode(200) replay(@CurrentUser() user: AuthUser, @Id() id: string) {
+  @Roles(...CASE_ROLES) @Post('applications/:id/decision/replay') @HttpCode(200) replay(@CurrentUser() user: AuthUser, @Id() id: string) {
     return this.service.replay(user, id);
   }
 }

@@ -7,6 +7,7 @@ const STATUS_TONE: Record<string, Tone> = {
   Referred: 'warning',
   'Pending booking approval': 'warning',
   Booked: 'success',
+  'Booking failed': 'danger',
   Declined: 'danger',
 };
 

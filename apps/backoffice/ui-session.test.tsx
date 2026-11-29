@@ -55,13 +55,13 @@ describe('sign-in screen', () => {
 });
 
 describe('staff shell', () => {
-  it('entries by role: a loan officer and a loan ops user see only their own work', () => {
+  it('entries by role: a loan officer and a loan ops user see only their own work (loan ops also sees Booking failed, AC-S3-33)', () => {
     const { unmount } = render(withQueries(<StaffShell user={USERS.loan_officer}>x</StaffShell>));
     const names = (nav_: HTMLElement) => within(nav_).getAllByRole('link').map((a) => a.textContent);
     expect(names(screen.getByTestId('inline-nav'))).toEqual(['Applications', 'Referrals', 'New application']);
     unmount();
     render(withQueries(<StaffShell user={USERS.loan_ops}>x</StaffShell>));
-    expect(names(screen.getByTestId('inline-nav'))).toEqual(['Booking queue']);
+    expect(names(screen.getByTestId('inline-nav'))).toEqual(['Booking queue', 'Booking failed']);
   });
 
   it('approver sees the list but no form; supervisor sees the queue', () => {
@@ -69,7 +69,7 @@ describe('staff shell', () => {
     expect(within(screen.getByTestId('inline-nav')).getAllByRole('link').map((a) => a.textContent)).toEqual(['Approvals', 'Applications']);
     unmount();
     render(withQueries(<StaffShell user={USERS.loan_ops_supervisor}>x</StaffShell>));
-    expect(within(screen.getByTestId('inline-nav')).getAllByRole('link').map((a) => a.textContent)).toEqual(['Booking queue']);
+    expect(within(screen.getByTestId('inline-nav')).getAllByRole('link').map((a) => a.textContent)).toEqual(['Booking queue', 'Booking failed']);
   });
 
   it('marks the entry of the current screen as active', () => {

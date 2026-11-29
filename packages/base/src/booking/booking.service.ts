@@ -1,16 +1,26 @@
-import { ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { ComplianceService } from '../compliance';
+import { ConflictException, ForbiddenException, Inject, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import { CORE_PORT, DISBURSEMENT_PORT } from '@whitebank/contracts';
-import type { CorePort, DisbursementPort } from '@whitebank/contracts';
+import { CORE_PORT, DISBURSEMENT_PORT, PortUnavailableError, parseLoanAccountResult } from '@whitebank/contracts';
+import type { CorePort, DisbursementPort, LoanAccountResult, PortFailureCause } from '@whitebank/contracts';
 import { ACCEPTED_OR_LATER, ValidationFailedException, can } from '@whitebank/core';
-import type { ApplicationDto, ApplicationStatus, AuthUser, LoanDto } from '@whitebank/core';
+import type { ApplicationDto, ApplicationStatus, AuthUser, BookingFailedRowDto, LoanDto } from '@whitebank/core';
 import { DataSource, EntityManager } from 'typeorm';
 import { ApplicationsService } from '../applications';
 import { ApplicationEntity, BookingRequestEntity, ProductEntity, RecommendationEntity, UserEntity } from '../entities';
 import { HISTORY_SERVICE } from '../history';
 import type { IHistoryService } from '../history';
+import { IntegrationService } from '../integration';
+import type { AttemptFailure } from '../integration';
 
 const MAX_KEY = 200;
+const FAILED_MESSAGE = 'The core did not confirm the booking. The application is Booking failed and is in the exception queue.';
+const RETRY_ONLY = 'The booking failed and is retried by loan ops; it cannot be approved again.';
+const REASONS: Record<PortFailureCause, string> = {
+  timeout: 'The core did not answer in time',
+  outage: 'The core could not be reached',
+  malformed: 'The core sent a reply that could not be read',
+};
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Offer acceptance, booking preparation and approval (ADR-004). Every write runs in one transaction. */
@@ -22,6 +32,8 @@ export class BookingService {
     @Inject(DISBURSEMENT_PORT) private readonly disbursement: DisbursementPort,
     @Inject(HISTORY_SERVICE) private readonly history: IHistoryService,
     private readonly applications: ApplicationsService,
+    private readonly compliance: ComplianceService,
+    private readonly integration: IntegrationService,
   ) {}
 
   /** Locks the application row for the rest of the transaction (SELECT ... FOR UPDATE). */
@@ -46,6 +58,7 @@ export class BookingService {
   async acceptOffer(id: string, user: AuthUser): Promise<ApplicationDto> {
     await this.dataSource.transaction(async (m) => {
       const app = await this.lock(m, id);
+      await this.compliance.assertWritable(m, id);
       if (app.status !== 'Auto-approved' && app.status !== 'Approved') {
         throw new ConflictException('Cannot accept the offer: the application is not in a state that allows it.');
       }
@@ -68,6 +81,7 @@ export class BookingService {
   async prepare(id: string, user: AuthUser): Promise<ApplicationDto> {
     await this.dataSource.transaction(async (m) => {
       const app = await this.lock(m, id);
+      await this.compliance.assertWritable(m, id);
       this.mustBe(app, 'Offer accepted', 'prepare the booking');
       await m.insert(BookingRequestEntity, { tenantId: app.tenantId, applicationId: id, status: 'pending', preparedBy: user.id });
       await m.update(ApplicationEntity, { id }, { status: 'Pending booking approval', updatedAt: new Date() });
@@ -87,12 +101,14 @@ export class BookingService {
     if (!key || !key.trim() || key.length > MAX_KEY) {
       throw new ValidationFailedException([{ field: 'Idempotency-Key', message: `The Idempotency-Key header is required (1 to ${MAX_KEY} characters).` }]);
     }
-    return this.dataSource.transaction(async (m) => {
+    const done = await this.dataSource.transaction(async (m) => {
       const app = await this.lock(m, id);
+      await this.compliance.assertWritable(m, id);
       const req = await m.findOneBy(BookingRequestEntity, { applicationId: id });
 
       if (req?.status === 'approved' && req.idempotencyKey === key) return this.loanDto(m, id); // replay
       if (app.status === 'Booked') throw new ConflictException('This application is already booked with a different idempotency key.');
+      if (app.status === 'Booking failed') throw new ConflictException(RETRY_ONLY);
       const used = await m
         .getRepository(BookingRequestEntity)
         .createQueryBuilder('b')
@@ -105,32 +121,154 @@ export class BookingService {
       if (req.preparedBy === user.id) {
         throw new ForbiddenException('Maker and checker must be different people: the user who prepared the booking cannot approve it.');
       }
+      return this.bookOnCore(m, app, req, key, user, false);
+    });
+    if (done === null) throw new ServiceUnavailableException(FAILED_MESSAGE); // after the failure record committed
+    return done;
+  }
 
-      const product = await m.findOneByOrFail(ProductEntity, { id: app.productId });
-      const account = await this.core.createLoanAccount(
-        { idempotencyKey: key, applicationId: id, principal: app.offeredAmount!, tenorMonths: app.offeredTenorMonths!, annualRate: product.annualRate },
-        m,
+  /** Loan ops retries a Booking failed application with the stored key; the checker approval already exists (A22). */
+  async retry(id: string, user: AuthUser, key: string | undefined): Promise<LoanDto> {
+    // The controller already limits the route to loan ops; the rule is repeated here so another caller cannot bypass it (ADR-003 R2).
+    if (!can(user.role, 'retry_booking')) throw new ForbiddenException('Only loan operations can retry a booking.');
+    const done = await this.dataSource.transaction(async (m) => {
+      const app = await this.lock(m, id);
+      await this.compliance.assertWritable(m, id);
+      if (app.status !== 'Booking failed') throw new ConflictException('Only a Booking failed application can be retried.');
+      const req = await m.findOneByOrFail(BookingRequestEntity, { applicationId: id });
+      if (key !== undefined && key !== req.idempotencyKey) {
+        throw new ConflictException('The Idempotency-Key does not match the key of this booking.');
+      }
+      return this.bookOnCore(m, app, req, req.idempotencyKey!, user, true);
+    });
+    if (done === null) throw new ServiceUnavailableException(FAILED_MESSAGE);
+    return done;
+  }
+
+  /**
+   * The bounded core call and what follows, inside the caller's transaction. Returns the loan, or null when the core
+   * did not confirm: the failure is then recorded (and commits) and the caller answers 503 afterwards (D6).
+   * shortcut: the core call holds the transaction and the row lock for up to the bounded attempts; fine for the simulator.
+   */
+  private async bookOnCore(
+    m: EntityManager,
+    app: ApplicationEntity,
+    req: BookingRequestEntity,
+    key: string,
+    user: AuthUser,
+    retrying: boolean,
+  ): Promise<LoanDto | null> {
+    const id = app.id;
+    const actor = { type: 'user' as const, id: user.id, name: await this.actorName(m, user) };
+    const product = await m.findOneByOrFail(ProductEntity, { id: app.productId });
+    const failures: AttemptFailure[] = [];
+    // Attempt numbers are cumulative per booking request (A43).
+    const recordFailures = async () => {
+      for (const f of failures) {
+        await this.history.append(m, {
+          tenantId: app.tenantId,
+          applicationId: id,
+          actor,
+          action: 'Booking attempt failed',
+          fromStatus: null,
+          toStatus: null,
+          note: { attempt: req.attempts + f.attempt, cause: f.cause, outcome: 'failed', idempotencyKey: key },
+          simulated: true,
+        });
+      }
+    };
+    const approval = retrying ? {} : { approvedBy: user.id, approvedAt: new Date(), idempotencyKey: key }; // a retry never touches the approver
+
+    let account: LoanAccountResult;
+    try {
+      account = await this.integration.call(
+        'core',
+        () =>
+          this.core.createLoanAccount(
+            { idempotencyKey: key, applicationId: id, principal: app.offeredAmount!, tenorMonths: app.offeredTenorMonths!, annualRate: product.annualRate },
+            m,
+          ),
+        parseLoanAccountResult,
+        (f) => failures.push(f),
       );
-      await this.disbursement.disburse({ idempotencyKey: key, applicationId: id, accountNumber: account.accountNumber, amount: app.offeredAmount! }, m);
-
+    } catch (e) {
+      if (!(e instanceof PortUnavailableError)) throw e;
+      await recordFailures();
       await m.update(
         BookingRequestEntity,
         { id: req.id },
-        { status: 'approved', approvedBy: user.id, approvedAt: new Date(), idempotencyKey: key, loanAccountNumber: account.accountNumber },
+        { status: 'failed', attempts: req.attempts + failures.length, lastFailureReason: REASONS[e.cause], lastAttemptAt: new Date(), ...approval },
       );
-      await m.update(ApplicationEntity, { id }, { status: 'Booked', updatedAt: new Date() });
+      if (!retrying) {
+        await m.update(ApplicationEntity, { id }, { status: 'Booking failed', updatedAt: new Date() });
+        await this.history.append(m, {
+          tenantId: app.tenantId,
+          applicationId: id,
+          actor,
+          action: 'Booking failed',
+          fromStatus: 'Pending booking approval',
+          toStatus: 'Booking failed',
+          simulated: true,
+        });
+      }
+      return null;
+    }
+
+    await recordFailures();
+    await this.disbursement.disburse({ idempotencyKey: key, applicationId: id, accountNumber: account.accountNumber, amount: app.offeredAmount! }, m);
+    const attempt = req.attempts + failures.length + 1;
+    await m.update(
+      BookingRequestEntity,
+      { id: req.id },
+      { status: 'approved', attempts: attempt, lastAttemptAt: new Date(), loanAccountNumber: account.accountNumber, ...approval },
+    );
+    await m.update(ApplicationEntity, { id }, { status: 'Booked', updatedAt: new Date() });
+    if (retrying) {
       await this.history.append(m, {
         tenantId: app.tenantId,
         applicationId: id,
-        actor: { type: 'user', id: user.id, name: await this.actorName(m, user) },
-        action: 'approve_booking',
-        fromStatus: 'Pending booking approval',
-        toStatus: 'Booked',
-        note: { accountNumber: account.accountNumber },
+        actor,
+        action: 'Booking retried',
+        fromStatus: null,
+        toStatus: null,
+        note: { attempt, outcome: 'booked', idempotencyKey: key },
         simulated: true,
       });
-      return this.loanDto(m, id);
+    }
+    await this.history.append(m, {
+      tenantId: app.tenantId,
+      applicationId: id,
+      actor,
+      action: 'approve_booking',
+      fromStatus: retrying ? 'Booking failed' : 'Pending booking approval',
+      toStatus: 'Booked',
+      note: { accountNumber: account.accountNumber },
+      simulated: true,
     });
+    return this.loanDto(m, id);
+  }
+
+  /** Booking failed applications, oldest last attempt first. */
+  // shortcut: no tenant_id predicate, one tenant in the MVP (A14); add it with multi-tenancy (S11).
+  async bookingFailedQueue(): Promise<BookingFailedRowDto[]> {
+    const rows: { id: string; name: string; offered_amount: string; offered_tenor_months: number; last_attempt_at: Date; attempts: number; last_failure_reason: string | null; idempotency_key: string | null }[] = await this.dataSource.query(
+      `SELECT a.id, p.name, a.offered_amount, a.offered_tenor_months, b.last_attempt_at, b.attempts, b.last_failure_reason, b.idempotency_key
+       FROM applications a
+       JOIN booking_requests b ON b.application_id = a.id
+       JOIN applicants p ON p.id = a.applicant_id
+       WHERE a.status = 'Booking failed'
+       ORDER BY b.last_attempt_at ASC, a.id`,
+    );
+    return rows.map((r) => ({
+      applicationId: r.id,
+      applicantName: r.name,
+      amount: r.offered_amount,
+      tenorMonths: r.offered_tenor_months,
+      lastFailedAt: new Date(r.last_attempt_at).toISOString(),
+      attempts: r.attempts,
+      lastFailureReason: r.last_failure_reason ?? '',
+      idempotencyKeyRef: r.idempotency_key ?? '',
+    }));
   }
 
   /** Visible to the roles that may see the case; 404 until the loan exists. */

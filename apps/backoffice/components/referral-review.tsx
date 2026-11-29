@@ -45,19 +45,23 @@ function Evidence({ application: a, decision }: { application: ApplicationDto; d
           <Fact label="Age" value={inputs.age} />
           <Fact label="Monthly income" value={fmt.money(inputs.monthlyIncome)} />
           <Fact label="Employment" value={yearsText(inputs.employmentYears)} />
-          <Fact label="KYC" value={inputs.kycCleared ? 'Cleared' : 'Not cleared'} />
+          <Fact label="KYC" value={inputs.kycCleared === null ? 'Withheld' : inputs.kycCleared ? 'Cleared' : 'Not cleared'} />
         </dl>
       </Section>
       <Section title="Rules and score" simulated={decision.simulated}>
         <RulesEvidence decision={decision} />
       </Section>
       <Section title="Bureau summary" simulated>
+        {!inputs.bureauConsulted ? (
+          <p className="text-sm">Not consulted. The credit bureau was unavailable, so there is no file to show.</p>
+        ) : (
         <dl className="grid grid-cols-2 gap-2">
           <Fact label="File" value={BUREAU_FILE_WORDS[inputs.bureau.file]} />
           <Fact label="Monthly obligations" value={fmt.money(inputs.bureau.monthlyObligations)} />
           <Fact label="Delinquencies, 12 months" value={inputs.bureau.delinquencies12m} />
           <Fact label="Credit history" value={yearsText(inputs.bureau.creditHistoryYears)} />
         </dl>
+        )}
       </Section>
     </div>
   );

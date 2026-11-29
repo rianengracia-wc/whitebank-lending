@@ -9,6 +9,8 @@ export function apiBaseUrl(): string {
 /** Home screen by role (staff-workspace: each role lands on its home). */
 export function homeFor(role: Role): string {
   if (role === 'approver') return '/approvals';
+  if (role === 'compliance') return '/compliance';
+  if (role === 'demo_operator') return '/demo';
   return role === 'loan_officer' ? '/applications' : '/booking';
 }
 

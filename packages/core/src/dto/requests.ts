@@ -1,4 +1,4 @@
-import { IsArray, IsIn, IsInt, IsNotEmpty, IsString, IsUUID, MaxLength, Min, MinLength, ValidateIf, registerDecorator, ValidationOptions } from 'class-validator';
+import { IsArray, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength, Min, MinLength, ValidateIf, registerDecorator, ValidationOptions } from 'class-validator';
 import { isMoneyString } from '../shared/money';
 import { RECOMMENDATION_DECISIONS, type RecommendationDecision } from '../shared/dto';
 import { CONSENT_TYPES, type ConsentType } from '../shared/status';
@@ -87,4 +87,18 @@ export class DeclineRequest {
   @MinLength(10)
   @MaxLength(2000)
   rationale!: string;
+}
+
+
+/** Sets one simulator switch. The mode is checked against the switch in the service (it differs per switch). */
+export class SetSimulatorRequest {
+  @IsString()
+  @IsNotEmpty()
+  mode!: string;
+
+  /** Calls the mode applies to before it clears itself; omitted means until changed. */
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  times?: number;
 }

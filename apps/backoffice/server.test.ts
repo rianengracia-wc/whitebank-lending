@@ -136,6 +136,21 @@ describe('/api/bff proxy', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('AC-S3-33 forwards the S3 routes: the failed-booking and Compliance queues, the compliance detail and the retry; the simulator switches stay out', async () => {
+    const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    for (const path of [['queues', 'booking-failed'], ['queues', 'compliance'], ['applications', 'a1', 'compliance']]) expect((await call('GET', path)).status).toBe(200);
+    expect((await call('POST', ['applications', 'a1', 'booking', 'retry'])).status).toBe(200);
+    fetchMock.mockClear();
+    // near misses and the dev endpoint are refused and never reach the API
+    for (const path of [['queues', 'booking-failed', 'x'], ['applications', 'a1', 'compliance', 'x'], ['dev', 'simulators'], ['dev', 'simulators', 'bureau']]) expect((await call('GET', path)).status).toBe(404);
+    const put = await bffPost(new Request('http://localhost:3000/api/bff/dev/simulators/bureau', { method: 'PUT' }), { params: Promise.resolve({ path: ['dev', 'simulators', 'bureau'] }) });
+    expect(put.status).toBe(405);
+    expect((await call('POST', ['queues', 'booking-failed'])).status).toBe(404);
+    expect((await call('GET', ['applications', 'a1', 'booking', 'retry'])).status).toBe(404);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('forwards the read routes and the case actions', async () => {
     const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);

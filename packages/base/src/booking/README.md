@@ -41,3 +41,23 @@ curl -X POST localhost:3001/applications/$JOEL/accept-offer -H "Authorization: B
 curl -X POST localhost:3001/applications/$JOEL/booking -H "Authorization: Bearer $MARCO"
 curl -X POST localhost:3001/applications/$JOEL/booking/approve -H "Authorization: Bearer $ELLA" -H 'Idempotency-Key: joel-1'   # principal 120000.00, 36 rows
 ```
+
+## Core failure and retry (S3, spec `loan-booking`, design D6)
+
+`approve` calls the core through `IntegrationService.call('core', ...)`: a timeout per call, up to the configured attempts (3), a reply check. If the core never confirms (`PortUnavailableError`) the service does not throw out of the transaction. Inside it, it writes one history entry per failed attempt (`Booking attempt failed`, note `{attempt, cause, outcome, idempotencyKey}`), sets the booking request to `failed` (`approved_by`, `approved_at`, `idempotency_key`, `attempts`, `last_failure_reason`, `last_attempt_at`), sets the application to Booking failed and appends a `Booking failed` entry. It commits, then answers 503 problem+json. Nothing is disbursed. Attempt numbers are cumulative per booking request.
+
+| Step | Route | Role | From | To |
+|---|---|---|---|---|
+| Retry | `POST /applications/:id/booking/retry` (optional `Idempotency-Key`, must equal the stored key) | loan ops | Booking failed | Booked (503 again keeps Booking failed) |
+| Exception queue | `GET /queues/booking-failed` | loan ops, supervisor | n/a | oldest last attempt first |
+
+The retry reuses the stored key, so a core that committed the account before failing (failure after commit) returns the same account (`created: false`) and only the disbursement is new. Retry on any other status is 409 with nothing written; `approve` on a Booking failed application is 409; the preparer and approver ids are never touched. Simultaneous retries serialize on the row lock: one 200, the rest 409.
+
+```bash
+curl -X PUT localhost:3001/dev/simulators/core -H "Authorization: Bearer $DEMO" -H 'Content-Type: application/json' -d '{"mode":"timeout"}'
+curl -X POST localhost:3001/applications/$ID/booking/approve -H "Authorization: Bearer $ELLA" -H 'Idempotency-Key: k-1'   # 503, Booking failed
+curl -X PUT localhost:3001/dev/simulators/core -H "Authorization: Bearer $DEMO" -H 'Content-Type: application/json' -d '{"mode":"off"}'
+curl -X POST localhost:3001/applications/$ID/booking/retry -H "Authorization: Bearer $MARCO"   # 200, Booked
+```
+
+Known limit: the core call holds the booking transaction and the application row lock for up to the bounded attempts. Tests: `apps/api/src/booking/booking-failure.spec.ts` (AC-S3-10 to 15, 21 to 23, 26).

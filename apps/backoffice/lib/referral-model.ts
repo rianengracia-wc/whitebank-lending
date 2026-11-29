@@ -7,12 +7,16 @@ export const TRIGGER_WORDS: Record<string, string> = {
   RF_THIN_FILE: 'Thin credit file',
   RF_AMOUNT_ABOVE_LIMIT: 'Amount above the automatic limit',
   RF_GREY_ZONE: 'Score in the review range',
+  RF_BUREAU_UNAVAILABLE: 'Credit bureau unavailable',
+  RF_KYC_UNAVAILABLE: 'KYC/AML screening unavailable',
 };
 
 const TRIGGER_CLAUSES: Record<string, string> = {
   RF_THIN_FILE: 'the credit file is thin',
   RF_AMOUNT_ABOVE_LIMIT: 'the amount is above the automatic limit',
   RF_GREY_ZONE: 'the score is in the review range',
+  RF_BUREAU_UNAVAILABLE: 'the credit bureau could not be reached, so there is no score',
+  RF_KYC_UNAVAILABLE: 'KYC/AML screening could not be reached',
 };
 
 export function triggerWords(code: string | null): string {

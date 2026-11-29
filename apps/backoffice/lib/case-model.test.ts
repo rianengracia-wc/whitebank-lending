@@ -104,3 +104,13 @@ describe('case page wayfinding and wording', () => {
     expect(ruleGroups([{ passed: false }]).passedLine).toBeNull();
   });
 });
+
+describe('rules whose data was not available (AC-S3-04)', () => {
+  it('ruleGroups lists a not-evaluated rule apart and does not count it as passed', () => {
+    const g = ruleGroups([{ passed: true }, { passed: true, evaluated: false as const }, { passed: false }]);
+    expect(g.passed).toHaveLength(1);
+    expect(g.failed).toHaveLength(1);
+    expect(g.notEvaluated).toHaveLength(1);
+    expect(g.passedLine).toBe('1 check passed');
+  });
+});

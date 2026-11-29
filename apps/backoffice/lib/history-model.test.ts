@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { HistoryEntryDto } from '@whitebank/core/shared';
-import { historyView } from './history-model';
+import { collapseAttempts, historyView } from './history-model';
 
 const money = (v: string) => `PHP ${v}`;
 const entry = (over: Partial<HistoryEntryDto>): HistoryEntryDto => ({
@@ -26,5 +26,27 @@ describe('AC-F2-21 history wording', () => {
     expect(historyView(entry({ action: 'Submitted', fromStatus: 'Submitted', toStatus: 'Submitted' }), money).sentence).toBe('Submitted the application');
     expect(historyView(entry({ action: 'prepare_booking', fromStatus: 'Offer accepted', toStatus: 'Pending booking approval' }), money).sentence).toBe('Prepared the booking, waiting for approval');
     expect(historyView(entry({ action: 'accept_offer', fromStatus: 'Approved', toStatus: 'Offer accepted' }), money).sentence).toBe('Marked the offer accepted');
+  });
+});
+
+describe('failed booking attempts shown as one row (critique P2)', () => {
+  const attempt = (id: string, n: number): HistoryEntryDto => ({
+    id, applicationId: 'a1', actorType: 'user', actorName: 'Ella Reyes', action: 'Booking attempt failed', fromStatus: null, toStatus: null,
+    note: { attempt: n, cause: 'timeout', outcome: 'failed' }, simulated: true, createdAt: '2026-11-29T03:25:48Z',
+  });
+
+  it('AC-S3-14 a run of failed attempts becomes one row and the stored entries are not changed', () => {
+    const entries = [attempt('1', 1), attempt('2', 2), attempt('3', 3)];
+    const shown = collapseAttempts(entries);
+    expect(shown).toHaveLength(1);
+    expect(historyView(shown[0], (v) => v).sentence).toBe('Approved the booking; the core did not confirm it (attempts 1 to 3)');
+    expect(entries).toHaveLength(3);
+    expect(entries[0].note).toEqual({ attempt: 1, cause: 'timeout', outcome: 'failed' });
+  });
+
+  it('a single attempt, and attempts separated by another entry, stay as they are', () => {
+    expect(historyView(collapseAttempts([attempt('1', 1)])[0], (v) => v).sentence).toBe('Approved the booking; the core did not confirm it (attempt 1)');
+    const other = { ...attempt('x', 1), action: 'Booking failed' };
+    expect(collapseAttempts([attempt('1', 1), other, attempt('2', 2)])).toHaveLength(3);
   });
 });

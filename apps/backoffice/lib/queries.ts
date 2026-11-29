@@ -7,6 +7,9 @@ export const keys = {
   applications: ['applications'] as const,
   referralQueue: ['queues', 'referral'] as const,
   approvalQueue: ['queues', 'approval'] as const,
+  bookingFailedQueue: ['queues', 'booking-failed'] as const,
+  complianceQueue: ['queues', 'compliance'] as const,
+  complianceDetail: (id: string) => ['applications', id, 'compliance'] as const,
   overrideReasons: ['override-reasons'] as const,
   case: (id: string) => ['applications', id, 'case'] as const,
   formLists: ['form-lists'] as const,
@@ -61,6 +64,28 @@ export function useCaseAction() {
 }
 export function useReferralQueue() {
   return useQuery({ queryKey: keys.referralQueue, queryFn: resources.referralQueue });
+}
+
+export function useBookingFailedQueue() {
+  return useQuery({ queryKey: keys.bookingFailedQueue, queryFn: resources.bookingFailedQueue });
+}
+
+export function useComplianceQueue() {
+  return useQuery({ queryKey: keys.complianceQueue, queryFn: resources.complianceQueue });
+}
+
+/** The sanctions detail; the API serves it to Compliance only, so another role passes `enabled: false`. */
+export function useComplianceDetail(id: string, enabled = true) {
+  return useQuery({ queryKey: keys.complianceDetail(id), queryFn: () => resources.complianceDetail(id), enabled });
+}
+
+/** Retries a Booking failed application; the queue and every case refresh whatever the result (a failed retry changes the attempts). */
+export function useRetryBooking() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => resources.retryBooking(id),
+    onSettled: () => Promise.all([client.invalidateQueries({ queryKey: keys.applications }), client.invalidateQueries({ queryKey: ['queues'] })]),
+  });
 }
 
 export function useApprovalQueue() {

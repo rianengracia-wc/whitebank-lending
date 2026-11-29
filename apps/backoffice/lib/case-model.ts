@@ -40,6 +40,8 @@ export function headline(app: ApplicationDto): { label: string; amount: string; 
 export function backTarget(from: string | undefined, role: Role): { href: string; label: string; nav: string } {
   if (from === 'approvals' && can(role, 'view_approval_queue')) return { href: '/approvals', label: 'Back to Approvals', nav: '/approvals' };
   if (from === 'referrals' && can(role, 'view_referral_queue')) return { href: '/referrals', label: 'Back to Referrals', nav: '/referrals' };
+  if (from === 'booking-failed' && can(role, 'view_booking_failed_queue')) return { href: '/booking-failed', label: 'Back to Booking failed', nav: '/booking-failed' };
+  if (from === 'compliance' && can(role, 'view_compliance_queue')) return { href: '/compliance', label: 'Back to Compliance queue', nav: '/compliance' };
   return { href: '/applications', label: 'All applications', nav: '/applications' };
 }
 
@@ -62,10 +64,12 @@ export function consentSummary(consents: ConsentDto[], when: (iso: string) => st
 }
 
 /** Rules split for the evidence list: the ones that failed stand out, the passed ones collapse to a count. */
-export function ruleGroups<T extends { passed: boolean }>(rules: T[]): { failed: T[]; passed: T[]; passedLine: string | null } {
-  const failed = rules.filter((r) => !r.passed);
-  const passed = rules.filter((r) => r.passed);
-  return { failed, passed, passedLine: passed.length ? `${passed.length} ${passed.length === 1 ? 'check' : 'checks'} passed` : null };
+/** A rule whose data was not available (`evaluated: false`) is neither passed nor failed: it is listed apart so a count of passed checks stays honest. */
+export function ruleGroups<T extends { passed: boolean; evaluated?: false }>(rules: T[]): { failed: T[]; passed: T[]; notEvaluated: T[]; passedLine: string | null } {
+  const notEvaluated = rules.filter((r) => r.evaluated === false);
+  const failed = rules.filter((r) => r.evaluated !== false && !r.passed);
+  const passed = rules.filter((r) => r.evaluated !== false && r.passed);
+  return { failed, passed, notEvaluated, passedLine: passed.length ? `${passed.length} ${passed.length === 1 ? 'check' : 'checks'} passed` : null };
 }
 
 export function historyLine(h: HistoryEntryDto): string {
@@ -91,6 +95,7 @@ export interface CaseAction {
 
 /** The one action that fits the status and the role (cosmetic: the API decides). */
 export function nextAction(app: ApplicationDto, can_: (a: Parameters<typeof can>[1]) => boolean): CaseAction | null {
+  if (app.readOnly) return null; // a case under Compliance review offers no action to anyone (AC-S3-18)
   if ((app.status === 'Auto-approved' || app.status === 'Approved') && can_('accept_offer'))
     return {
       label: 'Accept offer',

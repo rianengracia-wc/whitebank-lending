@@ -1,4 +1,4 @@
-export const ROLES = ['loan_officer', 'approver', 'loan_ops', 'loan_ops_supervisor'] as const;
+export const ROLES = ['loan_officer', 'approver', 'loan_ops', 'loan_ops_supervisor', 'compliance', 'demo_operator'] as const;
 export type Role = (typeof ROLES)[number];
 
 export const ROLE_LABELS: Record<Role, string> = {
@@ -6,7 +6,12 @@ export const ROLE_LABELS: Record<Role, string> = {
   approver: 'Approver',
   loan_ops: 'Loan operations',
   loan_ops_supervisor: 'Loan operations supervisor',
+  compliance: 'Compliance',
+  demo_operator: 'Demo operator',
 };
+
+/** Roles that may read cases (Compliance only the escalated ones, decided in the service). The demo operator has no case access (A40). */
+export const CASE_ROLES: readonly Role[] = ROLES.filter((r) => r !== 'demo_operator');
 
 export const ACTIONS = [
   'create_application',
@@ -20,6 +25,11 @@ export const ACTIONS = [
   'decide_referral',
   'view_referral_queue',
   'view_approval_queue',
+  'retry_booking',
+  'view_booking_failed_queue',
+  'view_compliance_queue',
+  'view_compliance_detail',
+  'control_simulators',
 ] as const;
 export type Action = (typeof ACTIONS)[number];
 
@@ -31,8 +41,12 @@ export const ROLE_ACTIONS: Record<Role, readonly Action[]> = {
   loan_officer: ['create_application', 'accept_offer', 'view_all_applications', 'recommend', 'view_referral_queue'],
   // The approver sees only cases that have a recommendation (design D7, A34); the predicate lives in the applications service.
   approver: ['view_recommended_applications', 'decide_referral', 'view_approval_queue'],
-  loan_ops: ['prepare_booking', 'view_accepted_applications'],
-  loan_ops_supervisor: ['prepare_booking', 'approve_booking', 'view_accepted_applications'],
+  // Only loan ops retries a failed booking; the supervisor may read the exception queue (A41).
+  loan_ops: ['prepare_booking', 'view_accepted_applications', 'retry_booking', 'view_booking_failed_queue'],
+  loan_ops_supervisor: ['prepare_booking', 'approve_booking', 'view_accepted_applications', 'view_booking_failed_queue'],
+  // Read-only; sees only cases escalated to Compliance (A20).
+  compliance: ['view_compliance_queue', 'view_compliance_detail'],
+  demo_operator: ['control_simulators'],
 };
 
 export function can(role: Role, action: Action): boolean {

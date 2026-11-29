@@ -11,9 +11,12 @@ export const SEED_IDS = {
   rina: '1c000000-0000-4000-8000-000000000002',
   marco: '1c000000-0000-4000-8000-000000000003',
   ella: '1c000000-0000-4000-8000-000000000004',
+  diane: '1c000000-0000-4000-8000-000000000005',
+  demo: '1c000000-0000-4000-8000-000000000006',
   mariaApplicant: '1d000000-0000-4000-8000-000000000001',
   mariaCustomer: '1e000000-0000-4000-8000-000000000001',
   joelApplicant: '1d000000-0000-4000-8000-000000000002',
+  ramonApplicant: '1d000000-0000-4000-8000-000000000003',
 } as const;
 
 /** The demo password for every seeded user. It is synthetic and documented; there is no single sign-on. */
@@ -24,6 +27,9 @@ export const SEED_USERS: { id: string; username: string; fullName: string; role:
   { id: SEED_IDS.rina, username: 'rina', fullName: 'Rina Aquino', role: 'approver' },
   { id: SEED_IDS.marco, username: 'marco', fullName: 'Marco Bautista', role: 'loan_ops' },
   { id: SEED_IDS.ella, username: 'ella', fullName: 'Ella Reyes', role: 'loan_ops_supervisor' },
+  // S3: Compliance is read-only (A20); the demo operator only drives the simulator switches (A23, A40).
+  { id: SEED_IDS.diane, username: 'diane', fullName: 'Diane Yu', role: 'compliance' },
+  { id: SEED_IDS.demo, username: 'demo', fullName: 'Demo Operator', role: 'demo_operator' },
 ];
 
 export const PRODUCT = {

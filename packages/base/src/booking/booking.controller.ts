@@ -1,5 +1,5 @@
 import { Controller, Get, Headers, HttpCode, Param, Post } from '@nestjs/common';
-import { CurrentUser, ROLES, Roles } from '@whitebank/core';
+import { CASE_ROLES, CurrentUser, Roles } from '@whitebank/core';
 import type { ApplicationDto, AuthUser, LoanDto } from '@whitebank/core';
 import { BookingService } from './booking.service';
 
@@ -27,8 +27,15 @@ export class BookingController {
     return this.booking.approve(id, user, key);
   }
 
-  /** Any signed-in role; the service decides who may see the case. */
-  @Roles(...ROLES)
+  @Roles('loan_ops')
+  @Post('booking/retry')
+  @HttpCode(200)
+  retry(@Param('id') id: string, @CurrentUser() user: AuthUser, @Headers('idempotency-key') key?: string): Promise<LoanDto> {
+    return this.booking.retry(id, user, key);
+  }
+
+  /** Any case-reading role; the service decides who may see the case. */
+  @Roles(...CASE_ROLES)
   @Get('loan')
   loan(@Param('id') id: string, @CurrentUser() user: AuthUser): Promise<LoanDto> {
     return this.booking.getLoan(id, user);

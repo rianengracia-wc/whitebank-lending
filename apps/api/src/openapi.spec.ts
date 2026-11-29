@@ -2,6 +2,7 @@ import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { AppModule, configureApp } from './app.module';
 import { buildOpenApi, routeList } from './openapi';
+import request from 'supertest';
 import { testAppOptions, UNREACHABLE_URL } from './test-utils';
 
 /** Every route (the roles are enforced and tested per route in the AC-named suites). GET /tenant-config needs a sign-in like the rest: only health and sign-in are open (ADR-003 R1). */
@@ -30,6 +31,22 @@ const ROUTES = [
   'POST /applications/{id}/approval',
   'POST /applications/{id}/decline',
   'GET /tenant-config',
+  // S3
+  'GET /queues/booking-failed',
+  'POST /applications/{id}/booking/retry',
+  'GET /queues/compliance',
+  'GET /applications/{id}/compliance',
+  'GET /dev/simulators',
+  'PUT /dev/simulators/{name}',
+];
+
+const S3_ROUTES: [string, string][] = [
+  ['get', '/queues/booking-failed'],
+  ['post', '/applications/1b000000-0000-4000-8000-000000000001/booking/retry'],
+  ['get', '/queues/compliance'],
+  ['get', '/applications/1b000000-0000-4000-8000-000000000001/compliance'],
+  ['get', '/dev/simulators'],
+  ['put', '/dev/simulators/bureau'],
 ];
 
 describe('OpenAPI document', () => {
@@ -45,7 +62,12 @@ describe('OpenAPI document', () => {
     await app.close();
   });
 
-  it('is built from the controllers and lists exactly the routes of S1 and S2, so no route is open by accident', () => {
+  it('is built from the controllers and lists exactly the routes of S1, S2 and S3, so no route is open by accident', () => {
     expect(routeList(buildOpenApi(app))).toEqual([...ROUTES].sort());
+  });
+
+  it.each(S3_ROUTES)('AC-S3-21 %s %s needs a token: 401 without one', async (method, path) => {
+    const res = await (request(app.getHttpServer()) as unknown as Record<string, (p: string) => request.Test>)[method](path);
+    expect(res.status).toBe(401);
   });
 });

@@ -11,7 +11,15 @@ export const UNREACHABLE_URL = 'postgres://wb:topsecretpw@127.0.0.1:1/whitebank'
 export const TEST_JWT_SECRET = 'a-test-secret-at-least-32-chars-long';
 
 /** Options for AppModule.register in tests. */
-export const testAppOptions = (databaseUrl: string) => ({ databaseUrl, jwtSecret: TEST_JWT_SECRET });
+export const testAppOptions = (databaseUrl: string) => ({
+  databaseUrl,
+  jwtSecret: TEST_JWT_SECRET,
+  // Failure tests set the switches through the real endpoint, so demo mode is on; waits are short so retries stay fast.
+  demoMode: true,
+  portTimeoutMs: 500, // longer than a healthy simulated booking (36 inserts), so only a switched failure times out
+  portMaxAttempts: 3,
+  portBackoffMs: 0,
+});
 
 /**
  * Tests that need a real database: run when DATABASE_URL is set; skipped with a
@@ -55,9 +63,34 @@ export async function createTestApp(databaseUrl: string): Promise<INestApplicati
   throw new Error('The test database did not connect in time');
 }
 
-/** Signs in as a seeded user (paolo, rina, marco or ella) with the demo password and returns the token. */
-export async function signIn(app: INestApplication, username: 'paolo' | 'rina' | 'marco' | 'ella'): Promise<string> {
+/** Signs in as a seeded user (paolo, rina, marco, ella, diane or demo) with the demo password and returns the token. */
+export async function signIn(app: INestApplication, username: 'paolo' | 'rina' | 'marco' | 'ella' | 'diane' | 'demo'): Promise<string> {
   const res = await request(app.getHttpServer()).post('/auth/login').send({ username, password: DEMO_PASSWORD });
   if (res.status !== 200 && res.status !== 201) throw new Error(`Sign-in as ${username} failed with ${res.status}`);
   return res.body.token as string;
+}
+
+/** Sets one simulator switch through the real endpoint, as the demo operator (the endpoint is exercised by every failure test). */
+export async function setSwitch(app: INestApplication, name: 'bureau' | 'kyc_aml' | 'core', mode: string, times?: number): Promise<request.Response> {
+  const token = await signIn(app, 'demo');
+  return request(app.getHttpServer()).put(`/dev/simulators/${name}`).set('Authorization', `Bearer ${token}`).send(times === undefined ? { mode } : { mode, times });
+}
+
+/** Puts every switch back to off; call it in beforeEach. */
+export async function resetSwitches(app: INestApplication): Promise<void> {
+  for (const name of ['bureau', 'kyc_aml', 'core'] as const) await setSwitch(app, name, 'off');
+}
+
+/** Submits an application as Paolo for a seeded applicant; returns the raw response so tests can assert 201 or an error. */
+export async function submitApplication(
+  app: INestApplication,
+  body: { applicantId: string; amount?: string; tenorMonths?: number },
+  token?: string,
+): Promise<request.Response> {
+  const t = token ?? (await signIn(app, 'paolo'));
+  const product = await request(app.getHttpServer()).get('/products').set('Authorization', `Bearer ${t}`);
+  return request(app.getHttpServer())
+    .post('/applications')
+    .set('Authorization', `Bearer ${t}`)
+    .send({ productId: product.body[0].id, amount: '150000.00', tenorMonths: 24, consents: ['credit_check', 'data_processing', 'terms'], ...body });
 }

@@ -4,12 +4,14 @@ import { createDataSource } from '../data-source';
 import { SEED_IDS } from '../seed-data';
 import { itWithDb, resetAndSeed } from '../test-support';
 import { SimulatedBureau, SimulatedCore, SimulatedDisbursement, SimulatedKycAml } from './adapters';
+import { SimulatorSwitches } from './switches';
 import { ALL_PERSONAS, TEST_PERSONAS, insertTestPersonas } from './personas';
 import { decide } from '../decisioning/rules';
 import { RULESET_V1 } from '../seed-data';
 
-const bureau = new SimulatedBureau();
-const kyc = new SimulatedKycAml();
+const switches = new SimulatorSwitches();
+const bureau = new SimulatedBureau(switches);
+const kyc = new SimulatedKycAml(switches);
 
 describe('simulated bureau and KYC/AML (no database)', () => {
   it('AC-F1-12 Maria bureau result carries the decision inputs and the raw response', async () => {
@@ -61,7 +63,7 @@ describe('simulated core and disbursement', () => {
     await ds.initialize();
     await resetAndSeed(ds);
     await insertTestPersonas(ds);
-    core = new SimulatedCore(ds);
+    core = new SimulatedCore(ds, switches);
     disb = new SimulatedDisbursement(ds);
   });
   afterAll(async () => {
@@ -89,6 +91,7 @@ describe('simulated core and disbursement', () => {
       referBand: [],
       score700: [],
       joel: [],
+      ramon: ['sanctions'],
     };
     for (const [name, p] of Object.entries(TEST_PERSONAS)) {
       const c = (await core.getCustomer(p.customerId))!;
@@ -99,6 +102,8 @@ describe('simulated core and disbursement', () => {
         RULESET_V1,
       );
       expect(r.ruleResults.filter((x) => !x.passed).map((x) => x.rule)).toEqual(expected[name]);
+      // AC-S3-16: Ramon is declined by the sanctions knockout before any score.
+      if (name === 'ramon') expect(r).toMatchObject({ outcome: 'decline', score: null, reasonCodes: [{ code: 'KO_SANCTIONS' }] });
     }
   });
 

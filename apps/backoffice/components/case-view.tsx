@@ -11,6 +11,8 @@ import { useCase } from '../lib/queries';
 import { CaseActions } from './case-actions';
 import { Alert, CaseRef, Disclosure, Fact, Loading, PageHeader, Section, SimulatedLabel, StatusBadge } from './ui';
 import { ApprovalReview } from './approval-review';
+import { BookingFailedPanel } from './booking-failed-panel';
+import { ComplianceCase } from './compliance-case';
 import { HistoryPanel } from './history-panel';
 import { OfferCard } from './offer-card';
 import { ReferralReview } from './referral-review';
@@ -117,6 +119,8 @@ export function CaseView({ id, from }: { id: string; from?: string }) {
         <p className="text-sm text-foreground/70">{figure.label}</p>
         <p className="num text-3xl font-semibold tracking-tight">{fmt.money(figure.amount)} over {figure.tenorMonths} months</p>
       </div>
+      <ComplianceCase application={a} />
+      <BookingFailedPanel application={a} />
       <CaseActions application={a} />
       <ReferralReview application={a} decision={decision} />
       <ApprovalReview application={a} decision={decision} />

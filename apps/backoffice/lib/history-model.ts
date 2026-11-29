@@ -39,6 +39,30 @@ function plain(h: HistoryEntryDto): string {
   return moved ? `${what}, now ${h.toStatus}` : what;
 }
 
+const ATTEMPT_FAILED = 'Booking attempt failed';
+
+/**
+ * A booking that fails runs several attempts in a row, each stored as its own entry (AC-S3-14). The screen shows a run of
+ * them as one row so the history reads as one failure, not three. The stored history is not changed.
+ */
+export function collapseAttempts(history: HistoryEntryDto[]): HistoryEntryDto[] {
+  const out: HistoryEntryDto[] = [];
+  for (const h of history) {
+    const prev = out[out.length - 1];
+    if (h.action === ATTEMPT_FAILED && prev?.action === ATTEMPT_FAILED && prev.actorName === h.actorName) {
+      out[out.length - 1] = { ...prev, note: { ...prev.note, attemptTo: (h.note as { attempt?: unknown } | null)?.attempt ?? null } };
+    } else out.push(h);
+  }
+  return out;
+}
+
+function attemptsSentence(n: Record<string, unknown>): string {
+  const from = typeof n.attempt === 'number' ? n.attempt : null;
+  const to = typeof n.attemptTo === 'number' ? n.attemptTo : null;
+  const which = from === null ? '' : to !== null && to !== from ? ` (attempts ${from} to ${to})` : ` (attempt ${from})`;
+  return `Approved the booking; the core did not confirm it${which}`;
+}
+
 export function historyView(h: HistoryEntryDto, money: (v: string) => string): HistoryView {
   const n = h.note ?? {};
   const code = str(n.reasonCode);
@@ -47,6 +71,8 @@ export function historyView(h: HistoryEntryDto, money: (v: string) => string): H
   const system = h.actorType === 'system';
   const base = { actor: system ? 'System (simulated)' : h.actorName, reason: null, escalation: null, simulated: h.simulated && !system };
   switch (h.action) {
+    case ATTEMPT_FAILED:
+      return { ...base, sentence: attemptsSentence(n), reason: null };
     case 'recommend': {
       const d = n.decision;
       const what = d === 'counter_offer' ? `a counter-offer${terms(n, money)}` : d === 'decline' ? 'declining the application' : 'approving as requested';

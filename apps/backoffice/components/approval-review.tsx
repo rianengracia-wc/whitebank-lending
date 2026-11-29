@@ -175,10 +175,16 @@ function Review({ application: a, decision, userId }: { application: Application
               <Fact label="Age" value={decision.inputs.age} />
               <Fact label="Monthly income" value={fmt.money(decision.inputs.monthlyIncome)} />
               <Fact label="Employment" value={yearsText(decision.inputs.employmentYears)} />
-              <Fact label="Credit file" value={decision.inputs.bureau.file} />
-              <Fact label="Monthly obligations" value={fmt.money(decision.inputs.bureau.monthlyObligations)} />
-              <Fact label="Delinquencies, 12 months" value={decision.inputs.bureau.delinquencies12m} />
-              <Fact label="Credit history" value={yearsText(decision.inputs.bureau.creditHistoryYears)} />
+              {decision.inputs.bureauConsulted ? (
+                <>
+                <Fact label="Credit file" value={decision.inputs.bureau.file} />
+                <Fact label="Monthly obligations" value={fmt.money(decision.inputs.bureau.monthlyObligations)} />
+                <Fact label="Delinquencies, 12 months" value={decision.inputs.bureau.delinquencies12m} />
+                <Fact label="Credit history" value={yearsText(decision.inputs.bureau.creditHistoryYears)} />
+                </>
+              ) : (
+                <Fact label="Credit file" value="Not consulted: the bureau was unavailable" />
+              )}
             </dl>
           </Disclosure>
           <hr className="border-border" />

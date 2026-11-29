@@ -1,7 +1,7 @@
 'use client';
 import * as React from 'react';
 import type { HistoryEntryDto } from '@whitebank/core/shared';
-import { historyView } from '../lib/history-model';
+import { collapseAttempts, historyView } from '../lib/history-model';
 import { useFormat } from '../lib/tenant-context';
 import { Alert, Section, SimulatedLabel } from './ui';
 
@@ -28,7 +28,7 @@ export function HistoryPanel({ history, onRetry }: { history: HistoryEntryDto[] 
     <Section title="History">
       {!history && <Alert onRetry={onRetry}>The history could not be loaded.</Alert>}
       <ol className="space-y-3 text-sm">
-        {(history ?? []).map((h) => {
+        {collapseAttempts(history ?? []).map((h) => {
           const v = historyView(h, fmt.money);
           return (
             <li key={h.id} className="flex flex-col sm:flex-row sm:gap-3">

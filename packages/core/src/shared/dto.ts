@@ -61,7 +61,19 @@ export interface ApplicationDto {
   approval: ApprovalDto | null;
   /** The signed-in approver's own limit; null for every other role (A34). */
   authorityLimit: string | null;
+  /** True for a case escalated to Compliance: nobody can act on it (AC-S3-18). */
+  readOnly: boolean;
+  /** Present while the application is Booking failed. */
+  bookingFailure: BookingFailureDto | null;
   simulated: boolean;
+}
+
+export interface BookingFailureDto {
+  attempts: number;
+  lastFailureReason: string;
+  lastFailedAt: string;
+  /** The idempotency key the retry reuses. */
+  idempotencyKeyRef: string;
 }
 
 export interface OfferDto {
@@ -149,7 +161,11 @@ export interface DecisionInputsSummaryDto {
     creditHistoryYears: number;
     existingDefault: boolean;
   };
-  kycCleared: boolean;
+  /** Null when the case is escalated to Compliance and the reader may not see it. */
+  kycCleared: boolean | null;
+  /** False when the bureau or KYC/AML was unavailable: not consulted, which is not the same as an empty file. */
+  bureauConsulted: boolean;
+  kycConsulted: boolean;
 }
 
 export interface DecisionDto {
@@ -208,5 +224,38 @@ export interface LoanDto {
   totalPaid: string;
   schedule: ScheduleRowDto[];
   disbursement: DisbursementDto;
+  simulated: boolean;
+}
+
+/** One row of the Booking failed exception queue (loan ops and the supervisor). */
+export interface BookingFailedRowDto {
+  applicationId: string;
+  applicantName: string;
+  amount: string;
+  tenorMonths: number;
+  lastFailedAt: string;
+  attempts: number;
+  lastFailureReason: string;
+  idempotencyKeyRef: string;
+}
+
+/** One row of the Compliance queue. */
+export interface ComplianceRowDto {
+  applicationId: string;
+  applicantName: string;
+  amount: string;
+  tenorMonths: number;
+  escalatedAt: string;
+}
+
+/** The sanctions detail, for Compliance only (AC-S3-19). */
+export interface ComplianceDetailDto {
+  applicationId: string;
+  applicantName: string;
+  escalatedAt: string;
+  reasonCode: string;
+  staffText: string;
+  /** The stored KYC/AML check result and its raw simulated response. */
+  screening: { result: unknown; raw: unknown };
   simulated: boolean;
 }

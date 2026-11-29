@@ -1,0 +1,46 @@
+import { PortMalformedError } from './errors';
+import type { BureauResult, KycAmlResult, LoanAccountResult } from './index';
+
+const DECIMAL = /^\d+(\.\d{1,2})?$/;
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+function must(ok: boolean, port: 'bureau' | 'kyc_aml' | 'core', raw: unknown, problem: string): void {
+  if (!ok) throw new PortMalformedError(port, raw, problem);
+}
+
+/** Checks a bureau reply against the contract and returns it typed; throws PortMalformedError otherwise. */
+export function parseBureauResult(raw: unknown): BureauResult {
+  must(isObject(raw), 'bureau', raw, 'not an object');
+  const r = raw as Record<string, unknown>;
+  must(r.file === 'full' || r.file === 'thin' || r.file === 'none', 'bureau', raw, 'file');
+  must(typeof r.monthlyObligations === 'string' && DECIMAL.test(r.monthlyObligations), 'bureau', raw, 'monthlyObligations');
+  must(typeof r.existingDefault === 'boolean', 'bureau', raw, 'existingDefault');
+  must(Number.isInteger(r.delinquencies12m) && (r.delinquencies12m as number) >= 0, 'bureau', raw, 'delinquencies12m');
+  must(typeof r.creditHistoryYears === 'number' && r.creditHistoryYears >= 0, 'bureau', raw, 'creditHistoryYears');
+  must(r.simulated === true, 'bureau', raw, 'simulated');
+  return raw as BureauResult;
+}
+
+export function parseKycAmlResult(raw: unknown): KycAmlResult {
+  must(isObject(raw), 'kyc_aml', raw, 'not an object');
+  const r = raw as Record<string, unknown>;
+  must(r.kyc === 'pass' || r.kyc === 'fail', 'kyc_aml', raw, 'kyc');
+  must(typeof r.sanctionsHit === 'boolean', 'kyc_aml', raw, 'sanctionsHit');
+  must(r.fraud === 'low' || r.fraud === 'medium' || r.fraud === 'high', 'kyc_aml', raw, 'fraud');
+  must(r.simulated === true, 'kyc_aml', raw, 'simulated');
+  return raw as KycAmlResult;
+}
+
+export function parseLoanAccountResult(raw: unknown): LoanAccountResult {
+  must(isObject(raw), 'core', raw, 'not an object');
+  const r = raw as Record<string, unknown>;
+  must(typeof r.accountNumber === 'string' && r.accountNumber.length > 0, 'core', raw, 'accountNumber');
+  must(typeof r.principal === 'string' && DECIMAL.test(r.principal), 'core', raw, 'principal');
+  must(Number.isInteger(r.tenorMonths), 'core', raw, 'tenorMonths');
+  must(typeof r.annualRate === 'string', 'core', raw, 'annualRate');
+  must(Array.isArray(r.schedule) && r.schedule.length > 0, 'core', raw, 'schedule');
+  must(typeof r.totalInterest === 'string' && typeof r.totalPaid === 'string', 'core', raw, 'totals');
+  must(typeof r.created === 'boolean', 'core', raw, 'created');
+  must(r.simulated === true, 'core', raw, 'simulated');
+  return raw as LoanAccountResult;
+}
