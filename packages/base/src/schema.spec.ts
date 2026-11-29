@@ -42,7 +42,7 @@ describe('schema, seed and append-only triggers (contracts freeze)', () => {
   itWithDb('the seed is idempotent and holds Maria, Joel, Ramon, rule sets v1 and v2 and the six users', async () => {
     await seed(ds);
     await seed(ds);
-    expect(await count(ds, 'users')).toBe(6);
+    expect(await count(ds, 'users')).toBe(7);
     expect(await count(ds, 'products')).toBe(1);
     expect(await count(ds, 'ruleset_versions')).toBe(2);
     expect(await count(ds, 'applicants')).toBe(3);
@@ -52,11 +52,12 @@ describe('schema, seed and append-only triggers (contracts freeze)', () => {
     const sets = (await ds.query(`SELECT version, config FROM ruleset_versions ORDER BY version`)) as { version: string; config: { referral?: unknown; authorityLimits?: Record<string, string> } }[];
     expect(sets.map((r) => r.version)).toEqual(['v1', 'v2']);
     expect(sets[0].config.referral).toBeUndefined();
-    expect(sets[1].config.authorityLimits).toEqual({ [SEED_IDS.rina]: '1000000.00' });
+    expect(sets[1].config.authorityLimits).toEqual({ [SEED_IDS.rina]: '1000000.00', [SEED_IDS.carlos]: '100000.00' });
     const [maria] = await ds.query(`SELECT name, to_char(date_of_birth, 'YYYY-MM-DD') AS dob, monthly_income, employment_years FROM sim_customers WHERE id = $1`, [SEED_IDS.mariaCustomer]);
     expect(maria).toEqual({ name: MARIA.name, dob: MARIA.dateOfBirth, monthly_income: MARIA.monthlyIncome, employment_years: MARIA.employmentYears });
     const roles = (await ds.query(`SELECT username, role FROM users ORDER BY username`)) as { username: string; role: string }[];
     expect(roles).toEqual([
+      { username: 'carlos', role: 'approver' },
       { username: 'demo', role: 'demo_operator' },
       { username: 'diane', role: 'compliance' },
       { username: 'ella', role: 'loan_ops_supervisor' },
