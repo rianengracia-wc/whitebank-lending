@@ -13,8 +13,6 @@ export interface ConfirmDialogProps {
   confirmLabel: string;
   /** The label of the button that closes the dialog without acting; Cancel unless it would clash with the action name. */
   cancelLabel?: string;
-  /** Called when the dialog opens; call preventDefault and focus your own field to start there instead of on the cancel button. */
-  onOpenAutoFocus?: (event: Event) => void;
   onConfirm: () => void;
   /** Facts the person is about to act on, shown between the description and the buttons. */
   children?: React.ReactNode;
@@ -22,6 +20,8 @@ export interface ConfirmDialogProps {
   pending?: boolean;
   /** Id of text that says why the confirm button is disabled, read out with the button. */
   confirmDescribedBy?: string;
+  /** Id of an element inside the dialog to focus on open instead of Cancel (for example the field the person must fill in). */
+  initialFocusId?: string;
 }
 
 /** Asks before a consequential action. Cancel (or Escape) closes it and runs nothing. */
@@ -33,18 +33,30 @@ export function ConfirmDialog({
   description,
   confirmLabel,
   cancelLabel = 'Cancel',
-  onOpenAutoFocus,
   onConfirm,
   children,
   pending,
   confirmDescribedBy,
+  initialFocusId,
 }: ConfirmDialogProps) {
   return (
     <AlertDialog.Root open={open} onOpenChange={onOpenChange}>
       {trigger && <AlertDialog.Trigger asChild>{trigger}</AlertDialog.Trigger>}
       <AlertDialog.Portal>
         <AlertDialog.Overlay className="fixed inset-0 z-40 bg-foreground/40" />
-        <AlertDialog.Content onOpenAutoFocus={onOpenAutoFocus} className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-lg border border-border bg-surface p-5 shadow-lg">
+        <AlertDialog.Content
+          onOpenAutoFocus={
+            initialFocusId
+              ? (e) => {
+                  const el = document.getElementById(initialFocusId);
+                  if (el) {
+                    e.preventDefault();
+                    el.focus();
+                  }
+                }
+              : undefined
+          }
+          className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-lg border border-border bg-surface p-5 shadow-lg">
           <AlertDialog.Title className="text-base font-semibold">{title}</AlertDialog.Title>
           <AlertDialog.Description className="mt-2 text-sm text-foreground/80">
             {description}

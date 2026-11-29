@@ -66,6 +66,8 @@ erDiagram
   TENANT ||--o{ TENANT_SETTINGS : "versioned branding"
   APPLICATION ||--o| BOOKING_REQUEST : prepares
   APPLICATION ||--o| COMPLIANCE_ESCALATION : "sanctions decline"
+  APPLICATION ||--o{ CONSENT_EVENT : "grant or revoke (append-only)"
+  CONSENT_TEXT ||--o{ CONSENT_EVENT : "text per terms version"
   BOOKING_REQUEST ||--o| LOAN_ACCOUNT : creates
   LOAN_ACCOUNT ||--|{ SCHEDULE_ROW : has
   LOAN_ACCOUNT ||--|| DISBURSEMENT : has
@@ -123,7 +125,7 @@ Simulated output is labelled in the UI, the decision record and history.
 - `apps/backoffice` and `packages/ui`: an empty application shell (`AppShell`) with a navigation placeholder, usable at phone and desktop widths.
 - CI: GitHub Actions on pull requests runs lint, test and build for the packages a change touches (`scripts/ci-scope.mjs`), with a Postgres service. Tests that need a database read `DATABASE_URL` and fail in CI if it is missing.
 ## Built in S1 (flow F1)
-- `packages/base`: modules for auth, applications (intake, duplicate check, consents, rule-set version pinned at creation), decisioning (pure `decide(inputs, ruleSet)`: knockouts, then the cold-start scorecard, bands, reason codes; immutable decision records with replay), booking (offer acceptance, prepare, maker-checker approve in one transaction with a row lock and an idempotency key), history (append-only), and the simulated adapters (bureau, KYC/AML, core with exact schedule and loan account, disbursement) behind the ports in `packages/contracts`. Two migrations; append-only and one-core-record-per-application rules are enforced in the database.
+- `packages/base`: modules for auth, applications (intake, duplicate check, consents, rule-set version pinned at creation), decisioning (pure `decide(inputs, ruleSet)`: knockouts, then the cold-start scorecard, bands, reason codes; immutable decision records with replay), booking (offer acceptance, prepare, maker-checker approve in one transaction with a row lock and an idempotency key), history (append-only), consents (S10b: four types plus terms, versioned simulated texts, grant, revoke and re-grant as append-only events with a history entry each, and a guard that blocks six forward actions while credit check or data processing is revoked; the F1 consent rows are never rewritten), and the simulated adapters (bureau, KYC/AML, core with exact schedule and loan account, disbursement) behind the ports in `packages/contracts`. Two migrations; append-only and one-core-record-per-application rules are enforced in the database.
 - `packages/core`: default-deny JWT guard and role guard (a route needs `@Public()` or `@Roles()`), problem+json filter, validation pipe, money type, shared DTOs. `apps/api`: wires the modules; 15 routes, asserted exactly by a test.
 - `apps/backoffice`: sign-in, applications list, new application, case view (offer, consents, decision, loan and schedule, history), booking queue, confirmation dialogs; the browser reaches the API only through a Next route handler that holds the session cookie and forwards an allow-listed set of routes (a backend-for-frontend, chosen to keep the token out of browser scripts). Inside the app: components render, TanStack Query hooks hold data, one typed resources module owns the API calls and pure functions hold the screen logic. `packages/ui`: shell, button, confirm dialog, brand tokens in the app.
 - Tests: 20 core, 52 base, 237 api, 11 ui, 43 backoffice, including an F1 journey test and 154 acceptance tests written independently from the criteria.

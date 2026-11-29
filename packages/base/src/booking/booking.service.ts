@@ -1,4 +1,5 @@
 import { ComplianceService } from '../compliance';
+import { ConsentsService } from '../consents/consents.service';
 import { ConflictException, ForbiddenException, Inject, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { CORE_PORT, DISBURSEMENT_PORT, PortUnavailableError, parseLoanAccountResult } from '@whitebank/contracts';
@@ -35,6 +36,7 @@ export class BookingService {
     private readonly applications: ApplicationsService,
     private readonly compliance: ComplianceService,
     private readonly expiry: ExpiryService,
+    private readonly consents: ConsentsService,
     private readonly integration: IntegrationService,
   ) {}
 
@@ -65,6 +67,7 @@ export class BookingService {
       await this.compliance.assertWritable(m, id);
       // The sweep ran before this transaction; an offer that lapsed while this request waited for the row lock is caught here.
       if (app.status === 'Expired' || (app.offerExpiresAt && app.offerExpiresAt <= this.expiry.now())) throw new ConflictException('Cannot accept the offer: the offer has expired.');
+      await this.consents.assertNotRevoked(m, app);
       if (app.status !== 'Auto-approved' && app.status !== 'Approved') {
         throw new ConflictException('Cannot accept the offer: the application is not in a state that allows it.');
       }
@@ -89,6 +92,7 @@ export class BookingService {
     await this.dataSource.transaction(async (m) => {
       const app = await this.lock(m, id);
       await this.compliance.assertWritable(m, id);
+      await this.consents.assertNotRevoked(m, app);
       this.mustBe(app, 'Offer accepted', 'prepare the booking');
       await m.insert(BookingRequestEntity, { tenantId: app.tenantId, applicationId: id, status: 'pending', preparedBy: user.id });
       await m.update(ApplicationEntity, { id }, { status: 'Pending booking approval', updatedAt: new Date() });
@@ -112,6 +116,7 @@ export class BookingService {
     const done = await this.dataSource.transaction(async (m) => {
       const app = await this.lock(m, id);
       await this.compliance.assertWritable(m, id);
+      await this.consents.assertNotRevoked(m, app);
       const req = await m.findOneBy(BookingRequestEntity, { applicationId: id });
 
       if (req?.status === 'approved' && req.idempotencyKey === key) return this.loanDto(m, id); // replay
@@ -143,6 +148,7 @@ export class BookingService {
     const done = await this.dataSource.transaction(async (m) => {
       const app = await this.lock(m, id);
       await this.compliance.assertWritable(m, id);
+      await this.consents.assertNotRevoked(m, app);
       if (app.status !== 'Booking failed') throw new ConflictException('Only a Booking failed application can be retried.');
       const req = await m.findOneByOrFail(BookingRequestEntity, { applicationId: id });
       if (key !== undefined && key !== req.idempotencyKey) {

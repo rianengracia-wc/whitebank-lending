@@ -1,4 +1,5 @@
 import { ComplianceService } from '../compliance';
+import { ConsentsService } from '../consents/consents.service';
 import { ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
 import { GENERIC_DECLINE_TEXT, Money, ValidationFailedException, can, formatMoney, offerExpiry } from '@whitebank/core';
@@ -31,11 +32,13 @@ export class ApprovalsService {
     private readonly applications: ApplicationsService,
     private readonly tenant: TenantSettingsService,
     private readonly compliance: ComplianceService,
+    private readonly consents: ConsentsService,
   ) {}
 
   async approve(id: string, user: AuthUser): Promise<ApplicationDto> {
     const escalation = await this.dataSource.transaction(async (m) => {
       const { app, rec, limit, config, record, name } = await this.open(m, id, user, true);
+      await this.consents.assertNotRevoked(m, app);
       if (rec.decision === 'decline') throw new ConflictException('The recommendation is to decline, so it cannot be approved.');
       const amount = new Money(rec.decision === 'counter_offer' ? rec.amount! : app.amount).toFixed(2);
       const tenor = rec.decision === 'counter_offer' ? rec.tenorMonths! : app.tenorMonths;

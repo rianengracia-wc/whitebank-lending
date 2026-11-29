@@ -175,6 +175,17 @@ describe('/api/bff proxy', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('AC-S10B-23 forwards the consent routes and refuses near misses', async () => {
+    const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    for (const path of [['applications', 'a1', 'consents'], ['consent-records']]) expect((await call('GET', path)).status).toBe(200);
+    for (const path of [['applications', 'a1', 'consents', 'credit_check', 'grant'], ['applications', 'a1', 'consents', 'marketing', 'revoke']]) expect((await call('POST', path)).status).toBe(200);
+    fetchMock.mockClear();
+    for (const path of [['applications', 'a1', 'consents', 'credit_check'], ['consent-records', 'x']]) expect((await call('GET', path)).status).toBe(404);
+    for (const path of [['applications', 'a1', 'consents'], ['applications', 'a1', 'consents', 'Credit-Check', 'grant'], ['consent-records']]) expect((await call('POST', path)).status).toBe(404);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('AC-S9A-17 forwards the rule-set routes and nothing near them', async () => {
     const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);

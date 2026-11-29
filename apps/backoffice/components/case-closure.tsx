@@ -90,7 +90,7 @@ export function CaseClosure({ application }: { application: ApplicationDto }) {
             description={stopsBooking(application) ? `${a.description} Any prepared booking is stopped.` : a.description}
             confirmLabel={a.label}
             cancelLabel="Keep case open"
-            onOpenAutoFocus={(e) => { e.preventDefault(); reasonField.current?.focus(); }}
+            initialFocusId={`close-reason-${a.kind}`}
             onConfirm={() => confirm(a.kind)}
             pending={mutation.isPending}
           >

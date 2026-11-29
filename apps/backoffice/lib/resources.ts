@@ -9,6 +9,8 @@ import type {
   BookingFailedRowDto,
   ComplianceDetailDto,
   ComplianceRowDto,
+  ConsentRecordsDto,
+  ConsentsDto,
   ConsentType,
   DecisionDto,
   DecisionMixReportDto,
@@ -115,6 +117,12 @@ export const resources = {
   tenantConfig: () => api<TenantSettingsDto>('/tenant-config'),
   closeCase: (id: string, kind: CloseKind, reason: string) =>
     api<ApplicationDto>(`/applications/${id}/${kind}`, { method: 'POST', body: JSON.stringify({ reason }) }),
+  consents: (id: string) => api<ConsentsDto>(`/applications/${id}/consents`),
+  grantConsent: (id: string, type: string) => api<ConsentsDto>(`/applications/${id}/consents/${type}/grant`, { method: 'POST' }),
+  revokeConsent: (id: string, type: string, reason: string) =>
+    api<ConsentsDto>(`/applications/${id}/consents/${type}/revoke`, { method: 'POST', body: JSON.stringify({ reason }) }),
+  /** Compliance only; `query` is a ready query string such as `?status=revoked`, or empty. */
+  consentRecords: (query = '') => api<ConsentRecordsDto>(`/consent-records${query}`),
   documents: (id: string) => api<DocumentsViewDto>(`/applications/${id}/documents`),
   uploadDocument: (id: string, body: NewDocument) =>
     api<DocumentVersionDto>(`/applications/${id}/documents`, { method: 'POST', body: JSON.stringify(body) }),

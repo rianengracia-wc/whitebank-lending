@@ -1,4 +1,5 @@
 import { ComplianceService } from '../compliance';
+import { ConsentsService } from '../consents/consents.service';
 import { ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
 import { Money, ValidationFailedException, can } from '@whitebank/core';
@@ -17,6 +18,7 @@ export class RecommendationsService {
     @Inject(HISTORY_SERVICE) private readonly history: IHistoryService,
     private readonly applications: ApplicationsService,
     private readonly compliance: ComplianceService,
+    private readonly consents: ConsentsService,
   ) {}
 
   /** Records the one recommendation of a Referred case; the case becomes Recommended. One transaction, row locked. */
@@ -28,6 +30,7 @@ export class RecommendationsService {
         : null;
       if (!app) throw new NotFoundException('That application does not exist.');
       await this.compliance.assertWritable(m, id);
+      await this.consents.assertNotRevoked(m, app);
       if (app.status !== 'Referred') throw new ConflictException('Only a referred application can be recommended.');
       if (await m.existsBy(RecommendationEntity, { applicationId: id })) throw new ConflictException('This application already has a recommendation.');
 

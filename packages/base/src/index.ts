@@ -21,5 +21,6 @@ export * from './dev';
 export * from './compliance';
 export * from './reports';
 export * from './closure';
+export * from './consents';
 export * from './documents';
 export * from './rulesets';

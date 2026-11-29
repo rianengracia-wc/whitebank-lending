@@ -8,7 +8,7 @@ What the MVP does not build, and why. Everything below is a whole requirement le
 |---|---|---|
 | Consent text editor under maker-checker | S10b, S9 | Needs the configuration editor (S9 rest) |
 | Data subject requests, retention (LND-CMP-004) | S10b, S10 | A separate requirement; no time |
-| Consent report and regulatory extracts (LND-RPT-007) | S10b, S10 | Reports beyond S10a: no time |
+| Regulatory extracts (LND-RPT-007); the PRD has no separate consent report, and consent records for Compliance are built in S10b | S10 | Reports beyond S10a: no time |
 | OCR with mismatch flags (LND-DOC-002) | S5a | Planned as S5b, starts after S5a merges |
 | Upload from borrower apps (clause of LND-DOC-001, Partial) | S5a | Needs a borrower app and login; the staff upload is built |
 | Checklist configuration (clause of LND-PC-004, Partial) | S5a | Needs the admin console and maker-checker; the checklist is seeded and pinned per case |

@@ -3,7 +3,7 @@ export { loadConfig, loadDatabaseConfig } from './config';
 export { requestLogger } from './request-logger.middleware';
 export { Money, parseMoney, toMoneyString } from './money';
 export type { MoneyValue } from './money';
-export { CloseCaseRequest, CreateApplicationRequest, DeclineRequest, IsMoneyString, LoginRequest, RecommendationRequest, SetSimulatorRequest } from './dto/requests';
+export { CloseCaseRequest, ConsentRecordsQuery, CreateApplicationRequest, DeclineRequest, IsMoneyString, LoginRequest, RecommendationRequest, RevokeConsentRequest, SetSimulatorRequest } from './dto/requests';
 export { ReviewDocumentRequest, UploadDocumentRequest } from './dto/document-requests';
 export * from './shared';
 export { Public, Roles, CurrentUser, IS_PUBLIC_KEY, ROLES_KEY } from './auth';

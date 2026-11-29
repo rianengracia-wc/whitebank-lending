@@ -6,14 +6,16 @@ import { errorMessage } from '../lib/api';
 import { useFormat } from '../lib/tenant-context';
 import { can } from '@whitebank/core/shared';
 import { backTarget, consentSummary, headline, OUTCOME_WORDS, showDecisionCard } from '../lib/case-model';
+import { consentsChanged } from '../lib/consent-model';
 import { useUser } from '../lib/user-context';
-import { useCase } from '../lib/queries';
+import { useCase, useConsents } from '../lib/queries';
 import { CaseActions } from './case-actions';
 import { CaseClosure, ClosureNotice } from './case-closure';
 import { Alert, CaseRef, Disclosure, Fact, Loading, PageHeader, Section, SimulatedLabel, StatusBadge } from './ui';
 import { ApprovalReview } from './approval-review';
 import { BookingFailedPanel } from './booking-failed-panel';
 import { ComplianceCase } from './compliance-case';
+import { ConsentPanel } from './consent-panel';
 import { DocumentsPanel } from './documents-panel';
 import { HistoryPanel } from './history-panel';
 import { OfferCard } from './offer-card';
@@ -100,6 +102,9 @@ export function CaseView({ id, from }: { id: string; from?: string }) {
   const fmt = useFormat();
   const user = useUser();
   const { data, error, refetch } = useCase(id);
+  // Once a consent was changed, the F1 summary below no longer tells the whole story: the panel carries it.
+  const consents = useConsents(id);
+  const consentChanged = consents.data ? consentsChanged(consents.data) : false;
   const reload = () => refetch();
 
   if (error) return (<><PageHeader title="Case" /><Alert onRetry={reload}>{errorMessage(error)}</Alert></>);
@@ -137,7 +142,7 @@ export function CaseView({ id, from }: { id: string; from?: string }) {
       <DocumentsPanel applicationId={a.id} applicantName={a.applicantName} />
 
       <Section title="Consent">
-        {a.consents.length === 0 ? (
+        {consentChanged ? null : a.consents.length === 0 ? (
           <p className="text-sm text-foreground/70">No consents are recorded.</p>
         ) : (
           <>
@@ -152,6 +157,7 @@ export function CaseView({ id, from }: { id: string; from?: string }) {
             {consent.line && <p className="num mt-2 text-sm text-foreground/70">{consent.line}</p>}
           </>
         )}
+        <ConsentPanel applicationId={a.id} />
       </Section>
 
       {decision && showDecisionCard(a, can(user.role, 'recommend'), can(user.role, 'decide_referral') && !!a.recommendation) && <DecisionPanel decision={decision} />}

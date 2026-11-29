@@ -15,6 +15,8 @@ export const keys = {
   decisionMixReport: (range: string) => ['reports', 'decision-mix', range] as const,
   overrideReasons: ['override-reasons'] as const,
   case: (id: string) => ['applications', id, 'case'] as const,
+  consents: (id: string) => ['applications', id, 'consents'] as const,
+  consentRecords: (query: string) => ['consent-records', query] as const,
   documents: (id: string) => ['applications', id, 'documents'] as const,
   formLists: ['form-lists'] as const,
   ruleSets: ['rulesets'] as const,
@@ -145,6 +147,31 @@ export function useDecide() {
     mutationFn: (v: { id: string; decline?: NewDecline }) => (v.decline ? resources.decline(v.id, v.decline) : resources.approve(v.id)),
     onSettled: refresh,
   });
+}
+
+/** The five consents of a case with their trail and the actions a revocation blocks. */
+export function useConsents(id: string) {
+  return useQuery({ queryKey: keys.consents(id), queryFn: () => resources.consents(id) });
+}
+
+/** Grant, re-grant or revoke a consent. A revocation changes what the case may do next, so the cases, the queues and the records refresh. */
+export function useConsentChange() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { id: string; type: string; revokeReason?: string }) =>
+      v.revokeReason === undefined ? resources.grantConsent(v.id, v.type) : resources.revokeConsent(v.id, v.type, v.revokeReason),
+    onSettled: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: keys.applications }),
+        client.invalidateQueries({ queryKey: ['queues'] }),
+        client.invalidateQueries({ queryKey: ['consent-records'] }),
+      ]),
+  });
+}
+
+/** Compliance only: consent records across cases. `query` is a ready query string, or empty. */
+export function useConsentRecords(query: string) {
+  return useQuery({ queryKey: keys.consentRecords(query), queryFn: () => resources.consentRecords(query) });
 }
 
 /** The checklist and versions of one case; fetched only while the Documents panel is open (`enabled`). */
