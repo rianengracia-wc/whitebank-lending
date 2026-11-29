@@ -3,7 +3,7 @@ import * as React from 'react';
 import { Button, ConfirmDialog } from '@whitebank/ui';
 import type { ConsentViewDto } from '@whitebank/core/shared';
 import { errorMessage } from '../lib/api';
-import { blockedNotice, consentDetail, consentLabel, consentTone, controlFor, reasonError, SIMULATED_TEXT_NOTE, STATUS_WORDS, trailLine } from '../lib/consent-model';
+import { blockedNotice, consentDetail, consentLabel, consentTone, controlFor, reasonError, revokeEffect, SIMULATED_TEXT_NOTE, STATUS_WORDS, trailLine } from '../lib/consent-model';
 import { useConsentChange, useConsents } from '../lib/queries';
 import { useFormat } from '../lib/tenant-context';
 import { useUser } from '../lib/user-context';
@@ -21,6 +21,8 @@ function ConsentRow({ applicationId, consent: c }: { applicationId: string; cons
   const control = controlFor(c, user.role);
   const label = consentLabel(c.type);
   const hintId = `revoke-hint-${c.type}`;
+  const detail = consentDetail(c, fmt.dateTime);
+  const effect = revokeEffect(c.type);
   const invalid = reasonError(reason);
 
   async function run(revokeReason?: string) {
@@ -34,27 +36,28 @@ function ConsentRow({ applicationId, consent: c }: { applicationId: string; cons
   }
 
   return (
-    <li className="py-3">
+    <li className={`py-3 ${c.status === 'revoked' ? 'border-l-2 border-danger pl-3' : ''}`}>
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0 flex-1 basis-56">
           <p className="text-sm font-medium">
             {label} <span className={`${TONE_CLASS[consentTone(c.status)]} font-semibold`}>{STATUS_WORDS[c.status]}</span>
           </p>
-          <p className="num text-sm text-foreground/70">{consentDetail(c, fmt.dateTime)}</p>
+          {detail && <p className="num text-sm text-foreground/70">{detail}</p>}
         </div>
         {control === 'revoke' && (
           <>
-            <Button variant="outline" onClick={() => setRevoking(true)}>Revoke</Button>
+            <Button variant="outline" className="min-w-24" onClick={() => setRevoking(true)}>Revoke</Button>
             <ConfirmDialog
               open={revoking}
               onOpenChange={setRevoking}
               title={`Revoke the ${label.toLowerCase()} consent?`}
-              description="The reason is recorded with your name and the time. It cannot be undone, but the consent can be granted again."
+              description="The reason is recorded with your name and the time, and stays in the history. You can grant the consent again."
               confirmLabel="Revoke"
               onConfirm={() => run(reason)}
               pending={change.isPending || invalid !== null}
               confirmDescribedBy={hintId}
             >
+              {effect && <p className="mt-3 rounded-md bg-muted p-3 text-sm">{effect}</p>}
               <div className="mt-4 flex flex-col gap-1.5">
                 <label htmlFor={`revoke-reason-${c.type}`} className="text-sm font-medium">Reason (required)</label>
                 <textarea
@@ -73,7 +76,7 @@ function ConsentRow({ applicationId, consent: c }: { applicationId: string; cons
         )}
         {control === 'grant' && (
           <ConfirmDialog
-            trigger={<Button variant="outline">Grant</Button>}
+            trigger={<Button variant="outline" className="min-w-24">Grant</Button>}
             title={`Record the ${label.toLowerCase()} consent?`}
             description="This records that the borrower gave this consent at the branch. It is stored with your name, the time and the terms version in force."
             confirmLabel="Grant"

@@ -92,6 +92,30 @@ describe('consents on the case view', () => {
     expect(JSON.parse(String(api.sent('POST /applications/app-1/consents/credit_check/revoke')[0].init?.body))).toEqual({ reason: 'borrower withdrew at branch' });
   });
 
+  it('AC-S10B-23 the revoke dialog says what the revocation will block, and does not say it cannot be undone', async () => {
+    mockApi(routes(fresh));
+    renderAs('loan_officer', <CaseView id="app-1" />);
+    await screen.findByText('Marketing');
+    await userEvent.click(screen.getAllByRole('button', { name: 'Revoke' })[0]);
+    const dialog = await screen.findByRole('alertdialog');
+    expect(within(dialog).getByText(/these actions are blocked on this case: .*retry a booking/)).toBeInTheDocument();
+    expect(within(dialog).queryByText(/cannot be undone/)).toBeNull();
+    expect(within(dialog).getByText(/stays in the history. You can grant the consent again./)).toBeInTheDocument();
+  });
+
+  it('AC-S10B-25 the F1 consent summary shows while nothing changed and is dropped once a consent is revoked', async () => {
+    const f1 = ['credit_check', 'data_processing', 'terms'].map((type) => ({ type: type as 'terms', grantedAt: at, termsVersion: 'v3.2', channel: 'staff' }));
+    mockApi({ ...routes(fresh), 'GET /applications/app-1': application({ consents: f1 }) });
+    const first = renderAs('loan_officer', <CaseView id="app-1" />);
+    await screen.findByText('Marketing');
+    expect(document.body.textContent).toContain('✓');
+    first.unmount();
+    mockApi({ ...routes(revokedCredit), 'GET /applications/app-1': application({ consents: f1 }) });
+    renderAs('loan_officer', <CaseView id="app-1" />);
+    await screen.findByText(/These actions are blocked/);
+    expect(document.body.textContent).not.toContain('✓');
+  });
+
   it('AC-S10B-24 a revoked consent shows who, when and why, and a notice naming the blocked actions', async () => {
     mockApi(routes(revokedCredit));
     renderAs('loan_officer', <CaseView id="app-1" />);

@@ -50,10 +50,24 @@ export function trailLine(e: ConsentEventDto, when: (iso: string) => string): st
   return e.reason ? `${base}. Reason: ${e.reason}` : base;
 }
 
-/** The sentence under a consent's name: status, version and the latest change. */
-export function consentDetail(c: ConsentViewDto, when: (iso: string) => string): string {
-  if (c.status === 'not_given' || !c.changedAt) return 'Not given';
-  return `${STATUS_WORDS[c.status]} since ${when(c.changedAt)}, terms ${c.termsVersion}`;
+/** The line under a consent's name: when it last changed and under which version; nothing for a consent never given (the status word beside the name says it). */
+export function consentDetail(c: ConsentViewDto, when: (iso: string) => string): string | null {
+  if (c.status === 'not_given' || !c.changedAt) return null;
+  return `Since ${when(c.changedAt)}, terms ${c.termsVersion}`;
+}
+
+/** True once any consent was granted again, revoked or granted after intake: the F1 summary then no longer tells the whole story, so the case view hides it. */
+export function consentsChanged(data: Pick<ConsentsDto, 'consents'>): boolean {
+  return data.consents.some((c) => c.trail.length > (REQUIRED_AT_INTAKE.includes(c.type) ? 1 : 0));
+}
+
+const REQUIRED_AT_INTAKE: readonly AnyConsentType[] = ['credit_check', 'data_processing', 'terms'];
+
+/** What revoking this consent will stop, said before the officer confirms; null when it blocks nothing. */
+export function revokeEffect(type: AnyConsentType): string | null {
+  if (type !== 'credit_check' && type !== 'data_processing') return null;
+  const what = (Object.values(ACTION_WORDS) as string[]).join(', ');
+  return `While it is revoked, these actions are blocked on this case: ${what}. Declining and reading the case stay possible.`;
 }
 
 export const SIMULATED_TEXT_NOTE = 'Simulated sample text';
