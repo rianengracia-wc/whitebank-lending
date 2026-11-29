@@ -9,6 +9,10 @@ const schema = databaseSchema
   .extend({
     PORT: z.coerce.number().int().min(1).max(65535).default(3001),
     JWT_SECRET: z.string().min(32),
+    DEMO_MODE: z.enum(['true', 'false']).default('false'),
+    PORT_TIMEOUT_MS: z.coerce.number().int().min(1).default(2000),
+    PORT_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(10).default(3),
+    PORT_BACKOFF_MS: z.coerce.number().int().min(0).default(200),
     NODE_ENV: z.string().optional(),
   })
   .superRefine((env, ctx) => {
@@ -29,7 +33,15 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const parsed = schema.safeParse(env);
   if (!parsed.success) failNaming(parsed.error.issues);
   const data = parsed.data;
-  return { databaseUrl: data.DATABASE_URL, port: data.PORT, jwtSecret: data.JWT_SECRET };
+  return {
+    databaseUrl: data.DATABASE_URL,
+    port: data.PORT,
+    jwtSecret: data.JWT_SECRET,
+    demoMode: data.DEMO_MODE === 'true',
+    portTimeoutMs: data.PORT_TIMEOUT_MS,
+    portMaxAttempts: data.PORT_MAX_ATTEMPTS,
+    portBackoffMs: data.PORT_BACKOFF_MS,
+  };
 }
 
 /** Reads only the database setting, for scripts such as migrations and the seed. */

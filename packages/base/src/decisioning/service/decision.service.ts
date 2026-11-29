@@ -58,6 +58,8 @@ function summarise(r: DecisionRecordEntity, applicantName: string): DecisionInpu
       existingDefault: i.bureau?.existingDefault ?? false,
     },
     kycCleared: !(i.kyc?.sanctionsHit ?? false),
+    bureauConsulted: i.bureau !== null,
+    kycConsulted: i.kyc !== null,
   };
 }
 

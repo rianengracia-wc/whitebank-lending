@@ -16,3 +16,6 @@ export * from './referral';
 export * from './recommendations';
 export * from './approvals';
 export * from './tenant-settings';
+export * from './integration';
+export * from './dev';
+export * from './compliance';

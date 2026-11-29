@@ -1,0 +1,34 @@
+import { PortMalformedError } from './errors';
+import { parseBureauResult, parseKycAmlResult, parseLoanAccountResult } from './validators';
+
+const bureau = { file: 'full', monthlyObligations: '16200.00', existingDefault: false, delinquencies12m: 0, creditHistoryYears: 6, simulated: true, raw: {} };
+
+describe('reply validators (AC-S3-06)', () => {
+  it('AC-S3-06 a valid bureau reply passes', () => {
+    expect(parseBureauResult(bureau)).toBe(bureau);
+  });
+
+  it.each([
+    ['a file of "banana"', { ...bureau, file: 'banana' }],
+    ['no monthly obligations', { ...bureau, monthlyObligations: undefined }],
+    ['monthly obligations as a number', { ...bureau, monthlyObligations: 16200 }],
+    ['a string instead of an object', 'garbled'],
+    ['null', null],
+  ])('AC-S3-06 a bureau reply with %s is malformed and keeps the raw reply', (_name, reply) => {
+    try {
+      parseBureauResult(reply);
+      throw new Error('should have thrown');
+    } catch (e) {
+      expect(e).toBeInstanceOf(PortMalformedError);
+      expect((e as PortMalformedError).raw).toBe(reply);
+    }
+  });
+
+  it('AC-S3-06 KYC/AML and core replies are checked too', () => {
+    expect(() => parseKycAmlResult({ kyc: 'pass', sanctionsHit: 'no', fraud: 'low', simulated: true })).toThrow(PortMalformedError);
+    expect(parseKycAmlResult({ kyc: 'pass', sanctionsHit: false, fraud: 'low', simulated: true })).toBeTruthy();
+    expect(() => parseLoanAccountResult({ principal: '1.00' })).toThrow(PortMalformedError);
+    const account = { accountNumber: 'SIM-1', principal: '100.00', tenorMonths: 6, annualRate: '0.1200', schedule: [{}], totalInterest: '1.00', totalPaid: '101.00', created: true, simulated: true };
+    expect(parseLoanAccountResult(account)).toBe(account);
+  });
+});

@@ -45,7 +45,7 @@ function Evidence({ application: a, decision }: { application: ApplicationDto; d
           <Fact label="Age" value={inputs.age} />
           <Fact label="Monthly income" value={fmt.money(inputs.monthlyIncome)} />
           <Fact label="Employment" value={yearsText(inputs.employmentYears)} />
-          <Fact label="KYC" value={inputs.kycCleared ? 'Cleared' : 'Not cleared'} />
+          <Fact label="KYC" value={inputs.kycCleared === null ? 'Withheld' : inputs.kycCleared ? 'Cleared' : 'Not cleared'} />
         </dl>
       </Section>
       <Section title="Rules and score" simulated={decision.simulated}>

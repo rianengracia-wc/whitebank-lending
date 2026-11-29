@@ -1,6 +1,9 @@
 import type {
   ApplicantDto,
   ApplicationDto,
+  BookingFailedRowDto,
+  ComplianceDetailDto,
+  ComplianceRowDto,
   ConsentType,
   DecisionDto,
   OverrideReasonDto,
@@ -63,6 +66,11 @@ export const resources = {
   approve: (id: string) => api<ApplicationDto>(`/applications/${id}/approval`, { method: 'POST' }),
   decline: (id: string, body: NewDecline) =>
     api<ApplicationDto>(`/applications/${id}/decline`, { method: 'POST', body: JSON.stringify(body) }),
+  bookingFailedQueue: () => api<BookingFailedRowDto[]>('/queues/booking-failed'),
+  complianceQueue: () => api<ComplianceRowDto[]>('/queues/compliance'),
+  complianceDetail: (id: string) => api<ComplianceDetailDto>(`/applications/${id}/compliance`),
+  /** Loan ops retries a Booking failed application; the API reuses the stored idempotency key. */
+  retryBooking: (id: string) => api<LoanDto>(`/applications/${id}/booking/retry`, { method: 'POST' }),
   tenantConfig: () => api<TenantSettingsDto>('/tenant-config'),
   caseAction: (id: string, path: CaseActionPath, idempotencyKey?: string) =>
     api<unknown>(`/applications/${id}/${path}`, { method: 'POST', idempotencyKey }),

@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Param, Post } from '@nestjs/common';
-import { CurrentUser, ROLES, RecommendationRequest, Roles } from '@whitebank/core';
+import { CurrentUser, CASE_ROLES, RecommendationRequest, Roles } from '@whitebank/core';
 import type { AuthUser, OverrideReasonDto, RecommendationDto } from '@whitebank/core';
 import { RecommendationsService } from './recommendations.service';
 
@@ -14,7 +14,7 @@ export class RecommendationsController {
   }
 
   /** Any signed-in role; the service applies the case visibility rule. */
-  @Roles(...ROLES)
+  @Roles(...CASE_ROLES)
   @Get('applications/:id/recommendation')
   get(@Param('id') id: string, @CurrentUser() user: AuthUser): Promise<RecommendationDto | null> {
     return this.recommendations.get(id, user);

@@ -74,6 +74,12 @@ export const TEST_PERSONAS = {
     employmentYears: 3,
     bureau: { file: 'thin', monthlyObligations: '15000.00', creditHistoryYears: 1 },
   }),
+  /** S3 F6: Ramon Cruz, a simulated sanctions hit; everything else is clean, so only KO_SANCTIONS fails. */
+  ramon: make(9, 'Ramon Cruz', {
+    dateOfBirth: '1988-02-11',
+    monthlyIncome: '55000.00',
+    kyc: { kyc: 'pass', sanctionsHit: true, fraud: 'low' },
+  }),
 } satisfies Record<string, Persona>;
 
 export const ALL_PERSONAS: Persona[] = [MARIA_PERSONA, ...Object.values(TEST_PERSONAS)];

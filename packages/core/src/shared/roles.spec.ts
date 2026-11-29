@@ -1,4 +1,4 @@
-import { ROLES, ROLE_ACTIONS, can } from './roles';
+import { CASE_ROLES, ROLES, ROLE_ACTIONS, can } from './roles';
 import { APPLICATION_STATUSES, CLOSED_STATUSES, isOpen } from './status';
 
 describe('roles and statuses for the referral flow', () => {
@@ -27,5 +27,28 @@ describe('roles and statuses for the referral flow', () => {
     expect(APPLICATION_STATUSES).toEqual(expect.arrayContaining(['Referred', 'Recommended', 'Approved', 'Escalated']));
     expect(isOpen('Escalated')).toBe(true);
     expect(CLOSED_STATUSES).toEqual(['Declined', 'Booked']);
+  });
+});
+describe('S3 roles and actions', () => {
+  it('AC-S3-21 only loan ops retries a booking; the supervisor reads the exception queue but cannot retry (A41)', () => {
+    expect(ROLES.filter((r) => can(r, 'retry_booking'))).toEqual(['loan_ops']);
+    expect(ROLES.filter((r) => can(r, 'view_booking_failed_queue')).sort()).toEqual(['loan_ops', 'loan_ops_supervisor']);
+  });
+
+  it('AC-S3-24 only the demo operator controls the simulators; Compliance is read-only', () => {
+    expect(ROLES.filter((r) => can(r, 'control_simulators'))).toEqual(['demo_operator']);
+    expect(ROLE_ACTIONS.compliance).toEqual(['view_compliance_queue', 'view_compliance_detail']);
+  });
+
+  it('the demo operator has no case access', () => {
+    expect(CASE_ROLES).not.toContain('demo_operator');
+    expect(CASE_ROLES).toContain('compliance');
+  });
+});
+
+describe('Booking failed status', () => {
+  it('stays open and loan ops can see it with the accepted cases', () => {
+    expect(isOpen('Booking failed')).toBe(true);
+    expect(APPLICATION_STATUSES).toContain('Booking failed');
   });
 });

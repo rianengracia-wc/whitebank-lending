@@ -5,7 +5,7 @@ import { TEST_PERSONAS } from './simulators/personas';
 
 /**
  * Idempotent seed: running it twice leaves exactly one of each row. Seeds the tenant's product, rule set v1,
- * the four staff users and Maria Santos in the simulated core. Synthetic data only.
+ * the staff users and Maria Santos in the simulated core. Synthetic data only.
  */
 export async function seed(dataSource: DataSource): Promise<void> {
   if (process.env.NODE_ENV === 'production' && process.env.ALLOW_DEMO_SEED !== 'true') {
@@ -54,16 +54,20 @@ export async function seed(dataSource: DataSource): Promise<void> {
       `INSERT INTO applicants (id, tenant_id, name, customer_id) VALUES ($1,$2,$3,$4) ON CONFLICT (id) DO NOTHING`,
       [SEED_IDS.mariaApplicant, TENANT_ID, MARIA.name, SEED_IDS.mariaCustomer],
     );
-    // Joel Reyes (F2): a thin file, so the simulated bureau refers him (persona in simulators/personas.ts).
-    const joel = TEST_PERSONAS.joel;
-    await m.query(
-      `INSERT INTO sim_customers (id, tenant_id, name, date_of_birth, monthly_income, employment_years)
-       VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (id) DO NOTHING`,
-      [joel.customerId, TENANT_ID, joel.name, joel.dateOfBirth, joel.monthlyIncome, joel.employmentYears],
-    );
-    await m.query(
-      `INSERT INTO applicants (id, tenant_id, name, customer_id) VALUES ($1,$2,$3,$4) ON CONFLICT (id) DO NOTHING`,
-      [SEED_IDS.joelApplicant, TENANT_ID, joel.name, joel.customerId],
-    );
+    // Joel Reyes (F2, a thin file) and Ramon Cruz (F6, a sanctions hit): personas in simulators/personas.ts.
+    for (const [applicantId, persona] of [
+      [SEED_IDS.joelApplicant, TEST_PERSONAS.joel],
+      [SEED_IDS.ramonApplicant, TEST_PERSONAS.ramon],
+    ] as const) {
+      await m.query(
+        `INSERT INTO sim_customers (id, tenant_id, name, date_of_birth, monthly_income, employment_years)
+         VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (id) DO NOTHING`,
+        [persona.customerId, TENANT_ID, persona.name, persona.dateOfBirth, persona.monthlyIncome, persona.employmentYears],
+      );
+      await m.query(
+        `INSERT INTO applicants (id, tenant_id, name, customer_id) VALUES ($1,$2,$3,$4) ON CONFLICT (id) DO NOTHING`,
+        [applicantId, TENANT_ID, persona.name, persona.customerId],
+      );
+    }
   });
 }

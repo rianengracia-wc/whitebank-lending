@@ -89,6 +89,7 @@ describe('simulated core and disbursement', () => {
       referBand: [],
       score700: [],
       joel: [],
+      ramon: ['sanctions'],
     };
     for (const [name, p] of Object.entries(TEST_PERSONAS)) {
       const c = (await core.getCustomer(p.customerId))!;
@@ -99,6 +100,8 @@ describe('simulated core and disbursement', () => {
         RULESET_V1,
       );
       expect(r.ruleResults.filter((x) => !x.passed).map((x) => x.rule)).toEqual(expected[name]);
+      // AC-S3-16: Ramon is declined by the sanctions knockout before any score.
+      if (name === 'ramon') expect(r).toMatchObject({ outcome: 'decline', score: null, reasonCodes: [{ code: 'KO_SANCTIONS' }] });
     }
   });
 

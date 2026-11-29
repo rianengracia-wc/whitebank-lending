@@ -28,7 +28,17 @@ describe('loadConfig', () => {
       databaseUrl: 'postgres://x',
       port: 3001,
       jwtSecret: SECRET,
+      demoMode: false,
+      portTimeoutMs: 2000,
+      portMaxAttempts: 3,
+      portBackoffMs: 200,
     });
+  });
+
+  it('reads DEMO_MODE and the port retry settings (A21, A23)', () => {
+    const c = loadConfig({ DATABASE_URL: 'postgres://x', JWT_SECRET: SECRET, DEMO_MODE: 'true', PORT_TIMEOUT_MS: '50', PORT_MAX_ATTEMPTS: '2', PORT_BACKOFF_MS: '0' });
+    expect(c).toMatchObject({ demoMode: true, portTimeoutMs: 50, portMaxAttempts: 2, portBackoffMs: 0 });
+    expect(() => loadConfig({ DATABASE_URL: 'postgres://x', JWT_SECRET: SECRET, DEMO_MODE: 'yes' })).toThrow(/DEMO_MODE/);
   });
 
   it('H11 names an invalid PORT without echoing values', () => {

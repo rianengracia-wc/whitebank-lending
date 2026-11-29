@@ -1,9 +1,9 @@
-import { ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Inject, Injectable, NotFoundException, NotImplementedException } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { CORE_PORT, DISBURSEMENT_PORT } from '@whitebank/contracts';
 import type { CorePort, DisbursementPort } from '@whitebank/contracts';
 import { ACCEPTED_OR_LATER, ValidationFailedException, can } from '@whitebank/core';
-import type { ApplicationDto, ApplicationStatus, AuthUser, LoanDto } from '@whitebank/core';
+import type { ApplicationDto, ApplicationStatus, AuthUser, BookingFailedRowDto, LoanDto } from '@whitebank/core';
 import { DataSource, EntityManager } from 'typeorm';
 import { ApplicationsService } from '../applications';
 import { ApplicationEntity, BookingRequestEntity, ProductEntity, RecommendationEntity, UserEntity } from '../entities';
@@ -131,6 +131,16 @@ export class BookingService {
       });
       return this.loanDto(m, id);
     });
+  }
+
+  /** Frozen signature (task 5.2): loan ops retries a Booking failed application with the stored key. */
+  retry(_id: string, _user: AuthUser, _key: string | undefined): Promise<LoanDto> {
+    throw new NotImplementedException('Task 5.2');
+  }
+
+  /** Frozen signature (task 5.3): Booking failed applications, oldest failure first. */
+  bookingFailedQueue(): Promise<BookingFailedRowDto[]> {
+    throw new NotImplementedException('Task 5.3');
   }
 
   /** Visible to the roles that may see the case; 404 until the loan exists. */

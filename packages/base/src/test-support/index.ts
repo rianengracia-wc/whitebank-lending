@@ -24,6 +24,7 @@ export function itWithDb(name: string, fn: jest.ProvidesCallback, timeout?: numb
 }
 
 const TABLES = [
+  'compliance_escalations',
   'approvals',
   'recommendations',
   'sim_disbursements',
@@ -66,6 +67,10 @@ export interface TestApplicationOptions {
   ruleSetId?: string;
   /** The recommendation, for Recommended, Approved and Escalated (default: a counter-offer of 120,000.00 over 36 months). */
   recommendation?: { decision?: 'approve' | 'decline' | 'counter_offer'; amount?: string; tenorMonths?: number; reasonCode?: string; authorId?: string };
+  /** For Declined: a sanctions decline escalated to Compliance (KO_SANCTIONS record and the escalation row). */
+  escalated?: boolean;
+  /** For Booking failed: the idempotency key of the failed booking (default "k-fixture") and its attempt count (default 3). */
+  failedBooking?: { key?: string; attempts?: number };
   /** The approver and the limit recorded on the approval of an Approved or Escalated case (default Rina, 1,000,000.00). */
   approval?: { approverId?: string; limit?: string };
 }
@@ -85,7 +90,8 @@ export async function createApplicationInStatus(dataSource: DataSource, options:
   const createdBy = options.createdBy ?? SEED_IDS.paolo;
   const id = randomUUID();
   const referral = REFERRAL_STATUSES.includes(status);
-  const accepted = ['Offer accepted', 'Pending booking approval'].includes(status);
+  const accepted = ['Offer accepted', 'Pending booking approval', 'Booking failed'].includes(status);
+  const sanctions = status === 'Declined' && options.escalated === true;
   const outcome = status === 'Declined' ? 'decline' : referral ? 'refer' : 'auto_approve';
   const rec = {
     decision: options.recommendation?.decision ?? 'counter_offer',
@@ -100,7 +106,7 @@ export async function createApplicationInStatus(dataSource: DataSource, options:
   const ruleSetId = options.ruleSetId ?? (hasRecommendation ? SEED_IDS.ruleSetV2 : SEED_IDS.ruleSetV1);
   // The offer: what was requested once approved automatically, what was recommended once approved by an approver.
   const offer: { amount: string; tenor: number } | null =
-    ['Auto-approved', 'Offer accepted', 'Pending booking approval'].includes(status)
+    ['Auto-approved', 'Offer accepted', 'Pending booking approval', 'Booking failed'].includes(status)
       ? { amount, tenor }
       : status === 'Approved'
         ? rec.decision === 'counter_offer'
@@ -125,8 +131,19 @@ export async function createApplicationInStatus(dataSource: DataSource, options:
       const thinFile = [{ code: 'RF_THIN_FILE', staffText: RULESET_V2.reasonCodes.RF_THIN_FILE.staffText, borrowerText: RULESET_V2.reasonCodes.RF_THIN_FILE.borrowerText }];
       const [row] = await m.query(
         `INSERT INTO decision_records (tenant_id, application_id, ruleset_version, scorecard_version, inputs, rule_results, score, grade, band, factor_points, reason_codes, outcome)
-         VALUES ($1,$2,$3,'v1',$4,'[]',$5,$6,$7,'[]',$8,$9) RETURNING id`,
-        [TENANT_ID, id, ruleSetId === SEED_IDS.ruleSetV2 ? 'v2' : 'v1', JSON.stringify({ customer: MARIA, application: { amount, tenorMonths: tenor } }), referral ? 612 : 742, referral ? 'C' : 'A', referral ? 'refer' : 'approve', JSON.stringify(referral ? thinFile : []), outcome],
+         VALUES ($1,$2,$3,'v1',$4,$10,$5,$6,$7,'[]',$8,$9) RETURNING id`,
+        [
+          TENANT_ID,
+          id,
+          ruleSetId === SEED_IDS.ruleSetV2 ? 'v2' : 'v1',
+          JSON.stringify({ customer: MARIA, application: { amount, tenorMonths: tenor } }),
+          sanctions ? null : referral ? 612 : 742,
+          sanctions ? null : referral ? 'C' : 'A',
+          sanctions ? null : referral ? 'refer' : 'approve',
+          JSON.stringify(sanctions ? [{ code: 'KO_SANCTIONS', ...RULESET_V1.reasonCodes.KO_SANCTIONS }] : referral ? thinFile : []),
+          outcome,
+          JSON.stringify(sanctions ? [{ rule: 'sanctions', passed: false }] : []),
+        ],
       );
       decisionRecordId = row.id;
     }
@@ -136,7 +153,8 @@ export async function createApplicationInStatus(dataSource: DataSource, options:
     if (hasRecommendation) trail.push(['Referred', 'Recommended']);
     if (hasApproval) trail.push(['Recommended', status as ApplicationStatus]);
     if (accepted) trail.push(['Auto-approved', 'Offer accepted']);
-    if (status === 'Pending booking approval') trail.push(['Offer accepted', 'Pending booking approval']);
+    if (status === 'Pending booking approval' || status === 'Booking failed') trail.push(['Offer accepted', 'Pending booking approval']);
+    if (status === 'Booking failed') trail.push(['Pending booking approval', 'Booking failed']);
     for (const [from, to] of trail) {
       await m.query(
         `INSERT INTO case_history (tenant_id, application_id, actor_type, actor_id, actor_name, action, from_status, to_status)
@@ -162,6 +180,20 @@ export async function createApplicationInStatus(dataSource: DataSource, options:
       await m.query(
         `INSERT INTO booking_requests (tenant_id, application_id, status, prepared_by) VALUES ($1,$2,'pending',$3)`,
         [TENANT_ID, id, options.preparedBy ?? SEED_IDS.marco],
+      );
+    }
+    if (status === 'Booking failed') {
+      // Prepared by Marco, approved by Ella, then the core did not answer: the key and the approval stay for the retry.
+      await m.query(
+        `INSERT INTO booking_requests (tenant_id, application_id, status, prepared_by, approved_by, approved_at, idempotency_key, attempts, last_failure_reason, last_attempt_at)
+         VALUES ($1,$2,'failed',$3,$4,now(),$5,$6,'The core did not answer in time',now())`,
+        [TENANT_ID, id, options.preparedBy ?? SEED_IDS.marco, SEED_IDS.ella, options.failedBooking?.key ?? 'k-fixture', options.failedBooking?.attempts ?? 3],
+      );
+    }
+    if (sanctions && decisionRecordId) {
+      await m.query(
+        `INSERT INTO compliance_escalations (tenant_id, application_id, decision_record_id, reason_code, detail) VALUES ($1,$2,$3,'KO_SANCTIONS',$4)`,
+        [TENANT_ID, id, decisionRecordId, JSON.stringify({ rule: 'sanctions', screening: { kyc: 'pass', sanctionsHit: true } })],
       );
     }
   });

@@ -23,6 +23,8 @@ export const USERS: Record<Role, UserDto> = {
   approver: { id: 'u2', username: 'rina', fullName: 'Rina Aquino', role: 'approver' },
   loan_ops: { id: 'u3', username: 'marco', fullName: 'Marco Bautista', role: 'loan_ops' },
   loan_ops_supervisor: { id: 'u4', username: 'ella', fullName: 'Ella Reyes', role: 'loan_ops_supervisor' },
+  compliance: { id: 'u5', username: 'diane', fullName: 'Diane Yu', role: 'compliance' },
+  demo_operator: { id: 'u6', username: 'demo', fullName: 'Demo Operator', role: 'demo_operator' },
 };
 
 /** A fresh query cache and no retries, so one test never sees another's data and a failure shows at once. */
@@ -55,6 +57,8 @@ export const application = (over: Partial<ApplicationDto> = {}): ApplicationDto 
   recommendation: null,
   approval: null,
   authorityLimit: null,
+  readOnly: false,
+  bookingFailure: null,
   simulated: true,
   ...over,
 });
@@ -77,6 +81,8 @@ export const approvedDecision: DecisionDto = {
     employmentYears: 5,
     bureau: { file: 'full', monthlyObligations: '16200.00', delinquencies12m: 0, creditHistoryYears: 6, existingDefault: false },
     kycCleared: true,
+    bureauConsulted: true,
+    kycConsulted: true,
   },
   reasonCodes: [{ code: 'R-APPROVE', staffText: 'Score in the approval band', borrowerText: 'Approved' }],
   simulated: true,

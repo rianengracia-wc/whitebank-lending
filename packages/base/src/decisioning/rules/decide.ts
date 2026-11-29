@@ -46,7 +46,12 @@ const KO_CODE = {
   debt_to_income: 'KO_DTI',
 } as const;
 
-export const decide: DecideFn = (inputs: DecisionInputs, ruleSet: RuleSetConfig): DecisionResult => {
+type ConsultedInputs = DecisionInputs & { bureau: NonNullable<DecisionInputs['bureau']>; kyc: NonNullable<DecisionInputs['kyc']> };
+
+export const decide: DecideFn = (given: DecisionInputs, ruleSet: RuleSetConfig): DecisionResult => {
+  // Frozen in S3 wave 1; the path for an unavailable bureau or KYC/AML is task 3.1 (design D2).
+  if (given.bureau === null || given.kyc === null) throw new Error('decide: unavailable inputs are not handled yet (task 3.1)');
+  const inputs = given as ConsultedInputs;
   const { knockouts, scorecard, bands } = ruleSet;
   const income = new Money(inputs.customer.monthlyIncome);
   // A zero income has no ratio; it can never pass the cap.

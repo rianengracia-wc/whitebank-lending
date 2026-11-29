@@ -31,6 +31,8 @@ import {
   ApplicationConsentEntity,
   ApplicationEntity,
   ApprovalEntity,
+  BookingRequestEntity,
+  ComplianceEscalationEntity,
   CaseHistoryEntity,
   DecisionRecordEntity,
   ProductEntity,
@@ -144,6 +146,8 @@ export class ApplicationsService {
   async list(user: AuthUser): Promise<ApplicationDto[]> {
     const qb = this.dataSource.getRepository(ApplicationEntity).createQueryBuilder('a').orderBy('a.createdAt', 'DESC');
     if (user.role === 'approver') qb.where('EXISTS (SELECT 1 FROM recommendations r WHERE r.application_id = a.id)');
+    else if (user.role === 'compliance') qb.where('EXISTS (SELECT 1 FROM compliance_escalations c WHERE c.application_id = a.id)');
+    else if (user.role === 'demo_operator') qb.where('1 = 0');
     else if (!can(user.role, 'view_all_applications')) qb.where('a.status IN (:...accepted)', { accepted: [...ACCEPTED_OR_LATER] });
     const rows = await qb.getMany();
     return this.load(rows.map((r) => r.id), user);
@@ -180,6 +184,9 @@ export class ApplicationsService {
   async canSee(user: AuthUser, app: { id: string; status: string }, m: EntityManager = this.dataSource.manager): Promise<boolean> {
     if (can(user.role, 'view_all_applications')) return true;
     if (user.role === 'approver') return m.existsBy(RecommendationEntity, { applicationId: app.id });
+    // Compliance sees only the cases escalated to it (AC-S3-19); the demo operator sees none.
+    if (user.role === 'compliance') return m.existsBy(ComplianceEscalationEntity, { applicationId: app.id });
+    if (user.role === 'demo_operator') return false;
     return can(user.role, 'view_accepted_applications') && ACCEPTED_OR_LATER.includes(app.status as ApplicationStatus);
   }
 
@@ -202,6 +209,8 @@ export class ApplicationsService {
     const recs = new Map((await m.findBy(RecommendationEntity, { applicationId: In(ids) })).map((r) => [r.applicationId, r]));
     const apprs = new Map((await m.findBy(ApprovalEntity, { applicationId: In(ids) })).map((r) => [r.applicationId, r]));
     const decisions = new Map((await m.findBy(DecisionRecordEntity, { applicationId: In(ids) })).map((r) => [r.applicationId, r]));
+    const escalated = new Set((await m.findBy(ComplianceEscalationEntity, { applicationId: In(ids) })).map((e) => e.applicationId));
+    const failedBookings = new Map((await m.findBy(BookingRequestEntity, { applicationId: In(ids), status: 'failed' })).map((b) => [b.applicationId, b]));
     const referredAt = new Map<string, Date>();
     for (const h of await m.find(CaseHistoryEntity, { where: { applicationId: In(ids), toStatus: 'Referred' }, order: { id: 'ASC' } })) {
       if (!referredAt.has(h.applicationId)) referredAt.set(h.applicationId, h.createdAt);
@@ -276,6 +285,15 @@ export class ApplicationsService {
         recommendation,
         approval,
         authorityLimit: user.role === 'approver' ? (limits?.[user.id] ?? null) : null,
+        readOnly: escalated.has(id),
+        bookingFailure: failedBookings.has(id)
+          ? {
+              attempts: failedBookings.get(id)!.attempts,
+              lastFailureReason: failedBookings.get(id)!.lastFailureReason ?? '',
+              lastFailedAt: failedBookings.get(id)!.lastAttemptAt?.toISOString() ?? '',
+              idempotencyKeyRef: failedBookings.get(id)!.idempotencyKey ?? '',
+            }
+          : null,
         simulated: true,
       };
     });

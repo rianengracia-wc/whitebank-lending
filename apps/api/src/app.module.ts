@@ -5,8 +5,11 @@ import {
   ApprovalsModule,
   AuthModule,
   BookingModule,
+  ComplianceModule,
   DecisioningModule,
+  DevModule,
   HistoryModule,
+  IntegrationModule,
   RecommendationsModule,
   ReferralModule,
   SimulatorsModule,
@@ -21,6 +24,12 @@ export interface AppModuleOptions {
   databaseUrl: string;
   /** Signs session tokens (JWT_SECRET). */
   jwtSecret: string;
+  /** Lets the demo operator change the simulator switches (DEMO_MODE, A23); off when omitted. */
+  demoMode?: boolean;
+  /** Timeout, attempts in all and pause for external calls (A21); defaults 2000 ms, 3, 200 ms. */
+  portTimeoutMs?: number;
+  portMaxAttempts?: number;
+  portBackoffMs?: number;
 }
 
 /**
@@ -38,7 +47,13 @@ export class AppModule {
           autoLoadEntities: true,
         }),
         HistoryModule,
+        IntegrationModule.register({
+          timeoutMs: options.portTimeoutMs ?? 2000,
+          maxAttempts: options.portMaxAttempts ?? 3,
+          backoffMs: options.portBackoffMs ?? 200,
+        }),
         SimulatorsModule,
+        DevModule.register({ demoMode: options.demoMode ?? false }),
         AuthModule.register({ jwtSecret: options.jwtSecret }),
         DecisioningModule,
         ApplicationsModule,
@@ -47,6 +62,7 @@ export class AppModule {
         RecommendationsModule,
         ApprovalsModule,
         TenantSettingsModule,
+        ComplianceModule,
       ],
       controllers: [HealthController],
       providers: [HealthService],

@@ -29,11 +29,11 @@ Spec column is filled when an OpenSpec change exists; Tests column when tests ex
 | S2 | Approval maker-checker | Done | F2 15-17 | [s2-f2-joel](../openspec/changes/archive/2026-11-29-s2-f2-joel/) | [waves.md](../openspec/changes/archive/2026-11-29-s2-f2-joel/waves.md) |
 | S2 | Counter-offer through booking | Done | F2 18-21 | [s2-f2-joel](../openspec/changes/archive/2026-11-29-s2-f2-joel/) | [waves.md](../openspec/changes/archive/2026-11-29-s2-f2-joel/waves.md) |
 | S2 | Tenant branding and localisation (LND-PLT-003) | Done | [PLT 01-09](acceptance/plt-theming.md) | [s2-f2-joel](../openspec/changes/archive/2026-11-29-s2-f2-joel/) | [waves.md](../openspec/changes/archive/2026-11-29-s2-f2-joel/waves.md) |
-| S3 | Bureau outage routes to referral | Specified | [S3 01-09](acceptance/s3-hardening.md) | - | - |
-| S3 | Safe retry of failed booking | Specified | S3 10-15 | - | - |
-| S3 | F6 Ramon sanctions decline | Specified | S3 16-20 | - | - |
-| S3 | Remaining invalid-input and role tests | Specified | S3 21-29 | - | - |
-| S3 | Conformance, timing, responsive UI | Specified | S3 30-33 | - | - |
+| S3 | Bureau outage routes to referral | In progress | [S3 01-09](acceptance/s3-hardening.md) | - | - |
+| S3 | Safe retry of failed booking | In progress | S3 10-15 | - | - |
+| S3 | F6 Ramon sanctions decline | In progress | S3 16-20 | - | - |
+| S3 | Remaining invalid-input and role tests | In progress | S3 21-29 | - | - |
+| S3 | Conformance, timing, responsive UI | In progress | S3 30-33 | - | - |
 | S4 | Design notes (4-6 pages) | Not started | - | - | - |
 | S4 | AI evidence log | Not started | - | - | - |
 | S4 | e2e Playwright F1, F2 (if time) | Not started | - | - | - |
