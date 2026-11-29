@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { RESTRICTED_DECLINE_CODE } from '@whitebank/core/shared';
-import type { DecisionMixReportDto, FunnelReportDto, TurnaroundReportDto } from '@whitebank/core/shared';
+import type { CollectionsPerformanceDto, CollectionsPerformanceFigures, DecisionMixReportDto, FunnelReportDto, TurnaroundReportDto } from '@whitebank/core/shared';
 
 vi.mock('next/navigation', async () => {
   const s = await import('./test-support');
@@ -34,7 +34,12 @@ const mix: DecisionMixReportDto = {
     { code: RESTRICTED_DECLINE_CODE, staffText: 'hidden', count: 2 },
   ],
 };
-const ok = { 'GET /reports/funnel': funnel, 'GET /reports/turnaround': turnaround, 'GET /reports/decision-mix': mix };
+const cf = (o: Partial<CollectionsPerformanceFigures> = {}): CollectionsPerformanceFigures => ({
+  cases: 4, cured: 1, contacts: 4, reached: 3, promises: 3, kept: 1, broken: 1, open: 1,
+  overdue: '32950.50', recovered: '11650.50', contactRate: '0.7500', promiseKeptRate: '0.5000', cureRate: '0.2500', recoveryRate: '0.3536', ...o,
+});
+const collections: CollectionsPerformanceDto = { simulated: true, from: null, to: null, lowVolume: false, rows: [{ bucket: '1-30', ...cf() }], totals: cf() };
+const ok = { 'GET /reports/funnel': funnel, 'GET /reports/turnaround': turnaround, 'GET /reports/decision-mix': mix, 'GET /reports/collections-performance': collections };
 
 describe('reports screen', () => {
   it('AC-RPT-01 AC-RPT-11 shows the funnel without a repeated Totals row for one product, one h1 and an h2 per report', async () => {
@@ -44,7 +49,7 @@ describe('reports screen', () => {
     expect(within(table).getByRole('rowheader', { name: 'Personal loan' })).toBeInTheDocument();
     expect(within(table).queryByRole('rowheader', { name: 'Totals' })).toBeNull();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Origination funnel', 'Turnaround', 'Decision mix']);
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Origination funnel', 'Turnaround', 'Decision mix', 'Collections performance']);
   });
 
   it('AC-RPT-04 AC-RPT-05 shows turnaround durations, the SLA sentence and the by-user rows', async () => {
@@ -76,6 +81,7 @@ describe('reports screen', () => {
       'GET /reports/funnel': { from: null, to: null, rows: [], totals: zero },
       'GET /reports/turnaround': { from: null, to: null, stages: [] },
       'GET /reports/decision-mix': { from: null, to: null, outcomes: { autoApproved: 0, declined: 0, referred: 0 }, overridden: 0, reasonCodes: [] },
+      'GET /reports/collections-performance': { ...collections, rows: [], totals: cf({ cases: 0 }) },
     });
     renderAs('loan_ops_supervisor', <ReportsScreen />);
     expect(await screen.findAllByText('No applications in this period.')).toHaveLength(3);
@@ -123,5 +129,47 @@ describe('reports screen', () => {
     await vi.waitFor(() => expect(api.calls.some((c) => /^GET \/reports\/funnel\?from=\d{4}-\d{2}-01&to=\d{4}-\d{2}-\d{2}$/.test(c.key))).toBe(true));
     expect((screen.getByLabelText('From') as HTMLInputElement).value).toMatch(/-01$/);
     expect(screen.getByRole('status')).toHaveTextContent(/^Showing \d{4}-\d{2}-01 to /);
+  });
+
+  it('AC-RPT5-12 shows the Collections performance section: Simulated tag, four figures, bucket table with totals, footnote', async () => {
+    mockApi(ok);
+    renderAs('loan_ops_supervisor', <ReportsScreen />);
+    const table = await screen.findByRole('table', { name: 'Collections by bucket' });
+    expect(within(table).getByRole('rowheader', { name: '1-30' })).toBeInTheDocument();
+    expect(within(table).getByRole('rowheader', { name: 'Totals' })).toBeInTheDocument();
+    const section = table.closest('section') as HTMLElement;
+    expect(within(section).getByText('Simulated')).toBeInTheDocument();
+    expect(within(section).getByText('3 of 4 contacts reached the borrower')).toBeInTheDocument();
+    expect(within(section).getByText('1 kept, 1 broken, 1 open')).toBeInTheDocument();
+    expect(within(section).getByText('1 of 4 cases cured')).toBeInTheDocument();
+    expect(within(section).getByText('PHP 11,650.50 of PHP 32,950.50 overdue cleared')).toBeInTheDocument();
+    expect(within(section).getByText('75%')).toBeInTheDocument();
+    expect(within(section).getByText(/recovery is the overdue amount that cleared, not cash received/)).toBeInTheDocument();
+    expect(within(section).queryByText(/indicative only/)).toBeNull();
+  });
+
+  it('AC-RPT5-12 shows the low-volume note and No data yet for a null rate', async () => {
+    mockApi({ ...ok, 'GET /reports/collections-performance': { ...collections, lowVolume: true, totals: cf({ cases: 4, contacts: 0, reached: 0, contactRate: null }) } });
+    renderAs('loan_ops_supervisor', <ReportsScreen />);
+    expect(await screen.findByText('Based on 4 cases: rates are indicative only.')).toBeInTheDocument();
+    expect(screen.getByText('No data yet')).toBeInTheDocument();
+    expect(screen.getByText('0 of 0 contacts reached the borrower')).toBeInTheDocument();
+  });
+
+  it('AC-RPT5-12 AC-RPT-11 says so when there is no collection case in the range, with no table', async () => {
+    mockApi({ ...ok, 'GET /reports/collections-performance': { ...collections, rows: [], totals: cf({ cases: 0 }) } });
+    renderAs('loan_ops_supervisor', <ReportsScreen />);
+    expect(await screen.findByText('No data for this range.')).toBeInTheDocument();
+    expect(screen.queryByRole('table', { name: 'Collections by bucket' })).toBeNull();
+  });
+
+  it('AC-RPT5-12 AC-RPT-11 an error on the collections route shows a message with Try again and keeps the other three', async () => {
+    mockApi({ ...ok, 'GET /reports/collections-performance': fail(500, problem(500, 'Collections unavailable')) });
+    renderAs('loan_ops_supervisor', <ReportsScreen />);
+    expect(await screen.findByText('Collections unavailable')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /try again/i })).toHaveLength(1);
+    expect(await screen.findByRole('table', { name: 'Applications by product and stage' })).toBeInTheDocument();
+    expect(screen.getByRole('table', { name: 'Time taken by stage' })).toBeInTheDocument();
+    expect(screen.getByText('Overridden')).toBeInTheDocument();
   });
 });

@@ -1,5 +1,5 @@
-import { RESTRICTED_DECLINE_CODE } from '@whitebank/core/shared';
-import type { DecisionMixReportDto, FunnelCounts, FunnelReportDto, TurnaroundReportDto } from '@whitebank/core/shared';
+import { formatPeso, RESTRICTED_DECLINE_CODE } from '@whitebank/core/shared';
+import type { CollectionsPerformanceDto, CollectionsPerformanceFigures, DecisionMixReportDto, FunnelCounts, FunnelReportDto, TurnaroundReportDto } from '@whitebank/core/shared';
 
 /** What the Reports screen says and decides, as pure functions (screens.md section 1). Counts are integers; no percentages are shown. */
 
@@ -156,3 +156,50 @@ export const decisionMixIsEmpty = (r: DecisionMixReportDto): boolean =>
   r.outcomes.autoApproved + r.outcomes.declined + r.outcomes.referred + r.overridden === 0 && r.reasonCodes.length === 0;
 
 export const EMPTY_TEXT = 'No applications in this period.';
+
+export const COLLECTIONS_EMPTY_TEXT = 'No data for this range.';
+export const COLLECTIONS_NOTE = 'Cure and recovery mean the loan left the daily feed. The feed has no payments, so recovery is the overdue amount that cleared, not cash received.';
+export const NO_RATE_TEXT = 'No data yet';
+
+/** A rate string ("0.3536") as a whole percent ("35%"); null is "No data yet", never 0%. Rates are ratios, not money, so Number is fine. */
+export function percentText(rate: string | null): string {
+  return rate === null ? NO_RATE_TEXT : `${Math.round(Number(rate) * 100)}%`;
+}
+
+export const lowVolumeText = (cases: number): string => `Based on ${cases} cases: rates are indicative only.`;
+
+export const collectionsIsEmpty = (r: CollectionsPerformanceDto): boolean => r.totals.cases === 0;
+
+export interface CollectionsFigureView {
+  label: string;
+  value: string;
+  detail: string;
+}
+
+export function collectionsFigures(t: CollectionsPerformanceFigures): CollectionsFigureView[] {
+  return [
+    { label: 'Contact rate', value: percentText(t.contactRate), detail: `${t.reached} of ${t.contacts} contacts reached the borrower` },
+    { label: 'Promise-kept rate', value: percentText(t.promiseKeptRate), detail: `${t.kept} kept, ${t.broken} broken, ${t.open} open` },
+    { label: 'Cure rate', value: percentText(t.cureRate), detail: `${t.cured} of ${t.cases} ${t.cases === 1 ? 'case' : 'cases'} cured` },
+    { label: 'Recovery', value: percentText(t.recoveryRate), detail: `${formatPeso(t.recovered)} of ${formatPeso(t.overdue)} overdue cleared` },
+  ];
+}
+
+function collectionsRow(name: string, f: CollectionsPerformanceFigures): FunnelRowView {
+  return {
+    name,
+    figures: [
+      { label: 'Cases', value: String(f.cases) },
+      { label: 'Cured', value: String(f.cured) },
+      { label: 'Contacts', value: String(f.contacts) },
+      { label: 'Reached', value: String(f.reached) },
+      { label: 'Promises kept', value: String(f.kept) },
+      { label: 'Promises broken', value: String(f.broken) },
+      { label: 'Overdue', value: formatPeso(f.overdue) },
+      { label: 'Recovered', value: formatPeso(f.recovered) },
+    ],
+  };
+}
+
+/** Bucket rows (the API lists only buckets with cases, in order), then Totals. */
+export const collectionsRows = (r: CollectionsPerformanceDto): FunnelRowView[] => [...r.rows.map((b) => collectionsRow(b.bucket, b)), collectionsRow('Totals', r.totals)];
