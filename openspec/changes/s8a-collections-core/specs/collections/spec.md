@@ -132,7 +132,7 @@ The system SHALL read bucket bounds, permitted hours, frequency limits and promi
 - **THEN** the refreshed case and the new contact say v2 and apply v2's values, and the earlier contact still says v1 and is unchanged
 
 ### Requirement: Every case keeps an append-only history
-A case SHALL have a history that the database refuses to change, with an entry when the case is opened by a load, for each contact, when a promise is recorded, kept or broken, and when the case is cured. Each entry SHALL carry the actor (the collector, including for a load the collector triggered, or the system for the daily trigger), the time and the simulated label, and the case view SHALL show them (LND-CLX-004).
+A case SHALL have a history that the database refuses to change, with an entry when the case is opened by a load, for each contact, when a promise is recorded, kept or broken, when the case is cured, and when a cured loan comes back in the feed and the case is reopened. Each entry SHALL carry the actor (the collector, including for a load the collector triggered, or the system for the daily trigger), the time and the simulated label, and the case view SHALL show them (LND-CLX-004).
 
 #### Scenario: AC-S8A-25 history entries for the whole path
 - **GIVEN** a daily-trigger load, a contact with a promise, and a later daily-trigger load after the promised date with the loan still delinquent

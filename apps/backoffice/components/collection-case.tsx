@@ -41,7 +41,12 @@ function ContactForm({ id }: { id: string }) {
     const found = validateContactForm(values);
     setErrors(found);
     if (Object.keys(found).length > 0) return;
-    log.mutate(toContactBody(values), { onSuccess: () => setValues(EMPTY_CONTACT_FORM) });
+    log.mutate(toContactBody(values), {
+      onSuccess: () => {
+        setValues(EMPTY_CONTACT_FORM);
+        setErrors({});
+      },
+    });
   }
 
   return (

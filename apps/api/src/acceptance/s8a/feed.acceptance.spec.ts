@@ -214,12 +214,28 @@ describe('S8a acceptance: feed, buckets, queue and history', () => {
     const res = await loadFeed(ctx);
     expect(res.status).toBe(503);
     expect(res.headers['content-type']).toMatch(PROBLEM);
+    expect(res.body).toMatchObject({ code: 'FEED_UNAVAILABLE' });
     expect(res.body.detail).toMatch(/Nothing was changed/);
     expect([await count(ctx, 'collection_cases'), await count(ctx, 'collection_case_history'), JSON.stringify(await detail(ctx, teresa.id))]).toEqual(before);
     await setSwitch(ctx.app, 'delinquency_feed', 'off');
     const ok = await loadFeed(ctx);
     expect(ok.status).toBe(201);
     expect(ok.body).toMatchObject({ cured: 1, promisesBroken: 1 });
+  });
+
+  itDb('AC-S8A-27 an empty feed while cases are open is refused with FEED_UNAVAILABLE and cures nothing', async () => {
+    await loadFeed(ctx);
+    const teresa = await caseOf(ctx, 'Teresa Villanueva');
+    await logContact(ctx, teresa.id, { channel: 'call', outcome: 'promise_to_pay', promiseAmount: '5000.00', promiseDate: '2026-12-02' });
+    await ctx.ds.query(`DELETE FROM sim_delinquent_loans`);
+    const res = await loadFeed(ctx);
+    expect(res.status).toBe(503);
+    expect(res.body).toMatchObject({ code: 'FEED_UNAVAILABLE' });
+    expect((await queue(ctx)).items).toHaveLength(4);
+    expect((await detail(ctx, teresa.id)).promises[0].status).toBe('open');
+    // With no open case an empty feed is simply an empty day.
+    await ctx.ds.query(`UPDATE collection_cases SET status = 'cured'`);
+    expect((await loadFeed(ctx)).status).toBe(201);
   });
 
   itDb('AC-S8A-27 a malformed feed reply is treated as unavailable', async () => {

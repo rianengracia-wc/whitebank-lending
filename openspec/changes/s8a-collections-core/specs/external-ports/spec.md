@@ -9,7 +9,7 @@ The system SHALL read delinquent loans only through a delinquency feed port, nev
 - **THEN** it returns four loans including Teresa Villanueva at 34 days past due, each with money as decimal strings and `simulated: true`
 
 ### Requirement: The delinquency feed port has failure switches
-The feed port SHALL have a failure switch like the other simulated ports, with the modes off, outage and malformed, changed only by the demo operator and only in demo mode. An outage or a malformed reply SHALL make a feed load fail with 503 and a readable message, changing nothing; a feed that is back works on the next load (LND-IH-007, ADR-002 R3).
+The feed port SHALL have a failure switch like the other simulated ports, with the modes off, outage and malformed, changed only by the demo operator and only in demo mode. An outage, a malformed reply, or an empty feed while cases are open SHALL make a feed load fail with 503, the code `FEED_UNAVAILABLE` and a readable message, changing nothing; a feed that is back works on the next load (LND-IH-007, ADR-002 R3).
 
 #### Scenario: AC-S8A-27 a feed outage changes nothing
 - **GIVEN** loaded cases with contacts and the feed switch set to outage
@@ -20,6 +20,11 @@ The feed port SHALL have a failure switch like the other simulated ports, with t
 - **GIVEN** the feed switch set to malformed
 - **WHEN** Jun loads the feed
 - **THEN** the answer is 503 and nothing changed
+
+#### Scenario: AC-S8A-27 an empty feed while cases are open is treated as unavailable
+- **GIVEN** open cases and a feed that answers with no loans at all
+- **WHEN** Jun loads the feed
+- **THEN** the answer is 503 with the code `FEED_UNAVAILABLE`, no case is cured and no promise is marked Kept, because one bad reply must not cure every case
 
 #### Scenario: AC-S8A-27 only the demo operator sets the feed switch
 - **WHEN** Jun or any other role sets the feed switch, or the demo operator sets it with demo mode off or with an unknown mode

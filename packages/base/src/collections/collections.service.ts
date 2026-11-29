@@ -76,7 +76,7 @@ export class CollectionsService implements OnModuleInit, OnModuleDestroy {
   /** The daily trigger (AC-S8A-23): off unless COLLECTIONS_DAILY_FEED=true, so tests and CI never start a timer. */
   onModuleInit(): void {
     if (process.env.COLLECTIONS_DAILY_FEED !== 'true') return;
-    this.timer = setInterval(() => void this.tick().catch((e: Error) => this.logger.warn(`Daily feed load failed: ${e.message}`)), 60 * 60 * 1000);
+    this.timer = setInterval(() => void this.tick().catch((e: Error) => this.logger.warn(`Daily feed load failed: ${e.constructor.name}`)), 60 * 60 * 1000);
     this.timer.unref();
   }
 
@@ -86,12 +86,7 @@ export class CollectionsService implements OnModuleInit, OnModuleDestroy {
 
   /** Loads the feed unless a load already ran for today's tenant date. Returns whether it loaded. */
   async tick(now: Date = this.clock.now()): Promise<{ loaded: boolean }> {
-    const zone = await this.zone(this.dataSource.manager);
-    const today = tenantDate(now, zone);
-    const [row] = await this.dataSource.query(`SELECT to_char(MAX(last_feed_date), 'YYYY-MM-DD') AS d FROM collection_cases WHERE tenant_id = $1`, [TENANT_ID]);
-    if (row?.d === today) return { loaded: false };
-    await this.loadFeed(SYSTEM, now);
-    return { loaded: true };
+    return { loaded: (await this.loadFeed(SYSTEM, now, { onlyIfNotLoadedToday: true })) !== null };
   }
 
   // ---- configuration and time ------------------------------------------------------------------------------------------
@@ -123,29 +118,48 @@ export class CollectionsService implements OnModuleInit, OnModuleDestroy {
   }
 
   async loadFeedFor(user: AuthUser): Promise<FeedLoadResultDto> {
-    return this.loadFeed(await this.actorOf(user));
+    return (await this.loadFeed(await this.actorOf(user))) as FeedLoadResultDto;
   }
 
-  async loadFeed(actor: Actor, now: Date = this.clock.now()): Promise<FeedLoadResultDto> {
+  /** A feed that cannot be used changes nothing and answers 503 with a stable code (AC-S8A-27). */
+  private feedUnavailable(): HttpException {
+    return new HttpException({ message: 'The delinquency feed is not available right now. Nothing was changed; try loading it again later.', code: 'FEED_UNAVAILABLE' }, 503);
+  }
+
+  /**
+   * Loads the feed. `onlyIfNotLoadedToday` is the daily trigger: it answers null, changing nothing, when a load already ran
+   * for today's tenant date. The lock comes first and the feed is read under it, so overlapping loads cannot apply an older
+   * feed after a newer one, and a failed read leaves nothing behind.
+   */
+  async loadFeed(actor: Actor, now: Date = this.clock.now(), opts: { onlyIfNotLoadedToday?: boolean } = {}): Promise<FeedLoadResultDto | null> {
     const zone = await this.zone(this.dataSource.manager);
     const asOf = tenantDate(now, zone);
-    // Read first: a failed or malformed feed answers 503 before anything is written, so nothing changes (AC-S8A-27).
-    let feed: DelinquencyFeedResult;
-    try {
-      feed = parseDelinquencyFeed(await this.feed.getFeed(asOf));
-    } catch (e) {
-      // The cause (outage or malformed) is logged; no loan data and no raw reply.
-      this.logger.warn(`Delinquency feed unavailable: ${e instanceof Error ? e.constructor.name : 'error'}`);
-      throw new ServiceUnavailableException('The delinquency feed is not available right now. Nothing was changed; try loading it again later.');
-    }
     return this.dataSource.transaction(async (m) => {
       // One load at a time: the unique key already makes a twin load safe, this also keeps the counts and history exact.
       await m.query(`SELECT pg_advisory_xact_lock(hashtext('collections_feed_load'))`);
+      if (opts.onlyIfNotLoadedToday) {
+        const [done] = await m.query(`SELECT to_char(MAX(last_feed_date), 'YYYY-MM-DD') AS d FROM collection_cases WHERE tenant_id = $1`, [TENANT_ID]);
+        if (done?.d === asOf) return null;
+      }
+      let feed: DelinquencyFeedResult;
+      try {
+        feed = parseDelinquencyFeed(await this.feed.getFeed(asOf));
+      } catch (e) {
+        // The cause (outage or malformed) is logged; no loan data and no raw reply.
+        this.logger.warn(`Delinquency feed unavailable: ${e instanceof Error ? e.constructor.name : 'error'}`);
+        throw this.feedUnavailable();
+      }
       const config = await this.config(m);
       const existing: { id: string; account_number: string; status: string }[] = await m.query(
         `SELECT id, account_number, status FROM collection_cases WHERE tenant_id = $1`,
         [TENANT_ID],
       );
+      // An empty feed while cases are open is treated as a failed feed, not as "every loan was paid": it must never cure
+      // every case and keep every promise on one bad reply.
+      if (feed.loans.length === 0 && existing.some((c) => c.status === 'open')) {
+        this.logger.warn('Delinquency feed unavailable: empty feed while cases are open');
+        throw this.feedUnavailable();
+      }
       const byAccount = new Map(existing.map((c) => [c.account_number, c]));
       const result: FeedLoadResultDto = { simulated: true, asOf, opened: 0, refreshed: 0, cured: 0, promisesKept: 0, promisesBroken: 0 };
 
