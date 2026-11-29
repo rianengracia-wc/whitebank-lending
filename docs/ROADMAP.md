@@ -1,6 +1,6 @@
 # Roadmap
 
-Every PRD requirement (139) sits in exactly one phase. MVP phases S0 to S4 are built for the challenge (deadline Tue 1 Dec 2026, 12:00 noon). S5 to S11 are documented, not built now. Slice detail, parallelism and definition of done for S0 to S4: [PLAN.md](PLAN.md). Acceptance: [f1](acceptance/f1-auto-approve.md), [f2](acceptance/f2-referral.md), [f3](acceptance/s3-hardening.md). Assumptions: [assumptions.md](assumptions.md).
+Every PRD requirement (139) sits in exactly one phase. MVP phases S0 to S4 are built for the challenge (deadline Tue 1 Dec 2026, 12:00 noon). S5 to S11 are documented; slices built early are listed under "Built early as MVP slices" below. Slice detail, parallelism and definition of done for S0 to S4: [PLAN.md](PLAN.md). Acceptance: [f1](acceptance/f1-auto-approve.md), [f2](acceptance/f2-referral.md), [f3](acceptance/s3-hardening.md). Assumptions: [assumptions.md](assumptions.md).
 
 Status legend. MVP phases: **In** = built as written; **Partial** = built with the cut named in the note ("rest: Sn" says where the remainder is planned). Post-MVP phases: every row is **Deferred** (not built in the MVP); the note says whether it is planned in that phase or P2 / out of scope. A phase is done when its flow works end to end with tests, CI, docs and decisions finished. All external services stay SIMULATED (LND-IH-007) in every phase until a live provider is chosen.
 
@@ -34,6 +34,20 @@ Status legend. MVP phases: **In** = built as written; **Partial** = built with t
 Check: 7 + 12 = 19; 18 + 9 = 27; 22 + 10 + 10 = 42; 19 + 27 + 42 = 88; MVP 51 + 88 = 139 (LND-PLT-003 moved from S11 to S2 on 2026-11-29 by the product owner). Verified by counting requirement rows (139) and checking no ID repeats.
 
 Dependencies: S0 then S1 then S2 then S3; S4 alongside. Post-MVP: S5 and S6 need S2 (S6 also S5 documents); S7 needs S2; S8 needs S7 (notifications, restructuring request); S9 needs S2 and can run parallel to S5 to S8; S10 needs S1 to S3 data and is best after S8; S11 last.
+
+## Built early as MVP slices (decision of 2026-11-29)
+
+The product owner decided that later-phase requirements we build before the deadline count as MVP scope. Each extra slice is a cut of one phase, whole requirements only. The phase tables below keep their original status until the slice merges; the slice then moves its rows to In and records the change in [STATUS.md](STATUS.md).
+
+| Slice | Phase | Requirements built | Planned next, not started |
+|---|---|---|---|
+| S10a | S10 | LND-RPT-001, 002, 003, LND-CMP-006 (merged) | |
+| S9a | S9 | LND-DEC-003, LND-PC-005 | S9b: LND-DEC-004 |
+| S10b | S10 | LND-CMP-001 | |
+| S5a | S5 | LND-PC-004, LND-DOC-001, 003, 006 | S5b: LND-DOC-002 |
+| S8a | S8 | LND-CLX-001, 004, 007 | |
+
+What is not built, and why: [deferrals.md](deferrals.md).
 
 ## Per-module counts
 

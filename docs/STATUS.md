@@ -41,8 +41,12 @@ Spec column is filled when an OpenSpec change exists; Tests column when tests ex
 | S10a | Origination funnel, turnaround and SLA, decision mix (supervisor, GET only) | Done | [S10a RPT-01 to 10](acceptance/s10a-reports.md) | [s10a-reports](../openspec/changes/archive/2026-11-29-s10a-reports/) | [waves.md](../openspec/changes/archive/2026-11-29-s10a-reports/waves.md) |
 | S10a | Reports screen in the staff console | Done | S10a RPT-11 | [s10a-reports](../openspec/changes/archive/2026-11-29-s10a-reports/) | [waves.md](../openspec/changes/archive/2026-11-29-s10a-reports/waves.md) |
 | S10a | Related-party referral trigger (RF_RELATED_PARTY) | Done | S10a CMP-01 to 06 | [s10a-reports](../openspec/changes/archive/2026-11-29-s10a-reports/) | [waves.md](../openspec/changes/archive/2026-11-29-s10a-reports/waves.md) |
+| S9a | Rule sets versioned and published under maker-checker, draft, review, publish, rollback | In progress | S9a (docs/acceptance/s9a-ruleset-publish.md when merged) | `s9a-ruleset-publish` (in progress) | - |
+| S10b | Versioned, revocable consent management (LND-CMP-001) | In progress | S10b (docs/acceptance/s10b-consent-management.md when written) | `s10b-consent-management` (in progress) | - |
+| S5a | Case documents: checklist, validated upload, simulated virus scan, tracking, versioned storage | In progress | S5a (docs/acceptance/s5a-case-documents.md when written) | `s5a-case-documents` (in progress) | - |
+| S8a | Collections core: delinquency buckets, collector queue, contact log, promise to pay, contact rules | In progress | S8a (docs/acceptance/s8a-collections-core.md when written) | `s8a-collections-core` (in progress) | - |
+| S4b | Deployment to the dev environment (Vercel console, Render API and PostgreSQL), runbook, smoke test | In progress | n/a | `s4b-deployment` (in progress) | - |
 | Held | Video walkthrough | Not started | - | - | - |
-| Held | Deployment to dev environment | Not started | - | - | - |
 
 ## Priority counts
 Must = required by the Mechanics doc; Should = cut first if time runs short.
