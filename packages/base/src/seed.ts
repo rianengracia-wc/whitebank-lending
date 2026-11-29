@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import { DataSource, EntityManager } from 'typeorm';
-import { CONSENT_TEXTS, CONSENT_TEXT_VERSION, DEMO_PASSWORD, DOCUMENT_CHECKLIST_V1, DOCUMENT_RETENTION_YEARS, MARIA, OVERRIDE_REASONS, PRODUCT, RULESET_V1, RULESET_V2, SEED_IDS, SEED_USERS, TENANT_ID, WHITEBANK_TENANT_SETTINGS } from './seed-data';
+import { COLLECTIONS_CONFIG_V1, CONSENT_TEXTS, CONSENT_TEXT_VERSION, DEMO_PASSWORD, DOCUMENT_CHECKLIST_V1, DOCUMENT_RETENTION_YEARS, MARIA, OVERRIDE_REASONS, PRODUCT, RULESET_V1, RULESET_V2, SEED_IDS, SEED_USERS, SIM_DELINQUENT_LOANS, TENANT_ID, WHITEBANK_TENANT_SETTINGS } from './seed-data';
 import { TEST_PERSONAS } from './simulators/personas';
 
 /** One named unit of seed data. It runs at most once per database, recorded in the seeders table; it must be insert-only. */
@@ -112,8 +112,38 @@ const consentTexts: Seeder = {
   },
 };
 
+/**
+ * S8a collections core: the collector Jun Ramos, the versioned collections configuration v1 and four SIMULATED delinquent
+ * loans in the simulated core's feed. A separate seeder, so a database that ran the earlier ones (a deployed one) still gets
+ * them; insert-only, so a fresh database where demo-users already added Jun is safe.
+ */
+const collectionsDemo: Seeder = {
+  name: 'collections-demo',
+  async run(m) {
+    const hash = bcrypt.hashSync(DEMO_PASSWORD, 10);
+    for (const u of SEED_USERS.filter((x) => x.role === 'collections')) {
+      await m.query(
+        `INSERT INTO users (id, tenant_id, username, full_name, role, password_hash)
+         VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (id) DO NOTHING`,
+        [u.id, TENANT_ID, u.username, u.fullName, u.role, hash],
+      );
+    }
+    await m.query(
+      `INSERT INTO collections_config (tenant_id, version, config) VALUES ($1,$2,$3) ON CONFLICT (tenant_id, version) DO NOTHING`,
+      [TENANT_ID, COLLECTIONS_CONFIG_V1.version, JSON.stringify(COLLECTIONS_CONFIG_V1)],
+    );
+    for (const l of SIM_DELINQUENT_LOANS) {
+      await m.query(
+        `INSERT INTO sim_delinquent_loans (id, tenant_id, account_number, borrower_name, days_past_due, overdue_amount, outstanding_balance)
+         VALUES ($1,$2,$3,$4,$5,$6,$7) ON CONFLICT (id) DO NOTHING`,
+        [l.id, TENANT_ID, l.accountNumber, l.borrowerName, l.daysPastDue, l.overdueAmount, l.outstandingBalance],
+      );
+    }
+  },
+};
+
 /** In the order they run: later ones refer to rows of earlier ones. Append a new seeder; never edit one that has shipped. */
-export const SEEDERS: Seeder[] = [referenceData, demoUsers, demoApplicants, documentReferenceData, consentTexts];
+export const SEEDERS: Seeder[] = [referenceData, demoUsers, demoApplicants, documentReferenceData, consentTexts, collectionsDemo];
 
 /**
  * Runs every seeder not yet recorded in the seeders table, in order, in one transaction with its record, and returns

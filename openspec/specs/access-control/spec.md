@@ -63,7 +63,7 @@ The API SHALL check the caller's role on every action and answer 403, changing n
 - **THEN** the answer is 403 and no application is created
 
 ### Requirement: Case visibility follows the role
-Loan officers SHALL see every application. Approvers SHALL see only applications that have a recommendation. Loan ops and the supervisor SHALL see only applications that have reached Offer accepted or later and are not Withdrawn, Cancelled or Expired. Compliance SHALL see only applications escalated to Compliance, and the demo operator SHALL see none. The approver SHALL keep read access to a Withdrawn, Cancelled or Expired case that has a recommendation. Opening any other application SHALL answer 403 (LND-WF-002, Partial: role queues only; no assignment rules).
+Loan officers SHALL see every application. Approvers SHALL see only applications that have a recommendation. Loan ops and the supervisor SHALL see only applications that have reached Offer accepted or later and are not Withdrawn, Cancelled or Expired. Compliance SHALL see only applications escalated to Compliance, and the demo operator and the Collections role SHALL see none. The approver SHALL keep read access to a Withdrawn, Cancelled or Expired case that has a recommendation. Opening any other application SHALL answer 403 (LND-WF-002, Partial: role queues only; no assignment rules).
 
 #### Scenario: role visibility, loan officer sees every application
 - **GIVEN** applications in several statuses
@@ -99,6 +99,10 @@ Loan officers SHALL see every application. Approvers SHALL see only applications
 
 #### Scenario: AC-S3-24 the demo operator sees no case
 - **WHEN** the demo operator lists or opens an application
+- **THEN** the answer is 403
+
+#### Scenario: AC-S8A-19 the Collections role sees no application
+- **WHEN** the Collections user lists or opens an application
 - **THEN** the answer is 403
 
 #### Scenario: AC-S2B-10 loan ops lose sight of a closed case

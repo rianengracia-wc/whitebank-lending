@@ -11,5 +11,7 @@ export interface ProblemDetails {
   detail: string;
   instance: string;
   requestId?: string;
+  /** A stable machine-readable code for the few problems a screen words itself (S8a: contact rules). */
+  code?: string;
   errors?: FieldError[];
 }

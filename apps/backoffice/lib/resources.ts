@@ -5,6 +5,11 @@ import type {
   DocumentsViewDto,
   ReviewDecision,
   ApplicantDto,
+  CollectionCaseDetailDto,
+  CollectionQueueDto,
+  CollectionsOverviewDto,
+  FeedLoadResultDto,
+  LogContactBody,
   ApplicationDto,
   BookingFailedRowDto,
   ComplianceDetailDto,
@@ -114,6 +119,13 @@ export const resources = {
   complianceDetail: (id: string) => api<ComplianceDetailDto>(`/applications/${id}/compliance`),
   /** Loan ops retries a Booking failed application; the API reuses the stored idempotency key. */
   retryBooking: (id: string) => api<LoanDto>(`/applications/${id}/booking/retry`, { method: 'POST' }),
+  // S8a collections (simulated data): the Collections role only; the API enforces it.
+  collectionsOverview: () => api<CollectionsOverviewDto>('/collections/overview'),
+  collectionsQueue: (bucket?: string) => api<CollectionQueueDto>(`/collections/queue${bucket ? `?bucket=${encodeURIComponent(bucket)}` : ''}`),
+  collectionCase: (id: string) => api<CollectionCaseDetailDto>(`/collections/cases/${id}`),
+  loadCollectionsFeed: () => api<FeedLoadResultDto>('/collections/feed/load', { method: 'POST' }),
+  logCollectionContact: (id: string, body: LogContactBody) =>
+    api<CollectionCaseDetailDto>(`/collections/cases/${id}/contacts`, { method: 'POST', body: JSON.stringify(body) }),
   tenantConfig: () => api<TenantSettingsDto>('/tenant-config'),
   closeCase: (id: string, kind: CloseKind, reason: string) =>
     api<ApplicationDto>(`/applications/${id}/${kind}`, { method: 'POST', body: JSON.stringify({ reason }) }),

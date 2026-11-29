@@ -202,6 +202,19 @@ describe('/api/bff proxy', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('AC-S8A-22 forwards the collections routes with the right methods, and refuses near misses without reaching the API', async () => {
+    const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    for (const path of [['collections', 'overview'], ['collections', 'queue'], ['collections', 'cases', 'c1']]) expect((await call('GET', path)).status).toBe(200);
+    for (const path of [['collections', 'feed', 'load'], ['collections', 'cases', 'c1', 'contacts']]) expect((await call('POST', path)).status).toBe(200);
+    fetchMock.mockClear();
+    for (const path of [['collections', 'feed', 'load'], ['collections', 'cases', 'c1', 'contacts']]) expect((await call('GET', path)).status).toBe(404);
+    for (const path of [['collections', 'overview'], ['collections', 'cases', 'c1'], ['collections', 'cases', 'c1', 'delete'], ['collections', 'cases']]) expect((await call('POST', path)).status).toBe(404);
+    const put = (path: string[]) => bffPost(new Request(`http://localhost:3000/api/bff/${path.join('/')}`, { method: 'PUT' }), { params: Promise.resolve({ path }) });
+    expect((await put(['collections', 'cases', 'c1'])).status).toBe(404);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('forwards the read routes and the case actions', async () => {
     const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);

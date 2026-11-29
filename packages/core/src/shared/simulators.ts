@@ -1,5 +1,5 @@
 /** The simulator failure switches (ADR-002 R3). Changed only by the demo operator, only in demo mode (A23, A40). */
-export const SIMULATOR_NAMES = ['bureau', 'kyc_aml', 'core', 'virus_scan'] as const;
+export const SIMULATOR_NAMES = ['bureau', 'kyc_aml', 'core', 'delinquency_feed', 'virus_scan'] as const;
 export type SimulatorName = (typeof SIMULATOR_NAMES)[number];
 
 export const SIMULATOR_MODES = ['off', 'outage', 'timeout', 'malformed', 'failure_after_commit'] as const;
@@ -10,6 +10,8 @@ export const MODES_FOR: Record<SimulatorName, readonly SimulatorMode[]> = {
   bureau: ['off', 'outage', 'timeout', 'malformed'],
   kyc_aml: ['off', 'outage', 'timeout', 'malformed'],
   core: ['off', 'outage', 'timeout', 'malformed', 'failure_after_commit'],
+  // S8a: the delinquency feed has no timeout or commit mode (a failed load is retried by the next load).
+  delinquency_feed: ['off', 'outage', 'malformed'],
   virus_scan: ['off', 'outage', 'timeout', 'malformed'],
 };
 

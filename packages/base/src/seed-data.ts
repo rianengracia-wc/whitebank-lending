@@ -1,4 +1,4 @@
-import { DEFAULT_TENANT_SETTINGS, type ChecklistItem, type DocumentType, type RuleSetConfig, type Role, type TenantSettingsDto } from '@whitebank/core';
+import { DEFAULT_TENANT_SETTINGS, type ChecklistItem, type CollectionsConfig, type DocumentType, type RuleSetConfig, type Role, type TenantSettingsDto } from '@whitebank/core';
 
 /** Synthetic seed data only. Fixed ids so tests and docs can refer to them. */
 export const TENANT_ID = 'bank-1';
@@ -16,6 +16,8 @@ export const SEED_IDS = {
   demo: '1c000000-0000-4000-8000-000000000006',
   celia: '1c000000-0000-4000-8000-000000000008',
   leo: '1c000000-0000-4000-8000-000000000009',
+  // S8a ids use the 0000000000c_ range so parallel slices cannot collide.
+  jun: '1c000000-0000-4000-8000-0000000000c1',
   mariaApplicant: '1d000000-0000-4000-8000-000000000001',
   mariaCustomer: '1e000000-0000-4000-8000-000000000001',
   joelApplicant: '1d000000-0000-4000-8000-000000000002',
@@ -38,7 +40,28 @@ export const SEED_USERS: { id: string; username: string; fullName: string; role:
   // S9a: the maker-checker pair for rule sets (A-S9a-1); either drafts, the other approves.
   { id: SEED_IDS.celia, username: 'celia', fullName: 'Celia Ortiz', role: 'credit_risk_manager' },
   { id: SEED_IDS.leo, username: 'leo', fullName: 'Leo Santiago', role: 'tenant_admin' },
+  // S8a: the collector (PRD F7, Jun Ramos); works the collector queue only.
+  { id: SEED_IDS.jun, username: 'jun', fullName: 'Jun Ramos', role: 'collections' },
 ];
+
+/**
+ * Collections configuration v1 (S8a, A-S8a-1 to A-S8a-3): buckets 1-30, 31-60, 61-90, 90+; contacts from 08:00 up to 19:00 in the
+ * tenant time zone, at most 1 a day and 3 in a rolling 7 days; a promise within 30 days. Seeded and never edited.
+ */
+export const COLLECTIONS_CONFIG_V1: CollectionsConfig = {
+  version: 'v1',
+  bucketBounds: [30, 60, 90],
+  contactRules: { startHour: 8, endHour: 19, maxPerDay: 1, maxPerWindow: 3, windowDays: 7 },
+  promise: { maxDaysAhead: 30 },
+};
+
+/** Four SIMULATED delinquent loans, one per bucket, not linked to any F1, F2 or F6 application. Teresa Villanueva is the F7 persona. */
+export const SIM_DELINQUENT_LOANS = [
+  { id: '1f000000-0000-4000-8000-000000000001', accountNumber: 'SIM-D-0001', borrowerName: 'Gabriel Cruz', daysPastDue: 12, overdueAmount: '3250.00', outstandingBalance: '61500.00' },
+  { id: '1f000000-0000-4000-8000-000000000002', accountNumber: 'SIM-D-0002', borrowerName: 'Teresa Villanueva', daysPastDue: 34, overdueAmount: '8400.50', outstandingBalance: '48000.00' },
+  { id: '1f000000-0000-4000-8000-000000000003', accountNumber: 'SIM-D-0003', borrowerName: 'Lorna Dizon', daysPastDue: 75, overdueAmount: '21300.00', outstandingBalance: '92750.25' },
+  { id: '1f000000-0000-4000-8000-000000000004', accountNumber: 'SIM-D-0004', borrowerName: 'Benedict Ocampo', daysPastDue: 120, overdueAmount: '45999.99', outstandingBalance: '150000.00' },
+] as const;
 
 export const PRODUCT = {
   code: 'PL',

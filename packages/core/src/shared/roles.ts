@@ -1,4 +1,4 @@
-export const ROLES = ['loan_officer', 'approver', 'loan_ops', 'loan_ops_supervisor', 'compliance', 'demo_operator', 'credit_risk_manager', 'tenant_admin'] as const;
+export const ROLES = ['loan_officer', 'approver', 'loan_ops', 'loan_ops_supervisor', 'compliance', 'demo_operator', 'credit_risk_manager', 'tenant_admin', 'collections'] as const;
 export type Role = (typeof ROLES)[number];
 
 export const ROLE_LABELS: Record<Role, string> = {
@@ -10,10 +10,11 @@ export const ROLE_LABELS: Record<Role, string> = {
   demo_operator: 'Demo operator',
   credit_risk_manager: 'Credit risk manager',
   tenant_admin: 'Tenant administrator',
+  collections: 'Collections',
 };
 
-/** Roles that may read cases (Compliance only the escalated ones, decided in the service). The demo operator has no case access (A40). */
-export const CASE_ROLES: readonly Role[] = ROLES.filter((r) => r !== 'demo_operator' && r !== 'credit_risk_manager' && r !== 'tenant_admin');
+/** Roles that may read cases (Compliance only the escalated ones, decided in the service). The demo operator, the rule-set owners and Collections have no case access (A40, S9a, S8a). */
+export const CASE_ROLES: readonly Role[] = ROLES.filter((r) => r !== 'demo_operator' && r !== 'credit_risk_manager' && r !== 'tenant_admin' && r !== 'collections');
 
 export const ACTIONS = [
   'create_application',
@@ -40,6 +41,7 @@ export const ACTIONS = [
   'upload_document',
   'review_document',
   'manage_rulesets',
+  'work_collections',
 ] as const;
 export type Action = (typeof ACTIONS)[number];
 
@@ -60,6 +62,8 @@ export const ROLE_ACTIONS: Record<Role, readonly Action[]> = {
   // Rule-set owners draft, review and publish; no case access (A-S9a-1).
   credit_risk_manager: ['manage_rulesets'],
   tenant_admin: ['manage_rulesets'],
+  // S8a: works the collector queue only; no case access (CASE_ROLES leaves it out).
+  collections: ['work_collections'],
 };
 
 export function can(role: Role, action: Action): boolean {

@@ -24,3 +24,4 @@ export * from './closure';
 export * from './consents';
 export * from './documents';
 export * from './rulesets';
+export * from './collections';

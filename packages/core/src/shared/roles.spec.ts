@@ -71,3 +71,20 @@ describe('Booking failed status', () => {
     expect(APPLICATION_STATUSES).toContain('Booking failed');
   });
 });
+
+describe('S8a Collections role', () => {
+  it('AC-S8A-18 only Collections works the collector queue, and it has no case access', () => {
+    expect(ROLES.filter((r) => can(r, 'work_collections'))).toEqual(['collections']);
+    expect(ROLE_ACTIONS.collections).toEqual(['work_collections']);
+    expect(CASE_ROLES).not.toContain('collections');
+  });
+
+  it('AC-S8A-19 no existing role holds the collections action (other slices add their own actions, so the table is not frozen here)', () => {
+    for (const role of ROLES.filter((r) => r !== 'collections')) expect(ROLE_ACTIONS[role]).not.toContain('work_collections');
+    // The four roles of F1 and F2 keep the actions they had before S8a.
+    expect(ROLE_ACTIONS.loan_officer).toEqual(expect.arrayContaining(['create_application', 'accept_offer', 'view_all_applications', 'recommend', 'view_referral_queue']));
+    expect(ROLE_ACTIONS.approver).toEqual(expect.arrayContaining(['view_recommended_applications', 'decide_referral', 'view_approval_queue']));
+    expect(ROLE_ACTIONS.loan_ops).toEqual(expect.arrayContaining(['prepare_booking', 'view_accepted_applications', 'retry_booking', 'view_booking_failed_queue']));
+    expect(ROLE_ACTIONS.loan_ops_supervisor).toEqual(expect.arrayContaining(['prepare_booking', 'approve_booking', 'view_accepted_applications', 'view_booking_failed_queue', 'view_reports']));
+  });
+});
