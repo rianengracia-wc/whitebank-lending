@@ -3,10 +3,12 @@ import * as React from 'react';
 import type { RuleSetDetailDto, RuleSetVersionDto } from '@whitebank/core/shared';
 import { Button, ConfirmDialog } from '@whitebank/ui';
 import { errorMessage } from '../lib/api';
-import { useCreateRuleSetDraft, useEditRuleSet, useRuleSet, useRuleSetAction, useRuleSetApprovers, useRuleSetChangeLog, useRuleSets } from '../lib/queries';
+import { useCreateRuleSetDraft, useEditRuleSet, useRuleSet, useRuleSetAction, useRuleSetApprovers, useRuleSetChangeLog, useRuleSets, useRunRuleSetTest } from '../lib/queries';
+import { staleAfterSave } from '../lib/ruleset-test-model';
 import { CONFIRMATIONS, actionsFor, addableApprovers, approverName, changeLogLine, checkForm, diffView, effectiveNote, formFromVersion, formToBody, rejectHint, statusLabel, versionByline, type RuleSetForm } from '../lib/ruleset-model';
 import { useFormat } from '../lib/tenant-context';
 import { useUser } from '../lib/user-context';
+import { TestRunPanel } from './test-run-panel';
 import { Alert, Disclosure, Loading, PageHeader, Select, StatusBadge, inputClass } from './ui';
 
 /** Rule-set versions with the shared versioning pattern: badge, draft, submit, publish or reject, rollback, diff (PRD 7.9). Rendering only; rules live in lib/ruleset-model. */
@@ -159,6 +161,7 @@ function Detail({ id, editable, onMessage }: { id: string; editable: boolean; on
 function DetailBody({ detail, editable, onMessage }: { detail: RuleSetDetailDto; editable: boolean; onMessage: Say }) {
   const fmt = useFormat();
   const edit = useEditRuleSet();
+  const test = useRunRuleSetTest();
   const approvers = useRuleSetApprovers().data;
   const [form, setForm] = React.useState<RuleSetForm>(() => formFromVersion(detail));
   const problems = checkForm(form, detail, approvers);
@@ -169,6 +172,7 @@ function DetailBody({ detail, editable, onMessage }: { detail: RuleSetDetailDto;
     onMessage(null);
     try {
       await edit.mutateAsync({ id: detail.id, body: formToBody(form) });
+      if (staleAfterSave(test.data, detail.version)) test.reset();
       onMessage({ kind: 'ok', text: `${detail.version} saved.` });
     } catch (e) {
       onMessage({ kind: 'error', text: errorMessage(e) });
@@ -205,6 +209,7 @@ function DetailBody({ detail, editable, onMessage }: { detail: RuleSetDetailDto;
         )}
         <p className="mt-2 text-sm text-foreground/70">{detail.note}</p>
       </section>
+      <TestRunPanel version={detail.version} result={test.data} running={test.isPending} error={test.error} onRun={() => test.mutate(detail.id)} />
       {!editable && (
         <dl className="grid gap-2 text-sm sm:grid-cols-3">
           <div><dt className="text-foreground/70">Approve from score</dt><dd className="num font-medium">{detail.bands.approveMin}</dd></div>
