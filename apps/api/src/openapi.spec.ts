@@ -47,6 +47,17 @@ const ROUTES = [
   'POST /applications/{id}/consents/{type}/grant',
   'POST /applications/{id}/consents/{type}/revoke',
   'GET /consent-records',
+  // S9a
+  'GET /rulesets',
+  'GET /rulesets/change-log',
+  'GET /rulesets/approvers',
+  'GET /rulesets/{id}',
+  'POST /rulesets',
+  'PUT /rulesets/{id}',
+  'POST /rulesets/{id}/submit',
+  'POST /rulesets/{id}/approve',
+  'POST /rulesets/{id}/reject',
+  'POST /rulesets/{id}/rollback',
 ];
 
 const S3_ROUTES: [string, string][] = [

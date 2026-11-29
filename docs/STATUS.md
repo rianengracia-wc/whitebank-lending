@@ -41,7 +41,7 @@ Spec column is filled when an OpenSpec change exists; Tests column when tests ex
 | S10a | Origination funnel, turnaround and SLA, decision mix (supervisor, GET only) | Done | [S10a RPT-01 to 10](acceptance/s10a-reports.md) | [s10a-reports](../openspec/changes/archive/2026-11-29-s10a-reports/) | [waves.md](../openspec/changes/archive/2026-11-29-s10a-reports/waves.md) |
 | S10a | Reports screen in the staff console | Done | S10a RPT-11 | [s10a-reports](../openspec/changes/archive/2026-11-29-s10a-reports/) | [waves.md](../openspec/changes/archive/2026-11-29-s10a-reports/waves.md) |
 | S10a | Related-party referral trigger (RF_RELATED_PARTY) | Done | S10a CMP-01 to 06 | [s10a-reports](../openspec/changes/archive/2026-11-29-s10a-reports/) | [waves.md](../openspec/changes/archive/2026-11-29-s10a-reports/waves.md) |
-| S9a | Rule sets versioned and published under maker-checker, draft, review, publish, rollback | In progress | S9a (docs/acceptance/s9a-ruleset-publish.md when merged) | `s9a-ruleset-publish` (in progress) | - |
+| S9a | Rule-set versions: draft, review, publish, rollback under maker-checker with effective dates, change log and approver limits on the screen (LND-DEC-003; LND-PC-005 deferred whole) | In test | [S9a 01-28](acceptance/s9a-ruleset-publish.md) | [s9a-ruleset-publish](../openspec/changes/archive/2026-11-29-s9a-ruleset-publish/), [s9a-effective-dates](../openspec/changes/archive/2026-11-29-s9a-effective-dates/) | API: `apps/api/src/acceptance/s9a/`; core and base unit tests; console: `rulesets-screens.test.tsx`, `lib/ruleset-model.test.ts` |
 | S10b | Versioned, revocable consent management (LND-CMP-001): four types plus terms, texts, view, grant, revoke, re-grant, blocked actions, history, case screen, Compliance consent records | In test | [S10b 01 to 29](acceptance/s10b-consent-management.md) | [s10b-consent-management](../openspec/changes/s10b-consent-management/) | api acceptance specs in `apps/api/src/acceptance/s10b/`, `packages/base/src/consents/`, backoffice `consent-screens.test.tsx` |
 | S5a | Case documents: checklist, validated upload, simulated virus scan, tracking, versioned storage | In progress | S5a (docs/acceptance/s5a-case-documents.md when written) | `s5a-case-documents` (in progress) | - |
 | S8a | Collections core: delinquency buckets, collector queue, contact log, promise to pay, contact rules | In progress | S8a (docs/acceptance/s8a-collections-core.md when written) | `s8a-collections-core` (in progress) | - |
@@ -58,4 +58,5 @@ Must = required by the Mechanics doc; Should = cut first if time runs short.
 | s3-hardening.md | 11 | 22 | 33 |
 | plt-theming.md | 6 | 3 | 9 |
 | s10a-reports.md | 13 | 4 | 17 |
-| Total | 70 | 45 | 115 |
+| s9a-ruleset-publish.md | 23 | 5 | 28 |
+| Total | 93 | 50 | 143 |

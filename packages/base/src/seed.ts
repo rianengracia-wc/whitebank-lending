@@ -19,14 +19,14 @@ export async function seed(dataSource: DataSource): Promise<void> {
       [SEED_IDS.product, TENANT_ID, PRODUCT.code, PRODUCT.name, PRODUCT.minAmount, PRODUCT.maxAmount, PRODUCT.minTenorMonths, PRODUCT.maxTenorMonths, PRODUCT.annualRate],
     );
     await m.query(
-      `INSERT INTO ruleset_versions (id, tenant_id, product_id, version, config)
-       VALUES ($1,$2,$3,$4,$5) ON CONFLICT (id) DO NOTHING`,
+      `INSERT INTO ruleset_versions (id, tenant_id, product_id, version, config, status)
+       VALUES ($1,$2,$3,$4,$5,'archived') ON CONFLICT (id) DO NOTHING`,
       [SEED_IDS.ruleSetV1, TENANT_ID, SEED_IDS.product, RULESET_V1.version, JSON.stringify(RULESET_V1)],
     );
-    // Created a moment later than v1 so intake, which pins the newest rule set, picks v2 for new applications.
+    // v2 is the Published version, which intake pins to new applications; v1 is kept Archived so its decisions replay.
     await m.query(
-      `INSERT INTO ruleset_versions (id, tenant_id, product_id, version, config, created_at)
-       VALUES ($1,$2,$3,$4,$5, now() + interval '1 second') ON CONFLICT (id) DO NOTHING`,
+      `INSERT INTO ruleset_versions (id, tenant_id, product_id, version, config, status, published_at, effective_from, created_at)
+       VALUES ($1,$2,$3,$4,$5,'published', now(), now(), now() + interval '1 second') ON CONFLICT (id) DO NOTHING`,
       [SEED_IDS.ruleSetV2, TENANT_ID, SEED_IDS.product, RULESET_V2.version, JSON.stringify(RULESET_V2)],
     );
     for (const o of OVERRIDE_REASONS) {

@@ -18,12 +18,16 @@ apps/web, apps/admin, borrower apps, collateral, e-sign, AI model (cold-start sc
 | S3b Escalation demo | A seeded approver with a low authority limit (PHP 100,000) so escalation can be shown, and the replay test over offered terms. Done. | P1 | S3 |
 | S4b Deployment | Deploy the staff console to Vercel and the API with PostgreSQL to Render, as code plus a runbook and a post-deploy smoke test. The target is still to be confirmed against the participant guide. | P0 for submission | S3 |
 | S10a Reports | Origination funnel, turnaround and SLA, decision mix (LND-RPT-001 to 003) and the related-party referral trigger (LND-CMP-006). Done. | P2 extra | S3 |
-| S9a Rule-set publish | Rule sets versioned and published under maker-checker (LND-DEC-003), draft, review, publish and rollback (LND-PC-005). | P2 extra | S3 |
+| S9a Rule-set publish | Rule sets versioned and published under maker-checker with effective dates (LND-DEC-003), with draft, review, publish and rollback. LND-PC-005 (all configuration) is deferred whole. | P2 extra | S3 |
 | S10b Consent management | Versioned, revocable consent (LND-CMP-001): four consent types, six blocked actions, an append-only event log. | P2 extra | S3 |
 | S5a Case documents | Document checklist (LND-PC-004), upload validation with a simulated virus scan (LND-DOC-001), checklist tracking (LND-DOC-003), versioned immutable storage (LND-DOC-006). | P2 extra | S3 |
 | S8a Collections core | Delinquency feed and buckets (LND-CLX-001), collector queue with contact log and promise to pay (LND-CLX-004), contact rules (LND-CLX-007). Staff only, simulated delinquent loans. | P2 extra | S3 |
 | S9b Decision test harness | Rule sets against historical applications (LND-DEC-004). Planned, starts after S9a merges. | P2 extra | S9a |
 | S5b OCR and mismatch | OCR with mismatch flags (LND-DOC-002). Planned, starts after S5a merges. | P2 extra | S5a |
+| S2b Withdrawal, expiry, cancellation | Staff withdraw or cancel an open case with a reason, offers expire, terminal statuses (LND-WF-012). | P2 extra | S3 |
+| S8b Booked loans into collections | The feed reads loans booked through the simulated core, with a demo missed-installment switch, so F1 reaches collections. Planned, starts after S8a merges. | P2 extra | S8a |
+| S9c Holiday calendars | Seeded holiday calendar, business-day SLA (LND-PLT-005). Stretch. | P2 stretch | S3 |
+| S10c Portfolio and collections reports | LND-RPT-004 and 005, GET only. Stretch, starts after S8a merges. | P2 stretch | S8a |
 
 **Scope rule for every slice.** Choose fewer requirements, never half of one. A requirement that is in a slice is implemented completely: backend rules, role guards, the screen where one is needed, case-history entries, and a test per acceptance criterion. A requirement that cannot be finished in the time is dropped whole and listed in [deferrals.md](deferrals.md); nothing is cut silently inside a requirement. Extra slices must leave the F1, F2 and F6 acceptance suites unedited and green. Anything not merged by Monday evening is dropped.
 

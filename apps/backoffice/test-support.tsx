@@ -25,6 +25,8 @@ export const USERS: Record<Role, UserDto> = {
   loan_ops_supervisor: { id: 'u4', username: 'ella', fullName: 'Ella Reyes', role: 'loan_ops_supervisor' },
   compliance: { id: 'u5', username: 'diane', fullName: 'Diane Yu', role: 'compliance' },
   demo_operator: { id: 'u6', username: 'demo', fullName: 'Demo Operator', role: 'demo_operator' },
+  credit_risk_manager: { id: 'u7', username: 'celia', fullName: 'Celia Ortiz', role: 'credit_risk_manager' },
+  tenant_admin: { id: 'u8', username: 'leo', fullName: 'Leo Santiago', role: 'tenant_admin' },
 };
 
 /** A fresh query cache and no retries, so one test never sees another's data and a failure shows at once. */
