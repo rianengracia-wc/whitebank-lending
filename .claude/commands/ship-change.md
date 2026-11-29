@@ -8,6 +8,8 @@ description: "User-invoked only. Do NOT auto-invoke. Runs an approved waves.md f
 Input: a change id with `openspec/changes/<id>/waves.md` at `Status: approved`. If it is missing or a draft, stop and say to run `/plan-change` first.
 Run from the repo root on a feature branch (`feat/<id>`; create it from `develop` if needed). The tree must be clean and the repo must have a commit. One slice is one branch and one pull request: the archive and spec sync (step 8) happen on this branch before the PR, never in a separate branch or PR after the merge.
 
+Resume: if `openspec/changes/<id>/ship-state.md` exists, read it first and continue from its wave and open decisions (check `git log` for the recorded sha); do not rely on a compacted summary. Write it as in "Ship state" below.
+
 Gates: stop and ask the user at the proposal verdict, after 3 failed review rounds, at the UI check, and at the PR draft. Never skip a gate. Never merge to `main`.
 
 ## 1. Proposal gate
@@ -44,3 +46,6 @@ Run `/openspec-archive-change <id>` with "Sync now": it creates or merges the ma
 
 ## 9. Hand off
 Set the STATUS.md rows to Done only if every Must criterion passes, otherwise In test. Check the definition of done in `docs/PLAN.md` item by item. Append the change's corrections and rejections to `docs/ai-evidence.md`. Draft the PR body from `.github/pull_request_template.md` (change folder: the archive path) and show it. Do not push, approve or merge; the user pushes and opens the one PR for the slice.
+
+## Ship state (after every wave and at every gate)
+Rewrite `openspec/changes/<id>/ship-state.md` (committed with the wave) as plain `Key: value` lines: `Status:` (running, waiting-human, blocked or done), `Wave:` (number done, e.g. `2 of 5`), `Gates:` (each passed gate with its commit sha, e.g. `proposal APPROVE; wave 1 scoped gate @ 197f3bb`), `Open decisions:` (what the human must answer, or `none`), `Last result:` (one line). `/run-slices --status` reads exactly these keys.
