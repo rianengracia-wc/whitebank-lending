@@ -148,11 +148,13 @@ describe('schema, seed and append-only triggers (contracts freeze)', () => {
     await ds.runMigrations();
     const fresh = await shape();
     await resetAndSeed(ds);
-    const id = await createApplicationInStatus(ds, { status: 'Auto-approved' });
-    const before = { app: await ds.query(`SELECT * FROM applications WHERE id = $1`, [id]), users: await count(ds, 'users'), history: await count(ds, 'case_history') };
+    for (const status of ['Auto-approved', 'Referred', 'Declined', 'Approved'] as const) await createApplicationInStatus(ds, { status });
+    const apps = (): Promise<unknown[]> => ds.query(`SELECT * FROM applications ORDER BY id`);
+    const before = { apps: await apps(), users: await count(ds, 'users'), history: await count(ds, 'case_history') };
+    expect(before.apps).toHaveLength(4);
     await ds.undoLastMigration();
     await ds.runMigrations();
-    expect(await ds.query(`SELECT * FROM applications WHERE id = $1`, [id])).toEqual(before.app);
+    expect(await apps()).toEqual(before.apps);
     expect(await count(ds, 'users')).toBe(before.users);
     expect(await count(ds, 'case_history')).toBe(before.history);
     expect(await shape()).toEqual(fresh);

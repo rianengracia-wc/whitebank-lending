@@ -90,7 +90,7 @@ Every migration and every seeder SHALL succeed, and leave the same schema and th
 #### Scenario: Newest migration applied over existing data
 - **GIVEN** a migrated database holding a seeded tenant and applications in several statuses
 - **WHEN** the newest migration is undone and applied again
-- **THEN** it succeeds, no existing row is lost or changed, and any new column on an existing table holds a backfilled or default value for every existing row
+- **THEN** it succeeds and no existing row is lost or changed; a migration that adds a column to an existing table must also fill it for every existing row (the newest migration adds none, so this part is a review rule, written in the README, not asserted by this test)
 
 #### Scenario: Fresh and upgraded schemas match
 - **GIVEN** one database migrated from empty and one that has had its newest migration undone and re-applied
