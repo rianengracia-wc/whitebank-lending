@@ -56,6 +56,7 @@ function ConsentRow({ applicationId, consent: c }: { applicationId: string; cons
               onConfirm={() => run(reason)}
               pending={change.isPending || invalid !== null}
               confirmDescribedBy={hintId}
+              initialFocusId={`revoke-reason-${c.type}`}
             >
               {effect && <p className="mt-3 rounded-md bg-muted p-3 text-sm">{effect}</p>}
               <div className="mt-4 flex flex-col gap-1.5">

@@ -1,5 +1,6 @@
 'use client';
 import * as React from 'react';
+import { Button } from '@whitebank/ui';
 import { errorMessage } from '../lib/api';
 import { RECORD_STATUS_FILTERS, RECORD_TYPE_FILTERS, recordRowView, recordsHeading, recordsQuery } from '../lib/consent-model';
 import { useConsentRecords } from '../lib/queries';
@@ -30,6 +31,9 @@ export function ConsentRecords() {
             {RECORD_TYPE_FILTERS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </Select>
         </div>
+        {(status || type) && (
+          <Button variant="outline" className="sm:self-end" onClick={() => { setStatus(''); setType(''); }}>Clear filters</Button>
+        )}
       </div>
       {error && <Alert className="mt-3" onRetry={() => refetch()}>{errorMessage(error)}</Alert>}
       {!data && !error && <Loading label="Loading consent records" />}

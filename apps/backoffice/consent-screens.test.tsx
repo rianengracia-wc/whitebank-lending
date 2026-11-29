@@ -207,6 +207,19 @@ describe('consent records for Compliance', () => {
     expect(screen.getByText('Joel Reyes')).toBeInTheDocument();
   });
 
+  it('AC-S10B-29 Clear filters appears only while a filter is set and brings the whole list back', async () => {
+    mockApi({ 'GET /consent-records': records, 'GET /consent-records?status=revoked': { total: 1, records: [records.records[0]] } });
+    renderAs('compliance', <ConsentRecords />);
+    await screen.findByText('Joel Reyes');
+    expect(screen.queryByRole('button', { name: 'Clear filters' })).toBeNull();
+    await userEvent.selectOptions(screen.getByLabelText('Status'), 'revoked');
+    await waitFor(() => expect(screen.queryByText('Joel Reyes')).toBeNull());
+    await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(await screen.findByText('Joel Reyes')).toBeInTheDocument();
+    expect(screen.getByLabelText('Status')).toHaveValue('');
+    expect(screen.queryByRole('button', { name: 'Clear filters' })).toBeNull();
+  });
+
   it('AC-S10B-29 shows an empty state and an API error as a message', async () => {
     mockApi({ 'GET /consent-records': { total: 0, records: [] } });
     const { unmount } = renderAs('compliance', <ConsentRecords />);

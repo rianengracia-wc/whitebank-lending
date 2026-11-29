@@ -302,6 +302,10 @@ The staff UI SHALL show each consent of a case on the existing case view with it
 - **WHEN** the case view is rendered at phone and at desktop width
 - **THEN** the F1 consent summary reads as before and no horizontal scroll appears
 
+#### Scenario: AC-S10B-23 the reason field is focused when the revoke dialog opens
+- **WHEN** the loan officer opens the revoke dialog
+- **THEN** the keyboard focus is in the reason field, so the reason can be typed at once
+
 ### Requirement: The Compliance page lists consent records
 The staff UI SHALL show Compliance a "Consent records" list on the existing Compliance page with filters for status and type, an empty state and the API's error messages, without adding a navigation entry and without showing the list to any other role. It SHALL work at phone and desktop widths (LND-CMP-001, PRD Compliance navigation "Consent records").
 
@@ -317,3 +321,8 @@ The staff UI SHALL show Compliance a "Consent records" list on the existing Comp
 #### Scenario: AC-S10B-29 empty and error states
 - **WHEN** no record matches the filters, or the API answers with an error
 - **THEN** the page shows an empty state or the error message and keeps working at phone and desktop width
+
+#### Scenario: AC-S10B-29 the filters can be cleared
+- **GIVEN** a status or type filter is set
+- **WHEN** Compliance presses "Clear filters"
+- **THEN** both filters return to "Any" and the whole list shows again, and the button is not offered while no filter is set
