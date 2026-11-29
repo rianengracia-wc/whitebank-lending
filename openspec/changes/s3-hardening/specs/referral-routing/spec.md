@@ -1,0 +1,101 @@
+## MODIFIED Requirements
+
+### Requirement: Every referral names its triggers
+A Referred application SHALL carry every referral trigger that applied, in priority order (bureau unavailable, KYC/AML unavailable, thin file, then amount above the limit, then grey-zone score), and the first one SHALL be its primary trigger. Each trigger SHALL appear as a reason code with staff text (LND-DEC-007, LND-DEC-006).
+
+#### Scenario: AC-F2-03 Joel's case lists both triggers with a primary
+- **GIVEN** Joel's application is Referred (thin file and PHP 200,000.00 above the automatic limit of PHP 150,000.00)
+- **WHEN** a loan officer reads its decision
+- **THEN** the reason codes list RF_THIN_FILE and RF_AMOUNT_ABOVE_LIMIT, the primary trigger is RF_THIN_FILE, and each has staff text
+
+#### Scenario: AC-F2-02 the grey-zone band and an amount above the limit also refer
+- **GIVEN** an applicant with a full file and a score of 650, and another in the approve band requesting PHP 150,000.01
+- **WHEN** each application is submitted
+- **THEN** both are Referred, the first with RF_GREY_ZONE and the second with RF_AMOUNT_ABOVE_LIMIT as the primary trigger
+
+#### Scenario: AC-S3-01 the unavailable triggers come first
+- **GIVEN** a referral with RF_BUREAU_UNAVAILABLE and RF_AMOUNT_ABOVE_LIMIT
+- **WHEN** a loan officer reads its decision
+- **THEN** RF_BUREAU_UNAVAILABLE is the primary trigger and RF_AMOUNT_ABOVE_LIMIT follows
+
+### Requirement: A referral stores a decision record
+Referring an application SHALL store one immutable decision record with the same content as an auto-approval (inputs, rule results, score, grade, band, reason codes and the rule-set version), except that a referral for an unavailable bureau has no score, grade or band and marks the bureau as not consulted and SHALL append a history entry (LND-NFR-011).
+
+#### Scenario: AC-F2-05 the referral decision record is stored and replayable
+- **GIVEN** Joel's application is Referred
+- **WHEN** its decision is read and replayed
+- **THEN** the record holds the inputs, rule results, score 612 and reason codes, and the replay returns the same outcome and triggers
+
+#### Scenario: AC-S3-04 an outage referral stores a record without a score
+- **GIVEN** an application Referred while the bureau was unavailable
+- **WHEN** its decision is read
+- **THEN** the record holds the inputs, rule results and reason codes, marks the bureau as not consulted, and has no score
+
+## ADDED Requirements
+
+### Requirement: A bureau failure refers the application
+When the bureau is unavailable (outage, timeout after the bounded retry, or a malformed reply), the application SHALL become Referred, not Declined, with the primary trigger RF_BUREAU_UNAVAILABLE ("bureau unavailable"). No score, grade or band SHALL be computed, and the request SHALL NOT fail with a server error (LND-IH-003, LND-DEC-006; mandatory by the Mechanics 6.1).
+
+#### Scenario: AC-S3-01 Maria's application is referred when the bureau is down
+- **GIVEN** the bureau switch is set to outage
+- **WHEN** a loan officer submits Maria's application for PHP 150,000.00
+- **THEN** the answer is 201, the status is Referred, the primary trigger is RF_BUREAU_UNAVAILABLE, and the decision has no score, grade or band
+
+#### Scenario: AC-S3-06 a malformed bureau reply refers and returns no 500
+- **GIVEN** the bureau switch is set to malformed
+- **WHEN** a loan officer submits Maria's application
+- **THEN** the answer is 201 and the status is Referred with RF_BUREAU_UNAVAILABLE
+
+#### Scenario: AC-S3-05 a bureau that keeps timing out refers after the bound
+- **GIVEN** the bureau switch is set to timeout
+- **WHEN** a loan officer submits Maria's application
+- **THEN** the status is Referred with RF_BUREAU_UNAVAILABLE and the case history shows 3 attempts
+
+#### Scenario: AC-S3-07 a transient outage does not change the decision
+- **GIVEN** the bureau switch is set to outage for 2 calls
+- **WHEN** a loan officer submits Maria's application
+- **THEN** the status is Auto-approved with score 742, exactly as with no outage
+
+### Requirement: The unavailable triggers rank before the policy triggers
+RF_BUREAU_UNAVAILABLE and RF_KYC_UNAVAILABLE SHALL rank first among the referral triggers, in that order. They are system codes owned by the code, not part of the rule set; the rule-set triggers of credit-decisioning keep their own order after them. Triggers that need no bureau data (amount above the limit) SHALL still be listed; triggers that need bureau data (thin file, grey zone) SHALL NOT be evaluated. A knockout that can be decided from the data that is available SHALL still decline (LND-DEC-006).
+
+#### Scenario: AC-S3-01 the amount trigger is listed beside the outage
+- **GIVEN** the bureau switch is set to outage
+- **WHEN** an application for PHP 200,000.00 from a full-file applicant is submitted
+- **THEN** it is Referred with RF_BUREAU_UNAVAILABLE as the primary trigger followed by RF_AMOUNT_ABOVE_LIMIT, and no thin-file or grey-zone trigger
+
+#### Scenario: AC-S3-01 a knockout that needs no bureau data still declines
+- **GIVEN** the bureau switch is set to outage
+- **WHEN** an application from an applicant aged 19 is submitted
+- **THEN** it is Declined with KO_AGE and not Referred
+
+### Requirement: An outage referral appears in the loan officer queue only
+An application Referred because of an outage SHALL be listed in the loan officer's referral queue like any referral, showing its primary trigger, and SHALL NOT be listed for an approver or for loan ops (LND-WF-002).
+
+#### Scenario: AC-S3-08 the officer's queue lists the outage referral
+- **GIVEN** Maria's application is Referred with RF_BUREAU_UNAVAILABLE
+- **WHEN** a loan officer opens the referral queue
+- **THEN** the case is listed with its primary trigger "bureau unavailable"
+
+#### Scenario: AC-S3-08 an approver and loan ops cannot see the outage referral
+- **GIVEN** Maria's application is Referred with RF_BUREAU_UNAVAILABLE and has no recommendation
+- **WHEN** an approver opens the approval queue and loan ops lists applications
+- **THEN** the case is in neither list, and opening it answers 403 for each
+
+### Requirement: A KYC/AML failure refers the application
+When the simulated KYC/AML service is unavailable (outage, timeout after the bounded retry, or a malformed reply), the application SHALL become Referred with the primary trigger RF_KYC_UNAVAILABLE, never Auto-approved, because the sanctions check could not be made (LND-IH-003, LND-CMP-005).
+
+#### Scenario: AC-S3-09 Maria is referred when KYC/AML is down
+- **GIVEN** the KYC/AML switch is set to outage
+- **WHEN** a loan officer submits Maria's application
+- **THEN** the status is Referred, the primary trigger is RF_KYC_UNAVAILABLE, and it is not Auto-approved
+
+#### Scenario: AC-S3-09 a low score still declines when KYC/AML is down
+- **GIVEN** the KYC/AML switch is set to outage and an applicant whose score is under 600
+- **WHEN** the application is submitted
+- **THEN** it is Declined with SC_LOW_SCORE and not Referred, because the unavailable service can only stop an approval
+
+#### Scenario: AC-S3-09 both services down lists both triggers
+- **GIVEN** the bureau and the KYC/AML switches are both set to outage
+- **WHEN** a loan officer submits Maria's application
+- **THEN** the status is Referred, the primary trigger is RF_BUREAU_UNAVAILABLE and RF_KYC_UNAVAILABLE is listed second
