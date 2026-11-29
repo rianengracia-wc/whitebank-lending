@@ -183,6 +183,8 @@ describe('consent records for Compliance', () => {
     expect(await screen.findByText('Maria Santos')).toBeInTheDocument();
     expect(screen.getByText('Joel Reyes')).toBeInTheDocument();
     expect(screen.getByText('2 consent records')).toBeInTheDocument();
+    // The desktop column headers (hidden on a phone, where each row stacks).
+    for (const h of ['Applicant', 'Consent', 'Last change']) expect(screen.getAllByText(h).length).toBeGreaterThan(0);
     expect(screen.getByText(/Reason: borrower withdrew at branch/)).toBeInTheDocument();
     expect(within(screen.getByText('Maria Santos').closest('li')!).getByText('Revoked')).toBeInTheDocument();
   });

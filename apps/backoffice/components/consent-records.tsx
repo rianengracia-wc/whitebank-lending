@@ -7,6 +7,9 @@ import { useConsentRecords } from '../lib/queries';
 import { useFormat } from '../lib/tenant-context';
 import { Alert, CaseRef, Loading, Select } from './ui';
 
+/** One grid for the header and every row, so the three groups line up at desktop width and stack on a phone. */
+const ROW_GRID = 'lg:grid lg:grid-cols-[minmax(14rem,1.2fr)_minmax(10rem,0.8fr)_minmax(0,2.2fr)] lg:gap-x-6';
+
 const TONE_CLASS = { success: 'text-success', danger: 'text-danger', muted: 'text-foreground/70' } as const;
 
 /** Consent records across cases, read-only, for Compliance (PRD Compliance navigation: "Consent records"). */
@@ -41,20 +44,26 @@ export function ConsentRecords() {
         <>
           <p role="status" className="mt-3 text-sm text-foreground/70">{recordsHeading(data.records.length, data.total)}</p>
           {data.records.length > 0 && (
-            <ul className="mt-2 divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+            <div className="mt-2 overflow-hidden rounded-lg border border-border bg-surface">
+            <div aria-hidden="true" className={`hidden border-b border-border bg-muted px-4 py-2 text-sm font-medium text-foreground/80 ${ROW_GRID}`}>
+              <span>Applicant</span>
+              <span>Consent</span>
+              <span>Last change</span>
+            </div>
+            <ul className="divide-y divide-border">
               {data.records.map((r) => {
                 const v = recordRowView(r, fmt.dateTime);
                 return (
-                  <li key={v.key} className="flex flex-wrap items-start gap-x-4 gap-y-1 px-4 py-3">
-                    <span className="min-w-0 flex-1 basis-40">
+                  <li key={v.key} className={`grid gap-y-1 px-4 py-3 ${ROW_GRID}`}>
+                    <span className="min-w-0">
                       <span className="block font-semibold">{v.applicantName}</span>
                       <CaseRef id={r.applicationId} />
                     </span>
-                    <span className="basis-44 text-sm">
+                    <span className="text-sm">
                       <span className="block font-medium">{v.label}</span>
                       <span className={`${TONE_CLASS[v.tone]} font-semibold`}>{v.status}</span>
                     </span>
-                    <span className="num basis-64 flex-1 text-sm text-foreground/70">
+                    <span className="num min-w-0 text-sm text-foreground/70">
                       {v.detail}
                       {v.reason && <span className="block text-foreground/90">Reason: {v.reason}</span>}
                     </span>
@@ -62,6 +71,7 @@ export function ConsentRecords() {
                 );
               })}
             </ul>
+            </div>
           )}
         </>
       )}
