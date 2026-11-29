@@ -111,7 +111,7 @@ Simulated output is labelled in the UI, the decision record and history.
 
 ## Built in S0 (skeleton)
 - `apps/api`: NestJS app with `GET /health` (open, status fields only, ADR-003 R1), configuration read from the environment and validated at start (fails naming the missing setting), one structured JSON log line per request with a request id and no personal data, migration scripts.
-- `packages/base`: the TypeORM data source, connected in the background with a retry, and the empty `migrations/` folder. The API starts when the database is down and reports it.
+- `packages/base`: the TypeORM data source, connected in the background with a retry, and the empty `migrations/` folder. (Later: the seed runs named seeders once each and records them in the `seeders` table, like `migrations`; the dev environment is described in `docs/deployment.md`.) The API starts when the database is down and reports it.
 - `packages/core`: config loader and the request id and logging middleware. `packages/contracts`: empty placeholder; ports arrive in S1.
 - `apps/backoffice` and `packages/ui`: an empty application shell (`AppShell`) with a navigation placeholder, usable at phone and desktop widths.
 - CI: GitHub Actions on pull requests runs lint, test and build for the packages a change touches (`scripts/ci-scope.mjs`), with a Postgres service. Tests that need a database read `DATABASE_URL` and fail in CI if it is missing.

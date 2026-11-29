@@ -1,18 +1,17 @@
 import bcrypt from 'bcryptjs';
-import { DataSource } from 'typeorm';
+import { DataSource, EntityManager } from 'typeorm';
 import { DEMO_PASSWORD, DOCUMENT_CHECKLIST_V1, DOCUMENT_RETENTION_YEARS, MARIA, OVERRIDE_REASONS, PRODUCT, RULESET_V1, RULESET_V2, SEED_IDS, SEED_USERS, TENANT_ID, WHITEBANK_TENANT_SETTINGS } from './seed-data';
 import { TEST_PERSONAS } from './simulators/personas';
 
-/**
- * Idempotent seed: running it twice leaves exactly one of each row. Seeds the tenant's product, rule set v1,
- * the staff users and Maria Santos in the simulated core. Synthetic data only.
- */
-export async function seed(dataSource: DataSource): Promise<void> {
-  if (process.env.NODE_ENV === 'production' && process.env.ALLOW_DEMO_SEED !== 'true') {
-    throw new Error('Refusing to seed demo users in production. Set ALLOW_DEMO_SEED=true to override.');
-  }
-  const hash = bcrypt.hashSync(DEMO_PASSWORD, 10);
-  await dataSource.transaction(async (m) => {
+/** One named unit of seed data. It runs at most once per database, recorded in the seeders table; it must be insert-only. */
+export interface Seeder {
+  name: string;
+  run(m: EntityManager): Promise<void>;
+}
+
+const referenceData: Seeder = {
+  name: 'reference-data',
+  async run(m) {
     await m.query(
       `INSERT INTO products (id, tenant_id, code, name, min_amount, max_amount, min_tenor_months, max_tenor_months, annual_rate)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT (id) DO NOTHING`,
@@ -29,14 +28,6 @@ export async function seed(dataSource: DataSource): Promise<void> {
        VALUES ($1,$2,$3,$4,$5,'published', now(), now(), now() + interval '1 second') ON CONFLICT (id) DO NOTHING`,
       [SEED_IDS.ruleSetV2, TENANT_ID, SEED_IDS.product, RULESET_V2.version, JSON.stringify(RULESET_V2)],
     );
-    await m.query(
-      `INSERT INTO document_checklists (tenant_id, product_id, version, items)
-       VALUES ($1,$2,$3,$4) ON CONFLICT (product_id, version) DO NOTHING`,
-      [TENANT_ID, SEED_IDS.product, DOCUMENT_CHECKLIST_V1.version, JSON.stringify(DOCUMENT_CHECKLIST_V1.items)],
-    );
-    for (const [documentType, years] of Object.entries(DOCUMENT_RETENTION_YEARS)) {
-      await m.query(`INSERT INTO document_retention_rules (document_type, tenant_id, years) VALUES ($1,$2,$3) ON CONFLICT (document_type) DO NOTHING`, [documentType, TENANT_ID, years]);
-    }
     for (const o of OVERRIDE_REASONS) {
       await m.query(`INSERT INTO override_reason_codes (code, tenant_id, label) VALUES ($1,$2,$3) ON CONFLICT (code) DO NOTHING`, [o.code, TENANT_ID, o.label]);
     }
@@ -46,6 +37,28 @@ export async function seed(dataSource: DataSource): Promise<void> {
        VALUES ($1,$2,true,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT (tenant_id, version) DO NOTHING`,
       [TENANT_ID, t.version, t.productName, t.logoUrl, JSON.stringify(t.theme), t.locale, t.currency, t.dateStyle, t.timeZone],
     );
+  },
+};
+
+/** S5a: the document checklist and retention rules. Its own seeder so a database where reference-data already ran still gets them. */
+const documentReferenceData: Seeder = {
+  name: 'document-reference-data',
+  async run(m) {
+    await m.query(
+      `INSERT INTO document_checklists (tenant_id, product_id, version, items)
+       VALUES ($1,$2,$3,$4) ON CONFLICT (product_id, version) DO NOTHING`,
+      [TENANT_ID, SEED_IDS.product, DOCUMENT_CHECKLIST_V1.version, JSON.stringify(DOCUMENT_CHECKLIST_V1.items)],
+    );
+    for (const [documentType, years] of Object.entries(DOCUMENT_RETENTION_YEARS)) {
+      await m.query(`INSERT INTO document_retention_rules (document_type, tenant_id, years) VALUES ($1,$2,$3) ON CONFLICT (document_type) DO NOTHING`, [documentType, TENANT_ID, years]);
+    }
+  },
+};
+
+const demoUsers: Seeder = {
+  name: 'demo-users',
+  async run(m) {
+    const hash = bcrypt.hashSync(DEMO_PASSWORD, 10);
     for (const u of SEED_USERS) {
       await m.query(
         `INSERT INTO users (id, tenant_id, username, full_name, role, password_hash)
@@ -53,6 +66,12 @@ export async function seed(dataSource: DataSource): Promise<void> {
         [u.id, TENANT_ID, u.username, u.fullName, u.role, hash],
       );
     }
+  },
+};
+
+const demoApplicants: Seeder = {
+  name: 'demo-applicants',
+  async run(m) {
     await m.query(
       `INSERT INTO sim_customers (id, tenant_id, name, date_of_birth, monthly_income, employment_years)
        VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (id) DO NOTHING`,
@@ -77,5 +96,33 @@ export async function seed(dataSource: DataSource): Promise<void> {
         [applicantId, TENANT_ID, persona.name, persona.customerId],
       );
     }
+  },
+};
+
+/** In the order they run: later ones refer to rows of earlier ones. Append a new seeder; never edit one that has shipped. */
+export const SEEDERS: Seeder[] = [referenceData, demoUsers, demoApplicants, documentReferenceData];
+
+/**
+ * Runs every seeder not yet recorded in the seeders table, in order, in one transaction with its record, and returns
+ * the names it ran. Every statement is also insert-only (ON CONFLICT DO NOTHING), so a database seeded before the
+ * table existed, or one that holds other data, is safe. Synthetic data only.
+ */
+export async function seed(dataSource: DataSource, seeders: Seeder[] = SEEDERS): Promise<string[]> {
+  if (process.env.NODE_ENV === 'production' && process.env.ALLOW_DEMO_SEED !== 'true') {
+    throw new Error('Refusing to seed demo users in production. Set ALLOW_DEMO_SEED=true to override.');
+  }
+  const ran: string[] = [];
+  await dataSource.transaction(async (m) => {
+    for (const s of seeders) {
+      // A concurrent start waits on this key until the other transaction ends, then finds the name taken.
+      const claimed = (await m.query(
+        `WITH ins AS (INSERT INTO seeders (name) VALUES ($1) ON CONFLICT (name) DO NOTHING RETURNING name) SELECT name FROM ins`,
+        [s.name],
+      )) as unknown[];
+      if (claimed.length === 0) continue;
+      await s.run(m);
+      ran.push(s.name);
+    }
   });
+  return ran;
 }

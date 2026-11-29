@@ -17,7 +17,7 @@ Node 22, NestJS 11, TypeScript, TypeORM on PostgreSQL, `decimal.js` for money. N
 
 `apps/web` and `apps/admin` are intentionally empty in the MVP.
 
-Running each app: [apps/api/README.md](apps/api/README.md) and [apps/backoffice/README.md](apps/backoffice/README.md).
+Running each app: [apps/api/README.md](apps/api/README.md) and [apps/backoffice/README.md](apps/backoffice/README.md). Deploying the dev environment (Vercel and Render): [docs/deployment.md](docs/deployment.md).
 
 ## Commands
 ```
