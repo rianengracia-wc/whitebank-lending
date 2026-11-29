@@ -32,6 +32,7 @@ import {
   RuleSetVersionEntity,
 } from '../../entities';
 import { IntegrationService, type AttemptFailure } from '../../integration';
+import { ComplianceService } from '../../compliance';
 import { HISTORY_SERVICE, type IHistoryService } from '../../history';
 import { ageInYears, decide } from '../rules/decide';
 import { tenantToday } from './dates';
@@ -123,6 +124,7 @@ export class DecisionService {
     @Inject(HISTORY_SERVICE) private readonly history: IHistoryService,
     @Inject(DataSource) private readonly dataSource: DataSource,
     private readonly integration: IntegrationService,
+    private readonly compliance: ComplianceService,
   ) {}
 
   /**
@@ -252,7 +254,8 @@ export class DecisionService {
     } else {
       await this.history.append(m, { ...base, action: OUTCOME_LABEL[result.outcome], fromStatus: 'Submitted', toStatus: status, note });
     }
-    // Wave 3b (main session): for a KO_SANCTIONS decline, call ComplianceService.escalate(m, app, record) here, in this transaction.
+    // A sanctions decline is escalated to Compliance in the same transaction (AC-S3-18); other declines are not.
+    if (status === 'Declined' && result.reasonCodes.some((c) => c.code === 'KO_SANCTIONS')) await this.compliance.escalate(m, app, record);
     return { status, record };
   }
 

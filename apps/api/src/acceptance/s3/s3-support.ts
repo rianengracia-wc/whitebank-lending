@@ -27,7 +27,7 @@ export async function boot3(): Promise<S3Ctx> {
 }
 
 export const idsOf = (body: unknown): string[] =>
-  (Array.isArray(body) ? body : ((body as { items?: unknown[] }).items ?? [])).map((a) => (a as { id: string }).id);
+  (Array.isArray(body) ? body : ((body as { items?: unknown[] }).items ?? [])).map((a) => (a as { id?: string; applicationId?: string }).id ?? (a as { applicationId: string }).applicationId);
 /** Number of applications paolo (who sees every case) can list: used for "no record is created". */
 export async function applicationCount(ctx: S3Ctx): Promise<number> {
   return idsOf((await call(ctx, 'get', '/applications', ctx.tokens.paolo)).body).length;

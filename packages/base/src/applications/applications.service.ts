@@ -6,6 +6,8 @@ import {
   CONSENT_TYPES,
   Money,
   ValidationFailedException,
+  redactForRole,
+  type RedactableCase,
   can,
   type ApplicantDto,
   type ApplicationDto,
@@ -164,21 +166,23 @@ export class ApplicationsService {
 
   async getHistory(user: AuthUser, id: string): Promise<HistoryEntryDto[]> {
     await this.visible(user, id);
-    return this.history.list(id);
+    return (await this.redact(user, id, { history: await this.history.list(id) })).history!;
   }
 
   async getDecision(user: AuthUser, id: string): Promise<DecisionDto> {
     await this.visible(user, id);
     const dto = await this.decisions.getDto(id);
     if (!dto) throw new NotFoundException('This application has no decision yet.');
-    return dto;
+    return (await this.redact(user, id, { decision: dto })).decision!;
   }
 
   async replay(user: AuthUser, id: string): Promise<DecisionDto & { matchesStored: boolean }> {
     await this.visible(user, id);
     const result = await this.decisions.replay(id);
     if (!result) throw new NotFoundException('This application has no decision yet.');
-    return result;
+    const { matchesStored, ...decision } = result;
+    // Redacted for every role except Compliance on an escalated case; matchesStored is a boolean and stays.
+    return { ...(await this.redact(user, id, { decision })).decision!, matchesStored };
   }
 
   /**
@@ -192,6 +196,12 @@ export class ApplicationsService {
     if (user.role === 'compliance') return m.existsBy(ComplianceEscalationEntity, { applicationId: app.id });
     if (user.role === 'demo_operator') return false;
     return can(user.role, 'view_accepted_applications') && ACCEPTED_OR_LATER.includes(app.status as ApplicationStatus);
+  }
+
+  /** What this role may see of an escalated case (A44, design D10); any other case is returned as it is. */
+  private async redact<T extends RedactableCase>(user: AuthUser, id: string, view: T): Promise<T> {
+    const escalated = await this.dataSource.manager.existsBy(ComplianceEscalationEntity, { applicationId: id });
+    return redactForRole(user.role, escalated, view);
   }
 
   /** 404 when the case does not exist, 403 when the role may not see it (read visibility only). */

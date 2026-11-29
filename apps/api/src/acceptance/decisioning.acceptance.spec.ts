@@ -1,6 +1,7 @@
 import { TEST_PERSONAS, SEED_IDS } from '@whitebank/base';
 import type { ApplicationDto, DecisionDto, HistoryEntryDto } from '@whitebank/core';
 import { Ctx, OK, boot, call, countRows, created, historyCount, itDb, newApplicant, personaApplicant, shutdown } from './support';
+import { signIn } from '../test-utils';
 
 describe('F1 acceptance: decisioning', () => {
   let ctx: Ctx;
@@ -9,8 +10,9 @@ describe('F1 acceptance: decisioning', () => {
   });
   afterAll(() => shutdown(ctx));
 
-  const decisionOf = async (id: string): Promise<DecisionDto> => {
-    const res = await call(ctx, 'get', `/applications/${id}/decision`, ctx.tokens.paolo);
+  // A sanctions decline is escalated to Compliance, so only Diane reads its KO_SANCTIONS and rule results (AC-S3-19); everyone else reads a redacted view.
+  const decisionOf = async (id: string, token: string = ctx.tokens.paolo): Promise<DecisionDto> => {
+    const res = await call(ctx, 'get', `/applications/${id}/decision`, token);
     expect(res.status).toBe(200);
     return res.body as DecisionDto;
   };
@@ -50,7 +52,7 @@ describe('F1 acceptance: decisioning', () => {
     itDb(`AC-F1-11 ${persona} is declined with ${code} before any score`, async () => {
       const app = await created(ctx, await personaApplicant(ctx, persona), { amount: '100000.00' });
       expect(app.status).toBe('Declined');
-      const d = await decisionOf(app.id);
+      const d = await decisionOf(app.id, persona === 'sanctionsHit' ? await signIn(ctx.app, 'diane') : ctx.tokens.paolo);
       expect(d.outcome).toBe('decline');
       expect(codes(d)).toContain(code);
       expect(d.score).toBeNull();

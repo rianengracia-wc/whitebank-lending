@@ -6,6 +6,7 @@ import { HistoryService } from '../../history/history.service';
 import type { AttemptFailure, IntegrationService } from '../../integration';
 import { SEED_IDS } from '../../seed-data';
 import { SimulatedBureau, SimulatedCore, SimulatedKycAml } from '../../simulators/adapters';
+import { ComplianceService } from '../../compliance';
 import { SimulatorSwitches } from '../../simulators/switches';
 import * as testing from '../../test-support';
 import { DecisionService, toDecisionDto } from './decision.service';
@@ -41,6 +42,7 @@ describe('DecisionService gather and record', () => {
       history,
       ds,
       new FakeIntegration() as unknown as IntegrationService,
+      new ComplianceService(ds, history),
     );
   const submitted = (applicantId?: string, amount?: string) => testing.createApplicationInStatus(ds, { status: 'Submitted', applicantId, amount });
   const decideVia = async (svc: DecisionService, id: string, ruleSetId = SEED_IDS.ruleSetV1) => {

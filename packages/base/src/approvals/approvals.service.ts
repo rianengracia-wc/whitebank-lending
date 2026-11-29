@@ -1,3 +1,4 @@
+import { ComplianceService } from '../compliance';
 import { ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
 import { GENERIC_DECLINE_TEXT, Money, ValidationFailedException, can, formatMoney } from '@whitebank/core';
@@ -29,6 +30,7 @@ export class ApprovalsService {
     @Inject(HISTORY_SERVICE) private readonly history: IHistoryService,
     private readonly applications: ApplicationsService,
     private readonly tenant: TenantSettingsService,
+    private readonly compliance: ComplianceService,
   ) {}
 
   async approve(id: string, user: AuthUser): Promise<ApplicationDto> {
@@ -116,6 +118,7 @@ export class ApprovalsService {
       ? await m.getRepository(ApplicationEntity).createQueryBuilder('a').setLock('pessimistic_write').where('a.id = :id', { id }).getOne()
       : null;
     if (!app) throw new NotFoundException('That application does not exist.');
+    await this.compliance.assertWritable(m, id);
     if (app.status !== 'Recommended') throw new ConflictException('Only a recommended application can be decided.');
     const rec = await m.findOneBy(RecommendationEntity, { applicationId: id });
     if (!rec) throw new ConflictException('This application has no recommendation.');

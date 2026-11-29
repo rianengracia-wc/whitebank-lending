@@ -16,7 +16,7 @@ export const testAppOptions = (databaseUrl: string) => ({
   jwtSecret: TEST_JWT_SECRET,
   // Failure tests set the switches through the real endpoint, so demo mode is on; waits are short so retries stay fast.
   demoMode: true,
-  portTimeoutMs: 50,
+  portTimeoutMs: 500, // longer than a healthy simulated booking (36 inserts), so only a switched failure times out
   portMaxAttempts: 3,
   portBackoffMs: 0,
 });

@@ -1,6 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { ApplicationEntity, ComplianceService, DecisionRecordEntity, SEED_IDS, TENANT_ID, TEST_PERSONAS, createDataSource, insertTestPersonas, testing } from '@whitebank/base';
+import { SEED_IDS, TENANT_ID, TEST_PERSONAS, createDataSource, insertTestPersonas, testing } from '@whitebank/base';
 import type { ComplianceDetailDto, ComplianceRowDto, DecisionDto } from '@whitebank/core';
 import request from 'supertest';
 import { DataSource } from 'typeorm';
@@ -69,7 +69,7 @@ describe('Compliance queue and detail over HTTP', () => {
 
   itDb('AC-S3-20 the decision record of an escalated case is complete and replay matches the stored record', async () => {
     // The fixture's stored inputs are too thin to replay, so this case is decided for real (the sanctions persona through
-    // the API) and escalated through the service, as DecisionService.record will do once it is wired.
+    // the API); DecisionService.record escalates it in the same transaction.
     const applicantId = randomUUID();
     await ds.query(`INSERT INTO applicants (id, tenant_id, name, customer_id) VALUES ($1,$2,$3,$4)`, [applicantId, TENANT_ID, TEST_PERSONAS.sanctionsHit.name, TEST_PERSONAS.sanctionsHit.customerId]);
     const paolo = await signIn(app, 'paolo');
@@ -77,11 +77,6 @@ describe('Compliance queue and detail over HTTP', () => {
     const created = await request(app.getHttpServer()).post('/applications').set('Authorization', `Bearer ${paolo}`).send(body);
     expect(created.body.status).toBe('Declined');
     const id = created.body.id as string;
-    await ds.transaction(async (m) => {
-      const a = await m.findOneByOrFail(ApplicationEntity, { id });
-      const r = await m.findOneByOrFail(DecisionRecordEntity, { applicationId: id });
-      await app.get(ComplianceService).escalate(m, a, r);
-    });
     const res = await get(`/applications/${id}/decision`, diane);
     expect(res.status).toBe(200);
     const d = res.body as DecisionDto;
