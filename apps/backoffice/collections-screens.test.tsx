@@ -24,7 +24,7 @@ const overview: CollectionsOverviewDto = {
 };
 const teresaRow = {
   id: 'c2', accountNumber: 'SIM-D-0002', borrowerName: 'Teresa Villanueva', daysPastDue: 34, bucket: '31-60',
-  overdueAmount: '8400.50', outstandingBalance: '48000.00', openPromise: null, simulated: true as const,
+  overdueAmount: '8400.50', outstandingBalance: '48000.00', openPromise: null, source: 'seed', applicationId: null, missedInstallments: [], simulated: true as const,
 };
 const queue: CollectionQueueDto = { simulated: true, items: [teresaRow] };
 const loaded: FeedLoadResultDto = { simulated: true, asOf: '2026-11-30', opened: 4, refreshed: 0, cured: 0, promisesKept: 0, promisesBroken: 0 };

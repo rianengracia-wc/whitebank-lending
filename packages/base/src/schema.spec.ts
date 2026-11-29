@@ -110,6 +110,16 @@ describe('schema, seed and append-only triggers (contracts freeze)', () => {
     expect(linked).toHaveLength(0);
   });
 
+  itWithDb('AC-S8B-14 AC-S8B-19 a missed installment mark is append-only, one per installment, and the seed marks none and opens no booked case', async () => {
+    await seed(ds);
+    expect(await count(ds, 'sim_missed_installments')).toBe(0);
+    expect(((await ds.query(`SELECT 1 FROM collection_cases WHERE application_id IS NOT NULL`)) as unknown[]).length).toBe(0);
+    await ds.query(`INSERT INTO sim_missed_installments (account_number, installment, due_date, amount) VALUES ('SIM-X', 1, '2026-11-01', '100.00')`);
+    await expect(ds.query(`INSERT INTO sim_missed_installments (account_number, installment, due_date, amount) VALUES ('SIM-X', 1, '2026-11-02', '100.00')`)).rejects.toMatchObject({ code: '23505' });
+    await expect(ds.query(`UPDATE sim_missed_installments SET amount = '1.00' WHERE account_number = 'SIM-X'`)).rejects.toThrow(/append-only/);
+    await expect(ds.query(`DELETE FROM sim_missed_installments WHERE account_number = 'SIM-X'`)).rejects.toThrow(/append-only/);
+  });
+
   itWithDb('the core holds one loan account and one disbursement per application', async () => {
     const id = await createApplicationInStatus(ds, { status: 'Offer accepted' });
     const account = (key: string) =>

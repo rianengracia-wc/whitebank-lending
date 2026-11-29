@@ -16,6 +16,7 @@ import type {
   CaseHistoryDto,
   CollectionCaseDetailDto,
   CollectionCaseRowDto,
+  MissedInstallmentDto,
   CollectionQueueDto,
   CollectionsConfig,
   CollectionsOverviewDto,
@@ -272,6 +273,8 @@ export class CollectionsService implements OnModuleInit, OnModuleDestroy {
       status: c.status as 'open' | 'cured',
       contactWindow: { start: pad(config.contactRules.startHour), end: pad(config.contactRules.endHour), timeZone: await this.zone(m) },
       source: c.source,
+      applicationId: c.application_id,
+      missedInstallments: c.missed_installments ?? [],
       configVersion: c.config_version,
       lastFeedDate: dateOnly(c.last_feed_date),
       contacts: contacts.map(toContact),
@@ -358,6 +361,8 @@ interface CaseRow {
   source: string;
   config_version: string;
   last_feed_date: Date | string;
+  application_id: string | null;
+  missed_installments: MissedInstallmentDto[] | null;
   promise_amount?: string | null;
   promise_due?: string | null;
 }
@@ -374,6 +379,9 @@ const toRow = (c: CaseRow): CollectionCaseRowDto => ({
   overdueAmount: c.overdue_amount,
   outstandingBalance: c.outstanding_balance,
   openPromise: c.promise_amount ? { amount: c.promise_amount, dueDate: c.promise_due as string } : null,
+  source: c.source,
+  applicationId: c.application_id,
+  missedInstallments: c.missed_installments ?? [],
   simulated: true,
 });
 const toContact = (c: ContactRow): ContactDto => ({

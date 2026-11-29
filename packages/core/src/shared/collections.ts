@@ -52,7 +52,7 @@ export interface CollectionsConfig {
 export type CaseStatus = 'open' | 'cured';
 export type PromiseStatus = 'open' | 'kept' | 'broken';
 
-export type CollectionProblemCode = 'CONTACT_OUTSIDE_HOURS' | 'CONTACT_FREQUENCY_LIMIT' | 'PROMISE_ALREADY_OPEN' | 'CASE_CURED' | 'FEED_UNAVAILABLE';
+export type CollectionProblemCode = 'CONTACT_OUTSIDE_HOURS' | 'CONTACT_FREQUENCY_LIMIT' | 'PROMISE_ALREADY_OPEN' | 'CASE_CURED' | 'FEED_UNAVAILABLE' | 'INSTALLMENT_ALREADY_MISSED';
 
 export interface BucketSummaryDto {
   bucket: BucketLabel;
@@ -65,6 +65,13 @@ export interface CollectionsOverviewDto {
   buckets: BucketSummaryDto[];
 }
 
+/** An installment the simulated core holds as missed (S8b). */
+export interface MissedInstallmentDto {
+  number: number;
+  dueDate: string;
+  amount: string;
+}
+
 export interface CollectionCaseRowDto {
   id: string;
   accountNumber: string;
@@ -74,6 +81,12 @@ export interface CollectionCaseRowDto {
   overdueAmount: string;
   outstandingBalance: string;
   openPromise: { amount: string; dueDate: string } | null;
+  /** `seed` for the seeded loans, `booked` for a loan booked through F1 or F2. */
+  source: string;
+  /** The booked application; null for a seeded loan. */
+  applicationId: string | null;
+  /** Empty for a seeded loan. */
+  missedInstallments: MissedInstallmentDto[];
   simulated: true;
 }
 
@@ -146,4 +159,36 @@ export interface LogContactBody {
   note?: unknown;
   promiseAmount?: unknown;
   promiseDate?: unknown;
+}
+
+/** S8b: the demo operator marks an installment of a booked loan missed. `daysPastDue` defaults to 1. */
+export interface MarkMissedInstallmentBody {
+  installment?: unknown;
+  daysPastDue?: unknown;
+}
+
+export interface MarkedInstallmentDto {
+  simulated: true;
+  accountNumber: string;
+  installment: number;
+  daysPastDue: number;
+  /** ISO date: the tenant's today minus daysPastDue. */
+  dueDate: string;
+  /** The core schedule's instalment for that number. */
+  amount: string;
+}
+
+export interface BookedLoanDto {
+  simulated: true;
+  accountNumber: string;
+  applicationId: string;
+  borrowerName: string;
+  tenorMonths: number;
+  /** Installment numbers marked missed, ascending. */
+  missedInstallments: number[];
+}
+
+export interface BookedLoanListDto {
+  simulated: true;
+  items: BookedLoanDto[];
 }

@@ -1,14 +1,14 @@
 ## 1. Baseline, interfaces and failing tests first
 
-- [ ] 1.1 Read before code: the borrower-name path (`applications` to `applicants` to `sim_customers`), `collections.service.ts` load and detail, `DevController`, and run the tests that list routes, tables, seeds, adapters or the demo operator's reach (`apps/api/src/openapi.spec.ts`, `schema.spec`, `seed.spec`, `adapters.spec`, S8a acceptance); note which assert exact lists; apply design D8. Create the database `whitebank_test_s8b` and use it for every test run.
+- [x] 1.1 Read before code: the borrower-name path (`applications` to `applicants` to `sim_customers`), `collections.service.ts` load and detail, `DevController`, and run the tests that list routes, tables, seeds, adapters or the demo operator's reach (`apps/api/src/openapi.spec.ts`, `schema.spec`, `seed.spec`, `adapters.spec`, S8a acceptance); note which assert exact lists; apply design D8. Create the database `whitebank_test_s8b` and use it for every test run.
 - [ ] 1.2 `packages/contracts`: `DelinquentLoan` gains optional `applicationId` and `missedInstallments` (`{number, dueDate, amount}`); conformance case for a booked loan in the feed port suite (AC-S8B-01).
-- [ ] 1.3 `packages/core`: DTOs (case, queue row, booked loan list item, mark request and result), problem code `INSTALLMENT_ALREADY_MISSED`, field names for the mark; mark input validation as a pure function (AC-S8B-12).
+- [x] 1.3 `packages/core`: DTOs (case, queue row, booked loan list item, mark request and result), problem code `INSTALLMENT_ALREADY_MISSED`, field names for the mark; mark input validation as a pure function (AC-S8B-12).
 - [ ] 1.4 Write the failing API acceptance tests in `apps/api/src/acceptance/s8b/` for AC-S8B-01 to 15, 17, 18 and the unit tests for the mark validation and the figures function (tasks 3.x and 4.x make them pass; the tests are written first and seen failing).
 
 ## 2. Data
 
-- [ ] 2.1 Migration `1764010000000_booked_loans_collections`: `sim_missed_installments` with primary key (account, installment) and the `forbid_change()` trigger; `collection_cases.application_id` and `missed_installments`; additive, working `down`; `schema.spec` updated for the new table and columns (AC-S8B-14, 19).
-- [ ] 2.2 No seeder (design D7); a `seed.spec` assertion that no installment is marked missed and no booked case exists on a fresh seed (AC-S8B-19).
+- [x] 2.1 Migration `1764010000000_booked_loans_collections`: `sim_missed_installments` with primary key (account, installment) and the `forbid_change()` trigger; `collection_cases.application_id` and `missed_installments`; additive, working `down`; `schema.spec` updated for the new table and columns (AC-S8B-14, 19).
+- [x] 2.2 No seeder (design D7); a `seed.spec` assertion that no installment is marked missed and no booked case exists on a fresh seed (AC-S8B-19).
 
 ## 3. Rules and service
 
