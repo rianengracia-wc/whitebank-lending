@@ -2,6 +2,7 @@ import { IsArray, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, MaxLeng
 import { isMoneyString } from '../shared/money';
 import { RECOMMENDATION_DECISIONS, type RecommendationDecision } from '../shared/dto';
 import { CONSENT_TYPES, type ConsentType } from '../shared/status';
+import { ALL_CONSENT_TYPES, CONSENT_STATUSES, type AnyConsentType } from '../shared/consent';
 
 /** The value must be a decimal string with at most two decimals; a JSON number is rejected (ADR-001 R1). */
 export function IsMoneyString(options?: ValidationOptions) {
@@ -101,4 +102,23 @@ export class SetSimulatorRequest {
   @IsInt()
   @Min(1)
   times?: number;
+}
+
+/** Why a consent is withdrawn (AC-S10B-12). The service trims it and refuses fewer than 3 characters. */
+export class RevokeConsentRequest {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(500)
+  reason!: string;
+}
+
+/** Filters of the Compliance consent records list (AC-S10B-26, 28). */
+export class ConsentRecordsQuery {
+  @IsOptional()
+  @IsIn(['active', 'revoked'])
+  status?: Exclude<(typeof CONSENT_STATUSES)[number], 'not_given'>;
+
+  @IsOptional()
+  @IsIn(ALL_CONSENT_TYPES)
+  type?: AnyConsentType;
 }
