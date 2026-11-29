@@ -43,7 +43,7 @@ export interface CaseAction {
 
 /** The one action that fits the status and the role (cosmetic: the API decides). */
 export function nextAction(app: ApplicationDto, can_: (a: Parameters<typeof can>[1]) => boolean): CaseAction | null {
-  if (app.status === 'Auto-approved' && can_('accept_offer'))
+  if ((app.status === 'Auto-approved' || app.status === 'Approved') && can_('accept_offer'))
     return {
       label: 'Accept offer',
       title: 'Accept this offer?',

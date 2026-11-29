@@ -8,7 +8,8 @@ export function apiBaseUrl(): string {
 
 /** Home screen by role (staff-workspace: each role lands on its home). */
 export function homeFor(role: Role): string {
-  return role === 'loan_officer' || role === 'approver' ? '/applications' : '/booking';
+  if (role === 'approver') return '/approvals';
+  return role === 'loan_officer' ? '/applications' : '/booking';
 }
 
 /** Reads the signed-in user from the API with the session token; null when there is none or it is refused. */

@@ -97,3 +97,25 @@ export function Initials({ name }: { name: string }) {
     </span>
   );
 }
+
+/** A bordered card with a heading; the shared building block of case pages. */
+export function Section({ title, children, simulated }: { title: string; children: React.ReactNode; simulated?: boolean }) {
+  return (
+    <section className="rounded-lg border border-border bg-surface p-4 sm:p-5">
+      <h2 className="mb-3 text-lg font-semibold tracking-tight">
+        {title}
+        {simulated && <SimulatedLabel />}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+export function Fact({ label, value }: { label: string; value: React.ReactNode }) {
+  return (
+    <div className="flex justify-between gap-4 text-sm sm:block">
+      <dt className="text-foreground/70">{label}</dt>
+      <dd className="num font-medium">{value}</dd>
+    </div>
+  );
+}

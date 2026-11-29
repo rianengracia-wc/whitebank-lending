@@ -4,31 +4,14 @@ import Link from 'next/link';
 import { type DecisionDto, type LoanDto } from '@whitebank/core/shared';
 import { errorMessage } from '../lib/api';
 import { useFormat } from '../lib/tenant-context';
-import { acceptedBy as acceptedByName, consentLine, historyLine, OUTCOME_WORDS } from '../lib/case-model';
+import { consentLine, OUTCOME_WORDS } from '../lib/case-model';
 import { useCase } from '../lib/queries';
 import { CaseActions } from './case-actions';
-import { Alert, CaseRef, Loading, PageHeader, SimulatedLabel, StatusBadge } from './ui';
-
-function Section({ title, children, simulated }: { title: string; children: React.ReactNode; simulated?: boolean }) {
-  return (
-    <section className="rounded-lg border border-border bg-surface p-4 sm:p-5">
-      <h2 className="mb-3 text-lg font-semibold tracking-tight">
-        {title}
-        {simulated && <SimulatedLabel />}
-      </h2>
-      {children}
-    </section>
-  );
-}
-
-function Fact({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div className="flex justify-between gap-4 text-sm sm:block">
-      <dt className="text-foreground/70">{label}</dt>
-      <dd className="num font-medium">{value}</dd>
-    </div>
-  );
-}
+import { Alert, CaseRef, Fact, Loading, PageHeader, Section, SimulatedLabel, StatusBadge } from './ui';
+import { ApprovalReview } from './approval-review';
+import { HistoryPanel } from './history-panel';
+import { OfferCard } from './offer-card';
+import { ReferralReview } from './referral-review';
 
 export function DecisionPanel({ decision }: { decision: DecisionDto }) {
   const fmt = useFormat();
@@ -120,7 +103,6 @@ export function CaseView({ id }: { id: string }) {
   if (!data) return (<><PageHeader title="Case" /><Loading label="Loading case" /></>);
 
   const { application: a, history, decision, loan } = data;
-  const acceptedBy = acceptedByName(history);
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title={a.applicantName}>
@@ -131,21 +113,13 @@ export function CaseView({ id }: { id: string }) {
       </p>
       <p className="num -mt-3 text-3xl font-semibold tracking-tight">{fmt.money(a.amount)}</p>
       <CaseActions application={a} />
+      <ReferralReview application={a} decision={decision} />
+      <ApprovalReview application={a} decision={decision} />
       {loan && <LoanPanel loan={loan} />}
 
       <div className="grid items-start gap-4 xl:grid-cols-2">
         <div className="flex flex-col gap-4">
-      <Section title="Offer">
-        <dl className="grid grid-cols-2 gap-2">
-          <Fact label="Tenor" value={`${a.tenorMonths} months`} />
-          <Fact label="Annual rate" value={fmt.rate(a.annualRate)} />
-        </dl>
-        {a.offerAcceptedAt && (
-          <p className="mt-3 text-sm">
-            Accepted{acceptedBy ? ` by ${acceptedBy}` : ''} on {fmt.dateTime(a.offerAcceptedAt)} <SimulatedLabel />
-          </p>
-        )}
-      </Section>
+      <OfferCard application={a} history={history} />
 
       <Section title="Consent">
         {a.consents.length === 0 ? (
@@ -165,19 +139,7 @@ export function CaseView({ id }: { id: string }) {
       {decision && <DecisionPanel decision={decision} />}
         </div>
 
-      <Section title="History">
-        {!history && <Alert onRetry={reload}>The history could not be loaded.</Alert>}
-        <ol className="space-y-2 text-sm">
-          {(history ?? []).map((h) => (
-            <li key={h.id} className="flex flex-col sm:flex-row sm:gap-3">
-              <time className="num shrink-0 text-foreground/70 sm:w-40" dateTime={h.createdAt}>{fmt.dateTime(h.createdAt)}</time>
-              <span>
-                {historyLine(h)}
-              </span>
-            </li>
-          ))}
-        </ol>
-      </Section>
+      <HistoryPanel history={history} onRetry={reload} />
       </div>
     </div>
   );

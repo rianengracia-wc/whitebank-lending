@@ -42,7 +42,7 @@ describe('sign-in screen', () => {
 
   it.each<[Role, string, string]>([
     ['loan_officer', 'paolo', '/applications'],
-    ['approver', 'rina', '/applications'],
+    ['approver', 'rina', '/approvals'],
     ['loan_ops', 'marco', '/booking'],
     ['loan_ops_supervisor', 'ella', '/booking'],
   ])('AC-F1-01 UI: %s lands on %s home %s', async (role, username, home) => {
@@ -58,7 +58,7 @@ describe('staff shell', () => {
   it('entries by role: a loan officer and a loan ops user see only their own work', () => {
     const { unmount } = render(withQueries(<StaffShell user={USERS.loan_officer}>x</StaffShell>));
     const names = (nav_: HTMLElement) => within(nav_).getAllByRole('link').map((a) => a.textContent);
-    expect(names(screen.getByTestId('inline-nav'))).toEqual(['Applications', 'New application']);
+    expect(names(screen.getByTestId('inline-nav'))).toEqual(['Applications', 'Referrals', 'New application']);
     unmount();
     render(withQueries(<StaffShell user={USERS.loan_ops}>x</StaffShell>));
     expect(names(screen.getByTestId('inline-nav'))).toEqual(['Booking queue']);
@@ -66,7 +66,7 @@ describe('staff shell', () => {
 
   it('approver sees the list but no form; supervisor sees the queue', () => {
     const { unmount } = render(withQueries(<StaffShell user={USERS.approver}>x</StaffShell>));
-    expect(within(screen.getByTestId('inline-nav')).getAllByRole('link').map((a) => a.textContent)).toEqual(['Applications']);
+    expect(within(screen.getByTestId('inline-nav')).getAllByRole('link').map((a) => a.textContent)).toEqual(['Approvals', 'Applications']);
     unmount();
     render(withQueries(<StaffShell user={USERS.loan_ops_supervisor}>x</StaffShell>));
     expect(within(screen.getByTestId('inline-nav')).getAllByRole('link').map((a) => a.textContent)).toEqual(['Booking queue']);

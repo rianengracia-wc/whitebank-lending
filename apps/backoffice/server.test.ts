@@ -157,7 +157,7 @@ describe('/api/bff proxy', () => {
 describe('role homes and current user', () => {
   it('each role lands on its home screen', () => {
     expect(homeFor('loan_officer')).toBe('/applications');
-    expect(homeFor('approver')).toBe('/applications');
+    expect(homeFor('approver')).toBe('/approvals');
     expect(homeFor('loan_ops')).toBe('/booking');
     expect(homeFor('loan_ops_supervisor')).toBe('/booking');
   });
