@@ -1,10 +1,10 @@
-import { PortMalformedError } from './errors';
-import type { BureauResult, KycAmlResult, LoanAccountResult } from './index';
+import { PortMalformedError, type PortName } from './errors';
+import type { BureauResult, KycAmlResult, LoanAccountResult, VirusScanResult } from './index';
 
 const DECIMAL = /^\d+(\.\d{1,2})?$/;
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
-function must(ok: boolean, port: 'bureau' | 'kyc_aml' | 'core', raw: unknown, problem: string): void {
+function must(ok: boolean, port: PortName, raw: unknown, problem: string): void {
   if (!ok) throw new PortMalformedError(port, raw, problem);
 }
 
@@ -44,4 +44,13 @@ export function parseLoanAccountResult(raw: unknown): LoanAccountResult {
   must(typeof r.created === 'boolean', 'core', raw, 'created');
   must(r.simulated === true, 'core', raw, 'simulated');
   return raw as LoanAccountResult;
+}
+
+export function parseVirusScanResult(raw: unknown): VirusScanResult {
+  must(isObject(raw), 'virus_scan', raw, 'not an object');
+  const r = raw as Record<string, unknown>;
+  must(r.verdict === 'clean' || r.verdict === 'infected', 'virus_scan', raw, 'verdict');
+  must(r.signature === undefined || typeof r.signature === 'string', 'virus_scan', raw, 'signature');
+  must(r.simulated === true, 'virus_scan', raw, 'simulated');
+  return raw as VirusScanResult;
 }

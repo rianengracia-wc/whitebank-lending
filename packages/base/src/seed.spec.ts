@@ -5,7 +5,7 @@ import { SEEDERS, seed, type Seeder } from './seed';
 import { itWithDb, resetAndSeed } from './test-support';
 
 const TABLES = ['products', 'ruleset_versions', 'override_reason_codes', 'tenant_settings', 'users', 'applicants', 'sim_customers'];
-const NAMES = ['reference-data', 'demo-users', 'demo-applicants'];
+const NAMES = ['reference-data', 'demo-users', 'demo-applicants', 'document-reference-data'];
 
 const counts = async (ds: DataSource): Promise<Record<string, number>> => {
   const out: Record<string, number> = {};
