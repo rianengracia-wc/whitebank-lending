@@ -18,6 +18,7 @@ import {
   RuleSetVersionEntity,
   UserEntity,
 } from '../entities';
+import { raisedTriggersFor } from '../income-verification/raised-triggers';
 
 /** The role queues (LND-WF-002, Partial: role queues only). */
 @Injectable()
@@ -57,6 +58,7 @@ export class ReferralService {
     for (const h of await m.find(CaseHistoryEntity, { where: { applicationId: In(ids), toStatus: 'Referred' }, order: { id: 'ASC' } })) {
       if (!referredAt.has(h.applicationId)) referredAt.set(h.applicationId, h.createdAt);
     }
+    const raised = await raisedTriggersFor(m, ids);
     return apps.map((a) => {
       const rec = recs.get(a.id);
       const trigger = ((decisions.get(a.id)?.reasonCodes ?? []) as ReasonCodeEntry[]).find((c) => c.code.startsWith('RF_'));
@@ -67,7 +69,7 @@ export class ReferralService {
         amount: a.amount,
         tenorMonths: a.tenorMonths,
         status: a.status as ApplicationStatus,
-        primaryTrigger: trigger?.code ?? null,
+        primaryTrigger: trigger?.code ?? raised.get(a.id)?.[0]?.code ?? null,
         referredAt: referredAt.get(a.id)?.toISOString() ?? null,
         recommendation: rec
           ? {

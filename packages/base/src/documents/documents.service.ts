@@ -25,6 +25,7 @@ import {
   type DocumentMediaType,
   type DocumentVersionDto,
   type DocumentsViewDto,
+  type IncomeCheckOutcome,
   type ReviewDocumentRequest,
   type UploadDocumentRequest,
 } from '@whitebank/core';
@@ -37,6 +38,7 @@ import {
   DocumentChecklistEntity,
   DocumentReviewEntity,
   DocumentVersionEntity,
+  IncomeCheckEntity,
   UserEntity,
 } from '../entities';
 import { HISTORY_SERVICE, type IHistoryService } from '../history';
@@ -129,11 +131,29 @@ export class DocumentsService {
     const reqs = await this.pinned(app);
     const versions = await m.find(DocumentVersionEntity, { where: { applicationId: app.id }, order: { documentType: 'ASC', version: 'ASC' } });
     const reviews = await m.find(DocumentReviewEntity, { where: { applicationId: app.id }, order: { createdAt: 'DESC', id: 'DESC' } });
+    const checks = new Map((await m.find(IncomeCheckEntity, { where: { applicationId: app.id } })).map((c) => [c.versionId, c]));
     const latestReview = new Map<string, DocumentReviewEntity>();
     for (const r of reviews) if (!latestReview.has(r.versionId)) latestReview.set(r.versionId, r);
 
     const group = (type: string, label: string, required: boolean): DocumentGroupDto => {
-      const dtos = versions.filter((v) => v.documentType === type).map((v) => this.toDto(v, latestReview.get(v.id) ?? null));
+      const dtos = versions
+        .filter((v) => v.documentType === type)
+        .map((v) => {
+          const dto = this.toDto(v, latestReview.get(v.id) ?? null);
+          const c = type === 'proof_of_income' ? checks.get(v.id) : undefined;
+          if (c) {
+            dto.incomeCheck = {
+              outcome: c.outcome as IncomeCheckOutcome,
+              statedMonthlyIncome: c.statedMonthlyIncome,
+              declaredMonthlyIncome: c.declaredMonthlyIncome,
+              difference: c.difference,
+              tolerancePercent: c.tolerancePercent,
+              simulated: true,
+              checkedAt: c.createdAt.toISOString(),
+            };
+          }
+          return dto;
+        });
       const last = dtos[dtos.length - 1] ?? null;
       return { documentType: type as DocumentType, label, required, status: rowStatus(last, last?.review ?? null), versions: dtos };
     };

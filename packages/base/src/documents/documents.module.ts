@@ -13,6 +13,6 @@ import { DatabaseDocumentStorage } from './storage';
   imports: [ApplicationsModule, HistoryModule, SimulatorsModule],
   controllers: [DocumentsController],
   providers: [DocumentsService, DocumentStoredHooks, { provide: DOCUMENT_STORAGE_PORT, useClass: DatabaseDocumentStorage }],
-  exports: [DocumentsService, DocumentStoredHooks],
+  exports: [DocumentsService, DocumentStoredHooks, DOCUMENT_STORAGE_PORT],
 })
 export class DocumentsModule {}
