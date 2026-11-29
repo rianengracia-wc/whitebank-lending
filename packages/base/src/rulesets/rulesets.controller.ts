@@ -48,6 +48,10 @@ export class RuleSetsController {
     return this.service.reject(user, id, body);
   }
 
+  @Post(':id/test-run') @HttpCode(200) testRun(@CurrentUser() user: AuthUser, @Id() id: string) {
+    return this.service.testRun(user, id);
+  }
+
   @Post(':id/rollback') rollback(@CurrentUser() user: AuthUser, @Id() id: string) {
     return this.service.rollback(user, id);
   }
