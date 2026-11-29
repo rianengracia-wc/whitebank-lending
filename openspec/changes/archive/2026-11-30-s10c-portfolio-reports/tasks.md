@@ -33,13 +33,13 @@ Folder: `apps/backoffice` (load the `web-conventions` skill first). Depends on 1
 - [x] 3.1 Failing tests first: `lib/reports-model.test.ts` for the new pure functions (rate text, null rate "No data yet", figure text "3 of 4", empty and low-volume detection, bucket rows) and `reports-screens.test.tsx` for the section with data, empty, error with the other three still shown, and the low-volume note (AC-RPT5-12, AC-RPT-11).
 - [x] 3.2 `lib/reports-model.ts`: the pure functions and the section note.
 - [x] 3.3 `components/reports-screen.tsx`: the fourth `ReportSection`, responsive table (phone and desktop), "Simulated" label, no fetch in the component.
-- [ ] 3.4 Layout check at 375, 768, 1280, 1920 and 2560 px against the real API (docs/ui-checks/layout-check.md), under the heavy lock, run by hand.
+- [x] 3.4 Layout check at 375, 768, 1280, 1920 and 2560 px against the real API (docs/ui-checks/layout-check.md), under the heavy lock, run by hand.
 
 ## 4. Docs and checks
 
 Owner: main session, after 2 and 3.
 
-- [ ] 4.1 `docs/assumptions.md`: A-S10c-1 to A-S10c-4 from design.md. `docs/STATUS.md`: S10c rows. `docs/ROADMAP.md`: LND-RPT-005 Partial (what is cut), LND-RPT-004 Deferred with the reason. `docs/deferrals.md`: LND-RPT-004 whole, and the S10c pointer in the S8a row updated. `docs/architecture.md`: the route. `docs/ai-evidence.md`: lines for the slice. `docs/PLAN.md`: the S10c row says LND-RPT-005 only, LND-RPT-004 deferred. `openspec/specs/ops-reports/spec.md` Purpose is updated by the archive step, not by hand.
-- [ ] 4.2 Narrow gate: eslint on changed files, typecheck of `packages/core`, `packages/base`, `apps/api` and `apps/backoffice`, only the changed and related tests, one command at a time; canary specs for routes and the BFF allow-list (both change). Confirm AC-RPT5-13: the s10a, s8a, F1, F2, F6 and S3b acceptance suites pass unedited.
-- [ ] 4.3 `/spec-review`, a manual run of the report as the supervisor over a feed load and a contact, `/code-review`.
-- [ ] 4.4 Merge develop into the branch before the PR. Do not push or merge; agents never approve.
+- [x] 4.1 `docs/assumptions.md`: A-S10c-1 to A-S10c-4 from design.md. `docs/STATUS.md`: S10c rows. `docs/ROADMAP.md`: LND-RPT-005 Partial (what is cut), LND-RPT-004 Deferred with the reason. `docs/deferrals.md`: LND-RPT-004 whole, and the S10c pointer in the S8a row updated. `docs/architecture.md`: the route. `docs/ai-evidence.md`: lines for the slice. `docs/PLAN.md`: the S10c row says LND-RPT-005 only, LND-RPT-004 deferred. `openspec/specs/ops-reports/spec.md` Purpose is updated by the archive step, not by hand.
+- [x] 4.2 Narrow gate: eslint on changed files, typecheck of `packages/core`, `packages/base`, `apps/api` and `apps/backoffice`, only the changed and related tests, one command at a time; canary specs for routes and the BFF allow-list (both change). Confirm AC-RPT5-13: the s10a, s8a, F1, F2, F6 and S3b acceptance suites pass unedited.
+- [x] 4.3 `/spec-review`, a manual run of the report as the supervisor over a feed load and a contact, `/code-review`.
+- [x] 4.4 Merge develop into the branch before the PR. Do not push or merge; agents never approve.
