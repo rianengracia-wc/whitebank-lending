@@ -6,9 +6,9 @@ Mode: Operate (staff console), web only, 375 px to 2560 px. Visual authority: `D
 ## 1. Closing a case (case view, loan officer only)
 
 - **Job and role:** a loan officer stops an open case because the borrower asked to (Withdraw) or the bank decided to (Cancel case), and says why. Calls `POST /applications/{id}/withdraw` and `/cancel` through the BFF proxy (both need an allow-list entry). The buttons are cosmetic; the API enforces role and status.
-- **Where:** a quiet row of two outline buttons directly under the primary case action, so the primary action ("Mark offer accepted", "Prepare booking", and so on) stays the loudest thing on the page. Shown only to a loan officer, on Auto-approved, Referred, Recommended, Approved, Escalated, Offer accepted and Pending booking approval cases that are not under Compliance review.
-- **Confirmation dialog (existing `ConfirmDialog`):** title "Withdraw this case?" or "Cancel this case?", one sentence on what it does ("The case closes and cannot be reopened; a new application is needed"), a labelled "Reason" textarea (up to 500 characters), and the buttons Cancel and Withdraw or Cancel case. A blank reason keeps the dialog open and shows "Write the reason" under the field; nothing is sent.
-- **States:** pending disables the confirm button; an API refusal (409 closed by someone else, 422) shows as the existing red alert above the actions with the API detail, and the case refreshes to its true status.
+- **Where:** a quiet row of two outline buttons, Withdraw case and Cancel case, after the primary action and after the review panels (recommendation form, approval review), so the primary action ("Mark offer accepted", "Prepare booking", and so on) stays the loudest thing on the page. Shown only to a loan officer, on Auto-approved, Referred, Recommended, Approved, Escalated, Offer accepted and Pending booking approval cases that are not under Compliance review.
+- **Confirmation dialog (existing `ConfirmDialog`, with a `cancelLabel` of Keep case open so it never reads as Cancel case):** the applicant and amount summary the other dialogs show, title "Withdraw this case?" or "Cancel this case?", one sentence on what it does ("The case closes and cannot be reopened; a new application is needed"), a labelled "Reason" textarea (up to 500 characters), and the buttons Cancel and Withdraw or Cancel case. A blank reason keeps the dialog open and shows "Write the reason" under the field; nothing is sent.
+- **States:** pending disables the confirm button; the dialog stays open until the request settles. An API refusal (409 closed by someone else, 422, network) shows as the red alert inside the dialog with the API detail, the typed reason is kept, and the case refreshes to its true status; the message survives the refresh.
 - **Accessibility:** the textarea has a visible label and an error tied to it; focus moves into the dialog and returns to the trigger; no colour-only meaning; targets at least 44 px.
 - **Phone:** the two buttons wrap onto two lines; the dialog is full width minus the gutter; no horizontal scrolling at 375 px.
 
@@ -21,7 +21,7 @@ Mode: Operate (staff console), web only, 375 px to 2560 px. Visual authority: `D
 ## 3. Offer expiry (offer card)
 
 - **Job:** show how long the borrower can still accept.
-- **Element:** while the case is Auto-approved or Approved, one line under the terms: "Open for acceptance until Dec 6, 2026, 9:16 AM", in the tenant date format. Nothing on an accepted offer or on a case with no offer or no expiry (older cases).
+- **Element:** while the case is Auto-approved or Approved, one line under the terms: "Open for acceptance until Dec 6, 2026, 9:16 AM", in the tenant date format; if that time has passed but the case has not been refreshed yet it reads "The offer period ended on ... It can no longer be accepted." Nothing on an accepted offer or on a case with no offer or no expiry (older cases).
 
 ## Not on these screens
 

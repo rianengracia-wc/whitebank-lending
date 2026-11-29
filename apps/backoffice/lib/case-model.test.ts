@@ -125,7 +125,9 @@ describe('closure (AC-S2B-20, 21)', () => {
 
   it('shows the expiry only while the offer is open', () => {
     const offer = { amount: '1.00', tenorMonths: 6, annualRate: '12.00', expiresAt: '2026-12-06T00:00:00.000Z' };
-    expect(openOfferExpiry(application({ status: 'Approved', offer }))).toBe(offer.expiresAt);
+    const before = new Date('2026-12-01T00:00:00.000Z');
+    expect(openOfferExpiry(application({ status: 'Approved', offer }), before)).toEqual({ at: offer.expiresAt, lapsed: false });
+    expect(openOfferExpiry(application({ status: 'Approved', offer }), new Date(offer.expiresAt))).toEqual({ at: offer.expiresAt, lapsed: true });
     expect(openOfferExpiry(application({ status: 'Offer accepted', offer }))).toBeNull();
     expect(openOfferExpiry(application({ status: 'Auto-approved', offer: { ...offer, expiresAt: null } }))).toBeNull();
   });

@@ -26,7 +26,7 @@ describe('AC-S2B-20 withdraw and cancel on the case view', () => {
   it('shows both to a loan officer on every withdrawable status', () => {
     for (const status of ['Auto-approved', 'Referred', 'Recommended', 'Approved', 'Escalated', 'Offer accepted', 'Pending booking approval'] as const) {
       const { unmount } = renderAs('loan_officer', <CaseClosure application={application({ status })} />);
-      expect(screen.getByRole('button', { name: 'Withdraw' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Withdraw case' })).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Cancel case' })).toBeInTheDocument();
       unmount();
     }
@@ -35,12 +35,12 @@ describe('AC-S2B-20 withdraw and cancel on the case view', () => {
   it('shows neither to another role, on another status, or on a case under Compliance review', () => {
     for (const role of ['approver', 'loan_ops', 'loan_ops_supervisor', 'compliance', 'demo_operator'] as const) {
       const { unmount } = renderAs(role, <CaseClosure application={application({ status: 'Referred' })} />);
-      expect(screen.queryByRole('button', { name: 'Withdraw' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Withdraw case' })).toBeNull();
       unmount();
     }
     for (const status of ['Submitted', 'Booking failed', 'Booked', 'Declined', 'Withdrawn', 'Cancelled', 'Expired'] as const) {
       const { unmount } = renderAs('loan_officer', <CaseClosure application={application({ status })} />);
-      expect(screen.queryByRole('button', { name: 'Withdraw' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Withdraw case' })).toBeNull();
       unmount();
     }
     renderAs('loan_officer', <CaseClosure application={application({ status: 'Declined', readOnly: true })} />);
@@ -51,14 +51,14 @@ describe('AC-S2B-20 withdraw and cancel on the case view', () => {
     const api = mockApi({ 'POST /applications/app-1/withdraw': closed('Withdrawn') });
     renderAs('loan_officer', <CaseClosure application={application({ status: 'Referred' })} />);
     const user = userEvent.setup();
-    await user.click(screen.getByRole('button', { name: 'Withdraw' }));
-    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Withdraw' }));
+    await user.click(screen.getByRole('button', { name: 'Withdraw case' }));
+    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Withdraw case' }));
     expect(await screen.findByText('Write the reason')).toBeInTheDocument();
     expect(api.sent('POST /applications/app-1/withdraw')).toHaveLength(0);
     expect(screen.getByRole('alertdialog')).toBeInTheDocument();
 
     await user.type(screen.getByLabelText('Reason'), '  Borrower found another lender ');
-    await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Withdraw' }));
+    await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Withdraw case' }));
     await vi.waitFor(() => expect(api.sent('POST /applications/app-1/withdraw')).toHaveLength(1));
     expect(JSON.parse(api.sent('POST /applications/app-1/withdraw')[0].init!.body as string)).toEqual({ reason: 'Borrower found another lender' });
   });
@@ -69,7 +69,7 @@ describe('AC-S2B-20 withdraw and cancel on the case view', () => {
     const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: 'Cancel case' }));
     await user.type(await screen.findByLabelText('Reason'), 'Changed my mind');
-    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    await user.click(screen.getByRole('button', { name: 'Keep case open' }));
     expect(api.calls).toHaveLength(0);
   });
 
@@ -81,6 +81,9 @@ describe('AC-S2B-20 withdraw and cancel on the case view', () => {
     await user.type(await screen.findByLabelText('Reason'), 'Bank stops this case');
     await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Cancel case' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('A case that is Withdrawn cannot be cancelled.');
+    // The dialog stays open with the reason the officer typed, so a retry costs nothing.
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+    expect(screen.getByLabelText('Reason')).toHaveValue('Bank stops this case');
   });
 
   it('AC-S2B-22 the two actions wrap instead of overflowing on a narrow screen', () => {
@@ -114,6 +117,13 @@ describe('AC-S2B-21 closed and expiring cases', () => {
     unmount();
     renderAs('loan_officer', <OfferCard application={application({ status: 'Offer accepted', offer })} history={null} />);
     expect(screen.queryByText(/Open for acceptance until/)).toBeNull();
+  });
+
+  it('does not call a lapsed offer open', () => {
+    const offer = { amount: '150000.00', tenorMonths: 24, annualRate: '12.00', expiresAt: '2020-01-01T00:00:00.000Z' };
+    renderAs('loan_officer', <OfferCard application={application({ status: 'Auto-approved', offer })} history={null} />);
+    expect(screen.queryByText(/Open for acceptance until/)).toBeNull();
+    expect(screen.getByText(/The offer period ended on/)).toHaveTextContent('It can no longer be accepted.');
   });
 
   it('lists the closure and the expiry in the history', () => {

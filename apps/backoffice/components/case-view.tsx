@@ -124,9 +124,9 @@ export function CaseView({ id, from }: { id: string; from?: string }) {
       <ComplianceCase application={a} />
       <BookingFailedPanel application={a} />
       <CaseActions application={a} />
-      <CaseClosure application={a} />
       <ReferralReview application={a} decision={decision} />
       <ApprovalReview application={a} decision={decision} />
+      <CaseClosure application={a} />
       {loan && <LoanPanel loan={loan} />}
 
       <div className="grid items-start gap-4 xl:grid-cols-2">
