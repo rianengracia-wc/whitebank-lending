@@ -1,6 +1,6 @@
 # Screen brief: s10b-consent-management
 
-Status: draft, describing the screens as built in commit `0d34b7a`; awaiting the product owner's confirmation before the `/impeccable critique`.
+Status: confirmed by the product owner (screens as built in commit `0d34b7a`).
 Mode: Operate (staff console), web only, 375 px to 2560 px. Visual authority: `DESIGN.md` (Ledger Desk) and `PRODUCT.md`; behaviour: `specs/consent-management/spec.md`, `specs/staff-workspace/spec.md` and `docs/acceptance/s10b-consent-management.md`. No new page, no new navigation entry, no new app: both screens live inside existing pages.
 
 ## 1. Consent section of the case view (every case role sees it; a loan officer acts)
