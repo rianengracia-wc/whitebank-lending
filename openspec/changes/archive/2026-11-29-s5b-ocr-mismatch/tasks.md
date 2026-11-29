@@ -45,4 +45,4 @@
 
 - [x] 6.1 `docs/ROADMAP.md`: LND-DOC-002 row Partial (S5a-style note: proof of income only); the LND-WF-006 row (remove "Rest: S5 (OCR, S5b)"); LND-DEC-006 note for the income-mismatch trigger; S5 row; `docs/STATUS.md` rows for S5b; `docs/deferrals.md`: remove "OCR with mismatch flags", add the whole cuts (ID and bank statement extraction, F3 assisted application and officer confirmation, configurable tolerance, seeded Liza persona); `docs/assumptions.md`: A-S5B-1 to 3; `docs/architecture.md`: OCR port, hook handler, derived trigger.
 - [x] 6.2 `docs/acceptance/s5b-ocr-mismatch.md` stays the criteria source; update it only if a criterion changes during apply, and say so in the change.
-- [ ] 6.3 Retro lines (proposals only, no edits to AGENTS.md, docs/adr, skills or agent files) in the change folder's `ship-state.md` at ship time.
+- [x] 6.3 Retro lines (proposals only, no edits to AGENTS.md, docs/adr, skills or agent files) in the change folder's `ship-state.md` at ship time.

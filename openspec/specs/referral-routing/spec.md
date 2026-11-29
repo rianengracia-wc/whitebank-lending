@@ -2,11 +2,9 @@
 
 ## Purpose
 TBD - created by archiving change s2-f2-joel. Update Purpose after archive.
-
 ## Requirements
-
 ### Requirement: A thin-file applicant is referred
-After the knockouts pass and the score is 600 or more, an application whose bureau file is thin SHALL be Referred even when the score and the amount would otherwise auto-approve. A score under 600 SHALL still decline (LND-DEC-006, Partial: thin file, amount above the limit and grey zone; income mismatch and related party are post-MVP).
+After the knockouts pass and the score is 600 or more, an application whose bureau file is thin SHALL be Referred even when the score and the amount would otherwise auto-approve. A score under 600 SHALL still decline (LND-DEC-006, Partial: thin file, amount above the limit and grey zone; related party is built in S3b and the income-mismatch trigger is raised after the decision from a proof of income, see income-verification).
 
 #### Scenario: AC-F2-01 Joel is referred with score 612 and the thin-file trigger
 - **GIVEN** Joel Reyes, whose simulated bureau file is thin, applies for PHP 200,000.00 over 36 months with all consents
@@ -24,7 +22,7 @@ After the knockouts pass and the score is 600 or more, an application whose bure
 - **THEN** it is Declined with SC_LOW_SCORE and is not Referred
 
 ### Requirement: Every referral names its triggers
-A Referred application SHALL carry every referral trigger that applied, in priority order (bureau unavailable, KYC/AML unavailable, related party, thin file, then amount above the limit, then grey-zone score), and the first one SHALL be its primary trigger. Each trigger SHALL appear as a reason code with staff text (LND-DEC-007, LND-DEC-006).
+A Referred application SHALL carry every referral trigger that applied, in priority order (bureau unavailable, KYC/AML unavailable, related party, thin file, then amount above the limit, then grey-zone score), and the first one SHALL be its primary trigger. Each trigger SHALL appear as a reason code with staff text (LND-DEC-007, LND-DEC-006). A trigger raised after the decision, RF_INCOME_MISMATCH from a proof of income that does not match the declared income (income-verification), SHALL be listed after the triggers the decision named and SHALL be the primary trigger only when the decision named none (the case was Auto-approved); it SHALL NOT be written into the immutable decision record.
 
 #### Scenario: AC-F2-03 Joel's case lists both triggers with a primary
 - **GIVEN** Joel's application is Referred (thin file and PHP 200,000.00 above the automatic limit of PHP 150,000.00)
@@ -46,6 +44,16 @@ A Referred application SHALL carry every referral trigger that applied, in prior
 - **WHEN** a loan officer reads the referral's decision
 - **THEN** the reason codes list RF_RELATED_PARTY, RF_THIN_FILE and RF_AMOUNT_ABOVE_LIMIT in that order, and the primary trigger is RF_RELATED_PARTY
 
+#### Scenario: AC-S5B-05 the income-mismatch trigger follows the decision's triggers
+- **GIVEN** Joel's application is Referred with RF_THIN_FILE and RF_AMOUNT_ABOVE_LIMIT and a proof of income with a mismatch is uploaded
+- **WHEN** a loan officer reads the decision
+- **THEN** the stored reason codes are unchanged, the raised triggers list RF_INCOME_MISMATCH with its staff text after them, and RF_THIN_FILE is still primary
+
+#### Scenario: AC-S5B-04 the trigger is primary when the decision named none
+- **GIVEN** Maria's Auto-approved case is referred by an income mismatch
+- **WHEN** a loan officer reads the decision
+- **THEN** the stored reason codes name no referral trigger and RF_INCOME_MISMATCH is the primary trigger
+
 ### Requirement: A referral stores a decision record
 Referring an application SHALL store one immutable decision record with the same content as an auto-approval (inputs, rule results, score, grade, band, reason codes and the rule-set version), except that a referral for an unavailable bureau has no score, grade or band and marks the bureau as not consulted and SHALL append a history entry (LND-NFR-011).
 
@@ -60,7 +68,7 @@ Referring an application SHALL store one immutable decision record with the same
 - **THEN** the record holds the inputs, rule results and reason codes, marks the bureau as not consulted, and has no score
 
 ### Requirement: Referred cases appear in the loan officer's queue only
-A Referred application SHALL be listed in the loan officer's referral queue with its primary trigger, amount, tenor and time since referral, and SHALL NOT be listed for an approver or for loan ops (LND-WF-002, Partial: role queues only, no assignment rules).
+A Referred application SHALL be listed in the loan officer's referral queue with its primary trigger, amount, tenor and time since referral, and SHALL NOT be listed for an approver or for loan ops (LND-WF-002, Partial: role queues only, no assignment rules). A case referred by an income mismatch is listed with RF_INCOME_MISMATCH as its trigger, and its time since referral counts from the history entry that referred it.
 
 #### Scenario: AC-F2-04 the officer's queue lists the referred case
 - **GIVEN** Joel's application is Referred
@@ -71,6 +79,11 @@ A Referred application SHALL be listed in the loan officer's referral queue with
 - **GIVEN** Joel's application is Referred
 - **WHEN** an approver and a loan ops user each list their cases
 - **THEN** neither list contains Joel's case
+
+#### Scenario: AC-S5B-04 the queue lists a case referred by an income mismatch
+- **GIVEN** Maria's Auto-approved case was referred by an income mismatch
+- **WHEN** a loan officer opens the referral queue, and an approver and loan ops list their cases
+- **THEN** the officer's queue lists it with RF_INCOME_MISMATCH and the time since the referral, and the other two lists do not contain it
 
 ### Requirement: A bureau failure refers the application
 When the bureau is unavailable (outage, timeout after the bounded retry, or a malformed reply), the application SHALL become Referred, not Declined, with the primary trigger RF_BUREAU_UNAVAILABLE ("bureau unavailable"). No score, grade or band SHALL be computed, and the request SHALL NOT fail with a server error (LND-IH-003, LND-DEC-006; mandatory by the Mechanics 6.1).
@@ -151,3 +164,4 @@ A case Referred with RF_RELATED_PARTY SHALL be listed in the loan officer's refe
 - **GIVEN** a related-party application is Referred
 - **WHEN** the loan officer recommends and the approver approves within her limit
 - **THEN** the same checks, history entries and statuses apply as for Joel's case
+
