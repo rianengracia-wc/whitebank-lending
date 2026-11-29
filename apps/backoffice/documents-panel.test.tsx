@@ -92,7 +92,7 @@ describe('documents panel', () => {
     expect(await row('Valid ID').findByText('Received')).toBeInTheDocument();
     const body = JSON.parse(String(api.sent(`POST ${DOCS}`)[0]!.init!.body));
     expect(body).toEqual({ documentType: 'valid_id', fileName: 'id.pdf', contentBase64: 'JVBERg==' });
-    expect(screen.getByText('Valid ID is now Received')).toBeInTheDocument();
+    expect(screen.getByText(/^Valid ID is now Received/)).toBeInTheDocument();
     expect(row('Valid ID').getAllByText('Simulated').length).toBeGreaterThan(0);
     expect(row('Valid ID').getAllByText(/^Keep until /).length).toBeGreaterThan(0);
 
@@ -100,7 +100,7 @@ describe('documents panel', () => {
     expect(await row('Valid ID').findByText('Verified')).toBeInTheDocument();
     expect(JSON.parse(String(api.sent(`POST ${DOCS}/v1/review`)[0]!.init!.body))).toEqual({ decision: 'verified' });
     expect(await screen.findByText('1 of 2 verified')).toBeInTheDocument();
-    expect(screen.getByText('Valid ID is now Verified')).toBeInTheDocument();
+    expect(screen.getByText(/^Valid ID is now Verified/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Verify Valid ID/ })).not.toBeInTheDocument();
   });
 
@@ -160,6 +160,17 @@ describe('documents panel', () => {
     expect(row('Valid ID').getByRole('button', { name: 'Download latest Valid ID (version 1)' })).toBeInTheDocument();
     await userEvent.click(row('Bank statement').getByRole('button', { name: 'Upload Bank statement' }));
     expect(screen.getByLabelText('Document type')).toHaveValue('bank_statement');
+  });
+
+  it('AC-S5A-22 a decision can be corrected on the same version, and the loaded summary rides on the disclosure label', async () => {
+    const verified = version({ review: { decision: 'verified', reason: null, reviewerName: 'Paolo Tan', createdAt: '2026-11-28T02:00:00.000Z' } });
+    mockApi({ [`GET ${DOCS}`]: view({ required: [group('valid_id', 'Valid ID', 'verified', [verified])], verified: 1, total: 1 }) });
+    renderAs('loan_officer', <DocumentsPanel applicationId="app-1" applicantName="Maria Santos" />);
+    expect(screen.getByText('Checklist and files')).toBeInTheDocument(); // never opened: no data, no summary
+    await openPanel();
+    expect(await screen.findByText('Checklist and files, 1 of 1 verified')).toBeInTheDocument();
+    expect(row('Valid ID').queryByRole('button', { name: /^Verify/ })).not.toBeInTheDocument();
+    expect(row('Valid ID').getByRole('button', { name: 'Reject Valid ID version 1' })).toBeInTheDocument();
   });
 
   it('AC-S5A-22 shows the API message above the upload card when a file is refused (422)', async () => {

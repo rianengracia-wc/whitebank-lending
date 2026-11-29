@@ -88,7 +88,7 @@ export function DocumentsPanel({ applicationId, applicantName }: { applicationId
     setRowError(version.id, null);
     try {
       await review.mutateAsync({ versionId: version.id, body: why ? { decision, reason: why.trim() } : { decision } });
-      setAnnouncement(`${group.label} is now ${statusWords(decision)}`);
+      setAnnouncement(`${group.label} is now ${statusWords(decision)}. Upload a new version to start the check again.`);
     } catch (e) {
       setRowError(version.id, errorMessage(e));
     }
@@ -136,7 +136,7 @@ export function DocumentsPanel({ applicationId, applicantName }: { applicationId
   return (
     <Section title="Documents">
       <div ref={wrapper}>
-        <Disclosure summary="Checklist and files">
+        <Disclosure summary={view ? `Checklist and files, ${summaryText(view)}` : 'Checklist and files'}>
           <div className="pb-1 pt-2">
             {open && query.isError && <Alert onRetry={() => void query.refetch()}>{errorMessage(query.error)}</Alert>}
             {open && !query.isError && !view && <Loading label="Loading documents…" />}
@@ -201,7 +201,7 @@ export function DocumentsPanel({ applicationId, applicantName }: { applicationId
           </div>
         </Disclosure>
       </div>
-      <p role="status" aria-live="polite" className="sr-only">{announcement}</p>
+      <p role="status" aria-live="polite" className={announcement ? 'mt-2 text-sm font-medium' : 'sr-only'}>{announcement}</p>
       <ConfirmDialog
         open={rejecting !== null}
         onOpenChange={(o) => {
@@ -259,7 +259,7 @@ interface RowProps {
 
 function DocumentRow({ group, role, busy, downloadingId, errors, onDownload, onVerify, onReject, onStartUpload }: RowProps & { group: DocumentGroupDto }) {
   const latest = latestVersion(group);
-  const reviewable = latest !== null && group.status === 'received' && canReviewVersion(role, group, latest);
+  const reviewable = latest !== null && group.status !== 'missing' && canReviewVersion(role, group, latest);
   const name = group.label;
   return (
     <div role="group" aria-label={name} className="rounded-md border border-border bg-surface p-3">
@@ -280,14 +280,15 @@ function DocumentRow({ group, role, busy, downloadingId, errors, onDownload, onV
               {group.status === 'rejected' ? 'Upload a new version' : 'Upload'}
             </Button>
           )}
-          {reviewable && latest && (
-            <>
-              <Button className="min-h-11 w-full sm:w-auto" disabled={busy} onClick={() => onVerify(group, latest)} aria-label={`Verify ${group.label} version ${latest.version}`}>Verify</Button>
-              <Button variant="outline" className="min-h-11 w-full sm:w-auto" disabled={busy} onClick={() => onReject(group, latest)} aria-label={`Reject ${group.label} version ${latest.version}`}>Reject</Button>
-            </>
+          {reviewable && latest && group.status !== 'verified' && (
+            <Button className="min-h-11 w-full sm:w-auto" disabled={busy} onClick={() => onVerify(group, latest)} aria-label={`Verify ${group.label} version ${latest.version}`}>Verify</Button>
+          )}
+          {reviewable && latest && group.status !== 'rejected' && (
+            <Button variant="outline" className="min-h-11 w-full sm:w-auto" disabled={busy} onClick={() => onReject(group, latest)} aria-label={`Reject ${group.label} version ${latest.version}`}>Reject</Button>
           )}
         </div>
       )}
+      {reviewable && group.status === 'received' && <p className="mt-2 text-xs text-foreground/70">Your decision is recorded on this version. Uploading a new version starts the check again.</p>}
       {latest && errors[latest.id] && <div className="mt-3"><Alert>{errors[latest.id]}</Alert></div>}
       {group.versions.length > 0 && (
         <Disclosure summary={`Versions (${group.versions.length})`} className="mt-2">
