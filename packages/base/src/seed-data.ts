@@ -14,6 +14,8 @@ export const SEED_IDS = {
   diane: '1c000000-0000-4000-8000-000000000005',
   carlos: '1c000000-0000-4000-8000-000000000007',
   demo: '1c000000-0000-4000-8000-000000000006',
+  celia: '1c000000-0000-4000-8000-000000000008',
+  leo: '1c000000-0000-4000-8000-000000000009',
   mariaApplicant: '1d000000-0000-4000-8000-000000000001',
   mariaCustomer: '1e000000-0000-4000-8000-000000000001',
   joelApplicant: '1d000000-0000-4000-8000-000000000002',
@@ -33,6 +35,9 @@ export const SEED_USERS: { id: string; username: string; fullName: string; role:
   // S3: Compliance is read-only (A20); the demo operator only drives the simulator switches (A23, A40).
   { id: SEED_IDS.diane, username: 'diane', fullName: 'Diane Yu', role: 'compliance' },
   { id: SEED_IDS.demo, username: 'demo', fullName: 'Demo Operator', role: 'demo_operator' },
+  // S9a: the maker-checker pair for rule sets (A-S9a-1); either drafts, the other approves.
+  { id: SEED_IDS.celia, username: 'celia', fullName: 'Celia Ortiz', role: 'credit_risk_manager' },
+  { id: SEED_IDS.leo, username: 'leo', fullName: 'Leo Santiago', role: 'tenant_admin' },
 ];
 
 export const PRODUCT = {

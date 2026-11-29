@@ -14,6 +14,11 @@ const STATUS_TONE: Record<string, Tone> = {
   Received: 'info',
   Verified: 'success',
   Rejected: 'danger',
+  // Rule-set versions (S9a)
+  Draft: 'neutral',
+  'In review': 'warning',
+  Published: 'success',
+  Archived: 'neutral',
 };
 
 /** The tone a status is shown in; an unknown status is neutral. */

@@ -38,6 +38,7 @@ const TABLES = [
   'applications',
   'applicants',
   'sim_customers',
+  'ruleset_change_log',
   'ruleset_versions',
   'override_reason_codes',
   'tenant_settings',
@@ -201,8 +202,9 @@ export async function createApplicationInStatus(dataSource: DataSource, options:
 }
 
 /**
- * Adds a rule-set version newer than every existing one, based on v2, with the given authority limits (approver user id
- * to amount). Tests use it to show that a limit follows the rule set pinned to the application (ADR-003 R3).
+ * Adds a Published rule-set version, based on v2, with the given authority limits (approver user id to amount), in
+ * force from now (so the one before it reads as Archived). Tests use it to show that a limit follows the rule set
+ * pinned to the application (ADR-003 R3).
  */
 export async function createRuleSetVersion(
   dataSource: DataSource,
@@ -210,12 +212,14 @@ export async function createRuleSetVersion(
   authorityLimits: Record<string, string>,
 ): Promise<string> {
   const config = { ...RULESET_V2, version, authorityLimits };
-  const [row] = await dataSource.query(
-    `INSERT INTO ruleset_versions (tenant_id, product_id, version, config, created_at)
-     VALUES ($1,$2,$3,$4, now() + interval '1 minute') RETURNING id`,
-    [TENANT_ID, SEED_IDS.product, version, JSON.stringify(config)],
-  );
-  return row.id;
+  return dataSource.transaction(async (m) => {
+    const [row] = await m.query(
+      `INSERT INTO ruleset_versions (tenant_id, product_id, version, config, status, published_at, effective_from)
+       VALUES ($1,$2,$3,$4,'published', now(), clock_timestamp()) RETURNING id`,
+      [TENANT_ID, SEED_IDS.product, version, JSON.stringify(config)],
+    );
+    return row.id as string;
+  });
 }
 
 /** Adds a tenant settings version (active) from the WhiteBank defaults and the given changes. */

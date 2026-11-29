@@ -13,6 +13,7 @@ What the MVP does not build, and why. Everything below is a whole requirement le
 | Upload from borrower apps (clause of LND-DOC-001, Partial) | S5a | Needs a borrower app and login; the staff upload is built |
 | Checklist configuration (clause of LND-PC-004, Partial) | S5a | Needs the admin console and maker-checker; the checklist is seeded and pinned per case |
 | Rule-set test harness (LND-DEC-004) | S9a | Planned as S9b, starts after S9a merges |
+| Versioning of all configuration: products, workflows, templates (LND-PC-005) | S9a, S9 | Those configuration types have no editor in the MVP, so there is nothing to version; the draft, review, publish and rollback pattern is built for rule sets under LND-DEC-003 |
 | Reminders (LND-CLX-003), restructuring (LND-CLX-005, LND-SS-007), write-off (LND-CLX-008), fair collection and complaint logging (LND-CMP-009), collection strategies (LND-CLX-002) | S8a | Reminders need notifications; the rest are further collections requirements |
 
 ## Not started (phases or groups)
