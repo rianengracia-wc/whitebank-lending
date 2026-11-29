@@ -38,6 +38,13 @@ describe('seeders are tracked in the database like migrations (dev-deployment)',
     expect(n).toBe(1);
   });
 
+  itWithDb('First seed carries the rows added by later slices: every seed user, and one published rule set pinned for new applications', async () => {
+    const names = (await ds.query(`SELECT username FROM users ORDER BY username`)).map((r: { username: string }) => r.username);
+    expect(names).toEqual(['carlos', 'celia', 'diane', 'demo', 'ella', 'leo', 'marco', 'paolo', 'rina'].sort());
+    const published = await ds.query(`SELECT version FROM ruleset_versions WHERE status = 'published'`);
+    expect(published).toEqual([{ version: 'v2' }]);
+  });
+
   itWithDb('Second seed is a no-op: nothing runs, no row changes, run times are kept', async () => {
     const before = { rows: await counts(ds), seeders: await recorded(ds) };
     expect(await seed(ds)).toEqual([]);

@@ -68,3 +68,17 @@ test('vercel.json builds only develop and runs the monorepo commands from the ro
   assert.match(v.installCommand, /pnpm install --frozen-lockfile/);
   assert.match(v.buildCommand, /--filter=@whitebank\/backoffice\.\.\./);
 });
+
+test('the README states the migration and seeder rules, and the runbook states the free-tier limits and the redeploy steps', () => {
+  assert.match(read('apps/api/README.md'), /### Rules for migrations and seeders/);
+  const runbook = read('docs/deployment.md');
+  assert.match(runbook, /## Free-tier limits/);
+  assert.match(runbook, /Cold start/);
+  assert.match(runbook, /expires 30 days after creation/);
+  assert.match(runbook, /To recover:/);
+  assert.match(runbook, /## Redeploy after a merge/);
+  assert.match(runbook, /S3b, S10a and S9a/);
+  // A new migration or seeder needs no manual step: the start script is the only place that runs them.
+  assert.match(runbook, /A new migration or seeder needs nothing/);
+  assert.doesNotMatch(read('scripts/render-start.sh'), /read |prompt/);
+});
