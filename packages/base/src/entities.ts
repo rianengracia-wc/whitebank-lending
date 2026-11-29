@@ -265,28 +265,6 @@ export class TenantSettingsEntity {
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' }) createdAt!: Date;
 }
 
-export const ALL_ENTITIES = [
-  UserEntity,
-  ProductEntity,
-  RuleSetVersionEntity,
-  SimCustomerEntity,
-  ApplicantEntity,
-  ApplicationEntity,
-  ApplicationConsentEntity,
-  CheckResultEntity,
-  DecisionRecordEntity,
-  CaseHistoryEntity,
-  BookingRequestEntity,
-  SimLoanAccountEntity,
-  SimScheduleRowEntity,
-  SimDisbursementEntity,
-  OverrideReasonCodeEntity,
-  RecommendationEntity,
-  ApprovalEntity,
-  TenantSettingsEntity,
-  ComplianceEscalationEntity,
-];
-
 /** S5a: the checklist of a product, as seeded configuration. A case uses the latest version created at or before it. */
 @Entity('document_checklists')
 export class DocumentChecklistEntity {
@@ -362,3 +340,31 @@ export class DocumentReviewEntity {
   @Column({ name: 'reviewer_name' }) reviewerName!: string;
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' }) createdAt!: Date;
 }
+
+export const ALL_ENTITIES = [
+  UserEntity,
+  ProductEntity,
+  RuleSetVersionEntity,
+  SimCustomerEntity,
+  ApplicantEntity,
+  ApplicationEntity,
+  ApplicationConsentEntity,
+  CheckResultEntity,
+  DecisionRecordEntity,
+  CaseHistoryEntity,
+  BookingRequestEntity,
+  SimLoanAccountEntity,
+  SimScheduleRowEntity,
+  SimDisbursementEntity,
+  OverrideReasonCodeEntity,
+  RecommendationEntity,
+  ApprovalEntity,
+  TenantSettingsEntity,
+  ComplianceEscalationEntity,
+  DocumentChecklistEntity,
+  DocumentRetentionRuleEntity,
+  CaseDocumentRequirementEntity,
+  DocumentBlobEntity,
+  DocumentVersionEntity,
+  DocumentReviewEntity,
+];
