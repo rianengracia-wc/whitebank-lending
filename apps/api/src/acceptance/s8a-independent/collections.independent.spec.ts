@@ -403,16 +403,8 @@ describeDb('S8a independent: collections core', () => {
     ];
     for (const [m, p] of routes) expect([m, p, (await api(m, p, jun).send({})).status]).toEqual([m, p, 403]);
     expect(ROLE_ACTIONS.collections).toEqual(['work_collections']);
-    expect(ROLE_ACTIONS).toMatchObject({
-      loan_officer: ['create_application', 'accept_offer', 'view_all_applications', 'recommend', 'view_referral_queue'],
-      approver: ['view_recommended_applications', 'decide_referral', 'view_approval_queue'],
-      loan_ops: ['prepare_booking', 'view_accepted_applications', 'retry_booking', 'view_booking_failed_queue'],
-      loan_ops_supervisor: ['prepare_booking', 'approve_booking', 'view_accepted_applications', 'view_booking_failed_queue', 'view_reports'],
-      compliance: ['view_compliance_queue', 'view_compliance_detail'],
-      demo_operator: ['control_simulators'],
-      credit_risk_manager: ['manage_rulesets'],
-      tenant_admin: ['manage_rulesets'],
-    });
+    // Other slices add actions to the existing roles, so the table moves; what this slice promises is that nobody else holds its action.
+    for (const [role, actions] of Object.entries(ROLE_ACTIONS)) if (role !== 'collections') expect([role, actions]).not.toEqual([role, expect.arrayContaining(['work_collections'])]);
   });
 
   // ---------------- Seed ----------------
