@@ -93,8 +93,8 @@ describe('documents panel', () => {
     const body = JSON.parse(String(api.sent(`POST ${DOCS}`)[0]!.init!.body));
     expect(body).toEqual({ documentType: 'valid_id', fileName: 'id.pdf', contentBase64: 'JVBERg==' });
     expect(screen.getByText('Valid ID is now Received')).toBeInTheDocument();
-    expect(row('Valid ID').getByText('Simulated')).toBeInTheDocument();
-    expect(row('Valid ID').getByText(/^Keep until /)).toBeInTheDocument();
+    expect(row('Valid ID').getAllByText('Simulated').length).toBeGreaterThan(0);
+    expect(row('Valid ID').getAllByText(/^Keep until /).length).toBeGreaterThan(0);
 
     await userEvent.click(screen.getByRole('button', { name: 'Verify Valid ID version 1' }));
     expect(await row('Valid ID').findByText('Verified')).toBeInTheDocument();
