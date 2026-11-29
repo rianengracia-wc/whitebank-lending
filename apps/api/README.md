@@ -35,7 +35,7 @@ Request logs hold the route pattern (for example `/applications/:id`, or `unmatc
 
 ## What the seed creates
 
-`pnpm --filter @whitebank/api seed` is idempotent: every row has a fixed id and is inserted with `ON CONFLICT DO NOTHING`, so a second run changes nothing, and a seed value changed later does not update a row that already exists. It refuses to run when `NODE_ENV=production` unless `ALLOW_DEMO_SEED=true`. It creates synthetic data only:
+`pnpm --filter @whitebank/api seed` runs the named seeders in `packages/base/src/seed.ts` (`reference-data`, `demo-users`, `demo-applicants`, `consent-texts`, in that order). Each runs once: its name is recorded in the `seeders` table (`name`, `ran_at`, like `migrations` for migrations) in the same transaction, so a second run prints `No seeders to run.` and changes nothing. `SELECT name, ran_at FROM seeders` shows what ran. Every row also has a fixed id and is inserted with `ON CONFLICT DO NOTHING`, so a database seeded before the table existed is recorded without any row changing. A seed value changed later does not update a row that already exists, and a seeder that already ran is never rerun: put new or changed data in a new seeder appended to the list. It refuses to run when `NODE_ENV=production` unless `ALLOW_DEMO_SEED=true`. The deployed API runs it at every start (see `docs/deployment.md`). It creates synthetic data only:
 
 | Data | Rows |
 |---|---|
@@ -46,6 +46,15 @@ Request logs hold the route pattern (for example `/applications/:id`, or `unmatc
 | Applicants and simulated customers | Maria Santos (F1) and Joel Reyes (F2, thin file) |
 | Override reasons | OV_MITIGATING_FACTORS, OV_RELATIONSHIP, OV_POLICY_EXCEPTION, OV_DATA_CORRECTION, OV_OTHER |
 | Tenant settings | WhiteBank version 1: name, default theme, en-PH, PHP, medium dates, Asia/Manila |
+
+### Rules for migrations and seeders
+
+Both must work on a fresh empty database and on one that already holds data from earlier versions (tests: `packages/base/src/schema.spec.ts` for the newest migration over data and the fresh versus upgraded schema, `seed.spec.ts` for the seeders).
+
+- A new column on a table that may hold rows is nullable or has a default, and the same migration backfills existing rows (see `1764000002000_referral_and_approval.ts`).
+- A new constraint or index first fixes or checks the rows that would violate it.
+- `down` undoes `up`.
+- A seeder is insert-only (`ON CONFLICT DO NOTHING`), never assumes the database is empty or already seeded, never updates or deletes, and a shipped seeder is never edited.
 
 Known limitation: this reference data would be safer as migrations (versioned and tracked), and only the demo users and applicants would stay in the seed.
 

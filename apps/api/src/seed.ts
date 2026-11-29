@@ -2,7 +2,7 @@ import { createDataSource, seed } from '@whitebank/base';
 import { loadDatabaseConfig } from '@whitebank/core';
 import { loadDotEnv } from './env';
 
-/** Seeds the synthetic data (idempotent). Run the migrations first. */
+/** Seeds the synthetic data: each named seeder runs once (see the seeders table). Run the migrations first. */
 async function main(): Promise<void> {
   loadDotEnv();
   let url: string;
@@ -21,8 +21,8 @@ async function main(): Promise<void> {
     process.exit(1);
   }
   try {
-    await seed(dataSource);
-    console.log('Seeded: tenant data, rule set v1, four staff users and Maria Santos.');
+    const ran = await seed(dataSource);
+    console.log(ran.length ? `Seeded: ${ran.join(', ')}.` : 'No seeders to run.');
   } finally {
     await dataSource.destroy();
   }

@@ -45,7 +45,7 @@ Spec column is filled when an OpenSpec change exists; Tests column when tests ex
 | S10b | Versioned, revocable consent management (LND-CMP-001): four types plus terms, texts, view, grant, revoke, re-grant, blocked actions, history, case screen, Compliance consent records | Done | [S10b 01 to 29](acceptance/s10b-consent-management.md) | [s10b-consent-management](../openspec/changes/archive/2026-11-29-s10b-consent-management/) | api acceptance specs in `apps/api/src/acceptance/s10b/`, `packages/base/src/consents/`, backoffice `consent-screens.test.tsx` |
 | S5a | Case documents: checklist, validated upload, simulated virus scan, tracking, versioned storage | In progress | S5a (docs/acceptance/s5a-case-documents.md when written) | `s5a-case-documents` (in progress) | - |
 | S8a | Collections core: delinquency buckets, collector queue, contact log, promise to pay, contact rules | In progress | S8a (docs/acceptance/s8a-collections-core.md when written) | `s8a-collections-core` (in progress) | - |
-| S4b | Deployment to the dev environment (Vercel console, Render API and PostgreSQL), runbook, smoke test | In progress | n/a | `s4b-deployment` (in progress) | - |
+| S4b | Deployment to the dev environment (Vercel console, Render API and PostgreSQL), runbook, smoke test, tracked seeders | In test: configured as code and tested locally; not yet deployed or verified on Render and Vercel | n/a | [s4b-deployment](../openspec/changes/archive/2026-11-29-s4b-deployment/), [runbook](deployment.md) | [seed.spec.ts](../packages/base/src/seed.spec.ts), [smoke.test.mjs](../scripts/smoke.test.mjs), [check-deploy-config.test.mjs](../scripts/check-deploy-config.test.mjs) |
 | Held | Video walkthrough | Not started | - | - | - |
 
 ## Priority counts
