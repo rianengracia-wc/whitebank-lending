@@ -16,6 +16,7 @@ const PEOPLE = {
 const COUNTER_OFFER = { decision: 'counter_offer', amount: '120000.00', tenorMonths: 36, reasonCode: 'OV_MITIGATING_FACTORS', rationale: 'Stable employment and a clean repayment record.' };
 const ROLES = { paolo: 'loan_officer', rina: 'approver', marco: 'loan_ops', ella: 'loan_ops_supervisor', diane: 'compliance', demo: 'demo_operator' };
 const WAKE_TIMEOUT_MS = 120_000;
+const CALL_TIMEOUT_MS = 30_000;
 
 export function readTargets(env) {
   const need = (name) => {
@@ -82,6 +83,7 @@ export async function runSmoke({ webUrl, apiUrl, password, fetch = globalThis.fe
     const res = await fetch(`${webUrl}${path}`, {
       method,
       redirect: 'manual',
+      signal: AbortSignal.timeout(CALL_TIMEOUT_MS),
       headers: { ...(body ? { 'Content-Type': 'application/json' } : {}), ...(user ? { Cookie: sessions[user] } : {}), ...headers },
       body: body ? JSON.stringify(body) : undefined,
     });
@@ -112,7 +114,7 @@ export async function runSmoke({ webUrl, apiUrl, password, fetch = globalThis.fe
   await check('setup', 'console wakes and serves /login', () => waitUp({ fetch, sleep, url: `${webUrl}/login` }));
   for (const [user, role] of Object.entries(ROLES)) {
     await check('setup', `${user} signs in as ${role}`, async () => {
-      const res = await fetch(`${webUrl}/api/session`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: user, password }) });
+      const res = await fetch(`${webUrl}/api/session`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: user, password }), signal: AbortSignal.timeout(CALL_TIMEOUT_MS) });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(`sign-in answered ${res.status} ${detailOf(body)}`.trim());
       if (body.user?.role !== role) throw new Error(`role is ${body.user?.role}`);
@@ -195,5 +197,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.error(`${e.message}. Usage: WEB_URL=<console url> API_URL=<api url> node scripts/smoke.mjs`);
     process.exit(1);
   }
-  runSmoke({ ...targets, password: process.env.SMOKE_PASSWORD ?? 'Demo#2026' }).then((code) => process.exit(code));
+  runSmoke({ ...targets, password: process.env.SMOKE_PASSWORD ?? 'Demo#2026' }).then(
+    (code) => process.exit(code),
+    (e) => {
+      console.error(`Smoke test stopped: ${e.message}`);
+      process.exit(1);
+    },
+  );
 }

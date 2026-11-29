@@ -61,6 +61,8 @@ Vercel, set in the project (step 4 and 5), none secret:
 
 The browser only calls the console's own origin (`/api/session`, `/api/bff/...`). Those routes run on Vercel's servers and call the API with the token from an httpOnly cookie, so the API needs no CORS headers and sends none, which also stops other sites calling it from a browser. The cookie belongs to the Vercel host and is `secure`. Different domains for Vercel and Render are therefore fine.
 
+To check it by hand: `curl -i -H "Origin: https://example.com" <service url>/health` returns no `Access-Control-Allow-Origin` header, and the browser's network tab on the console shows requests only to the console's own host (`/api/session`, `/api/bff/...`).
+
 ## Redeploy after a merge
 
 Both sides redeploy by themselves when something merges into `develop` (Render `autoDeploy`, Vercel branch deployments). Manual: Render, service, Manual Deploy; Vercel, Deployments, Redeploy. After the slices S3b, S10a and S9a merge, or any other:

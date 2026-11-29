@@ -3,6 +3,8 @@
 databases:
   - name: whitebank-db-dev
     plan: free
+    # Same region as the API: the internal connection string does not resolve across regions.
+    region: singapore
     postgresMajorVersion: "16"
     databaseName: whitebank_lending
     # Internal network only: the API migrates and seeds itself at start, so nothing connects from outside.

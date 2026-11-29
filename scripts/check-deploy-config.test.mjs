@@ -51,6 +51,9 @@ test('the real .env.example, render.yaml and runbook pass together', () => {
 
 test('render.yaml keeps the health check, an internal-only database and the start script; the script runs migrate, seed, serve in order', () => {
   const render = read('render.yaml');
+  const regions = [...render.matchAll(/region:\s*(\S+)/g)].map((m) => m[1]);
+  assert.equal(regions.length, 2, 'the service and the database each set a region');
+  assert.equal(new Set(regions).size, 1, 'the database and the API are in the same region');
   assert.match(render, /healthCheckPath:\s*\/health/);
   assert.match(render, /ipAllowList:\s*\[\]/);
   assert.match(render, /startCommand:\s*sh scripts\/render-start\.sh/);

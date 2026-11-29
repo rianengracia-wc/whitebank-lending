@@ -59,3 +59,28 @@ test('runSmoke exits 1 when the API is unhealthy, naming the step, and does not 
   assert.ok(!lines.some((l) => /F1:/.test(l)));
   assert.ok(!lines.join('\n').includes('Demo#2026'));
 });
+
+test('an unexpected status from a flow step prints the step, the status and the problem detail, skips the rest and exits 1', async () => {
+  const lines = [];
+  const json = (status, body, headers = {}) => ({ status, ok: status < 400, headers: { get: (k) => headers[k.toLowerCase()] ?? null, getSetCookie: () => headers.cookies ?? [] }, text: async () => JSON.stringify(body), json: async () => body });
+  const roles = { paolo: 'loan_officer', rina: 'approver', marco: 'loan_ops', ella: 'loan_ops_supervisor', diane: 'compliance', demo: 'demo_operator' };
+  const fetch = async (url, init = {}) => {
+    if (url.endsWith('/health')) return json(200, { status: 'ok', database: 'up' });
+    if (url.endsWith('/login')) return json(200, {});
+    if (url.endsWith('/api/session')) {
+      const user = JSON.parse(init.body).username;
+      return json(200, { user: { role: roles[user] } }, { cookies: ['wb_session=tok; HttpOnly'] });
+    }
+    if (url.endsWith('/api/bff/applications') && !init.headers?.Cookie) return json(307, {}, { location: '/login' });
+    if (url.endsWith('/api/bff/products')) return json(403, { detail: 'no' });
+    if (url.endsWith('/api/bff/applications') && init.method === 'POST') return json(500, { detail: 'boom detail' });
+    return json(404, {});
+  };
+  const code = await runSmoke({ webUrl: 'http://web', apiUrl: 'http://api', password: 'secret-pw', fetch, sleep: async () => {}, log: (l) => lines.push(l) });
+  const out = lines.join('\n');
+  assert.equal(code, 1);
+  assert.match(out, /FAIL {2}F1: Maria is auto-approved - create answered 500 boom detail/);
+  assert.match(out, /skip {2}F1: loan officer accepts the offer/);
+  assert.match(out, /FAIL {2}F2: Joel is referred - create answered 500 boom detail/);
+  assert.ok(!out.includes('secret-pw') && !out.includes('wb_session=tok'));
+});

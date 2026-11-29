@@ -1,5 +1,5 @@
-Status: running
-Wave: 2 of 5
-Gates: proposal APPROVE (2026-11-29, follow-ups folded in); wave 0 sync merged @ 7a5c01d; wave 1 contracts check (older-timestamp seeders migration applies after develop's two; fresh deploy seeds nine users) passed; wave 2 scoped gate (seed.spec 6 of 6, scripts tests 46 of 46, check-deploy-config ok)
-Open decisions: none yet; deviation to confirm at the PR gate: wave 2 ran in this session instead of three worktree agents (three tasks of a few lines each); task 10.1a (design notes, MODIFIED delta) moved to wave 5 because the notes must not say deployed before the real-URL walk
-Last result: wave 2 done; next the full gate and the fresh-clone check, then fresh-agent spec-review and code-review
+Status: blocked
+Wave: 3 of 5 (gates and reviews partly done)
+Gates: proposal APPROVE (2026-11-29, follow-ups folded in); wave 0 sync merged @ 7a5c01d; wave 1 contracts check passed (seeders migration applies after develop's two; fresh deploy seeds nine users); wave 2 scoped gate passed @ d6e9388; full gate: lint, typecheck, build 18 of 18 passed, backoffice 212 of 212 passed alone (3 timeouts under load in the full run), contracts 7 and core 80 passed; fresh-agent spec-review and code-review done (1 blocking fixed: database region; non-blocking fixes applied)
+Open decisions: (1) base and api tests were killed by the system for low memory and must be rerun once memory is free (a full run of base 152 and api 591 passed earlier on the merged tree, before the review fixes, which touch no base or api source); (2) task 3.8 test to strengthen (several statuses) and the spec wording for new-column backfill; (3) the fresh-clone check is not run; (4) deviation: wave 2 ran in this session, not in worktree agents; (5) wave 4 needs the user's Render and Vercel steps
+Last result: review fixes committed; waiting for memory and the user before rerunning base and api tests
