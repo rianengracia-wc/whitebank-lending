@@ -73,7 +73,6 @@ export class AppModule {
         ConsentsModule,
         DocumentsModule,
         IncomeVerificationModule,
-  IncomeVerificationModule,
         ReportsModule,
       ],
       controllers: [HealthController],
