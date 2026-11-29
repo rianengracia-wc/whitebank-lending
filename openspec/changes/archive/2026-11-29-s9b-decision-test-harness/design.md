@@ -37,3 +37,12 @@ S9a gave rule-set versions a state, maker-checker publish and an append-only `ru
 - **A-S9b-1** LND-DEC-004 says "sample or historical"; either satisfies it, and the historical applications are built. This is not a deferred half: nothing of the requirement is left out, so nothing is listed in deferrals for it.
 - **A-S9b-2** The harness is advisory: it is shown to the checker before approval, but approval is not blocked without a run.
 - **A-S9b-3** Every decided application is run and compared two ways: with its stored decision record (the version it was pinned to) and with the live version run over the same stored inputs (the PRD's "compare with the live version"). They are the same for applications decided under the live version.
+
+## Worth adding later
+- Hand-made sample applications as a second input to the harness (the PRD says "sample or historical"; historical is built, A-S9b-1).
+- A rule that blocks approval until a test of that version has been run (A-S9b-2), and the test result shown on the Approve button.
+- Paging and a rate limit for very large histories, and a stored result (so a checker can see which run they relied on, with a time).
+- Staff wording for reason codes in the result rows (the contract carries codes only), and a link from each row to its case.
+- Shadow mode and champion/challenger (LND-DEC-009), which would reuse the same comparison.
+- No ADR was needed: the harness adds no new boundary, it reuses the pure decision function and the S9a change log (ADR-005 is respected, no decision record is touched).
+
