@@ -10,12 +10,12 @@ Parallel plan (for `/plan-change`): group 1 serial (main) -> group 2 in parallel
 
 Owner: main session, serial. Folders: `packages/core`, `packages/contracts`, `apps/api` (wiring).
 
-- [ ] 1.1 `packages/contracts`: optional `relatedParty?: boolean` on `KycAmlResult`; `parseKycAmlResult` accepts absent or boolean and throws `PortMalformedError` for anything else.
-- [ ] 1.2 `packages/core/src/shared`: `SYSTEM_REASON_CODES.RF_RELATED_PARTY` (staff text; borrower text with no relationship, no rule); action `view_reports` for `loan_ops_supervisor` only in `ROLE_ACTIONS`; report DTOs (`FunnelReportDto`, `TurnaroundReportDto`, `DecisionMixReportDto`, one `ReportRangeQuery` with optional ISO `from` and `to`); `DecisionInputs.kyc` carries `relatedParty`.
-- [ ] 1.2a Confirm the existing tests that enumerate `ROLE_ACTIONS` or the system codes still describe the new entries (`roles.spec.ts`); update only what lists them.
-- [ ] 1.3 Wire an empty `ReportsModule` in `apps/api/src/app.module.ts` and add the route names to the API route list that the closed-by-default test reads.
+- [x] 1.1 `packages/contracts`: optional `relatedParty?: boolean` on `KycAmlResult`; `parseKycAmlResult` accepts absent or boolean and throws `PortMalformedError` for anything else.
+- [x] 1.2 `packages/core/src/shared`: `SYSTEM_REASON_CODES.RF_RELATED_PARTY` (staff text; borrower text with no relationship, no rule); action `view_reports` for `loan_ops_supervisor` only in `ROLE_ACTIONS`; report DTOs (`FunnelReportDto`, `TurnaroundReportDto`, `DecisionMixReportDto`, one `ReportRangeQuery` with optional ISO `from` and `to`); `DecisionInputs.kyc` carries `relatedParty`.
+- [x] 1.2a Confirm the existing tests that enumerate `ROLE_ACTIONS` or the system codes still describe the new entries (`roles.spec.ts`); update only what lists them.
+- [x] 1.3 Wire an empty `ReportsModule` in `apps/api/src/app.module.ts` and add the route names to the API route list that the closed-by-default test reads.
 
-- [ ] 1.4 Main session, shared files: the backoffice proxy allow-list entries for the three `GET /reports/*` routes, and the matching entries in `apps/backoffice/lib/resources.ts` and `lib/queries.ts` (the section 4 agent only consumes them).
+- [x] 1.4 Main session, shared files: the backoffice proxy allow-list entries for the three `GET /reports/*` routes, and the matching entries in `apps/backoffice/lib/resources.ts` and `lib/queries.ts` (the section 4 agent only consumes them).
 
 ## 2. Related-party referral (AC-CMP-01 to 04, 06)
 
