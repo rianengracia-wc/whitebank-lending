@@ -79,6 +79,12 @@ export class ApplicationEntity {
   /** The terms offered to the borrower; null until auto-approval or approval. The request in mount and 	enorMonths never changes. */
   @Column({ name: 'offered_amount', type: 'numeric', precision: 18, scale: 2, nullable: true }) offeredAmount!: string | null;
   @Column({ name: 'offered_tenor_months', type: 'int', nullable: true }) offeredTenorMonths!: number | null;
+  /** When the offer stops being open for acceptance; null for an offer made before S2b or no offer yet (A55). */
+  @Column({ name: 'offer_expires_at', type: 'timestamptz', nullable: true }) offerExpiresAt!: Date | null;
+  /** Set when the case is Withdrawn, Cancelled or Expired; closedBy is null when the system expired the offer. */
+  @Column({ name: 'closed_reason', type: 'text', nullable: true }) closedReason!: string | null;
+  @Column({ name: 'closed_by', type: 'uuid', nullable: true }) closedBy!: string | null;
+  @Column({ name: 'closed_at', type: 'timestamptz', nullable: true }) closedAt!: Date | null;
 }
 
 @Entity('application_consents')

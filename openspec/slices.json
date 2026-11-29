@@ -84,6 +84,14 @@
       ],
       "migrations": "1764006000000-1764006999999",
       "scope": "collections core, staff only (flow F7): daily delinquency feed and buckets over booked loans from the simulated core (LND-CLX-001), a collector queue with contact log and promise to pay (LND-CLX-004), contact rules for hours and frequency (LND-CLX-007). Seed a few delinquent loans, labelled simulated. No reminders, no restructuring, no write-off, no notifications. Backend rules first; minimal staff screens. Planning artifacts first; do NOT push. Do not edit AGENTS.md, docs/adr, openspec/config.yaml or agent files. Read the briefing material by absolute path C:/Users/User/Desktop/work/whitecloak/project-challenge (references/). Write the acceptance criteria file under docs/acceptance/ first, from the PRD. Keep the slice small and say what is cut. Everything simulated is labelled simulated. Must not change F1, F2 or F6 behaviour; their acceptance suites stay green and unedited. No new top-level app or borrower login."
+    },
+    {
+      "id": "s2b-withdrawal-expiry",
+      "dependsOn": [
+        "s3-hardening"
+      ],
+      "migrations": "1764007000000-1764007999999",
+      "scope": "LND-WF-012 withdrawal, expiry and cancellation, staff only (docs/acceptance/s2b-withdrawal-expiry.md): a loan officer withdraws or cancels an open case with a reason; an offer has a seeded validity period (rule set offerValidityDays) and an expired offer can no longer be accepted or booked; Withdrawn, Cancelled and Expired are terminal, block further actions and free the duplicate-open-application check. Backend rules first, minimal case-view screen. F1, F2 and F6 unchanged."
     }
   ]
 }

@@ -1,4 +1,4 @@
-import { IsArray, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength, Min, MinLength, ValidateIf, registerDecorator, ValidationOptions } from 'class-validator';
+import { IsArray, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength, Matches, Min, MinLength, ValidateIf, registerDecorator, ValidationOptions } from 'class-validator';
 import { isMoneyString } from '../shared/money';
 import { RECOMMENDATION_DECISIONS, type RecommendationDecision } from '../shared/dto';
 import { CONSENT_TYPES, type ConsentType } from '../shared/status';
@@ -101,4 +101,12 @@ export class SetSimulatorRequest {
   @IsInt()
   @Min(1)
   times?: number;
+}
+
+/** Withdraw or cancel a case: the reason is stored with the history entry (LND-WF-012); whitespace alone does not count. */
+export class CloseCaseRequest {
+  @IsString()
+  @Matches(/\S/, { message: 'reason must not be blank' })
+  @MaxLength(500)
+  reason!: string;
 }

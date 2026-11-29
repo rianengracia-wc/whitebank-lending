@@ -52,6 +52,8 @@ describe('schema, seed and append-only triggers (contracts freeze)', () => {
     const sets = (await ds.query(`SELECT version, config FROM ruleset_versions ORDER BY version`)) as { version: string; config: { referral?: unknown; authorityLimits?: Record<string, string> } }[];
     expect(sets.map((r) => r.version)).toEqual(['v1', 'v2']);
     expect(sets[0].config.referral).toBeUndefined();
+    expect((sets[1].config as { offerValidityDays?: number }).offerValidityDays).toBe(7);
+    expect(sets[0].config).not.toHaveProperty('offerValidityDays');
     expect(sets[1].config.authorityLimits).toEqual({ [SEED_IDS.rina]: '1000000.00', [SEED_IDS.carlos]: '100000.00' });
     const [maria] = await ds.query(`SELECT name, to_char(date_of_birth, 'YYYY-MM-DD') AS dob, monthly_income, employment_years FROM sim_customers WHERE id = $1`, [SEED_IDS.mariaCustomer]);
     expect(maria).toEqual({ name: MARIA.name, dob: MARIA.dateOfBirth, monthly_income: MARIA.monthlyIncome, employment_years: MARIA.employmentYears });
@@ -116,8 +118,8 @@ describe('schema, seed and append-only triggers (contracts freeze)', () => {
   });
 
   itWithDb('revert drops the schema and the migration applies again', async () => {
-    // Every migration is undone, newest first: S3's one, S2's two, then S1's two.
-    for (let i = 0; i < 5; i++) await ds.undoLastMigration();
+    // Every migration is undone, newest first (counted from the data source, so a new slice does not break this).
+    for (let i = 0; i < ds.migrations.length; i++) await ds.undoLastMigration();
     const gone = await ds.query(`SELECT to_regclass('public.case_history') AS t`);
     expect(gone[0].t).toBeNull();
     await ds.runMigrations();
