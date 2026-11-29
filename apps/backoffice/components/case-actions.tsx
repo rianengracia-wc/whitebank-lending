@@ -5,7 +5,7 @@ import { Button, ConfirmDialog } from '@whitebank/ui';
 import { errorMessage } from '../lib/api';
 import { useFormat } from '../lib/tenant-context';
 import { useCaseAction } from '../lib/queries';
-import { loanTerms, nextAction, type CaseAction } from '../lib/case-model';
+import { actionDoneMessage, loanTerms, nextAction, type CaseAction } from '../lib/case-model';
 import { useUser } from '../lib/user-context';
 import { Alert } from './ui';
 
@@ -50,7 +50,7 @@ export function CaseActions({ application }: { application: ApplicationDto }) {
         idempotencyKey: a.idempotent ? (approvalKey.current ??= crypto.randomUUID()) : undefined,
       });
       approvalKey.current = null;
-      setDone(`${a.label}: done at ${fmt.dateTime(new Date().toISOString())}.`);
+      setDone(actionDoneMessage(a.path, fmt.dateTime(new Date().toISOString())));
     } catch (e) {
       setError(errorMessage(e));
     }

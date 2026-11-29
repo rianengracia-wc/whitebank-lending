@@ -5,7 +5,7 @@ import type { ApplicantDto, ProductDto } from '@whitebank/core/shared';
 
 vi.mock('next/navigation', async () => {
   const s = await import('./test-support');
-  return { useRouter: () => s.router, usePathname: () => s.nav.pathname };
+  return { useRouter: () => s.router, usePathname: () => s.nav.pathname, useSearchParams: () => new URLSearchParams() };
 });
 
 import { ApplicationForm } from './components/application-form';
@@ -149,7 +149,7 @@ describe('case view', () => {
     expect(screen.getByText(/Score 742, grade A/)).toBeInTheDocument();
     expect(screen.getByText('Score in the approval band')).toBeInTheDocument();
     expect(screen.getAllByText('Simulated').length).toBeGreaterThan(0);
-    expect(screen.getByText('PHP 150,000.00')).toBeInTheDocument();
+    expect(screen.getAllByText(/PHP 150,000.00/)[0]).toBeInTheDocument();
     expect(screen.getByText('24 months')).toBeInTheDocument();
     expect(screen.getByText(/Submitted the application/)).toBeInTheDocument();
     expect(screen.getByText(/Decided/)).toBeInTheDocument();

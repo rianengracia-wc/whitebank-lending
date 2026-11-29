@@ -19,6 +19,7 @@ export function useFormat() {
     () => ({
       money: (value: string) => formatMoney(value, t),
       dateTime: (iso: string) => formatDateTime(iso, t),
+      dateTimeSeconds: (iso: string) => formatDateTime(iso, t, true),
       rate: (fraction: string) => formatRate(fraction),
       currencyCode: t.currency,
     }),

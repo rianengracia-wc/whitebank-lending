@@ -9,6 +9,9 @@ export function recommendedTerms(row: QueueRowDto): { amount: string; tenorMonth
 }
 
 /** A negative headroom (her limit minus the amount) means the amount is above her limit. */
+/** The queue's limit line: words only, the amount of headroom is not needed to decide. */
+export const limitWords = (headroom: string | null): string | null => (headroom === null ? null : isAboveLimitHeadroom(headroom) ? 'Above your limit' : 'Within your limit');
+
 export const isAboveLimitHeadroom = (headroom: string | null): boolean => headroom !== null && headroom.startsWith('-');
 
 

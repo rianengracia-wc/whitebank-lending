@@ -5,7 +5,7 @@ import type { OverrideReasonDto, QueueRowDto, RecommendationDto } from '@whiteba
 
 vi.mock('next/navigation', async () => {
   const s = await import('./test-support');
-  return { useRouter: () => s.router, usePathname: () => s.nav.pathname };
+  return { useRouter: () => s.router, usePathname: () => s.nav.pathname, useSearchParams: () => new URLSearchParams() };
 });
 
 import { OfferCard } from './components/offer-card';
@@ -38,7 +38,7 @@ describe('referral queue', () => {
     mockApi({ 'GET /queues/referral': [row(), row({ applicationId: 'app-2', applicantName: 'Joel Cruz' })] });
     renderAs('loan_officer', <ReferralQueue />);
     const link = await screen.findByRole('link', { name: /Maria Santos, Thin credit file, .*200,000\.00 over 36 months/ });
-    expect(link).toHaveAttribute('href', '/applications/app-1');
+    expect(link).toHaveAttribute('href', '/applications/app-1?from=referrals');
     expect(screen.getByText('2 referred cases')).toBeInTheDocument();
     expect(screen.getAllByText('Referred').length).toBeGreaterThan(0);
   });

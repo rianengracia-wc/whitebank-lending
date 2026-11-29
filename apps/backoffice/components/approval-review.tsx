@@ -6,10 +6,11 @@ import { ApiError, errorMessage } from '../lib/api';
 import { CHANGE_WORDS, decidedTerms, escalationFacts } from '../lib/approval-model';
 import { useDecide, useOverrideReasons } from '../lib/queries';
 import { approverCaseState, termsChange } from '../lib/referral-model';
-import { declineSchema, placeDeclineError, toNewDecline } from '../lib/recommendation-form';
+import { declineHint, declineSchema, placeDeclineError, toNewDecline } from '../lib/recommendation-form';
 import { useFormat } from '../lib/tenant-context';
 import { useUser } from '../lib/user-context';
-import { Alert, Fact, inputClass, Section, Select } from './ui';
+import { RulesEvidence } from './case-evidence';
+import { Alert, Disclosure, Fact, inputClass, Section, Select } from './ui';
 
 const DECISION_WORDS = { approve: 'Approve as requested', counter_offer: 'Counter-offer', decline: 'Decline' } as const;
 
@@ -147,19 +148,20 @@ function Review({ application: a, decision, userId }: { application: Application
               confirmLabel="Decline"
               onConfirm={decline}
               pending={decide.isPending || !declineParse.success}
+              confirmDescribedBy="decline-hint"
             >
               <Summary a={a} amount={a.amount} tenor={a.tenorMonths} rate={fmt.rate(a.annualRate)} />
               <div className="mt-4 flex flex-col gap-1.5">
-                <label htmlFor="decline-reason" className="text-sm font-medium">Reason</label>
+                <label htmlFor="decline-reason" className="text-sm font-medium">Reason (required)</label>
                 <Select id="decline-reason" value={reasonCode} onChange={(e) => setReasonCode(e.target.value)}>
                   <option value="">Choose a reason</option>
                   {reasons.data?.map((r) => <option key={r.code} value={r.code}>{r.label}</option>)}
                 </Select>
               </div>
               <div className="mt-3 flex flex-col gap-1.5">
-                <label htmlFor="decline-rationale" className="text-sm font-medium">Rationale</label>
+                <label htmlFor="decline-rationale" className="text-sm font-medium">Rationale (required)</label>
                 <textarea id="decline-rationale" rows={3} value={rationale} onChange={(e) => setRationale(e.target.value)} className={`${inputClass} h-auto py-2`} aria-describedby="decline-hint" />
-                <p id="decline-hint" className="num text-sm text-foreground/70">{rationale.trim().length} characters, at least 10</p>
+                <p id="decline-hint" className="num text-sm text-foreground/80">{declineHint(reasonCode, rationale) ?? 'Ready to decline.'} {rationale.trim().length} characters.</p>
               </div>
             </ConfirmDialog>
           </div>
@@ -167,28 +169,25 @@ function Review({ application: a, decision, userId }: { application: Application
       </Section>
 
       {decision && (
-        <details className="group rounded-lg border border-border bg-surface p-4 sm:p-5">
-          <summary className="flex min-h-11 cursor-pointer items-center justify-between text-lg font-semibold tracking-tight after:text-foreground/70 after:content-['+'] group-open:after:content-['–']">Applicant and bureau</summary>
-          <dl className="mt-2 grid gap-2 sm:grid-cols-3">
-            <Fact label="Age" value={decision.inputs.age} />
-            <Fact label="Monthly income" value={fmt.money(decision.inputs.monthlyIncome)} />
-            <Fact label="Employment" value={`${decision.inputs.employmentYears} years`} />
-            <Fact label="Credit file" value={decision.inputs.bureau.file} />
-            <Fact label="Monthly obligations" value={fmt.money(decision.inputs.bureau.monthlyObligations)} />
-            <Fact label="Delinquencies, 12 months" value={decision.inputs.bureau.delinquencies12m} />
-            <Fact label="Credit history" value={`${decision.inputs.bureau.creditHistoryYears} years`} />
-          </dl>
-        </details>
-      )}
-      {decision && (
-        <details className="group rounded-lg border border-border bg-surface p-4 sm:p-5">
-          <summary className="flex min-h-11 cursor-pointer items-center justify-between text-lg font-semibold tracking-tight after:text-foreground/70 after:content-['+'] group-open:after:content-['–']">Rules and score</summary>
-          {decision.score !== null && <p className="mt-2 text-sm">Score {decision.score}{decision.grade ? `, grade ${decision.grade}` : ''}</p>}
-          <ul className="mt-2 space-y-1 text-sm">
-            {decision.ruleResults.map((r) => <li key={r.rule}>{r.rule.replaceAll('_', ' ')}: {r.passed ? 'passed' : 'failed'}</li>)}
-            {decision.reasonCodes.map((r) => <li key={r.code}><code className="mr-2 text-xs">{r.code}</code>{r.staffText}</li>)}
-          </ul>
-        </details>
+        <div className="rounded-lg border border-border bg-surface px-4 py-1 sm:px-5">
+          <Disclosure defaultOpen summary="Applicant and bureau">
+            <dl className="grid gap-2 pb-3 sm:grid-cols-3">
+              <Fact label="Age" value={decision.inputs.age} />
+              <Fact label="Monthly income" value={fmt.money(decision.inputs.monthlyIncome)} />
+              <Fact label="Employment" value={`${decision.inputs.employmentYears} years`} />
+              <Fact label="Credit file" value={decision.inputs.bureau.file} />
+              <Fact label="Monthly obligations" value={fmt.money(decision.inputs.bureau.monthlyObligations)} />
+              <Fact label="Delinquencies, 12 months" value={decision.inputs.bureau.delinquencies12m} />
+              <Fact label="Credit history" value={`${decision.inputs.bureau.creditHistoryYears} years`} />
+            </dl>
+          </Disclosure>
+          <hr className="border-border" />
+          <Disclosure defaultOpen summary="Rules and score">
+            <div className="pb-3">
+              <RulesEvidence decision={decision} />
+            </div>
+          </Disclosure>
+        </div>
       )}
     </div>
   );

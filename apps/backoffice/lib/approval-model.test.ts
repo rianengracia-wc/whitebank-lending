@@ -36,3 +36,12 @@ describe('AC-F2-13 escalation facts', () => {
     expect(escalationFacts(application())).toBeNull();
   });
 });
+
+describe('limitWords', () => {
+  it('says within or above the limit without the amount', async () => {
+    const { limitWords } = await import('./approval-model');
+    expect(limitWords('880000.00')).toBe('Within your limit');
+    expect(limitWords('-100.00')).toBe('Above your limit');
+    expect(limitWords(null)).toBeNull();
+  });
+});

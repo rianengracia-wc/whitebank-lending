@@ -20,9 +20,11 @@ describe('AC-F2-21 history wording', () => {
   });
   it('words the other steps without repeating the actor and keeps the simulated flag', () => {
     const sys = historyView(entry({ action: 'Decided: referred', actorType: 'system', actorName: 'System', fromStatus: 'Submitted', toStatus: 'Referred', simulated: true }), money);
-    expect(sys.sentence).toBe('Decided: referred');
-    expect(sys.simulated).toBe(true);
+    expect(sys.sentence).toBe('Referred for review');
+    expect(sys.actor).toBe('System (simulated)');
+    expect(sys.simulated).toBe(false); // the actor name already says it
     expect(historyView(entry({ action: 'Submitted', fromStatus: 'Submitted', toStatus: 'Submitted' }), money).sentence).toBe('Submitted the application');
+    expect(historyView(entry({ action: 'prepare_booking', fromStatus: 'Offer accepted', toStatus: 'Pending booking approval' }), money).sentence).toBe('Prepared the booking, waiting for approval');
     expect(historyView(entry({ action: 'accept_offer', fromStatus: 'Approved', toStatus: 'Offer accepted' }), money).sentence).toBe('Marked the offer accepted');
   });
 });

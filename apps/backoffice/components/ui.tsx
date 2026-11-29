@@ -20,9 +20,9 @@ export function Select({ className, children, ...props }: React.ComponentProps<'
 }
 
 /** One h1 per page: pages render this and nothing else renders an h1. */
-export function PageHeader({ title, children }: { title: string; children?: React.ReactNode }) {
+export function PageHeader({ title, children, className = 'mb-6' }: { title: string; children?: React.ReactNode; className?: string }) {
   return (
-    <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div className={cn(className, 'flex flex-wrap items-center justify-between gap-3')}>
       <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
       {children}
     </div>
@@ -117,5 +117,20 @@ export function Fact({ label, value }: { label: string; value: React.ReactNode }
       <dt className="text-foreground/70">{label}</dt>
       <dd className="num font-medium">{value}</dd>
     </div>
+  );
+}
+
+/** One disclosure everywhere: chevron on the left, a 44 px summary, pointer cursor. */
+export function Disclosure({ summary, children, defaultOpen, className }: { summary: React.ReactNode; children: React.ReactNode; defaultOpen?: boolean; className?: string }) {
+  return (
+    <details open={defaultOpen} className={cn('group', className)}>
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
+        <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 shrink-0 text-foreground/60 transition-transform group-open:rotate-90" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+          <path d="m8 5 5 5-5 5" />
+        </svg>
+        {summary}
+      </summary>
+      {children}
+    </details>
   );
 }

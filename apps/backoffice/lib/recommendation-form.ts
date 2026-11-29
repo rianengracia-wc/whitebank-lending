@@ -56,3 +56,8 @@ export function placeFieldErrors<F extends string>(e: unknown, fields: readonly 
 
 export const placeRecommendationError = (e: unknown) => placeFieldErrors(e, FIELDS);
 export const placeDeclineError = (e: unknown) => placeFieldErrors(e, ['reasonCode', 'rationale'] as const);
+/** What still blocks the Decline button, in words; null when nothing does. */
+export function declineHint(reasonCode: string, rationale: string): string | null {
+  const missing = [reasonCode ? null : 'choose a reason', rationale.trim().length >= 10 ? null : 'write a rationale of at least 10 characters'].filter(Boolean);
+  return missing.length ? `To decline, ${missing.join(' and ')}.` : null;
+}

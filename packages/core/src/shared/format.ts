@@ -16,10 +16,11 @@ export function formatMoney(value: string, settings: Pick<FormatSettings, 'local
   return `${settings.currency} ${whole!.replace(/\B(?=(\d{3})+(?!\d))/g, group)}${decimal}${cents}`;
 }
 
-export function formatDateTime(iso: string, settings: FormatSettings): string {
+/** With `seconds` the time carries seconds, so same-minute events read in order. */
+export function formatDateTime(iso: string, settings: FormatSettings, seconds = false): string {
   return new Intl.DateTimeFormat(settings.locale, {
     dateStyle: settings.dateStyle,
-    timeStyle: 'short',
+    timeStyle: seconds ? 'medium' : 'short',
     timeZone: settings.timeZone,
   }).format(new Date(iso));
 }

@@ -5,7 +5,7 @@ import type { ApplicationDto, HistoryEntryDto, QueueRowDto, RecommendationDto } 
 
 vi.mock('next/navigation', async () => {
   const s = await import('./test-support');
-  return { useRouter: () => s.router, usePathname: () => s.nav.pathname };
+  return { useRouter: () => s.router, usePathname: () => s.nav.pathname, useSearchParams: () => new URLSearchParams() };
 });
 
 import { ApprovalQueue } from './components/approval-queue';
@@ -39,7 +39,7 @@ describe('approver queue', () => {
     expect(link).toHaveTextContent('requested');
     expect(link).toHaveTextContent('Override OV_MITIGATING_FACTORS');
     expect(link).toHaveTextContent('Paolo Tan');
-    expect(link).toHaveTextContent('880,000.00 of headroom');
+    expect(link).toHaveTextContent('Within your limit');
     expect(screen.getByRole('link', { name: /Ana Reyes/ })).toHaveTextContent('Above your limit');
     expect(screen.getByRole('heading', { level: 1, name: 'Approvals' })).toBeInTheDocument();
   });
@@ -116,18 +116,19 @@ describe('approver case', () => {
     expect(dialog).toHaveTextContent('cannot be undone');
     expect(within(dialog).getByRole('button', { name: 'Decline' })).toBeDisabled();
     await within(dialog).findByRole('option', { name: 'Policy exception' });
-    await userEvent.selectOptions(within(dialog).getByLabelText('Reason'), 'OV_POLICY');
-    await userEvent.type(within(dialog).getByLabelText('Rationale'), 'Outside policy limits');
+    await userEvent.selectOptions(within(dialog).getByLabelText('Reason (required)'), 'OV_POLICY');
+    await userEvent.type(within(dialog).getByLabelText('Rationale (required)'), 'Outside policy limits');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Decline' }));
     await vi.waitFor(() => expect(api.sent('POST /applications/app-1/decline')).toHaveLength(1));
     expect(JSON.parse(api.sent('POST /applications/app-1/decline')[0].init!.body as string)).toEqual({ reasonCode: 'OV_POLICY', rationale: 'Outside policy limits' });
   });
 
-  it('AC-F2-24 shows the override reason code and keeps the evidence collapsed', () => {
+  it('AC-F2-24 shows the override reason code and opens the evidence by default', () => {
     mockApi(routes);
     renderAs('approver', <ApprovalReview application={recommended()} decision={approvedDecision} />);
     expect(screen.getByText(/Reason OV_MITIGATING_FACTORS/)).toBeInTheDocument();
-    for (const d of document.querySelectorAll('details')) expect(d).not.toHaveAttribute('open');
+    expect(screen.getByText('Applicant and bureau').closest('details')).toHaveAttribute('open');
+    expect(screen.getByText('Rules and score').closest('details')).toHaveAttribute('open');
   });
 });
 
@@ -153,6 +154,6 @@ describe('history panel', () => {
     expect(items[1]).toHaveTextContent('Escalated');
     expect(items[1]).toHaveTextContent('1,000,100.00');
     expect(items[1]).toHaveTextContent('1,000,000.00');
-    expect(items[2]).toHaveTextContent('Simulated');
+    expect(items[2]).toHaveTextContent('System (simulated)');
   });
 });

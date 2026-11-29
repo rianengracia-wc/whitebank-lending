@@ -5,11 +5,11 @@ import { type DecisionDto, type LoanDto } from '@whitebank/core/shared';
 import { errorMessage } from '../lib/api';
 import { useFormat } from '../lib/tenant-context';
 import { can } from '@whitebank/core/shared';
-import { consentLine, loanTerms, OUTCOME_WORDS, showDecisionCard } from '../lib/case-model';
+import { backTarget, consentSummary, headline, OUTCOME_WORDS, showDecisionCard } from '../lib/case-model';
 import { useUser } from '../lib/user-context';
 import { useCase } from '../lib/queries';
 import { CaseActions } from './case-actions';
-import { Alert, CaseRef, Fact, Loading, PageHeader, Section, SimulatedLabel, StatusBadge } from './ui';
+import { Alert, CaseRef, Disclosure, Fact, Loading, PageHeader, Section, SimulatedLabel, StatusBadge } from './ui';
 import { ApprovalReview } from './approval-review';
 import { HistoryPanel } from './history-panel';
 import { OfferCard } from './offer-card';
@@ -59,13 +59,9 @@ export function LoanPanel({ loan }: { loan: LoanDto }) {
         <Fact label="Account number" value={loan.accountNumber} />
         <Fact label="Total interest" value={fmt.money(loan.totalInterest)} />
         <Fact label="Total to repay" value={fmt.money(loan.totalPaid)} />
-        <Fact label="Disbursement" value={`${fmt.money(loan.disbursement.amount)}, ${loan.disbursement.status}`} />
+        <Fact label="Disbursement" value={<>{fmt.money(loan.disbursement.amount)}, {loan.disbursement.status}<SimulatedLabel /></>} />
       </dl>
-      <p className="mt-2 text-sm">
-        Disbursement <SimulatedLabel />
-      </p>
-      <details className="mt-5 group">
-      <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold">Repayment schedule, {loan.schedule.length} instalments</summary>
+      <Disclosure className="mt-3" summary={`Repayment schedule, ${loan.schedule.length} instalments`}>
       <div className="mt-2 overflow-x-auto rounded-md border border-border">
         <table className="num w-full min-w-[28rem] text-right text-sm">
           <caption className="sr-only">Repayment schedule, one row per instalment</caption>
@@ -91,12 +87,12 @@ export function LoanPanel({ loan }: { loan: LoanDto }) {
           </tbody>
         </table>
       </div>
-      </details>
+      </Disclosure>
     </Section>
   );
 }
 
-export function CaseView({ id }: { id: string }) {
+export function CaseView({ id, from }: { id: string; from?: string }) {
   const fmt = useFormat();
   const user = useUser();
   const { data, error, refetch } = useCase(id);
@@ -106,15 +102,21 @@ export function CaseView({ id }: { id: string }) {
   if (!data) return (<><PageHeader title="Case" /><Loading label="Loading case" /></>);
 
   const { application: a, history, decision, loan } = data;
+  const back = backTarget(from, user.role);
+  const figure = headline(a);
+  const consent = consentSummary(a.consents, fmt.dateTime);
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title={a.applicantName}>
-        <StatusBadge status={a.status} />
-      </PageHeader>
-      <p className="-mt-3 text-sm">
-        <Link href="/applications" className="inline-flex min-h-11 items-center text-accent-ink underline underline-offset-4">All applications</Link> <span aria-hidden="true">·</span> <CaseRef id={a.id} />
-      </p>
-      <p className="num -mt-3 text-3xl font-semibold tracking-tight">{fmt.money(loanTerms(a).amount)}</p>
+      <div>
+        <p className="text-sm">
+          <Link href={back.href} className="inline-flex min-h-11 items-center text-accent-ink underline underline-offset-4">{back.label}</Link> <span aria-hidden="true">·</span> <CaseRef id={a.id} />
+        </p>
+        <PageHeader title={a.applicantName} className="mb-3">
+          <StatusBadge status={a.status} />
+        </PageHeader>
+        <p className="text-sm text-foreground/70">{figure.label}</p>
+        <p className="num text-3xl font-semibold tracking-tight">{fmt.money(figure.amount)} over {figure.tenorMonths} months</p>
+      </div>
       <CaseActions application={a} />
       <ReferralReview application={a} decision={decision} />
       <ApprovalReview application={a} decision={decision} />
@@ -128,18 +130,21 @@ export function CaseView({ id }: { id: string }) {
         {a.consents.length === 0 ? (
           <p className="text-sm text-foreground/70">No consents are recorded.</p>
         ) : (
-          <ul className="space-y-1 text-sm">
-            {a.consents.map((c) => (
-              <li key={c.type}>
-                <span className="font-medium">{consentLine(c).label}</span>
-                <span className="num text-foreground/70">, {fmt.dateTime(c.grantedAt)}, {consentLine(c).detail}</span>
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className="space-y-1 text-sm">
+              {consent.line ? consent.names.map((n) => <li key={n}><span aria-hidden="true">&#10003; </span>{n}</li>) : consent.each.map((c) => (
+                <li key={c.label}>
+                  <span className="font-medium">{c.label}</span>
+                  <span className="num text-foreground/70">, {c.detail}</span>
+                </li>
+              ))}
+            </ul>
+            {consent.line && <p className="num mt-2 text-sm text-foreground/70">{consent.line}</p>}
+          </>
         )}
       </Section>
 
-      {decision && showDecisionCard(a, can(user.role, 'recommend')) && <DecisionPanel decision={decision} />}
+      {decision && showDecisionCard(a, can(user.role, 'recommend'), can(user.role, 'decide_referral') && !!a.recommendation) && <DecisionPanel decision={decision} />}
         </div>
 
       <HistoryPanel history={history} onRetry={reload} />

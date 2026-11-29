@@ -5,7 +5,7 @@ import type { Role } from '@whitebank/core/shared';
 
 vi.mock('next/navigation', async () => {
   const s = await import('./test-support');
-  return { useRouter: () => s.router, usePathname: () => s.nav.pathname };
+  return { useRouter: () => s.router, usePathname: () => s.nav.pathname, useSearchParams: () => new URLSearchParams() };
 });
 
 import { LoginForm } from './components/login-form';

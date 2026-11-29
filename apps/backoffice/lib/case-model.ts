@@ -1,4 +1,4 @@
-import { can, type ApplicationDto, type ConsentDto, type DecisionOutcome, type HistoryEntryDto } from '@whitebank/core/shared';import type { CaseActionPath } from './resources';
+import { can, type Role, type ApplicationDto, type ConsentDto, type DecisionOutcome, type HistoryEntryDto } from '@whitebank/core/shared';import type { CaseActionPath } from './resources';
 
 /** What a case screen says, decided here so components only render it. Pure functions: tested without rendering. */
 
@@ -26,8 +26,46 @@ export function loanTerms(app: ApplicationDto): { amount: string; tenorMonths: n
 }
 
 /** The referral review already shows the score and reason codes, so the separate Decision card would repeat them. */
-export function showDecisionCard(app: ApplicationDto, canRecommend: boolean): boolean {
+export function showDecisionCard(app: ApplicationDto, canRecommend: boolean, approverReview = false): boolean {
+  if (approverReview) return false; // the approver's review prints the same evidence in its own disclosures
   return !(canRecommend && (app.status === 'Referred' || app.status === 'Recommended'));
+}
+
+/** The label and terms of the headline figure: the request until an offer exists. */
+export function headline(app: ApplicationDto): { label: string; amount: string; tenorMonths: number } {
+  return { label: app.offer ? 'Offered' : 'Requested', ...loanTerms(app) };
+}
+
+/** The back link and the nav entry that stay active, from where the user came from (`?from=`). */
+export function backTarget(from: string | undefined, role: Role): { href: string; label: string; nav: string } {
+  if (from === 'approvals' && can(role, 'view_approval_queue')) return { href: '/approvals', label: 'Back to Approvals', nav: '/approvals' };
+  if (from === 'referrals' && can(role, 'view_referral_queue')) return { href: '/referrals', label: 'Back to Referrals', nav: '/referrals' };
+  return { href: '/applications', label: 'All applications', nav: '/applications' };
+}
+
+/** The nav path to highlight: a case opened from a queue keeps that queue active. */
+export function navPath(pathname: string, from: string | null | undefined, role: Role): string {
+  return /^\/applications\/(?!new(\/|$))/.test(pathname) ? backTarget(from ?? undefined, role).nav : pathname;
+}
+
+const DONE_WORDS: Record<string, string> = { 'accept-offer': 'Offer accepted', booking: 'Booking prepared', 'booking/approve': 'Booking approved' };
+/** The note after an action: "Booking approved Nov 29, 2026, 9:16 AM", the date already formatted by the caller. */
+export const actionDoneMessage = (path: string, when: string): string => `${DONE_WORDS[path] ?? path} ${when}`;
+
+/** Consents that share one timestamp, terms version and channel read as a checklist and a single line. */
+export function consentSummary(consents: ConsentDto[], when: (iso: string) => string): { names: string[]; line: string | null; each: { label: string; detail: string }[] } {
+  const first = consents[0];
+  const same = !!first && consents.every((c) => c.grantedAt === first.grantedAt && c.termsVersion === first.termsVersion && c.channel === first.channel);
+  const names = consents.map((c) => CONSENT_WORDS[c.type] ?? c.type);
+  if (same) return { names, line: `Granted via ${first.channel}, ${when(first.grantedAt)}, terms v${first.termsVersion.replace(/^v/i, '')}`, each: [] };
+  return { names, line: null, each: consents.map((c) => ({ label: CONSENT_WORDS[c.type] ?? c.type, detail: `${when(c.grantedAt)}, ${consentLine(c).detail}` })) };
+}
+
+/** Rules split for the evidence list: the ones that failed stand out, the passed ones collapse to a count. */
+export function ruleGroups<T extends { passed: boolean }>(rules: T[]): { failed: T[]; passed: T[]; passedLine: string | null } {
+  const failed = rules.filter((r) => !r.passed);
+  const passed = rules.filter((r) => r.passed);
+  return { failed, passed, passedLine: passed.length ? `${passed.length} ${passed.length === 1 ? 'check' : 'checks'} passed` : null };
 }
 
 export function historyLine(h: HistoryEntryDto): string {

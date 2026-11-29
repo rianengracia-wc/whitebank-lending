@@ -22,14 +22,20 @@ const terms = (n: Record<string, unknown>, money: (v: string) => string) => {
 const WORDS: Record<string, string> = {
   Submitted: 'Submitted the application',
   accept_offer: 'Marked the offer accepted',
-  prepare_booking: 'Prepared the booking',
+  prepare_booking: 'Prepared the booking, waiting for approval',
   approve_booking: 'Approved the booking',
+  'Decided: auto-approved': 'Auto-approved by the rules',
+  'Decided: referred': 'Referred for review',
+  'Decided: declined': 'Declined by the rules',
 };
+
+/** These sentences already say where the case went. */
+const STATUS_IN_WORDS: Record<string, true> = { 'Decided: auto-approved': true, 'Decided: referred': true, 'Decided: declined': true, prepare_booking: true };
 
 /** The actor is shown beside the sentence, so the sentence never repeats the name. */
 function plain(h: HistoryEntryDto): string {
   const what = WORDS[h.action] ?? h.action;
-  const moved = h.toStatus && h.fromStatus !== h.toStatus && !what.toLowerCase().includes(h.toStatus.toLowerCase()) && h.action !== 'Submitted';
+  const moved = !(h.action in STATUS_IN_WORDS) && h.toStatus && h.fromStatus !== h.toStatus && !what.toLowerCase().includes(h.toStatus.toLowerCase()) && h.action !== 'Submitted';
   return moved ? `${what}, now ${h.toStatus}` : what;
 }
 
@@ -38,7 +44,8 @@ export function historyView(h: HistoryEntryDto, money: (v: string) => string): H
   const code = str(n.reasonCode);
   const rationale = str(n.rationale);
   const reason = code && rationale ? { code, rationale } : null;
-  const base = { actor: h.actorName, reason: null, escalation: null, simulated: h.simulated };
+  const system = h.actorType === 'system';
+  const base = { actor: system ? 'System (simulated)' : h.actorName, reason: null, escalation: null, simulated: h.simulated && !system };
   switch (h.action) {
     case 'recommend': {
       const d = n.decision;

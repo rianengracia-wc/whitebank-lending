@@ -16,6 +16,8 @@ export interface ConfirmDialogProps {
   children?: React.ReactNode;
   /** True while the action runs: the confirm button is disabled so it cannot fire twice. */
   pending?: boolean;
+  /** Id of text that says why the confirm button is disabled, read out with the button. */
+  confirmDescribedBy?: string;
 }
 
 /** Asks before a consequential action. Cancel (or Escape) closes it and runs nothing. */
@@ -29,6 +31,7 @@ export function ConfirmDialog({
   onConfirm,
   children,
   pending,
+  confirmDescribedBy,
 }: ConfirmDialogProps) {
   return (
     <AlertDialog.Root open={open} onOpenChange={onOpenChange}>
@@ -46,7 +49,7 @@ export function ConfirmDialog({
               <Button variant="outline">Cancel</Button>
             </AlertDialog.Cancel>
             <AlertDialog.Action asChild>
-              <Button onClick={onConfirm} disabled={pending}>{confirmLabel}</Button>
+              <Button onClick={onConfirm} disabled={pending} aria-describedby={confirmDescribedBy}>{confirmLabel}</Button>
             </AlertDialog.Action>
           </div>
         </AlertDialog.Content>

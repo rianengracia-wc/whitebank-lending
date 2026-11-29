@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { can } from '@whitebank/core/shared';
 import { application, history } from '../test-support';
-import { acceptedBy, consentLine, historyLine, nextAction, showDecisionCard, loanTerms } from './case-model';
+import { acceptedBy, actionDoneMessage, backTarget, consentLine, consentSummary, headline, historyLine, navPath, nextAction, ruleGroups, showDecisionCard, loanTerms } from './case-model';
 
 const allowed = (role: Parameters<typeof can>[0]) => (a: Parameters<typeof can>[1]) => can(role, a);
 
@@ -59,5 +59,48 @@ describe('AC-F2-19 loan terms', () => {
     const base = { amount: '200000.00', tenorMonths: 36 };
     expect(loanTerms({ ...base, offer: { amount: '120000.00', tenorMonths: 24, annualRate: '12.00' } } as never)).toEqual({ amount: '120000.00', tenorMonths: 24 });
     expect(loanTerms({ ...base, offer: null } as never)).toEqual(base);
+  });
+});
+
+describe('case page wayfinding and wording', () => {
+  it('backTarget follows where the user came from and falls back to all applications', () => {
+    expect(backTarget('approvals', 'approver')).toEqual({ href: '/approvals', label: 'Back to Approvals', nav: '/approvals' });
+    expect(backTarget('referrals', 'loan_officer').label).toBe('Back to Referrals');
+    expect(backTarget('approvals', 'loan_officer').label).toBe('All applications');
+    expect(backTarget(undefined, 'approver').nav).toBe('/applications');
+  });
+  it('navPath keeps the origin queue active on a case only', () => {
+    expect(navPath('/applications/abc', 'approvals', 'approver')).toBe('/approvals');
+    expect(navPath('/applications/abc', null, 'approver')).toBe('/applications');
+    expect(navPath('/applications/new', 'approvals', 'approver')).toBe('/applications/new');
+    expect(navPath('/booking', 'approvals', 'approver')).toBe('/booking');
+  });
+  it('headline says Requested before an offer and Offered after, with the offered terms', () => {
+    expect(headline(application({ offer: null }))).toMatchObject({ label: 'Requested' });
+    expect(headline(application({ offer: { amount: '90000.00', tenorMonths: 12, annualRate: '0.12' } }))).toEqual({ label: 'Offered', amount: '90000.00', tenorMonths: 12 });
+  });
+  it('the approver review hides the system Decision card', () => {
+    expect(showDecisionCard(application({ status: 'Recommended' }), false, true)).toBe(false);
+  });
+  it('actionDoneMessage reads as a past-tense fact', () => {
+    expect(actionDoneMessage('booking/approve', 'Nov 29, 2026, 9:16 AM')).toBe('Booking approved Nov 29, 2026, 9:16 AM');
+    expect(actionDoneMessage('accept-offer', 'x')).toBe('Offer accepted x');
+    expect(actionDoneMessage('booking', 'x')).toBe('Booking prepared x');
+  });
+  it('consentSummary folds identical consents into one line and lists differing ones', () => {
+    const c = (type: string, over = {}) => ({ type, grantedAt: '2026-11-28T01:00:00.000Z', termsVersion: '3.2', channel: 'staff', ...over }) as never;
+    const same = consentSummary([c('credit_check'), c('terms')], () => 'Nov 28');
+    expect(same.names).toEqual(['Credit check', 'Terms and conditions']);
+    expect(same.line).toBe('Granted via staff, Nov 28, terms v3.2');
+    const diff = consentSummary([c('credit_check'), c('terms', { termsVersion: '3.3' })], () => 'Nov 28');
+    expect(diff.line).toBeNull();
+    expect(diff.each[1].detail).toBe('Nov 28, terms 3.3, via staff');
+  });
+  it('ruleGroups puts failures first and collapses the passed ones to a count', () => {
+    const g = ruleGroups([{ passed: true }, { passed: false }, { passed: true }]);
+    expect(g.failed).toHaveLength(1);
+    expect(g.passedLine).toBe('2 checks passed');
+    expect(ruleGroups([{ passed: true }]).passedLine).toBe('1 check passed');
+    expect(ruleGroups([{ passed: false }]).passedLine).toBeNull();
   });
 });
