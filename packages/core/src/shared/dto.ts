@@ -198,6 +198,8 @@ export interface DecisionDto {
   inputs: DecisionInputsSummaryDto;
   simulated: boolean;
   createdAt: string;
+  /** Triggers raised after the decision (RF_INCOME_MISMATCH, S5b); omitted when none. The stored record is unchanged. */
+  raisedTriggers?: ReasonCodeEntry[];
 }
 
 export interface HistoryEntryDto {

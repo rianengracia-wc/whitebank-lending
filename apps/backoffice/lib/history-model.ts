@@ -84,6 +84,24 @@ function documentSentence(action: string, n: Record<string, unknown>): string | 
   }
 }
 
+/** An income check (S5b): the status moves only when a mismatch refers an Auto-approved case. */
+function incomeCheckSentence(h: HistoryEntryDto, n: Record<string, unknown>): string | null {
+  const known = DOCUMENT_TYPE_LABELS[n.documentType as DocumentType];
+  const doc = `${known ? `the ${known.toLowerCase()}` : 'a document'}${typeof n.version === 'number' ? `, version ${n.version}` : ''}`;
+  switch (h.action) {
+    case 'income_check_matched':
+      return `The simulated OCR read ${doc}: it matches the declared income`;
+    case 'income_check_mismatch':
+      return `The simulated OCR read ${doc}: it does not match the declared income${h.toStatus === 'Referred' && h.fromStatus !== 'Referred' ? ', so the case was referred' : ''}`;
+    case 'income_check_not_read':
+      return `The simulated OCR read ${doc}: it could not be read`;
+    case 'income_check_unavailable':
+      return `The simulated OCR was unavailable for ${doc}`;
+    default:
+      return null;
+  }
+}
+
 export function historyView(h: HistoryEntryDto, money: (v: string) => string): HistoryView {
   const n = h.note ?? {};
   const code = str(n.reasonCode);
@@ -114,6 +132,6 @@ export function historyView(h: HistoryEntryDto, money: (v: string) => string): H
     case 'Offer expired':
       return { ...base, sentence: 'The offer expired without being accepted' };
     default:
-      return { ...base, sentence: documentSentence(h.action, n) ?? plain(h) };
+      return { ...base, sentence: documentSentence(h.action, n) ?? incomeCheckSentence(h, n) ?? plain(h) };
   }
 }

@@ -9,7 +9,10 @@ What the MVP does not build, and why. Everything below is a whole requirement le
 | Consent text editor under maker-checker | S10b, S9 | Needs the configuration editor (S9 rest) |
 | Data subject requests, retention (LND-CMP-004) | S10b, S10 | A separate requirement; no time |
 | Regulatory extracts (LND-RPT-007); the PRD has no separate consent report, and consent records for Compliance are built in S10b | S10 | Reports beyond S10a: no time |
-| OCR with mismatch flags (LND-DOC-002) | S5a | Planned as S5b, starts after S5a merges |
+| OCR extraction from valid IDs and bank statements (rest of LND-DOC-002, Partial) | S5b | S5b reads proofs of income only; the other types need ID and statement parsers (bank statement analysis is LND-DOC-007) |
+| F3 branch-assisted application, loan calculator and the officer confirming the verified figure | S5b, S5 | Needs the assisted-application flow (S5 rest); the mismatch is flagged and the officer works it through the S2 referral flow |
+| Configurable income-mismatch tolerance and referral-trigger configuration (clause of LND-DEC-006) | S5b | The 10% tolerance is a code constant; making it rule-set configuration needs the configuration editor |
+| Seeded F3 persona (Liza Navarro) | S5b | The persona suites stay unchanged; the demo uploads a synthetic payslip with the marker line to Maria's case |
 | Upload from borrower apps (clause of LND-DOC-001, Partial) | S5a | Needs a borrower app and login; the staff upload is built |
 | Checklist configuration (clause of LND-PC-004, Partial) | S5a | Needs the admin console and maker-checker; the checklist is seeded and pinned per case |
 | Versioning of all configuration: products, workflows, templates (LND-PC-005) | S9a, S9 | Those configuration types have no editor in the MVP, so there is nothing to version; the draft, review, publish and rollback pattern is built for rule sets under LND-DEC-003 |

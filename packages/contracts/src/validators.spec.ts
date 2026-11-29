@@ -1,5 +1,5 @@
 import { PortMalformedError } from './errors';
-import { parseBureauResult, parseKycAmlResult, parseLoanAccountResult } from './validators';
+import { parseBureauResult, parseKycAmlResult, parseLoanAccountResult, parseOcrResult } from './validators';
 
 const bureau = { file: 'full', monthlyObligations: '16200.00', existingDefault: false, delinquencies12m: 0, creditHistoryYears: 6, simulated: true, raw: {} };
 
@@ -40,5 +40,23 @@ describe('reply validators (AC-S3-06)', () => {
     expect(() => parseLoanAccountResult({ principal: '1.00' })).toThrow(PortMalformedError);
     const account = { accountNumber: 'SIM-1', principal: '100.00', tenorMonths: 6, annualRate: '0.1200', schedule: [{}], totalInterest: '1.00', totalPaid: '101.00', created: true, simulated: true };
     expect(parseLoanAccountResult(account)).toBe(account);
+  });
+});
+
+describe('OCR reply validator (AC-S5B-08)', () => {
+  it('AC-S5B-08 a read and an unread result pass', () => {
+    const read = { documentType: 'proof_of_income', statedMonthlyIncome: '90000.00', simulated: true };
+    expect(parseOcrResult(read)).toBe(read);
+    expect(parseOcrResult({ ...read, statedMonthlyIncome: null })).toBeTruthy();
+  });
+
+  it.each([
+    ['a figure with one decimal', { documentType: 'proof_of_income', statedMonthlyIncome: '9.5', simulated: true }],
+    ['a number instead of a string', { documentType: 'proof_of_income', statedMonthlyIncome: 90000, simulated: true }],
+    ['another document type', { documentType: 'valid_id', statedMonthlyIncome: null, simulated: true }],
+    ['simulated missing', { documentType: 'proof_of_income', statedMonthlyIncome: null }],
+    ['a string', 'garbled'],
+  ])('AC-S5B-08 a reply with %s is malformed', (_name, reply) => {
+    expect(() => parseOcrResult(reply)).toThrow(PortMalformedError);
   });
 });
