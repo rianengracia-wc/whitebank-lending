@@ -29,10 +29,10 @@ Folder: `packages/base/src/reports` and `apps/api` acceptance tests. Depends on 
 
 Folder: `apps/backoffice` (load the `web-conventions` skill first). Depends on 1.1 and 1.3.
 
-- [ ] 3.0 Write `screens.md` for the new section before 3.1 (one section after the decision mix: figures with counts, recovery, bucket table, three states, low-volume note, Simulated label).
-- [ ] 3.1 Failing tests first: `lib/reports-model.test.ts` for the new pure functions (rate text, null rate "No data yet", figure text "3 of 4", empty and low-volume detection, bucket rows) and `reports-screens.test.tsx` for the section with data, empty, error with the other three still shown, and the low-volume note (AC-RPT5-12, AC-RPT-11).
-- [ ] 3.2 `lib/reports-model.ts`: the pure functions and the section note.
-- [ ] 3.3 `components/reports-screen.tsx`: the fourth `ReportSection`, responsive table (phone and desktop), "Simulated" label, no fetch in the component.
+- [x] 3.0 Write `screens.md` for the new section before 3.1 (one section after the decision mix: figures with counts, recovery, bucket table, three states, low-volume note, Simulated label).
+- [x] 3.1 Failing tests first: `lib/reports-model.test.ts` for the new pure functions (rate text, null rate "No data yet", figure text "3 of 4", empty and low-volume detection, bucket rows) and `reports-screens.test.tsx` for the section with data, empty, error with the other three still shown, and the low-volume note (AC-RPT5-12, AC-RPT-11).
+- [x] 3.2 `lib/reports-model.ts`: the pure functions and the section note.
+- [x] 3.3 `components/reports-screen.tsx`: the fourth `ReportSection`, responsive table (phone and desktop), "Simulated" label, no fetch in the component.
 - [ ] 3.4 Layout check at 375, 768, 1280, 1920 and 2560 px against the real API (docs/ui-checks/layout-check.md), under the heavy lock, run by hand.
 
 ## 4. Docs and checks
