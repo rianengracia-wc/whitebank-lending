@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { RuleSetDetailDto, RuleSetVersionDto } from '@whitebank/core/shared';
+import { DEFAULT_TENANT_SETTINGS, type RuleSetDetailDto, type RuleSetVersionDto } from '@whitebank/core/shared';
 
 vi.mock('next/navigation', async () => {
   const s = await import('./test-support');
@@ -128,7 +128,7 @@ describe('rule-set screen', () => {
     await screen.findByRole('heading', { name: 'v3' });
     expect(within(row('v2')).getByText(/^In force since /)).toBeInTheDocument();
     expect(within(row('v3')).getByText(/^Scheduled: takes effect /)).toBeInTheDocument();
-    expect(within(row('v3')).getByText('Published')).toBeInTheDocument();
+    expect(within(row('v3')).getByText('Scheduled', { selector: 'span' })).toBeInTheDocument();
     expect(within(row('v3')).queryByRole('button', { name: /Roll back/ })).toBeNull();
     expect(within(row('v4')).getByText(/^Asks to take effect /)).toBeInTheDocument();
   });
@@ -137,7 +137,7 @@ describe('rule-set screen', () => {
     const api = mockApi({ ...BASE, 'GET /rulesets': [own], 'GET /rulesets/r3': detail(own), 'PUT /rulesets/r3': own });
     renderAs('credit_risk_manager', <RuleSetsScreen />);
     await userEvent.click(await screen.findByRole('button', { name: 'Show details of v3' }));
-    const field = await screen.findByLabelText('Takes effect (date and time, optional)');
+    const field = await screen.findByLabelText(/^Takes effect \(date and time in .+, optional\)$/);
     expect(screen.getByText(/Leave it empty to take effect when it is approved/)).toBeInTheDocument();
     fireEvent.change(field, { target: { value: '2020-01-01T09:00' } });
     expect(screen.getByRole('button', { name: 'Save draft' })).toBeDisabled();
@@ -195,5 +195,64 @@ describe('rule-set screen', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save draft' }));
     await waitFor(() => expect(api.sent('PUT /rulesets/r3')).toHaveLength(1));
     expect(JSON.parse(String(api.sent('PUT /rulesets/r3')[0].init?.body)).authorityLimits).toEqual({ [RINA]: '1000000.00', [CARLOS]: '100000.00' });
+  });
+
+  it('AC-S9A-33 the date label names the tenant zone', async () => {
+    mockApi({ ...BASE, 'GET /rulesets': [own], 'GET /rulesets/r3': detail(own) });
+    renderAs('credit_risk_manager', <RuleSetsScreen />, { ...DEFAULT_TENANT_SETTINGS, timeZone: 'America/New_York' });
+    await userEvent.click(await screen.findByRole('button', { name: 'Show details of v3' }));
+    expect(await screen.findByLabelText('Takes effect (date and time in America/New_York, optional)')).toBeInTheDocument();
+  });
+
+  it('AC-S9A-31 a draft whose stored date has passed can still be saved', async () => {
+    const past = { ...own, effectiveFrom: '2020-01-01T01:00:00.000Z' };
+    mockApi({ ...BASE, 'GET /rulesets': [past], 'GET /rulesets/r3': detail(past) });
+    renderAs('credit_risk_manager', <RuleSetsScreen />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Show details of v3' }));
+    await screen.findByLabelText('Approve from score');
+    expect(screen.getByRole('button', { name: 'Save draft' })).toBeEnabled();
+  });
+
+  it('AC-S9A-33 Details points at its region; an unsaved edit survives opening another version and coming back', async () => {
+    mockApi({ ...BASE, 'GET /rulesets': [own, others], 'GET /rulesets/r3': detail(own), 'GET /rulesets/r4': detail(others) });
+    renderAs('credit_risk_manager', <RuleSetsScreen />);
+    const first = await screen.findByRole('button', { name: 'Show details of v3' });
+    expect(first.getAttribute('aria-controls')).toBeTruthy();
+    expect(document.getElementById(first.getAttribute('aria-controls') as string)).not.toBeNull();
+    await userEvent.click(first);
+    const approve = await screen.findByLabelText('Approve from score');
+    await userEvent.clear(approve);
+    await userEvent.type(approve, '720');
+    await userEvent.click(screen.getByRole('button', { name: 'Show details of v4' }));
+    expect(await screen.findByRole('region', { name: 'Details of v4' })).toBeVisible();
+    expect(screen.getByRole('region', { name: 'Details of v3' })).toBeVisible(); // several may be open
+    await userEvent.click(screen.getByRole('button', { name: 'Hide details of v3' }));
+    expect(screen.queryByRole('region', { name: 'Details of v3' })).toBeNull(); // hidden, still mounted
+    await userEvent.click(screen.getByRole('button', { name: 'Show details of v3' }));
+    expect(screen.getByLabelText('Approve from score')).toHaveValue('720');
+  });
+
+  it('AC-S9A-33 a limit error is linked to its input and a new limit input takes focus', async () => {
+    mockApi({ ...BASE, 'GET /rulesets': [own], 'GET /rulesets/r3': detail(own) });
+    renderAs('credit_risk_manager', <RuleSetsScreen />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Show details of v3' }));
+    await userEvent.selectOptions(await screen.findByLabelText('Add a limit for another approver'), 'Carlos Mendoza');
+    const amount = await screen.findByLabelText('Approver limit: Carlos Mendoza');
+    expect(amount).toHaveFocus();
+    expect(amount).toBeInvalid();
+    const err = document.getElementById(amount.getAttribute('aria-describedby') as string);
+    expect(err).toHaveTextContent(/\S/);
+    expect(err?.id).toBe(`r3-limit-${CARLOS}-err`);
+  });
+  it('AC-S9A-29 a draft with no limits says why Save is off, and a refused rollback names the reason', async () => {
+    const noLimits = version({ ...own, authorityLimits: {} });
+    mockApi({ ...BASE, 'GET /rulesets': [noLimits, archived], 'GET /rulesets/r3': detail(noLimits), 'POST /rulesets/r0/rollback': fail(422, problem(422, 'The request has invalid fields.', [{ field: 'authorityLimits', message: 'needs at least one approver limit' }])) });
+    renderAs('credit_risk_manager', <RuleSetsScreen />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Show details of v3' }));
+    expect(await screen.findByText(/needs at least one approver limit\. Add a limit/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save draft' })).toBeDisabled();
+    await userEvent.click(within(row('v1')).getByRole('button', { name: 'Roll back to this v1' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Create draft' }));
+    expect(await screen.findByText(/invalid fields\. needs at least one approver limit/)).toBeInTheDocument();
   });
 });

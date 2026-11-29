@@ -282,6 +282,121 @@ describe('S9a acceptance: rule-set publishing under maker-checker', () => {
     expect(ramon.status).toBe('Declined');
   });
 
+  const inFuture = (ms: number) => new Date(Date.now() + ms).toISOString();
+  const versionOf = async (v: string) => (await versions()).find((x) => x.version === v) as RuleSetVersionDto;
+  /** Inserts v3 straight into the database, based on v2 and with empty authority limits, as the maker Celia. */
+  async function emptyLimitsVersion(status: 'draft' | 'in_review'): Promise<string> {
+    const [row] = await ctx.ds.query(
+      `INSERT INTO ruleset_versions (tenant_id, product_id, version, config, status, drafted_by, based_on_version)
+       SELECT tenant_id, product_id, 'v3', jsonb_set(jsonb_set(config, '{authorityLimits}', '{}'), '{version}', '"v3"'), 'draft', $2, 'v2'
+       FROM ruleset_versions WHERE id = $1 RETURNING id`,
+      [V2, SEED_IDS.celia],
+    );
+    if (status === 'in_review') await ctx.ds.query(`UPDATE ruleset_versions SET status = 'in_review' WHERE id = $1`, [row.id]);
+    return row.id as string;
+  }
+  const fields = (res: { body: { errors: { field: string }[] } }) => res.body.errors.map((e) => e.field);
+
+  itDb('AC-S9A-29 rollback to v1 (no authority limits) is 422 on authorityLimits and creates no version; rollback to v2 still works', async () => {
+    await publish(LOW_AUTO); // v3 in force, v2 and v1 archived
+    const before = await count();
+    const res = await act(V1, 'rollback', celia);
+    expect(res.status).toBe(422);
+    expect(res.headers['content-type']).toMatch(PROBLEM);
+    expect(fields(res)).toContain('authorityLimits');
+    expect(await count()).toBe(before);
+    const ok = await act(V2, 'rollback', celia);
+    expect(ok.status).toBe(201);
+    expect(ok.body).toMatchObject({ status: 'draft', bands: BANDS });
+    expect(await count()).toBe(before + 1);
+  });
+
+  itDb('AC-S9A-29 a draft with empty authority limits is 422 at submit and stays Draft', async () => {
+    const id = await emptyLimitsVersion('draft');
+    const res = await act(id, 'submit', celia);
+    expect(res.status).toBe(422);
+    expect(res.headers['content-type']).toMatch(PROBLEM);
+    expect(fields(res)).toContain('authorityLimits');
+    expect(await statusOfVersion('v3')).toBe('draft');
+  });
+
+  itDb('AC-S9A-29 an In review version with empty authority limits is 422 at approve and stays In review', async () => {
+    const id = await emptyLimitsVersion('in_review');
+    const res = await act(id, 'approve', leo);
+    expect(res.status).toBe(422);
+    expect(res.headers['content-type']).toMatch(PROBLEM);
+    expect(fields(res)).toContain('authorityLimits');
+    expect(await statusOfVersion('v3')).toBe('in_review');
+    expect(await statusOfVersion('v2')).toBe('published');
+  });
+
+  itDb('AC-S9A-05 a scheduled approval leaves v2 in force and Published, not Archived', async () => {
+    const id = await publish({ ...LOW_AUTO, effectiveFrom: inFuture(7 * 24 * 3600 * 1000) });
+    expect(await versionOf('v3')).toMatchObject({ status: 'published', inForce: false });
+    expect(await versionOf('v2')).toMatchObject({ status: 'published', inForce: true });
+    expect((await call(ctx, 'get', `/rulesets/${id}`, celia)).body).toMatchObject({ status: 'published', inForce: false });
+  });
+
+  itDb('AC-S9A-05 an approval with no date puts v3 in force and v2 reads Archived', async () => {
+    await publish(LOW_AUTO);
+    expect(await versionOf('v3')).toMatchObject({ status: 'published', inForce: true });
+    expect(await versionOf('v2')).toMatchObject({ status: 'archived', inForce: false });
+  });
+
+  itDb('AC-S9A-20 a Draft and an In review version that would change the outcome are never read by a new decision or a replay', async () => {
+    const earlier = await created(ctx, await newApplicant(ctx), { amount: '150000.00' });
+    expect([earlier.ruleSetVersion, earlier.status]).toEqual(['v2', 'Auto-approved']);
+    const storedBefore = await decisionOf(earlier.id);
+    const stricter = await draft({ bands: { approveMin: 800, referMin: 750, maxAutoAmount: '150000.00' } }); // would decline a 742 score
+    const tiny = await draft({ bands: { ...BANDS, maxAutoAmount: '1000.00' } }); // would refer a 150000 request
+    expect([stricter.status, tiny.status]).toEqual([201, 201]);
+    expect((await act(tiny.body.id, 'submit', celia)).status).toBe(200);
+    expect(await statusOfVersion('v3')).toBe('draft');
+    expect(await statusOfVersion('v4')).toBe('in_review');
+    const next = await created(ctx, await newApplicant(ctx), { amount: '150000.00' });
+    expect([next.ruleSetVersion, next.status]).toEqual(['v2', 'Auto-approved']);
+    expect(await decisionOf(next.id)).toMatchObject({ ruleSetVersion: 'v2', outcome: 'auto_approve' });
+    const replay = await call(ctx, 'post', `/applications/${earlier.id}/decision/replay`, others.paolo);
+    expect(replay.body).toMatchObject({ ruleSetVersion: 'v2', matchesStored: true });
+    expect(await decisionOf(earlier.id)).toEqual(storedBefore);
+  });
+
+  itDb('AC-S9A-18 an application decided under v3 carries the v3 values, and the earlier v2 application keeps its v2 outcome', async () => {
+    const earlier = await created(ctx, await newApplicant(ctx), { amount: '150000.00' });
+    expect([earlier.ruleSetVersion, earlier.status]).toEqual(['v2', 'Auto-approved']);
+    await publish(LOW_AUTO); // v3 refers anything above 100000.00
+    const later = await created(ctx, await newApplicant(ctx), { amount: '150000.00' });
+    expect([later.ruleSetVersion, later.status]).toEqual(['v3', 'Referred']);
+    expect(await decisionOf(later.id)).toMatchObject({ ruleSetVersion: 'v3', outcome: 'refer' });
+    const kept = await created(ctx, await newApplicant(ctx), { amount: '100000.00' });
+    expect([kept.ruleSetVersion, kept.status]).toEqual(['v3', 'Auto-approved']); // the v3 band edge: at the limit is still automatic
+    expect(await decisionOf(earlier.id)).toMatchObject({ ruleSetVersion: 'v2', outcome: 'auto_approve' });
+    const replay = await call(ctx, 'post', `/applications/${earlier.id}/decision/replay`, others.paolo);
+    expect(replay.body).toMatchObject({ ruleSetVersion: 'v2', matchesStored: true });
+  });
+
+  itDb('AC-S9A-02 a user who is not the maker cannot edit a draft: 403 and nothing changes', async () => {
+    const d = (await draft()).body as RuleSetVersionDto;
+    const res = await call(ctx, 'put', `/rulesets/${d.id}`, leo, LOW_AUTO);
+    expect(res.status).toBe(403);
+    expect(res.headers['content-type']).toMatch(PROBLEM);
+    const read = (await call(ctx, 'get', `/rulesets/${d.id}`, celia)).body as RuleSetVersionDto;
+    expect(read).toMatchObject({ status: 'draft', bands: BANDS });
+    expect([read.authorityLimits, read.effectiveFrom, read.rejectionReason]).toEqual([d.authorityLimits, d.effectiveFrom, d.rejectionReason]);
+  });
+
+  itDb('AC-S9A-01 two simultaneous drafts never share a version number and none answers 500', async () => {
+    const before = await count();
+    const res = await Promise.all([draft({}, celia), draft({}, celia)]);
+    for (const r of res) expect([201, 409]).toContain(r.status);
+    const made = res.filter((r) => r.status === 201).map((r) => r.body.version as string);
+    expect(made.length).toBeGreaterThanOrEqual(1);
+    expect(new Set(made).size).toBe(made.length);
+    expect(await count()).toBe(before + made.length);
+    const all = (await versions()).map((v) => v.version);
+    expect(new Set(all).size).toBe(all.length);
+  });
+
   itDb('AC-S9A-16 the seeded rows are what the tests above assume', async () => {
     expect((await ctx.ds.query(`SELECT count(*)::int AS n FROM users WHERE tenant_id = $1 AND role IN ('credit_risk_manager','tenant_admin')`, [TENANT_ID]))[0].n).toBe(2);
   });
