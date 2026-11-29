@@ -1,5 +1,5 @@
 Status: running
-Wave: 1 of 4
-Gates: proposal APPROVE; wave 1 schema.spec @ pending-commit
+Wave: 3 of 4
+Gates: proposal APPROVE; wave 1 schema.spec @ 708d4ef; wave 3 narrow gate (eslint, typecheck base/backoffice/api, backoffice vitest, s9a/s9b/f1/f2/intake/decisioning/booking/openapi acceptance, base rulesets+schema specs, own DB whitebank_test_s9a_fixes) passed
 Open decisions: none
-Last result: wave 1 done (migration 1764013000000, shiftRulesetDates helper, acceptance rows AC-S9A-29..33); schema.spec 12 passed on whitebank_test_s9a_fixes
+Last result: waves 1 to 3 merged; next wave 4 reviews, then UI critique, layout check and Celia/Leo walkthrough under the heavy lock

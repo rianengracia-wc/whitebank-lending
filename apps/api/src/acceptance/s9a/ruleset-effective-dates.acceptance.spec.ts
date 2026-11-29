@@ -170,9 +170,8 @@ describe('S9a acceptance: effective dates, change log and approvers', () => {
     expect(byVersion.v1).toMatchObject({ status: 'archived', inForce: false });
     expect((await act(V2, 'rollback', celia)).status).toBe(409); // in force
     expect((await act(byVersion.v3.id, 'rollback', celia)).status).toBe(409); // scheduled
-    const ok = await act(V1, 'rollback', celia);
-    expect(ok.status).toBe(201);
-    expect(ok.body).toMatchObject({ status: 'draft', basedOnVersion: 'v3' }); // a draft follows the latest approved version
+    const v1 = await act(V1, 'rollback', celia);
+    expect(v1.status).toBe(422); // v1 has no authority limits, so a draft of it would be invalid (AC-S9A-29)
   });
 
   itDb('AC-S9A-26 the change log is read in order with actor, version, time and note', async () => {

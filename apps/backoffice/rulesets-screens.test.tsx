@@ -227,7 +227,7 @@ describe('rule-set screen', () => {
     expect(await screen.findByRole('region', { name: 'Details of v4' })).toBeVisible();
     expect(screen.getByRole('region', { name: 'Details of v3' })).toBeVisible(); // several may be open
     await userEvent.click(screen.getByRole('button', { name: 'Hide details of v3' }));
-    expect(screen.queryByLabelText('Approve from score')).toBeNull(); // hidden
+    expect(screen.queryByRole('region', { name: 'Details of v3' })).toBeNull(); // hidden, still mounted
     await userEvent.click(screen.getByRole('button', { name: 'Show details of v3' }));
     expect(screen.getByLabelText('Approve from score')).toHaveValue('720');
   });
