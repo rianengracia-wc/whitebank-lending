@@ -232,6 +232,7 @@ export async function createRuleSetVersion(
  * switched off for the one transaction and on again; test use only.
  */
 export async function shiftRulesetDates(dataSource: DataSource, version: string, ms: number): Promise<void> {
+  if (process.env.NODE_ENV === 'production') throw new Error('shiftRulesetDates is for tests only');
   await dataSource.transaction(async (m) => {
     await m.query(`ALTER TABLE ruleset_versions DISABLE TRIGGER ruleset_versions_guard`);
     await m.query(
