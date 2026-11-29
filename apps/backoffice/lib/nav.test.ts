@@ -20,3 +20,12 @@ describe('navigation and landing for the S3 roles', () => {
     expect(statusTone('Booking failed')).toBe('danger');
   });
 });
+
+describe('navigation for the rule-set roles', () => {
+  it('AC-S9A-17 only the credit risk manager and tenant administrator have the Rule sets entry, and nothing else', () => {
+    for (const role of ['credit_risk_manager', 'tenant_admin'] as const) expect(navItemsFor(role).map((i) => i.href)).toEqual(['/rulesets']);
+    for (const role of ['loan_officer', 'approver', 'loan_ops', 'loan_ops_supervisor', 'compliance', 'demo_operator'] as const) {
+      expect(navItemsFor(role).map((i) => i.href)).not.toContain('/rulesets');
+    }
+  });
+});

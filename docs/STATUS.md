@@ -37,6 +37,7 @@ Spec column is filled when an OpenSpec change exists; Tests column when tests ex
 | S4 | Design notes (4-6 pages) | Done | n/a | [submission-deliverables](../openspec/specs/submission-deliverables/spec.md) | [design-notes.md](submission/design-notes.md), `scripts/check-deliverables.test.mjs` |
 | S4 | AI evidence log | Done | n/a | [submission-deliverables](../openspec/specs/submission-deliverables/spec.md) | [ai-evidence.md](submission/ai-evidence.md), `scripts/check-deliverables.test.mjs` |
 | S4 | e2e Playwright F1, F2 (if time) | Not started | - | - | - |
+| S9a | Rule-set versions: draft, review, publish, rollback under maker-checker (LND-DEC-003, LND-PC-005; effective dates and other configuration types cut) | In test | [S9a 01-20](acceptance/s9a-ruleset-publish.md) | [s9a-ruleset-publish](../openspec/changes/s9a-ruleset-publish/) | API: `apps/api/src/acceptance/s9a/`; core and base unit tests; console: `rulesets-screens.test.tsx`, `lib/ruleset-model.test.ts` |
 | Held | Video walkthrough | Not started | - | - | - |
 | Held | Deployment to dev environment | Not started | - | - | - |
 
@@ -49,4 +50,5 @@ Must = required by the Mechanics doc; Should = cut first if time runs short.
 | f2-referral.md | 16 | 8 | 24 |
 | s3-hardening.md | 11 | 22 | 33 |
 | plt-theming.md | 6 | 3 | 9 |
-| Total | 57 | 41 | 98 |
+| s9a-ruleset-publish.md | 15 | 5 | 20 |
+| Total | 72 | 46 | 118 |

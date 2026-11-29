@@ -10,6 +10,7 @@ export function navItemsFor(role: Role): NavItem[] {
   if (can(role, 'create_application')) items.push({ href: '/applications/new', label: 'New application', icon: 'new' });
   if (can(role, 'prepare_booking')) items.push({ href: '/booking', label: 'Booking queue', icon: 'booking' });
   if (can(role, 'view_booking_failed_queue')) items.push({ href: '/booking-failed', label: 'Booking failed', icon: 'failed' });
+  if (can(role, 'manage_rulesets')) items.push({ href: '/rulesets', label: 'Rule sets', icon: 'approvals' });
   if (can(role, 'view_compliance_queue')) items.push({ href: '/compliance', label: 'Compliance queue', icon: 'compliance' });
   return items;
 }

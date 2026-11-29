@@ -14,6 +14,8 @@ const DEMO_USERS = [
   { username: 'ella', name: 'Ella Reyes', role: 'Loan operations supervisor' },
   { username: 'diane', name: 'Diane Yu', role: 'Compliance' },
   { username: 'demo', name: 'Demo Operator', role: 'Demo operator' },
+  { username: 'celia', name: 'Celia Ortiz', role: 'Credit risk manager' },
+  { username: 'leo', name: 'Leo Santiago', role: 'Tenant administrator' },
 ];
 const DEMO_PASSWORD = 'Demo#2026';
 

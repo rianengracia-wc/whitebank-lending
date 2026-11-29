@@ -105,7 +105,7 @@ export class ApplicationsService {
       });
       if (open > 0) throw new ConflictException('This applicant already has an open application for this product.');
 
-      const ruleSet = await m.findOneOrFail(RuleSetVersionEntity, { where: { productId: product.id }, order: { createdAt: 'DESC', version: 'DESC' } });
+      const ruleSet = await m.findOneOrFail(RuleSetVersionEntity, { where: { productId: product.id, status: 'published' } });
       const config = ruleSet.config as RuleSetConfig;
       const saved = await m.save(
         ApplicationEntity,

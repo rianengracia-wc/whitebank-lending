@@ -118,7 +118,9 @@ describe('/api/bff proxy', () => {
     expect((await call('POST', ['auth', 'login'])).status).toBe(404);
     expect((await call('GET', ['applications', 'a1', 'booking', 'approve'])).status).toBe(404);
     const put = await bffPost(new Request('http://localhost:3000/api/bff/applications', { method: 'PUT' }), { params: Promise.resolve({ path: ['applications'] }) });
-    expect(put.status).toBe(405);
+    expect(put.status).toBe(404); // PUT is allowed for the rule-set draft only (S9a), so any other PUT path is not found
+    const patch = await bffPost(new Request('http://localhost:3000/api/bff/applications', { method: 'PATCH' }), { params: Promise.resolve({ path: ['applications'] }) });
+    expect(patch.status).toBe(405);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -145,9 +147,24 @@ describe('/api/bff proxy', () => {
     // near misses and the dev endpoint are refused and never reach the API
     for (const path of [['queues', 'booking-failed', 'x'], ['applications', 'a1', 'compliance', 'x'], ['dev', 'simulators'], ['dev', 'simulators', 'bureau']]) expect((await call('GET', path)).status).toBe(404);
     const put = await bffPost(new Request('http://localhost:3000/api/bff/dev/simulators/bureau', { method: 'PUT' }), { params: Promise.resolve({ path: ['dev', 'simulators', 'bureau'] }) });
-    expect(put.status).toBe(405);
+    expect(put.status).toBe(404);
     expect((await call('POST', ['queues', 'booking-failed'])).status).toBe(404);
     expect((await call('GET', ['applications', 'a1', 'booking', 'retry'])).status).toBe(404);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('AC-S9A-17 forwards the rule-set routes and nothing near them', async () => {
+    const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    const put = (path: string[]) => bffPost(new Request(`http://localhost:3000/api/bff/${path.join('/')}`, { method: 'PUT' }), { params: Promise.resolve({ path }) });
+    for (const path of [['rulesets'], ['rulesets', 'r1'], ['rulesets', 'change-log']]) expect((await call('GET', path)).status).toBe(200);
+    for (const verb of ['submit', 'approve', 'reject', 'rollback']) expect((await call('POST', ['rulesets', 'r1', verb])).status).toBe(200);
+    expect((await call('POST', ['rulesets'])).status).toBe(200);
+    expect((await put(['rulesets', 'r1'])).status).toBe(200);
+    fetchMock.mockClear();
+    for (const path of [['rulesets', 'r1', 'x'], ['rulesets', 'r1', 'approve']]) expect((await call('GET', path)).status).toBe(404);
+    expect((await call('POST', ['rulesets', 'r1', 'delete'])).status).toBe(404);
+    expect((await put(['rulesets'])).status).toBe(404);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -175,6 +192,8 @@ describe('role homes and current user', () => {
     expect(homeFor('approver')).toBe('/approvals');
     expect(homeFor('loan_ops')).toBe('/booking');
     expect(homeFor('loan_ops_supervisor')).toBe('/booking');
+    expect(homeFor('credit_risk_manager')).toBe('/rulesets');
+    expect(homeFor('tenant_admin')).toBe('/rulesets');
   });
 
   it('there is no current user without a token or when the API refuses it', async () => {

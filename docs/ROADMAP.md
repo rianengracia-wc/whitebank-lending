@@ -211,9 +211,9 @@ Design notes (4 to 6 pages), AI evidence, e2e F1 and F2 if time allows. Mechanic
 | ID | Module | Requirement | Status | Note |
 |---|---|---|---|---|
 | LND-PC-003 | PC | Form fields per product and channel | Deferred | Planned. |
-| LND-PC-005 | PC | Versioning: draft, review, publish, rollback | Deferred | Planned; MVP pins a seeded version only. |
+| LND-PC-005 | PC | Versioning: draft, review, publish, rollback | Partial | S9a: rule sets only (bands and approver limits), draft, review, publish and rollback under maker-checker, one console screen. Rest: other configuration types. Criteria: `docs/acceptance/s9a-ruleset-publish.md`. |
 | LND-PC-007 | PC | Config export and import between environments | Deferred | Planned. |
-| LND-DEC-003 | DEC | Rule sets versioned, published under maker-checker | Deferred | Planned. |
+| LND-DEC-003 | DEC | Rule sets versioned, published under maker-checker | Partial | S9a: versioned and published under maker-checker, in-flight applications keep their version. No effective dates. |
 | LND-DEC-004 | DEC | Test harness against historical applications | Deferred | Planned. |
 | LND-DEC-008 | DEC | External decision engine option | Deferred | Planned. |
 | LND-AIS-005 | AIS | Tenant-specific models | Deferred | Planned. |

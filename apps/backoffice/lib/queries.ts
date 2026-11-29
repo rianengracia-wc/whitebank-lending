@@ -1,6 +1,6 @@
 'use client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { resources, type CaseActionPath, type NewApplication, type NewDecline, type NewRecommendation } from './resources';
+import { resources, type RuleSetVerb, type CaseActionPath, type NewApplication, type NewDecline, type NewRecommendation } from './resources';
 
 /** Cache keys. A case lives under its application, so invalidating `applications` refreshes the list and every open case. */
 export const keys = {
@@ -13,6 +13,8 @@ export const keys = {
   overrideReasons: ['override-reasons'] as const,
   case: (id: string) => ['applications', id, 'case'] as const,
   formLists: ['form-lists'] as const,
+  ruleSets: ['rulesets'] as const,
+  ruleSet: (id: string) => ['rulesets', id] as const,
 };
 
 export function useApplications() {
@@ -113,5 +115,36 @@ export function useDecide() {
   return useMutation({
     mutationFn: (v: { id: string; decline?: NewDecline }) => (v.decline ? resources.decline(v.id, v.decline) : resources.approve(v.id)),
     onSettled: refresh,
+  });
+}
+
+export function useRuleSets() {
+  return useQuery({ queryKey: keys.ruleSets, queryFn: resources.ruleSets });
+}
+
+/** One version with its diff against the Published one; a version is read only when its panel is open. */
+export function useRuleSet(id: string | null) {
+  return useQuery({ queryKey: keys.ruleSet(id ?? ''), queryFn: () => resources.ruleSet(id as string), enabled: id !== null });
+}
+
+export function useCreateRuleSetDraft() {
+  const client = useQueryClient();
+  return useMutation({ mutationFn: resources.createRuleSetDraft, onSuccess: () => client.invalidateQueries({ queryKey: keys.ruleSets }) });
+}
+
+export function useEditRuleSet() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { id: string; body: unknown }) => resources.editRuleSet(v.id, v.body),
+    onSuccess: () => client.invalidateQueries({ queryKey: keys.ruleSets }),
+  });
+}
+
+/** Submit, approve, reject or roll back; every one changes the list and the diffs, so the whole rule-set cache refreshes. */
+export function useRuleSetAction() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { id: string; verb: RuleSetVerb; body?: unknown }) => resources.ruleSetAction(v.id, v.verb, v.body),
+    onSuccess: () => client.invalidateQueries({ queryKey: keys.ruleSets }),
   });
 }

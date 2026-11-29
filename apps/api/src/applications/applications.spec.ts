@@ -314,7 +314,8 @@ describe('applications, decisions and history over HTTP', () => {
 
     // v3 only lowers the auto-approval ceiling, so under v3 the same 150,000.00 request would be referred.
     const v3 = { ...RULESET_V1, version: 'v3', termsVersion: 'v4.0', bands: { ...RULESET_V1.bands, maxAutoAmount: '100000.00' } };
-    await ds.query(`INSERT INTO ruleset_versions (tenant_id, product_id, version, config, created_at) VALUES ($1,$2,'v3',$3, now() + interval '1 second')`, [TENANT_ID, SEED_IDS.product, JSON.stringify(v3)]);
+    await ds.query(`UPDATE ruleset_versions SET status = 'archived' WHERE status = 'published'`);
+    await ds.query(`INSERT INTO ruleset_versions (tenant_id, product_id, version, config, status, published_at) VALUES ($1,$2,'v3',$3,'published', now())`, [TENANT_ID, SEED_IDS.product, JSON.stringify(v3)]);
 
     const read = (await http().get(`/applications/${earlier.id}`).set(as(tokens.paolo))).body as ApplicationDto;
     expect(read.ruleSetVersion).toBe('v2');

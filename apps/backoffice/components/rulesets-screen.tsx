@@ -1,0 +1,204 @@
+'use client';
+import * as React from 'react';
+import type { RuleSetDetailDto, RuleSetVersionDto } from '@whitebank/core/shared';
+import { Button, ConfirmDialog } from '@whitebank/ui';
+import { errorMessage } from '../lib/api';
+import { useCreateRuleSetDraft, useEditRuleSet, useRuleSet, useRuleSetAction, useRuleSets } from '../lib/queries';
+import { CONFIRMATIONS, actionsFor, checkForm, diffView, formFromVersion, formToBody, rejectHint, statusLabel, versionByline, type RuleSetForm } from '../lib/ruleset-model';
+import { useFormat } from '../lib/tenant-context';
+import { useUser } from '../lib/user-context';
+import { Alert, Loading, PageHeader, StatusBadge, inputClass } from './ui';
+
+/** Rule-set versions with the shared versioning pattern: badge, draft, submit, publish or reject, rollback, diff (PRD 7.9). Rendering only; rules live in lib/ruleset-model. */
+export function RuleSetsScreen() {
+  const { data, error, refetch } = useRuleSets();
+  const create = useCreateRuleSetDraft();
+  const [open, setOpen] = React.useState<string | null>(null);
+  const [message, setMessage] = React.useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
+  const hasDraft = data?.some((v) => v.status === 'draft' || v.status === 'in_review');
+
+  async function newDraft() {
+    setMessage(null);
+    try {
+      const v = await create.mutateAsync();
+      setOpen(v.id);
+      setMessage({ kind: 'ok', text: `Draft ${v.version} created from the Published version.` });
+    } catch (e) {
+      setMessage({ kind: 'error', text: errorMessage(e) });
+    }
+  }
+
+  return (
+    <>
+      <PageHeader title="Rule sets">
+        <Button onClick={newDraft} disabled={create.isPending} className="min-h-11">New draft from Published</Button>
+      </PageHeader>
+      <p className="mb-4 text-sm text-foreground/70">Changes apply to new applications only. Applications already in flight keep the version they started on.</p>
+      {message && (message.kind === 'error' ? <Alert className="mb-4">{message.text}</Alert> : <p role="status" className="mb-4 text-sm font-medium text-success">{message.text}</p>)}
+      {error && <Alert onRetry={() => refetch()}>{errorMessage(error)}</Alert>}
+      {!data && !error && <Loading label="Loading rule-set versions" />}
+      {data && hasDraft && <p className="mb-4 text-sm text-foreground/70">A draft or a version in review exists. New drafts start from the Published version.</p>}
+      {data && (
+        <ul className="space-y-3">
+          {data.map((v) => (
+            <VersionRow key={v.id} version={v} open={open === v.id} onToggle={() => setOpen(open === v.id ? null : v.id)} onMessage={setMessage} onOpen={setOpen} />
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
+type Say = (m: { kind: 'ok' | 'error'; text: string } | null) => void;
+
+function VersionRow({ version: v, open, onToggle, onMessage, onOpen }: { version: RuleSetVersionDto; open: boolean; onToggle: () => void; onMessage: Say; onOpen: (id: string) => void }) {
+  const fmt = useFormat();
+  const user = useUser();
+  const act = useRuleSetAction();
+  const can = actionsFor(v, user.id);
+  const [rejecting, setRejecting] = React.useState(false);
+  const [reason, setReason] = React.useState('');
+  const label = statusLabel(v.status);
+
+  async function run(verb: 'submit' | 'approve' | 'reject' | 'rollback', body?: unknown) {
+    onMessage(null);
+    try {
+      const out = await act.mutateAsync({ id: v.id, verb, body });
+      onMessage({ kind: 'ok', text: verb === 'rollback' ? `Draft ${out.version} created from ${v.version}.` : `${v.version}: ${statusLabel(out.status)}.` });
+      if (verb === 'rollback') onOpen(out.id);
+    } catch (e) {
+      onMessage({ kind: 'error', text: errorMessage(e) });
+    }
+    setRejecting(false);
+  }
+
+  return (
+    <li className="rounded-lg border border-border bg-surface p-4">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <h2 className="text-lg font-semibold">{v.version}</h2>
+        <StatusBadge status={label} />
+        <p className="min-w-0 flex-1 basis-60 text-sm text-foreground/70">{versionByline(v)}{v.publishedAt ? `, ${fmt.dateTime(v.publishedAt)}` : ''}</p>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" aria-expanded={open} aria-label={`${open ? 'Hide' : 'Show'} details of ${v.version}`} onClick={onToggle} className="min-h-11">{open ? 'Hide details' : 'Details'}</Button>
+          {can.submit && <Confirm verb="submit" version={v.version} pending={act.isPending} onConfirm={() => run('submit')} />}
+          {can.approve && <Confirm verb="approve" version={v.version} pending={act.isPending} onConfirm={() => run('approve')} />}
+          {can.reject && (
+            <ConfirmDialog
+              open={rejecting}
+              onOpenChange={setRejecting}
+              trigger={<Button variant="outline" aria-label={`Reject ${v.version}`} className="min-h-11">Reject</Button>}
+              {...CONFIRMATIONS.reject}
+              onConfirm={() => run('reject', { reason })}
+              pending={act.isPending || rejectHint(reason) !== null}
+              confirmDescribedBy="reject-hint"
+            >
+              <div className="mt-3 flex flex-col gap-1.5">
+                <label htmlFor={`reject-${v.id}`} className="text-sm font-medium">Reason (required)</label>
+                <textarea id={`reject-${v.id}`} rows={3} value={reason} onChange={(e) => setReason(e.target.value)} className={`${inputClass} h-auto py-2`} aria-describedby="reject-hint" />
+                <p id="reject-hint" className="text-sm text-foreground/80">{rejectHint(reason) ?? 'Ready to reject.'}</p>
+              </div>
+            </ConfirmDialog>
+          )}
+          {can.rollback && <Confirm verb="rollback" version={v.version} pending={act.isPending} onConfirm={() => run('rollback')} />}
+        </div>
+      </div>
+      {v.rejectionReason && v.status === 'draft' && <p className="mt-2 text-sm"><span className="font-medium">Rejected:</span> {v.rejectionReason}</p>}
+      {open && <Detail id={v.id} editable={can.edit} onMessage={onMessage} />}
+    </li>
+  );
+}
+
+const VERB_LABELS = { submit: 'Submit for review', approve: 'Approve and publish', rollback: 'Roll back to this' } as const;
+
+function Confirm({ verb, version, pending, onConfirm }: { verb: 'submit' | 'approve' | 'rollback'; version: string; pending: boolean; onConfirm: () => void }) {
+  return (
+    <ConfirmDialog
+      trigger={<Button aria-label={`${VERB_LABELS[verb]} ${version}`} className="min-h-11">{VERB_LABELS[verb]}</Button>}
+      {...CONFIRMATIONS[verb]}
+      onConfirm={onConfirm}
+      pending={pending}
+    />
+  );
+}
+
+function Detail({ id, editable, onMessage }: { id: string; editable: boolean; onMessage: Say }) {
+  const { data, error } = useRuleSet(id);
+  if (error) return <Alert className="mt-3">{errorMessage(error)}</Alert>;
+  if (!data) return <Loading label="Loading version" rows={1} />;
+  return <DetailBody detail={data} editable={editable} onMessage={onMessage} />;
+}
+
+function DetailBody({ detail, editable, onMessage }: { detail: RuleSetDetailDto; editable: boolean; onMessage: Say }) {
+  const fmt = useFormat();
+  const edit = useEditRuleSet();
+  const [form, setForm] = React.useState<RuleSetForm>(() => formFromVersion(detail));
+  const problems = checkForm(form, detail);
+  const set = (k: 'approveMin' | 'referMin' | 'maxAutoAmount') => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value });
+
+  async function save() {
+    onMessage(null);
+    try {
+      await edit.mutateAsync({ id: detail.id, body: formToBody(form) });
+      onMessage({ kind: 'ok', text: `${detail.version} saved.` });
+    } catch (e) {
+      onMessage({ kind: 'error', text: errorMessage(e) });
+    }
+  }
+
+  const field = (id: string, label: string, key: 'approveMin' | 'referMin' | 'maxAutoAmount', error?: string) => (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={`${detail.id}-${id}`} className="text-sm font-medium">{label}</label>
+      <input id={`${detail.id}-${id}`} className={`${inputClass} num`} inputMode="decimal" value={form[key]} onChange={set(key)} aria-invalid={error ? true : undefined} aria-describedby={error ? `${detail.id}-${id}-err` : undefined} />
+      {error && <p id={`${detail.id}-${id}-err`} className="text-sm text-danger">{error}</p>}
+    </div>
+  );
+
+  return (
+    <div className="mt-4 space-y-4 border-t border-border pt-4">
+      <section aria-label={`Changes in ${detail.version}`}>
+        <h3 className="text-sm font-semibold">Changes against the Published version</h3>
+        {detail.diff.length === 0 ? (
+          <p className="mt-1 text-sm text-foreground/70">No changes.</p>
+        ) : (
+          <ul className="mt-2 divide-y divide-border rounded-md border border-border">
+            {detail.diff.map((row) => {
+              const d = diffView(row);
+              const show = (x: string | null) => (x === null ? 'none' : d.kind === 'money' ? fmt.money(x) : x);
+              return (
+                <li key={row.field} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2 text-sm">
+                  <span className="min-w-0 flex-1 basis-48 font-medium">{d.label}</span>
+                  <span className="num text-foreground/70">{show(d.from)} <span aria-hidden="true">→</span><span className="sr-only">changed to</span> <span className="font-semibold text-foreground">{show(d.to)}</span></span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <p className="mt-2 text-sm text-foreground/70">{detail.note}</p>
+      </section>
+      {!editable && (
+        <dl className="grid gap-2 text-sm sm:grid-cols-3">
+          <div><dt className="text-foreground/70">Approve from score</dt><dd className="num font-medium">{detail.bands.approveMin}</dd></div>
+          <div><dt className="text-foreground/70">Refer from score</dt><dd className="num font-medium">{detail.bands.referMin}</dd></div>
+          <div><dt className="text-foreground/70">Largest automatic approval</dt><dd className="num font-medium">{fmt.money(detail.bands.maxAutoAmount)}</dd></div>
+        </dl>
+      )}
+      {editable && (
+        <form onSubmit={(e) => { e.preventDefault(); void save(); }} className="grid gap-3 sm:grid-cols-2" aria-label={`Edit ${detail.version}`}>
+          {field('approve', 'Approve from score', 'approveMin', problems['bands.approveMin'])}
+          {field('refer', 'Refer from score', 'referMin', problems['bands.referMin'])}
+          {field('max', 'Largest automatic approval', 'maxAutoAmount', problems['bands.maxAutoAmount'])}
+          {Object.keys(form.limits).map((id) => (
+            <div key={id} className="flex flex-col gap-1.5">
+              <label htmlFor={`${detail.id}-limit-${id}`} className="text-sm font-medium">Approver limit ({id.slice(0, 8)})</label>
+              <input id={`${detail.id}-limit-${id}`} className={`${inputClass} num`} inputMode="decimal" value={form.limits[id]} onChange={(e) => setForm({ ...form, limits: { ...form.limits, [id]: e.target.value } })} aria-invalid={problems[`authorityLimits.${id}`] ? true : undefined} />
+              {problems[`authorityLimits.${id}`] && <p className="text-sm text-danger">{problems[`authorityLimits.${id}`]}</p>}
+            </div>
+          ))}
+          <div className="sm:col-span-2">
+            <Button type="submit" disabled={edit.isPending || Object.keys(problems).length > 0} className="min-h-11 w-full sm:w-auto">Save draft</Button>
+          </div>
+        </form>
+      )}
+    </div>
+  );
+}

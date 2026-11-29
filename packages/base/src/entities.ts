@@ -38,6 +38,25 @@ export class RuleSetVersionEntity {
   @Column({ name: 'product_id', type: 'uuid' }) productId!: string;
   @Column() version!: string;
   @Column({ type: 'jsonb' }) config!: unknown;
+  /** draft, in_review, published or archived; only the published row is pinned to new applications (S9a). */
+  @Column({ default: 'draft' }) status!: string;
+  @Column({ name: 'drafted_by', type: 'uuid', nullable: true }) draftedBy!: string | null;
+  @Column({ name: 'approved_by', type: 'uuid', nullable: true }) approvedBy!: string | null;
+  @Column({ name: 'published_at', type: 'timestamptz', nullable: true }) publishedAt!: Date | null;
+  @Column({ name: 'rejection_reason', type: 'text', nullable: true }) rejectionReason!: string | null;
+  @Column({ name: 'based_on_version', type: 'text', nullable: true }) basedOnVersion!: string | null;
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' }) createdAt!: Date;
+}
+
+/** One row per rule-set step; the table refuses update and delete (S9a, ADR-005 R2). */
+@Entity('ruleset_change_log')
+export class RuleSetChangeLogEntity {
+  @PrimaryGeneratedColumn('uuid') id!: string;
+  @Column({ name: 'tenant_id' }) tenantId!: string;
+  @Column({ name: 'ruleset_version_id', type: 'uuid' }) rulesetVersionId!: string;
+  @Column() action!: string;
+  @Column({ name: 'actor_id', type: 'uuid' }) actorId!: string;
+  @Column({ type: 'text', nullable: true }) note!: string | null;
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' }) createdAt!: Date;
 }
 
@@ -269,6 +288,7 @@ export const ALL_ENTITIES = [
   UserEntity,
   ProductEntity,
   RuleSetVersionEntity,
+  RuleSetChangeLogEntity,
   SimCustomerEntity,
   ApplicantEntity,
   ApplicationEntity,
