@@ -43,6 +43,12 @@ describe('reports model', () => {
     expect(s.slaOpen).toBe(3);
   });
 
+  it('AC-RPT-05 with no referral finished the SLA line drops the 0 of 0', () => {
+    expect(slaSentence({ targetSeconds: 86400, withinTarget: 0, ended: 0, openPastTarget: 1 })).toBe('1 referral open past the 1 day target');
+    expect(slaSentence({ targetSeconds: 86400, withinTarget: 0, ended: 0, openPastTarget: 3 })).toBe('3 referrals open past the 1 day target');
+    expect(slaSentence({ targetSeconds: 86400, withinTarget: 0, ended: 0, openPastTarget: 0 })).toBe('No referrals finished yet');
+  });
+
   it('AC-RPT-01 funnel rows end with Totals only when there is more than one product', () => {
     const c = { submitted: 3, referred: 1, approved: 1, declined: 1, booked: 0 };
     const one = funnelRows({ from: null, to: null, rows: [{ productCode: 'P', productName: 'Personal', ...c }], totals: c });

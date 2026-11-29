@@ -63,8 +63,12 @@ function targetText(seconds: number): string {
   return Number.isInteger(days) && days >= 1 ? `${days} ${days === 1 ? 'day' : 'days'}` : durationText(seconds);
 }
 
-/** "8 of 10 referrals within 1 day, 2 open past target". */
+/** "8 of 10 referrals within 1 day, 2 open past target"; with none finished yet, "1 referral open past the 1 day target". */
 export function slaSentence(sla: { targetSeconds: number; withinTarget: number; ended: number; openPastTarget: number }): string {
+  if (sla.ended === 0) {
+    const open = sla.openPastTarget;
+    return open === 0 ? 'No referrals finished yet' : `${open} ${open === 1 ? 'referral' : 'referrals'} open past the ${targetText(sla.targetSeconds)} target`;
+  }
   return `${sla.withinTarget} of ${sla.ended} ${sla.ended === 1 ? 'referral' : 'referrals'} within ${targetText(sla.targetSeconds)}, ${sla.openPastTarget} open past target`;
 }
 
