@@ -11,6 +11,7 @@ rules:
     - Reference the ticket key and the PRD requirement IDs (LND-*).
     - Name the modules that change and why.
   specs:
+    - A delta that changes or contradicts an existing requirement (its wording, its list of codes or roles, a scenario another change relies on) is a "## MODIFIED Requirements" block with the whole updated requirement, not an ADDED one; name the existing tests it affects in design.md.
     - Every requirement is a "### Requirement:" block with at least one
       "#### Scenario:" written as GIVEN / WHEN / THEN.
     - Specs describe observable behavior, never implementation.
