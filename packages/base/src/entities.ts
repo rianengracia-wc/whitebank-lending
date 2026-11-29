@@ -43,6 +43,8 @@ export class RuleSetVersionEntity {
   @Column({ name: 'drafted_by', type: 'uuid', nullable: true }) draftedBy!: string | null;
   @Column({ name: 'approved_by', type: 'uuid', nullable: true }) approvedBy!: string | null;
   @Column({ name: 'published_at', type: 'timestamptz', nullable: true }) publishedAt!: Date | null;
+  /** Requested date while a Draft or In review (null: when approved), the actual date once Published (S9a effective dates). */
+  @Column({ name: 'effective_from', type: 'timestamptz', nullable: true }) effectiveFrom!: Date | null;
   @Column({ name: 'rejection_reason', type: 'text', nullable: true }) rejectionReason!: string | null;
   @Column({ name: 'based_on_version', type: 'text', nullable: true }) basedOnVersion!: string | null;
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' }) createdAt!: Date;

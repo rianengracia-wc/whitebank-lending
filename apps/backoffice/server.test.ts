@@ -157,7 +157,7 @@ describe('/api/bff proxy', () => {
     const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);
     const put = (path: string[]) => bffPost(new Request(`http://localhost:3000/api/bff/${path.join('/')}`, { method: 'PUT' }), { params: Promise.resolve({ path }) });
-    for (const path of [['rulesets'], ['rulesets', 'r1'], ['rulesets', 'change-log']]) expect((await call('GET', path)).status).toBe(200);
+    for (const path of [['rulesets'], ['rulesets', 'r1'], ['rulesets', 'change-log'], ['rulesets', 'approvers']]) expect((await call('GET', path)).status).toBe(200);
     for (const verb of ['submit', 'approve', 'reject', 'rollback']) expect((await call('POST', ['rulesets', 'r1', verb])).status).toBe(200);
     expect((await call('POST', ['rulesets'])).status).toBe(200);
     expect((await put(['rulesets', 'r1'])).status).toBe(200);

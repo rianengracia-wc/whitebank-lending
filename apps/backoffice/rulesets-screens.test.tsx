@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { RuleSetDetailDto, RuleSetVersionDto } from '@whitebank/core/shared';
 
@@ -14,7 +14,12 @@ import { USERS, fail, mockApi, problem, renderAs } from './test-support';
 beforeEach(() => vi.clearAllMocks());
 
 const RINA = '1c000000-0000-4000-8000-000000000002';
+const CARLOS = '1c000000-0000-4000-8000-000000000007';
+const APPROVERS = [{ id: RINA, name: 'Rina Aquino' }, { id: CARLOS, name: 'Carlos Mendoza' }];
+/** Every screen test reads the approvers and the change log, as the page does. */
+const BASE = { 'GET /rulesets/approvers': APPROVERS, 'GET /rulesets/change-log': [] as unknown[] };
 const version = (over: Partial<RuleSetVersionDto>): RuleSetVersionDto => ({
+  effectiveFrom: null, inForce: false,
   id: 'r1', version: 'v1', status: 'published', basedOnVersion: null, draftedBy: null, draftedByName: null, approvedBy: null, approvedByName: null,
   publishedAt: '2026-11-29T01:00:00.000Z', rejectionReason: null, createdAt: '2026-11-29T00:00:00.000Z',
   bands: { approveMin: 700, referMin: 600, maxAutoAmount: '150000.00' }, authorityLimits: { [RINA]: '1000000.00' }, ...over,
@@ -22,7 +27,7 @@ const version = (over: Partial<RuleSetVersionDto>): RuleSetVersionDto => ({
 const own = version({ id: 'r3', version: 'v3', status: 'draft', basedOnVersion: 'v2', draftedBy: USERS.credit_risk_manager.id, draftedByName: 'Celia Ortiz', publishedAt: null });
 const others = version({ id: 'r4', version: 'v4', status: 'in_review', basedOnVersion: 'v2', draftedBy: 'someone-else', draftedByName: 'Leo Santiago', publishedAt: null });
 const ownReview = version({ id: 'r5', version: 'v5', status: 'in_review', draftedBy: USERS.credit_risk_manager.id, draftedByName: 'Celia Ortiz', publishedAt: null });
-const published = version({ id: 'r2', version: 'v2', approvedByName: 'Leo Santiago' });
+const published = version({ id: 'r2', version: 'v2', approvedByName: 'Leo Santiago', inForce: true, effectiveFrom: '2026-11-29T01:00:00.000Z' });
 const archived = version({ id: 'r0', version: 'v1', status: 'archived' });
 const detail = (v: RuleSetVersionDto): RuleSetDetailDto => ({
   ...v,
@@ -33,7 +38,7 @@ const row = (v: string) => screen.getByRole('heading', { name: v }).closest('li'
 
 describe('rule-set screen', () => {
   it('AC-S9A-17 each version shows its badge and only the actions that fit the signed-in user', async () => {
-    mockApi({ 'GET /rulesets': [own, others, ownReview, published, archived] });
+    mockApi({ ...BASE, 'GET /rulesets': [own, others, ownReview, published, archived] });
     renderAs('credit_risk_manager', <RuleSetsScreen />);
     await screen.findByRole('heading', { name: 'v3' });
     expect(within(row('v3')).getByText('Draft')).toBeInTheDocument();
@@ -51,7 +56,7 @@ describe('rule-set screen', () => {
   });
 
   it('AC-S9A-17 the diff against the Published version is shown with money formatted, and the note', async () => {
-    mockApi({ 'GET /rulesets': [own], 'GET /rulesets/r3': detail(own) });
+    mockApi({ ...BASE, 'GET /rulesets': [own], 'GET /rulesets/r3': detail(own) });
     renderAs('credit_risk_manager', <RuleSetsScreen />);
     await userEvent.click(await screen.findByRole('button', { name: 'Show details of v3' }));
     expect(await screen.findByText('Largest automatic approval', { selector: 'span' })).toBeInTheDocument();
@@ -61,7 +66,7 @@ describe('rule-set screen', () => {
   });
 
   it('AC-S9A-17 the maker edits and saves; an invalid value disables Save before any request', async () => {
-    const api = mockApi({ 'GET /rulesets': [own], 'GET /rulesets/r3': detail(own), 'PUT /rulesets/r3': own });
+    const api = mockApi({ ...BASE, 'GET /rulesets': [own], 'GET /rulesets/r3': detail(own), 'PUT /rulesets/r3': own });
     renderAs('credit_risk_manager', <RuleSetsScreen />);
     await userEvent.click(await screen.findByRole('button', { name: 'Show details of v3' }));
     const approve = await screen.findByLabelText('Approve from score');
@@ -76,11 +81,12 @@ describe('rule-set screen', () => {
     expect(JSON.parse(String(api.sent('PUT /rulesets/r3')[0].init?.body))).toEqual({
       bands: { approveMin: 710, referMin: 600, maxAutoAmount: '150000.00' },
       authorityLimits: { [RINA]: '1000000.00' },
+      effectiveFrom: null,
     });
   });
 
   it('AC-S9A-17 a checker rejects only with a reason', async () => {
-    const api = mockApi({ 'GET /rulesets': [others], 'POST /rulesets/r4/reject': version({ ...others, status: 'draft' }) });
+    const api = mockApi({ ...BASE, 'GET /rulesets': [others], 'POST /rulesets/r4/reject': version({ ...others, status: 'draft' }) });
     renderAs('tenant_admin', <RuleSetsScreen />);
     await userEvent.click(await screen.findByRole('button', { name: 'Reject v4' }));
     const confirm = screen.getByRole('button', { name: 'Reject' });
@@ -92,7 +98,7 @@ describe('rule-set screen', () => {
   });
 
   it('AC-S9A-17 an API refusal is shown as a readable message', async () => {
-    mockApi({ 'GET /rulesets': [others], 'POST /rulesets/r4/approve': fail(403, problem(403, 'The maker cannot approve their own version. Ask a second user.')) });
+    mockApi({ ...BASE, 'GET /rulesets': [others], 'POST /rulesets/r4/approve': fail(403, problem(403, 'The maker cannot approve their own version. Ask a second user.')) });
     renderAs('tenant_admin', <RuleSetsScreen />);
     await userEvent.click(await screen.findByRole('button', { name: 'Approve and publish v4' }));
     await userEvent.click(screen.getByRole('button', { name: 'Publish' }));
@@ -100,17 +106,94 @@ describe('rule-set screen', () => {
   });
 
   it('AC-S9A-17 a failed list shows the problem with Try again', async () => {
-    mockApi({ 'GET /rulesets': fail(500, problem(500, 'The versions could not be loaded.')) });
+    mockApi({ ...BASE, 'GET /rulesets': fail(500, problem(500, 'The versions could not be loaded.')) });
     renderAs('credit_risk_manager', <RuleSetsScreen />);
     expect(await screen.findByText('The versions could not be loaded.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
   });
 
   it('AC-S9A-17 New draft posts to create and confirms it', async () => {
-    const api = mockApi({ 'GET /rulesets': [published], 'POST /rulesets': own, 'GET /rulesets/r3': detail(own) });
+    const api = mockApi({ ...BASE, 'GET /rulesets': [published], 'POST /rulesets': own, 'GET /rulesets/r3': detail(own) });
     renderAs('credit_risk_manager', <RuleSetsScreen />);
     await userEvent.click(await screen.findByRole('button', { name: 'New draft from Published' }));
     expect(await screen.findByText('Draft v3 created from the Published version.')).toBeInTheDocument();
     expect(api.sent('POST /rulesets')).toHaveLength(1);
+  });
+
+  it('AC-S9A-25 each version shows its effective date and whether it is in force or scheduled', async () => {
+    const scheduled = version({ id: 'r6', version: 'v3', effectiveFrom: '2030-01-02T01:00:00.000Z', inForce: false });
+    const asks = version({ ...own, id: 'r7', version: 'v4', effectiveFrom: '2030-02-03T01:00:00.000Z' });
+    mockApi({ ...BASE, 'GET /rulesets': [asks, scheduled, published] });
+    renderAs('credit_risk_manager', <RuleSetsScreen />);
+    await screen.findByRole('heading', { name: 'v3' });
+    expect(within(row('v2')).getByText(/^In force since /)).toBeInTheDocument();
+    expect(within(row('v3')).getByText(/^Scheduled: takes effect /)).toBeInTheDocument();
+    expect(within(row('v3')).getByText('Published')).toBeInTheDocument();
+    expect(within(row('v3')).queryByRole('button', { name: /Roll back/ })).toBeNull();
+    expect(within(row('v4')).getByText(/^Asks to take effect /)).toBeInTheDocument();
+  });
+
+  it('AC-S9A-25 the maker sets the date; a past date disables Save with a message', async () => {
+    const api = mockApi({ ...BASE, 'GET /rulesets': [own], 'GET /rulesets/r3': detail(own), 'PUT /rulesets/r3': own });
+    renderAs('credit_risk_manager', <RuleSetsScreen />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Show details of v3' }));
+    const field = await screen.findByLabelText('Takes effect (date and time, optional)');
+    expect(screen.getByText(/Leave it empty to take effect when it is approved/)).toBeInTheDocument();
+    fireEvent.change(field, { target: { value: '2020-01-01T09:00' } });
+    expect(screen.getByRole('button', { name: 'Save draft' })).toBeDisabled();
+    expect(screen.getByText('must be in the future')).toBeInTheDocument();
+    fireEvent.change(field, { target: { value: '2999-01-02T09:30' } });
+    expect(screen.getByRole('button', { name: 'Save draft' })).toBeEnabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Save draft' }));
+    await waitFor(() => expect(api.sent('PUT /rulesets/r3')).toHaveLength(1));
+    const body = JSON.parse(String(api.sent('PUT /rulesets/r3')[0].init?.body));
+    expect(new Date(body.effectiveFrom).getFullYear()).toBe(2999);
+    expect(body.effectiveFrom).toMatch(/Z$/);
+  });
+
+  it('AC-S9A-26 the change log lists the steps with who, when and the note', async () => {
+    mockApi({
+      ...BASE,
+      'GET /rulesets': [published],
+      'GET /rulesets/change-log': [
+        { id: 'l1', version: 'v3', action: 'draft', actorId: 'u7', actorName: 'Celia Ortiz', at: '2026-11-29T01:00:00.000Z', note: null },
+        { id: 'l2', version: 'v3', action: 'publish', actorId: 'u8', actorName: 'Leo Santiago', at: '2026-11-29T02:00:00.000Z', note: 'Takes effect 2030-01-02T01:00:00.000Z' },
+      ],
+    });
+    renderAs('tenant_admin', <RuleSetsScreen />);
+    const log = await screen.findByRole('region', { name: 'Change log' });
+    const items = await within(log).findAllByRole('listitem');
+    expect(items.map((i) => i.textContent)).toEqual([
+      expect.stringContaining('Celia Ortiz drafted v3'),
+      expect.stringMatching(/Leo Santiago approved v3.*Takes effect 2030-01-02/),
+    ]);
+  });
+
+  it('AC-S9A-27 approvers are shown by name in the form and the diff, and no id appears', async () => {
+    const withDiff: RuleSetDetailDto = { ...detail(own), diff: [{ field: `authorityLimits.${RINA}`, from: '1000000.00', to: '500000.00' }] };
+    mockApi({ ...BASE, 'GET /rulesets': [own], 'GET /rulesets/r3': withDiff });
+    renderAs('credit_risk_manager', <RuleSetsScreen />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Show details of v3' }));
+    expect(await screen.findAllByText(/Approver limit: Rina Aquino/)).not.toHaveLength(0);
+    expect(screen.getByLabelText('Approver limit: Rina Aquino')).toBeInTheDocument();
+    expect(document.body.textContent).not.toContain(RINA);
+    expect(document.body.textContent).not.toContain('1c000000');
+  });
+
+  it('AC-S9A-28 the maker adds a limit for another approver by name; an empty amount blocks Save; the edit carries both limits', async () => {
+    const api = mockApi({ ...BASE, 'GET /rulesets': [own], 'GET /rulesets/r3': detail(own), 'PUT /rulesets/r3': own });
+    renderAs('credit_risk_manager', <RuleSetsScreen />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Show details of v3' }));
+    const add = await screen.findByLabelText('Add a limit for another approver');
+    expect(within(add).getAllByRole('option').map((o) => o.textContent)).toEqual(['Choose an approver', 'Carlos Mendoza']);
+    await userEvent.selectOptions(add, 'Carlos Mendoza');
+    const amount = await screen.findByLabelText('Approver limit: Carlos Mendoza');
+    expect(amount).toHaveValue('');
+    expect(screen.getByRole('button', { name: 'Save draft' })).toBeDisabled();
+    expect(screen.queryByLabelText('Add a limit for another approver')).toBeNull(); // no approver left to add
+    await userEvent.type(amount, '100000.00');
+    await userEvent.click(screen.getByRole('button', { name: 'Save draft' }));
+    await waitFor(() => expect(api.sent('PUT /rulesets/r3')).toHaveLength(1));
+    expect(JSON.parse(String(api.sent('PUT /rulesets/r3')[0].init?.body)).authorityLimits).toEqual({ [RINA]: '1000000.00', [CARLOS]: '100000.00' });
   });
 });

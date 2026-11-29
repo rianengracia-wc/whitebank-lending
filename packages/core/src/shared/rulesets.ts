@@ -25,10 +25,23 @@ export interface DiffRow {
   to: string | null;
 }
 
+/** What a valid draft body gives back: the two groups, and the effective date when the body carried one (null clears it). */
+export type ValidDraft = EditableRuleSet & { effectiveFrom?: string | null };
+
+export interface ApproverDto {
+  id: string;
+  name: string;
+}
+
 export interface RuleSetVersionDto extends EditableRuleSet {
   id: string;
   version: string;
+  /** Derived: a Published version that a newer one has replaced reads as archived. */
   status: RuleSetStatus;
+  /** The requested date on a Draft or In review version (null: when approved), the actual date once Published. */
+  effectiveFrom: string | null;
+  /** True for the one Published version that decides new applications now. A Published version with a date ahead is scheduled, not in force. */
+  inForce: boolean;
   basedOnVersion: string | null;
   draftedBy: string | null;
   draftedByName: string | null;
@@ -60,22 +73,37 @@ export interface RuleSetChangeLogDto {
 
 export const RULESET_NEW_APPLICATIONS_NOTE = 'Changes apply to new applications only; applications already in flight keep the version they started on.';
 
+const ISO_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const SCORE = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 1000;
 
 /**
  * Checks a draft body and returns the two editable groups to store: the body's groups where given, otherwise the base's.
- * Anything other than `bands` and `authorityLimits` is rejected. Pure; money is compared as strings, never as floats.
+ * An `effectiveFrom` (an ISO date-time in the future, or null) is passed through when the body has one. Anything other
+ * than `bands`, `authorityLimits` and `effectiveFrom` is rejected. Pure; money is compared as strings, never as floats.
  */
 export function validateDraftChanges(
   body: unknown,
   base: EditableRuleSet,
   approverIds: ReadonlySet<string>,
-): { ok: true; value: EditableRuleSet } | { ok: false; errors: FieldError[] } {
+  now: Date = new Date(),
+): { ok: true; value: ValidDraft } | { ok: false; errors: FieldError[] } {
   const errors: FieldError[] = [];
   if (!isObject(body)) return { ok: false, errors: [{ field: 'body', message: 'must be an object with bands and/or authorityLimits' }] };
   for (const key of Object.keys(body)) {
-    if (key !== 'bands' && key !== 'authorityLimits') errors.push({ field: key, message: 'cannot be changed in a draft; only bands and authorityLimits can' });
+    if (key !== 'bands' && key !== 'authorityLimits' && key !== 'effectiveFrom') {
+      errors.push({ field: key, message: 'cannot be changed in a draft; only bands, authorityLimits and effectiveFrom can' });
+    }
+  }
+  let effectiveFrom: string | null | undefined;
+  if ('effectiveFrom' in body && body.effectiveFrom !== undefined) {
+    const e = body.effectiveFrom;
+    if (e === null) effectiveFrom = null;
+    else if (typeof e !== 'string' || !ISO_DATE_TIME.test(e) || Number.isNaN(Date.parse(e))) {
+      errors.push({ field: 'effectiveFrom', message: 'must be a date and time such as 2026-12-05T09:00:00Z, or null' });
+    } else if (Date.parse(e) <= now.getTime()) {
+      errors.push({ field: 'effectiveFrom', message: 'must be in the future' });
+    } else effectiveFrom = new Date(e).toISOString();
   }
   let bands = base.bands;
   let authorityLimits = base.authorityLimits;
@@ -115,7 +143,7 @@ export function validateDraftChanges(
     }
   }
 
-  return errors.length ? { ok: false, errors } : { ok: true, value: { bands, authorityLimits } };
+  return errors.length ? { ok: false, errors } : { ok: true, value: { bands, authorityLimits, ...(effectiveFrom !== undefined ? { effectiveFrom } : {}) } };
 }
 
 /** What a draft changes against the Published version: one row per changed band or limit, with old and new values. */

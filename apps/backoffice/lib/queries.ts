@@ -18,6 +18,8 @@ export const keys = {
   formLists: ['form-lists'] as const,
   ruleSets: ['rulesets'] as const,
   ruleSet: (id: string) => ['rulesets', id] as const,
+  ruleSetApprovers: ['rulesets', 'approvers'] as const,
+  ruleSetChangeLog: ['rulesets', 'change-log'] as const,
 };
 
 export function useApplications() {
@@ -141,6 +143,15 @@ export function useRuleSets() {
 /** One version with its diff against the Published one; a version is read only when its panel is open. */
 export function useRuleSet(id: string | null) {
   return useQuery({ queryKey: keys.ruleSet(id ?? ''), queryFn: () => resources.ruleSet(id as string), enabled: id !== null });
+}
+
+/** The approvers by name, for the limit list and the diff. */
+export function useRuleSetApprovers() {
+  return useQuery({ queryKey: keys.ruleSetApprovers, queryFn: resources.ruleSetApprovers });
+}
+
+export function useRuleSetChangeLog() {
+  return useQuery({ queryKey: keys.ruleSetChangeLog, queryFn: resources.ruleSetChangeLog });
 }
 
 export function useCreateRuleSetDraft() {

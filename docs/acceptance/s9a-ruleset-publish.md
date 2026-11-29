@@ -2,7 +2,8 @@
 
 Priority: Must = the core of the slice; Should = cut first if time runs short.
 
-Slice: S9a, the first cut of S9 (ROADMAP). Source: PRD P1, 7.9 (the shared versioning pattern), LND-DEC-003, LND-PC-005, LND-PC-006, LND-WF-005, LND-NFR-011.
+Slice: S9a, the first cut of S9 (ROADMAP). Source: PRD P1, 7.9 (the shared versioning pattern), LND-DEC-003 (built completely, with effective dates), LND-PC-006, LND-WF-005 (for rule sets), LND-NFR-011. LND-PC-005 (versioning of all configuration) is deferred as a whole requirement (docs/deferrals.md); rows below that cite it use the PRD 7.9 draft, review, publish and rollback pattern for the rule set only.
+How this connects to F1, F2 and F6: the seeded rule set v2 stays the one in force, so Maria (F1), Joel (F2) and Ramon (F6) decide exactly as before; a rule-set change only affects applications submitted after its effective date, and an application keeps the version it was pinned to for its recommendation, approval limit, booking and replay.
 Keys as in f1-auto-approve.md. Tests are named with the AC id. S/I/U = success / invalid input / unauthorized test required. All services SIMULATED.
 Roles: the PRD has rule changes drafted by one of a credit risk manager or the tenant administrator and approved by the other, "whichever did not draft them" (PRD 6.3, LND-WF-005). Both roles are new and are seeded (assumption A-S9a-1).
 What a draft may change: the decision bands (approve and refer minimum score, maximum auto-approval amount) and the approver authority limits. Everything else in the rule set is copied unchanged from the version the draft starts from (assumption A-S9a-2).
@@ -46,6 +47,22 @@ Not repeated here, already covered and must stay green: replay of a decision aga
 | AC-S9A-17 | The staff screen lists the versions with a status badge (Draft, In review, Published, Archived); a maker can create a draft, edit the two groups of fields, submit; a checker can publish or reject; rollback starts a draft from an earlier version. The screen only renders and hides actions by role; the API still denies them. It works at phone and desktop widths. | PRD 7.9 | UI test | Should |
 | AC-S9A-18 | Seeded demo flow: the credit risk manager drafts v3 and submits it, the tenant administrator publishes it, a new application is decided under v3 and an application opened before stays on v2. | LND-PC-006 | S | Should |
 
+## Effective dates (LND-DEC-003)
+| ID | Criterion | PRD | Tests | Priority |
+|---|---|---|---|---|
+| AC-S9A-21 | A maker may set an effective date and time on a draft or clear it. A date that is not a valid date-time, or is not in the future, is rejected and nothing is stored. A draft with no date takes effect when it is approved. | LND-DEC-003 | S, I | Must |
+| AC-S9A-22 | Approval publishes the version with its effective date. A version whose date is still ahead is Published but not in force: new applications keep using the version in force until that moment, and from then on new applications are pinned to the new version. Nothing is archived at approval; the earlier version shows as Archived once a newer one is in force. | LND-DEC-003, LND-PC-006 | S | Must |
+| AC-S9A-23 | An effective date must come after that of the latest approved version: approving a version that would take effect before or together with it returns 409 and changes nothing. A requested date that has already passed when the checker approves becomes the approval time. | LND-DEC-003 | S, I | Must |
+| AC-S9A-24 | Each version is read with its effective date, whether it is in force, and its state. A version that is scheduled shows when it takes effect. A rollback to a version that is Published but not yet in force, or to the one in force, returns 409. | LND-DEC-003 | S, I | Must |
+| AC-S9A-25 | The screen shows each version's effective date and in-force or scheduled state, and the maker sets or clears the date on a draft with a date-time field that is checked before the request. | LND-DEC-003, PRD 7.9 | UI test | Must |
+
+## Screen completeness (LND-DEC-003)
+| ID | Criterion | PRD | Tests | Priority |
+|---|---|---|---|---|
+| AC-S9A-26 | The two rule-set roles can read the change log on the screen: every draft, edit, submit, reject, publish and rollback with who, which version, when and the note, oldest first. | LND-NFR-011, P3 | S, U, UI test | Must |
+| AC-S9A-27 | The two rule-set roles can read the approvers by name (`GET /rulesets/approvers`); every other role gets 403 and no token gets 401. The screen shows approver limits and diff rows by name, never by id. | LND-DEC-003 | S, U, UI test | Must |
+| AC-S9A-28 | On the screen the maker adds an authority limit for an approver the draft does not yet have, chosen by name, and edits amounts; an empty or invalid amount blocks Save before any request. The limit is saved through the existing edit route. | LND-DEC-003 | UI test, S | Must |
+
 ## Must not change
 | ID | Criterion | PRD | Tests | Priority |
 |---|---|---|---|---|
@@ -53,9 +70,8 @@ Not repeated here, already covered and must stay green: replay of a decision aga
 | AC-S9A-20 | The decision record shape, the replay endpoint and the decision engine (`decide`) are unchanged; an unpublished version is never read by either. | LND-NFR-011 | S | Must |
 
 ## Cut from this slice (not built, listed in the design notes)
-- Effective dates on a rule set (LND-DEC-003 "with effective dates"): a version takes effect when published.
 - Editing knockouts, the scorecard, referral triggers or reason codes; a free-form JSON editor.
-- Versioning for configuration other than the rule set (products, workflows, templates; LND-PC-005 beyond rule sets), and export and import (LND-PC-007).
-- Test harness, shadow mode and champion/challenger (LND-DEC-004, LND-AIS-007).
+- LND-PC-005, versioning of all configuration (products, workflows, templates), as a whole requirement: those configuration types have no editor in the MVP, so there is nothing to version. Export and import (LND-PC-007).
+- Test harness against historical applications (LND-DEC-004, slice S9b, starts after S9a merges); shadow mode and champion/challenger (LND-AIS-007).
 - A configurable list of maker-checker actions and a configurable approver set (LND-WF-005 beyond the two roles).
 - Multiple products or tenants: one seeded product and tenant.

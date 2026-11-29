@@ -105,7 +105,12 @@ export class ApplicationsService {
       });
       if (open > 0) throw new ConflictException('This applicant already has an open application for this product.');
 
-      const ruleSet = await m.findOneOrFail(RuleSetVersionEntity, { where: { productId: product.id, status: 'published' } });
+      const ruleSet = await m
+        .createQueryBuilder(RuleSetVersionEntity, 'r')
+        // The Published version in force now: the latest effective date that is not after this moment (S9a effective dates).
+        .where(`r.productId = :productId AND r.status = 'published' AND r.effectiveFrom <= clock_timestamp()`, { productId: product.id })
+        .orderBy('r.effectiveFrom', 'DESC')
+        .getOneOrFail();
       const config = ruleSet.config as RuleSetConfig;
       const saved = await m.save(
         ApplicationEntity,

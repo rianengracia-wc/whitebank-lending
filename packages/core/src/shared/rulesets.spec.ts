@@ -37,6 +37,26 @@ describe('AC-S9A-02 draft validation', () => {
   });
 });
 
+describe('AC-S9A-21 effective date', () => {
+  const NOW = new Date('2026-11-29T00:00:00.000Z');
+  const check = (effectiveFrom: unknown) => validateDraftChanges({ effectiveFrom }, base, approvers, NOW);
+
+  it('passes a future date through as an ISO instant, and null to clear it', () => {
+    expect(check('2026-12-05T09:00:00+08:00')).toEqual({ ok: true, value: { ...base, effectiveFrom: '2026-12-05T01:00:00.000Z' } });
+    expect(check(null)).toEqual({ ok: true, value: { ...base, effectiveFrom: null } });
+  });
+  it('leaves it out when the body has none', () => {
+    expect(validateDraftChanges({}, base, approvers, NOW)).toEqual({ ok: true, value: base });
+  });
+  it('rejects a past or present date, text that is not a date-time, a bare date and a number', () => {
+    for (const bad of ['2026-11-28T09:00:00Z', '2026-11-29T00:00:00.000Z', 'next week', '2026-12-05', 1796000000000, {}]) {
+      const r = check(bad);
+      expect(r.ok).toBe(false);
+      expect(r.ok ? [] : r.errors.map((e) => e.field)).toEqual(['effectiveFrom']);
+    }
+  });
+});
+
 describe('AC-S9A-04 diff', () => {
   it('lists only changed fields with old and new values', () => {
     const draft: EditableRuleSet = { bands: { ...base.bands, maxAutoAmount: '200000.00' }, authorityLimits: { [RINA]: '500000.00', other: '1.00' } };

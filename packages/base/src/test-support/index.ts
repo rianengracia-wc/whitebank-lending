@@ -202,9 +202,9 @@ export async function createApplicationInStatus(dataSource: DataSource, options:
 }
 
 /**
- * Adds a Published rule-set version, based on v2, with the given authority limits (approver user id to amount), and
- * archives the one that was Published. Tests use it to show that a limit follows the rule set pinned to the
- * application (ADR-003 R3).
+ * Adds a Published rule-set version, based on v2, with the given authority limits (approver user id to amount), in
+ * force from now (so the one before it reads as Archived). Tests use it to show that a limit follows the rule set
+ * pinned to the application (ADR-003 R3).
  */
 export async function createRuleSetVersion(
   dataSource: DataSource,
@@ -213,10 +213,9 @@ export async function createRuleSetVersion(
 ): Promise<string> {
   const config = { ...RULESET_V2, version, authorityLimits };
   return dataSource.transaction(async (m) => {
-    await m.query(`UPDATE ruleset_versions SET status = 'archived' WHERE product_id = $1 AND status = 'published'`, [SEED_IDS.product]);
     const [row] = await m.query(
-      `INSERT INTO ruleset_versions (tenant_id, product_id, version, config, status, published_at)
-       VALUES ($1,$2,$3,$4,'published', now()) RETURNING id`,
+      `INSERT INTO ruleset_versions (tenant_id, product_id, version, config, status, published_at, effective_from)
+       VALUES ($1,$2,$3,$4,'published', now(), clock_timestamp()) RETURNING id`,
       [TENANT_ID, SEED_IDS.product, version, JSON.stringify(config)],
     );
     return row.id as string;

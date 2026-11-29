@@ -15,7 +15,11 @@ export class RuleSetsController {
     return this.service.list(user);
   }
 
-  // Declared before ':id' so that "change-log" is not read as an id.
+  // Declared before ':id' so that "approvers" and "change-log" are not read as ids.
+  @Get('approvers') approvers(@CurrentUser() user: AuthUser) {
+    return this.service.approvers(user);
+  }
+
   @Get('change-log') changeLog(@CurrentUser() user: AuthUser) {
     return this.service.changeLog(user);
   }

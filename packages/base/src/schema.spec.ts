@@ -72,9 +72,15 @@ describe('schema, seed and append-only triggers (contracts freeze)', () => {
   itWithDb('AC-S9A-12 AC-S9A-09 v2 is the one Published rule set, the database refuses a second, a version that left Draft cannot change or go, and the change log is append-only', async () => {
     const rows = (await ds.query(`SELECT version, status FROM ruleset_versions ORDER BY version`)) as { version: string; status: string }[];
     expect(rows).toEqual([{ version: 'v1', status: 'archived' }, { version: 'v2', status: 'published' }]);
+    // Two Published versions may not take effect together, and a Published version needs a date (AC-S9A-22, 23).
+    await expect(
+      ds.query(`INSERT INTO ruleset_versions (tenant_id, product_id, version, config, status, effective_from) VALUES ($1,$2,'v9','{}','published',(SELECT effective_from FROM ruleset_versions WHERE id = $3))`, [TENANT_ID, SEED_IDS.product, SEED_IDS.ruleSetV2]),
+    ).rejects.toMatchObject({ code: '23505' });
     await expect(
       ds.query(`INSERT INTO ruleset_versions (tenant_id, product_id, version, config, status) VALUES ($1,$2,'v9','{}','published')`, [TENANT_ID, SEED_IDS.product]),
-    ).rejects.toMatchObject({ code: '23505' });
+    ).rejects.toMatchObject({ code: '23514' });
+    await ds.query(`INSERT INTO ruleset_versions (tenant_id, product_id, version, config, status, effective_from) VALUES ($1,$2,'v9','{}','published', now() + interval '1 day')`, [TENANT_ID, SEED_IDS.product]);
+    await expect(ds.query(`UPDATE ruleset_versions SET effective_from = now() + interval '2 day' WHERE version = 'v9'`)).rejects.toThrow(/effective date/);
     await expect(ds.query(`UPDATE ruleset_versions SET config = '{}' WHERE id = $1`, [SEED_IDS.ruleSetV1])).rejects.toThrow(/append-only/);
     await expect(ds.query(`DELETE FROM ruleset_versions WHERE id = $1`, [SEED_IDS.ruleSetV1])).rejects.toThrow(/append-only/);
     await ds.query(`UPDATE ruleset_versions SET status = 'archived' WHERE id = $1`, [SEED_IDS.ruleSetV1]); // a status change is allowed
@@ -133,8 +139,8 @@ describe('schema, seed and append-only triggers (contracts freeze)', () => {
   });
 
   itWithDb('revert drops the schema and the migration applies again', async () => {
-    // Every migration is undone, newest first: S9a's one, S3's one, S2's two, then S1's two.
-    for (let i = 0; i < 6; i++) await ds.undoLastMigration();
+    // Every migration is undone, newest first: S9a's two, S3's one, S2's two, then S1's two.
+    for (let i = 0; i < 7; i++) await ds.undoLastMigration();
     const gone = await ds.query(`SELECT to_regclass('public.case_history') AS t`);
     expect(gone[0].t).toBeNull();
     await ds.runMigrations();

@@ -45,6 +45,7 @@ const ROUTES = [
   // S9a
   'GET /rulesets',
   'GET /rulesets/change-log',
+  'GET /rulesets/approvers',
   'GET /rulesets/{id}',
   'POST /rulesets',
   'PUT /rulesets/{id}',

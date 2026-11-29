@@ -219,9 +219,8 @@ describe('F1 acceptance: application intake', () => {
     const first = await created(ctx, await newApplicant(ctx));
     expect(first.ruleSetVersion).toBe('v2');
 
-    // v3 is published (v2 is archived), which is what makes intake pin it (S9a).
-    await ctx.ds.query(`UPDATE ruleset_versions SET status = 'archived' WHERE status = 'published'`);
-    await ctx.ds.query(`INSERT INTO ruleset_versions (tenant_id, product_id, version, config, status, published_at) VALUES ($1,$2,'v3',$3,'published', now())`, [
+    // v3 is published and in force from now (v2 then reads as replaced), which is what makes intake pin it (S9a).
+    await ctx.ds.query(`INSERT INTO ruleset_versions (tenant_id, product_id, version, config, status, published_at, effective_from) VALUES ($1,$2,'v3',$3,'published', now(), clock_timestamp())`, [
       TENANT_ID,
       SEED_IDS.product,
       JSON.stringify({ ...RULESET_V1, version: 'v3' }),

@@ -25,8 +25,8 @@ export async function seed(dataSource: DataSource): Promise<void> {
     );
     // v2 is the Published version, which intake pins to new applications; v1 is kept Archived so its decisions replay.
     await m.query(
-      `INSERT INTO ruleset_versions (id, tenant_id, product_id, version, config, status, published_at, created_at)
-       VALUES ($1,$2,$3,$4,$5,'published', now(), now() + interval '1 second') ON CONFLICT (id) DO NOTHING`,
+      `INSERT INTO ruleset_versions (id, tenant_id, product_id, version, config, status, published_at, effective_from, created_at)
+       VALUES ($1,$2,$3,$4,$5,'published', now(), now(), now() + interval '1 second') ON CONFLICT (id) DO NOTHING`,
       [SEED_IDS.ruleSetV2, TENANT_ID, SEED_IDS.product, RULESET_V2.version, JSON.stringify(RULESET_V2)],
     );
     for (const o of OVERRIDE_REASONS) {

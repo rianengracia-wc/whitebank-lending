@@ -17,6 +17,8 @@ import type {
   HistoryEntryDto,
   LoanDto,
   ProductDto,
+  ApproverDto,
+  RuleSetChangeLogDto,
   RuleSetDetailDto,
   RuleSetVersionDto,
 } from '@whitebank/core/shared';
@@ -57,6 +59,8 @@ export type RuleSetVerb = 'submit' | 'approve' | 'reject' | 'rollback';
 export const resources = {
   ruleSets: () => api<RuleSetVersionDto[]>('/rulesets'),
   ruleSet: (id: string) => api<RuleSetDetailDto>(`/rulesets/${id}`),
+  ruleSetApprovers: () => api<ApproverDto[]>('/rulesets/approvers'),
+  ruleSetChangeLog: () => api<RuleSetChangeLogDto[]>('/rulesets/change-log'),
   createRuleSetDraft: () => api<RuleSetVersionDto>('/rulesets', { method: 'POST', body: '{}' }),
   editRuleSet: (id: string, body: unknown) => api<RuleSetVersionDto>(`/rulesets/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
   ruleSetAction: (id: string, verb: RuleSetVerb, body?: unknown) =>

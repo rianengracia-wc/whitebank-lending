@@ -3,11 +3,11 @@ import * as React from 'react';
 import type { RuleSetDetailDto, RuleSetVersionDto } from '@whitebank/core/shared';
 import { Button, ConfirmDialog } from '@whitebank/ui';
 import { errorMessage } from '../lib/api';
-import { useCreateRuleSetDraft, useEditRuleSet, useRuleSet, useRuleSetAction, useRuleSets } from '../lib/queries';
-import { CONFIRMATIONS, actionsFor, checkForm, diffView, formFromVersion, formToBody, rejectHint, statusLabel, versionByline, type RuleSetForm } from '../lib/ruleset-model';
+import { useCreateRuleSetDraft, useEditRuleSet, useRuleSet, useRuleSetAction, useRuleSetApprovers, useRuleSetChangeLog, useRuleSets } from '../lib/queries';
+import { CONFIRMATIONS, actionsFor, addableApprovers, approverName, changeLogLine, checkForm, diffView, effectiveNote, formFromVersion, formToBody, rejectHint, statusLabel, versionByline, type RuleSetForm } from '../lib/ruleset-model';
 import { useFormat } from '../lib/tenant-context';
 import { useUser } from '../lib/user-context';
-import { Alert, Loading, PageHeader, StatusBadge, inputClass } from './ui';
+import { Alert, Disclosure, Loading, PageHeader, Select, StatusBadge, inputClass } from './ui';
 
 /** Rule-set versions with the shared versioning pattern: badge, draft, submit, publish or reject, rollback, diff (PRD 7.9). Rendering only; rules live in lib/ruleset-model. */
 export function RuleSetsScreen() {
@@ -45,7 +45,34 @@ export function RuleSetsScreen() {
           ))}
         </ul>
       )}
+      {data && <ChangeLog />}
     </>
+  );
+}
+
+/** Every draft, edit, submit, reject, publish and rollback, oldest first (the log has no update or delete path). */
+function ChangeLog() {
+  const fmt = useFormat();
+  const { data, error } = useRuleSetChangeLog();
+  return (
+    <section aria-label="Change log" className="mt-6 rounded-lg border border-border bg-surface px-4 sm:px-5">
+      <Disclosure summary="Change log">
+        {error && <Alert className="mb-3">{errorMessage(error)}</Alert>}
+        {!data && !error && <Loading label="Loading the change log" rows={1} />}
+        {data && data.length === 0 && <p className="pb-3 text-sm text-foreground/70">No changes yet.</p>}
+        {data && data.length > 0 && (
+          <ol className="divide-y divide-border pb-2">
+            {data.map((e) => (
+              <li key={e.id} className="flex flex-wrap items-baseline gap-x-4 gap-y-1 py-2 text-sm">
+                <span className="min-w-0 flex-1 basis-56 font-medium">{changeLogLine(e)}</span>
+                <span className="text-foreground/70">{fmt.dateTime(e.at)}</span>
+                {e.note && <span className="basis-full text-foreground/70">{e.note}</span>}
+              </li>
+            ))}
+          </ol>
+        )}
+      </Disclosure>
+    </section>
   );
 }
 
@@ -102,6 +129,7 @@ function VersionRow({ version: v, open, onToggle, onMessage, onOpen }: { version
           {can.rollback && <Confirm verb="rollback" version={v.version} pending={act.isPending} onConfirm={() => run('rollback')} />}
         </div>
       </div>
+      <p className="mt-1 text-sm text-foreground/70">{effectiveNote(v, fmt.dateTime)}</p>
       {v.rejectionReason && v.status === 'draft' && <p className="mt-2 text-sm"><span className="font-medium">Rejected:</span> {v.rejectionReason}</p>}
       {open && <Detail id={v.id} editable={can.edit} onMessage={onMessage} />}
     </li>
@@ -131,8 +159,10 @@ function Detail({ id, editable, onMessage }: { id: string; editable: boolean; on
 function DetailBody({ detail, editable, onMessage }: { detail: RuleSetDetailDto; editable: boolean; onMessage: Say }) {
   const fmt = useFormat();
   const edit = useEditRuleSet();
+  const approvers = useRuleSetApprovers().data;
   const [form, setForm] = React.useState<RuleSetForm>(() => formFromVersion(detail));
-  const problems = checkForm(form, detail);
+  const problems = checkForm(form, detail, approvers);
+  const addable = addableApprovers(form.limits, approvers);
   const set = (k: 'approveMin' | 'referMin' | 'maxAutoAmount') => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value });
 
   async function save() {
@@ -162,7 +192,7 @@ function DetailBody({ detail, editable, onMessage }: { detail: RuleSetDetailDto;
         ) : (
           <ul className="mt-2 divide-y divide-border rounded-md border border-border">
             {detail.diff.map((row) => {
-              const d = diffView(row);
+              const d = diffView(row, approvers);
               const show = (x: string | null) => (x === null ? 'none' : d.kind === 'money' ? fmt.money(x) : x);
               return (
                 <li key={row.field} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2 text-sm">
@@ -180,6 +210,9 @@ function DetailBody({ detail, editable, onMessage }: { detail: RuleSetDetailDto;
           <div><dt className="text-foreground/70">Approve from score</dt><dd className="num font-medium">{detail.bands.approveMin}</dd></div>
           <div><dt className="text-foreground/70">Refer from score</dt><dd className="num font-medium">{detail.bands.referMin}</dd></div>
           <div><dt className="text-foreground/70">Largest automatic approval</dt><dd className="num font-medium">{fmt.money(detail.bands.maxAutoAmount)}</dd></div>
+          {Object.entries(detail.authorityLimits).map(([id, amount]) => (
+            <div key={id}><dt className="text-foreground/70">Approver limit: {approverName(id, approvers)}</dt><dd className="num font-medium">{fmt.money(amount)}</dd></div>
+          ))}
         </dl>
       )}
       {editable && (
@@ -189,11 +222,39 @@ function DetailBody({ detail, editable, onMessage }: { detail: RuleSetDetailDto;
           {field('max', 'Largest automatic approval', 'maxAutoAmount', problems['bands.maxAutoAmount'])}
           {Object.keys(form.limits).map((id) => (
             <div key={id} className="flex flex-col gap-1.5">
-              <label htmlFor={`${detail.id}-limit-${id}`} className="text-sm font-medium">Approver limit ({id.slice(0, 8)})</label>
+              <label htmlFor={`${detail.id}-limit-${id}`} className="text-sm font-medium">Approver limit: {approverName(id, approvers)}</label>
               <input id={`${detail.id}-limit-${id}`} className={`${inputClass} num`} inputMode="decimal" value={form.limits[id]} onChange={(e) => setForm({ ...form, limits: { ...form.limits, [id]: e.target.value } })} aria-invalid={problems[`authorityLimits.${id}`] ? true : undefined} />
               {problems[`authorityLimits.${id}`] && <p className="text-sm text-danger">{problems[`authorityLimits.${id}`]}</p>}
             </div>
           ))}
+          {addable.length > 0 && (
+            <div className="flex flex-col gap-1.5 sm:col-span-2">
+              <label htmlFor={`${detail.id}-add-limit`} className="text-sm font-medium">Add a limit for another approver</label>
+              <Select
+                id={`${detail.id}-add-limit`}
+                value=""
+                onChange={(e) => e.target.value && setForm({ ...form, limits: { ...form.limits, [e.target.value]: '' } })}
+              >
+                <option value="">Choose an approver</option>
+                {addable.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+              </Select>
+            </div>
+          )}
+          <div className="flex flex-col gap-1.5 sm:col-span-2">
+            <label htmlFor={`${detail.id}-effective`} className="text-sm font-medium">Takes effect (date and time, optional)</label>
+            <input
+              id={`${detail.id}-effective`}
+              type="datetime-local"
+              className={inputClass}
+              value={form.effectiveFrom}
+              onChange={(e) => setForm({ ...form, effectiveFrom: e.target.value })}
+              aria-invalid={problems.effectiveFrom ? true : undefined}
+              aria-describedby={`${detail.id}-effective-hint`}
+            />
+            <p id={`${detail.id}-effective-hint`} className={problems.effectiveFrom ? 'text-sm text-danger' : 'text-sm text-foreground/70'}>
+              {problems.effectiveFrom ?? 'Leave it empty to take effect when it is approved. Applications already in flight keep their version.'}
+            </p>
+          </div>
           <div className="sm:col-span-2">
             <Button type="submit" disabled={edit.isPending || Object.keys(problems).length > 0} className="min-h-11 w-full sm:w-auto">Save draft</Button>
           </div>
