@@ -1,4 +1,4 @@
-import { Money } from '@whitebank/core';
+import { Money, SYSTEM_REASON_CODES } from '@whitebank/core';
 import type {
   DecisionBand,
   DecisionInputs,
@@ -46,31 +46,29 @@ const KO_CODE = {
   debt_to_income: 'KO_DTI',
 } as const;
 
-type ConsultedInputs = DecisionInputs & { bureau: NonNullable<DecisionInputs['bureau']>; kyc: NonNullable<DecisionInputs['kyc']> };
+const systemReason = (code: keyof typeof SYSTEM_REASON_CODES): ReasonCodeEntry => ({ code, ...SYSTEM_REASON_CODES[code] });
+const notEvaluated = (rule: RuleResult['rule']): RuleResult => ({ rule, passed: true, evaluated: false });
 
-export const decide: DecideFn = (given: DecisionInputs, ruleSet: RuleSetConfig): DecisionResult => {
-  // Frozen in S3 wave 1; the path for an unavailable bureau or KYC/AML is task 3.1 (design D2).
-  if (given.bureau === null || given.kyc === null) throw new Error('decide: unavailable inputs are not handled yet (task 3.1)');
-  const inputs = given as ConsultedInputs;
+export const decide: DecideFn = (inputs: DecisionInputs, ruleSet: RuleSetConfig): DecisionResult => {
+  const { bureau, kyc } = inputs;
   const { knockouts, scorecard, bands } = ruleSet;
   const income = new Money(inputs.customer.monthlyIncome);
   // A zero income has no ratio; it can never pass the cap.
-  const dti: Dec | null = income.gt(0) ? new Money(inputs.bureau.monthlyObligations).div(income) : null;
+  const dti: Dec | null = bureau && income.gt(0) ? new Money(bureau.monthlyObligations).div(income) : null;
   const age = ageInYears(inputs.customer.dateOfBirth, inputs.asOf);
 
+  // A rule whose data was not consulted is neither passed nor failed (design D2).
   const ruleResults: RuleResult[] = [
     { rule: 'age', passed: age >= knockouts.minAge && age <= knockouts.maxAge, detail: `age ${age}` },
-    { rule: 'sanctions', passed: !inputs.kyc.sanctionsHit },
-    { rule: 'existing_default', passed: !inputs.bureau.existingDefault },
-    {
-      rule: 'debt_to_income',
-      passed: dti !== null && dti.lte(knockouts.maxDebtToIncome),
-      detail: dti ? `debt-to-income ${dti.toFixed(4)}` : 'no income',
-    },
+    kyc ? { rule: 'sanctions', passed: !kyc.sanctionsHit } : notEvaluated('sanctions'),
+    bureau ? { rule: 'existing_default', passed: !bureau.existingDefault } : notEvaluated('existing_default'),
+    bureau
+      ? { rule: 'debt_to_income', passed: dti !== null && dti.lte(knockouts.maxDebtToIncome), detail: dti ? `debt-to-income ${dti.toFixed(4)}` : 'no income' }
+      : notEvaluated('debt_to_income'),
   ];
 
   const failed = ruleResults.filter((r) => !r.passed);
-  if (failed.length > 0 || dti === null) {
+  if (failed.length > 0) {
     return {
       outcome: 'decline',
       score: null,
@@ -82,19 +80,28 @@ export const decide: DecideFn = (given: DecisionInputs, ruleSet: RuleSetConfig):
     };
   }
 
+  if (!bureau) {
+    // No bureau: no score, grade or band; a fixed system referral (A42).
+    const reasonCodes = [systemReason('RF_BUREAU_UNAVAILABLE')];
+    if (!kyc) reasonCodes.push(systemReason('RF_KYC_UNAVAILABLE'));
+    if (new Money(inputs.application.amount).gt(bands.maxAutoAmount)) reasonCodes.push(reason(ruleSet, 'RF_AMOUNT_ABOVE_LIMIT'));
+    return { outcome: 'refer', score: null, grade: null, band: null, ruleResults, factorPoints: [], reasonCodes };
+  }
+  if (dti === null) throw new Error('unreachable: no income fails the debt-to-income rule');
+
   const num = (n: number): Dec => new Money(n);
   const factorPoints: FactorPoints[] = [
-    { factor: 'bureauFile', value: inputs.bureau.file, points: scorecard.bureauFile[inputs.bureau.file] },
+    { factor: 'bureauFile', value: bureau.file, points: scorecard.bureauFile[bureau.file] },
     {
       factor: 'delinquencies12m',
-      value: String(inputs.bureau.delinquencies12m),
-      points: pointsFor(num(inputs.bureau.delinquencies12m), scorecard.delinquencies12m),
+      value: String(bureau.delinquencies12m),
+      points: pointsFor(num(bureau.delinquencies12m), scorecard.delinquencies12m),
     },
     { factor: 'debtToIncome', value: dti.toFixed(4), points: pointsFor(dti, scorecard.debtToIncome) },
     {
       factor: 'creditHistoryYears',
-      value: String(inputs.bureau.creditHistoryYears),
-      points: pointsFor(num(inputs.bureau.creditHistoryYears), scorecard.creditHistoryYears),
+      value: String(bureau.creditHistoryYears),
+      points: pointsFor(num(bureau.creditHistoryYears), scorecard.creditHistoryYears),
     },
     {
       factor: 'employmentYears',
@@ -112,7 +119,7 @@ export const decide: DecideFn = (given: DecisionInputs, ruleSet: RuleSetConfig):
     // Rule set v2: every enabled trigger that applies is listed, in priority order; the first is the primary trigger.
     const enabled = ruleSet.referral.triggers;
     const applies: [ReferralTrigger, string, boolean][] = [
-      ['thin_file', 'RF_THIN_FILE', inputs.bureau.file === 'thin'],
+      ['thin_file', 'RF_THIN_FILE', bureau.file === 'thin'],
       ['amount_above_limit', 'RF_AMOUNT_ABOVE_LIMIT', new Money(inputs.application.amount).gt(bands.maxAutoAmount)],
       ['grey_zone', 'RF_GREY_ZONE', score < bands.approveMin],
     ];
@@ -138,5 +145,9 @@ export const decide: DecideFn = (given: DecisionInputs, ruleSet: RuleSetConfig):
     reasonCodes.push(reason(ruleSet, 'SC_LOW_SCORE'));
   }
 
+  if (!kyc && outcome !== 'decline') {
+    // KYC/AML down: keep the score, but a person must look at it (a decline band still declines).
+    return { outcome: 'refer', score, grade, band: 'refer', ruleResults, factorPoints, reasonCodes: [systemReason('RF_KYC_UNAVAILABLE'), ...reasonCodes] };
+  }
   return { outcome, score, grade, band, ruleResults, factorPoints, reasonCodes };
 };

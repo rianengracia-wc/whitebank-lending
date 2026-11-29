@@ -74,7 +74,8 @@ export class ApplicationsService {
   }
 
   async create(user: AuthUser, body: CreateApplicationRequest): Promise<ApplicationDto> {
-    const id = await this.dataSource.transaction(async (m) => {
+    // Step 1 (design D3): save the application and commit, so an outage or a crash below never loses it.
+    const { saved, ruleSet } = await this.dataSource.transaction(async (m) => {
       const product = await m.findOneBy(ProductEntity, { id: body.productId });
       const applicant = await m.findOneBy(ApplicantEntity, { id: body.applicantId });
       const errors: FieldError[] = [];
@@ -137,10 +138,13 @@ export class ApplicationsService {
         fromStatus: null,
         toStatus: 'Submitted',
       });
-      await this.decisions.decide(m, saved, ruleSet);
-      return saved.id;
+      return { saved, ruleSet };
     });
-    return (await this.load([id], user))[0];
+    // Step 2: the ports outside any transaction, then one transaction to record. An unexpected error here leaves the
+    // application Submitted (500, and the duplicate-open check blocks a second submit); there is no sweeper (known limit).
+    const gathered = await this.decisions.gather(saved);
+    await this.dataSource.transaction((m) => this.decisions.record(m, saved, ruleSet, gathered));
+    return (await this.load([saved.id], user))[0];
   }
 
   async list(user: AuthUser): Promise<ApplicationDto[]> {
