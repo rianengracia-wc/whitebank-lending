@@ -1,5 +1,5 @@
-Status: running
-Wave: 3 of 4
-Gates: proposal APPROVE; waves approved; wave 1 @ 0f0dd6a; wave 2 @ 7ee4ceb; wave 3 narrow gate (reports model, screens, nav, BFF server tests 50 pass) at merge of cdd47f5
-Open decisions: none
-Last result: screen merged; reviews, UI check, drift, retro, archive next
+Status: waiting-human
+Wave: 4 of 4 (UI check done; archive and PR draft pending)
+Gates: proposal APPROVE; waves approved; waves 1-3 narrow gates; reviews round 1 clean; UI check done @ 7137627 (layout check 0 failures, walkthrough ok, critique not run)
+Open decisions: run /impeccable critique or accept the UI check without it; then archive and PR draft
+Last result: all Must ACs have passing tests; s10a and s8a suites green (134 tests)
