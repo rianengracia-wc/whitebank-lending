@@ -1,5 +1,6 @@
 'use client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { LogContactBody } from '@whitebank/core/shared';
 import { resources, type RuleSetVerb, type CaseActionPath, type NewApplication, type NewDecline, type NewRecommendation } from './resources';
 
 /** Cache keys. A case lives under its application, so invalidating `applications` refreshes the list and every open case. */
@@ -13,6 +14,10 @@ export const keys = {
   funnelReport: (range: string) => ['reports', 'funnel', range] as const,
   turnaroundReport: (range: string) => ['reports', 'turnaround', range] as const,
   decisionMixReport: (range: string) => ['reports', 'decision-mix', range] as const,
+  collections: ['collections'] as const,
+  collectionsOverview: ['collections', 'overview'] as const,
+  collectionsQueue: (bucket?: string) => ['collections', 'queue', bucket ?? 'all'] as const,
+  collectionCase: (id: string) => ['collections', 'case', id] as const,
   overrideReasons: ['override-reasons'] as const,
   case: (id: string) => ['applications', id, 'case'] as const,
   formLists: ['form-lists'] as const,
@@ -173,5 +178,35 @@ export function useRuleSetAction() {
   return useMutation({
     mutationFn: (v: { id: string; verb: RuleSetVerb; body?: unknown }) => resources.ruleSetAction(v.id, v.verb, v.body),
     onSuccess: () => client.invalidateQueries({ queryKey: keys.ruleSets }),
+  });
+}
+
+export function useCollectionsOverview() {
+  return useQuery({ queryKey: keys.collectionsOverview, queryFn: resources.collectionsOverview });
+}
+
+export function useCollectionsQueue(bucket?: string) {
+  return useQuery({ queryKey: keys.collectionsQueue(bucket), queryFn: () => resources.collectionsQueue(bucket) });
+}
+
+export function useCollectionCase(id: string) {
+  return useQuery({ queryKey: keys.collectionCase(id), queryFn: () => resources.collectionCase(id) });
+}
+
+/** Loads today's simulated feed; the overview, the queue and every open case refresh afterwards. */
+export function useLoadFeed() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => resources.loadCollectionsFeed(),
+    onSettled: () => client.invalidateQueries({ queryKey: keys.collections }),
+  });
+}
+
+/** Logs a contact (and a promise); a refusal by the contact rules comes back as the error text. */
+export function useLogContact(id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: LogContactBody) => resources.logCollectionContact(id, body),
+    onSettled: () => client.invalidateQueries({ queryKey: keys.collections }),
   });
 }

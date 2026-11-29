@@ -63,22 +63,22 @@ export async function createTestApp(databaseUrl: string): Promise<INestApplicati
   throw new Error('The test database did not connect in time');
 }
 
-/** Signs in as a seeded user (paolo, rina, carlos, marco, ella, diane, demo, celia or leo) with the demo password and returns the token. */
-export async function signIn(app: INestApplication, username: 'paolo' | 'rina' | 'carlos' | 'marco' | 'ella' | 'diane' | 'demo' | 'celia' | 'leo'): Promise<string> {
+/** Signs in as a seeded user (paolo, rina, carlos, marco, ella, diane, demo, celia, leo or jun) with the demo password and returns the token. */
+export async function signIn(app: INestApplication, username: 'paolo' | 'rina' | 'carlos' | 'marco' | 'ella' | 'diane' | 'demo' | 'celia' | 'leo' | 'jun'): Promise<string> {
   const res = await request(app.getHttpServer()).post('/auth/login').send({ username, password: DEMO_PASSWORD });
   if (res.status !== 200 && res.status !== 201) throw new Error(`Sign-in as ${username} failed with ${res.status}`);
   return res.body.token as string;
 }
 
 /** Sets one simulator switch through the real endpoint, as the demo operator (the endpoint is exercised by every failure test). */
-export async function setSwitch(app: INestApplication, name: 'bureau' | 'kyc_aml' | 'core', mode: string, times?: number): Promise<request.Response> {
+export async function setSwitch(app: INestApplication, name: 'bureau' | 'kyc_aml' | 'core' | 'delinquency_feed', mode: string, times?: number): Promise<request.Response> {
   const token = await signIn(app, 'demo');
   return request(app.getHttpServer()).put(`/dev/simulators/${name}`).set('Authorization', `Bearer ${token}`).send(times === undefined ? { mode } : { mode, times });
 }
 
 /** Puts every switch back to off; call it in beforeEach. */
 export async function resetSwitches(app: INestApplication): Promise<void> {
-  for (const name of ['bureau', 'kyc_aml', 'core'] as const) await setSwitch(app, name, 'off');
+  for (const name of ['bureau', 'kyc_aml', 'core', 'delinquency_feed'] as const) await setSwitch(app, name, 'off');
 }
 
 /** Submits an application as Paolo for a seeded applicant; returns the raw response so tests can assert 201 or an error. */

@@ -6,6 +6,8 @@ import type {
   BureauResult,
   CorePort,
   CreateLoanAccountRequest,
+  DelinquencyFeedPort,
+  DelinquencyFeedResult,
   CustomerRecord,
   DisburseRequest,
   DisbursementPort,
@@ -180,6 +182,38 @@ export class SimulatedDisbursement implements DisbursementPort {
       amount: d.amount,
       status: 'released',
       created: inserted.length > 0,
+    };
+  }
+}
+
+/** The simulated daily delinquency feed (S8a): reads its own seeded rows, never the booking flow's loans. */
+@Injectable()
+export class SimulatedDelinquencyFeed implements DelinquencyFeedPort {
+  constructor(
+    @Inject(DataSource) private readonly dataSource: DataSource,
+    @Inject(SimulatorSwitches) private readonly switches: SimulatorSwitches,
+  ) {}
+
+  async getFeed(asOf: string): Promise<DelinquencyFeedResult> {
+    if ((await misbehave(this.switches, 'delinquency_feed')) === 'malformed') return 'not a feed' as unknown as DelinquencyFeedResult;
+    const rows: { account_number: string; borrower_name: string; days_past_due: number; overdue_amount: string; outstanding_balance: string; source: string }[] =
+      await this.dataSource.query(
+        `SELECT account_number, borrower_name, days_past_due, overdue_amount, outstanding_balance, source
+         FROM sim_delinquent_loans WHERE tenant_id = $1 ORDER BY account_number`,
+        [TENANT_ID],
+      );
+    return {
+      simulated: true,
+      asOf,
+      loans: rows.map((r) => ({
+        simulated: true as const,
+        accountNumber: r.account_number,
+        borrowerName: r.borrower_name,
+        daysPastDue: r.days_past_due,
+        overdueAmount: r.overdue_amount,
+        outstandingBalance: r.outstanding_balance,
+        source: r.source,
+      })),
     };
   }
 }

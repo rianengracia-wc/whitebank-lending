@@ -53,6 +53,12 @@ const ROUTES = [
   'POST /rulesets/{id}/approve',
   'POST /rulesets/{id}/reject',
   'POST /rulesets/{id}/rollback',
+  // S8a
+  'POST /collections/feed/load',
+  'GET /collections/overview',
+  'GET /collections/queue',
+  'GET /collections/cases/{id}',
+  'POST /collections/cases/{id}/contacts',
 ];
 
 const S3_ROUTES: [string, string][] = [
@@ -65,6 +71,11 @@ const S3_ROUTES: [string, string][] = [
   ['get', '/reports/funnel'],
   ['get', '/reports/turnaround'],
   ['get', '/reports/decision-mix'],
+  ['post', '/collections/feed/load'],
+  ['get', '/collections/overview'],
+  ['get', '/collections/queue'],
+  ['get', '/collections/cases/1b000000-0000-4000-8000-000000000001'],
+  ['post', '/collections/cases/1b000000-0000-4000-8000-000000000001/contacts'],
 ];
 
 describe('OpenAPI document', () => {

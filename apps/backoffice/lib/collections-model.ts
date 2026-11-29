@@ -1,0 +1,92 @@
+import {
+  CONTACT_CHANNELS,
+  CONTACT_OUTCOMES,
+  NOTE_MAX,
+  compareMoney,
+  isMoneyString,
+  type CaseHistoryDto,
+  type LogContactBody,
+} from '@whitebank/core/shared';
+import { ApiError } from './api';
+
+/** What the collector sees about simulated data, on every collections screen (LND-IH-007). */
+export const SIMULATED_NOTE = 'Simulated: the feed, the loans and every figure here are simulated.';
+
+export const queueHeading = (n: number): string => `${n} open ${n === 1 ? 'case' : 'cases'}`;
+
+export interface ContactFormValues {
+  channel: string;
+  outcome: string;
+  note: string;
+  promiseAmount: string;
+  promiseDate: string;
+}
+
+export const EMPTY_CONTACT_FORM: ContactFormValues = { channel: '', outcome: '', note: '', promiseAmount: '', promiseDate: '' };
+
+export type ContactFormErrors = Partial<Record<keyof ContactFormValues, string>>;
+
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Mirrors the API's shape checks so a mistake shows before the call; the API stays the authority, including the contact rules. */
+export function validateContactForm(v: ContactFormValues): ContactFormErrors {
+  const errors: ContactFormErrors = {};
+  if (!(CONTACT_CHANNELS as readonly string[]).includes(v.channel)) errors.channel = 'Choose how you contacted the borrower.';
+  if (!(CONTACT_OUTCOMES as readonly string[]).includes(v.outcome)) errors.outcome = 'Choose the outcome of the contact.';
+  if (v.note.length > NOTE_MAX) errors.note = `The note can have at most ${NOTE_MAX} characters.`;
+  if (v.outcome === 'promise_to_pay') {
+    if (!isMoneyString(v.promiseAmount) || compareMoney(v.promiseAmount, '0.00') <= 0) errors.promiseAmount = 'Enter the promised amount, above zero, for example 5000.00.';
+    if (!DATE.test(v.promiseDate)) errors.promiseDate = 'Choose the date the borrower promised to pay.';
+  }
+  return errors;
+}
+
+/** The request body: promise fields only for the promise outcome, an empty note left out. */
+export function toContactBody(v: ContactFormValues): LogContactBody {
+  const body: LogContactBody = { channel: v.channel, outcome: v.outcome };
+  if (v.note.trim() !== '') body.note = v.note;
+  if (v.outcome === 'promise_to_pay') {
+    body.promiseAmount = v.promiseAmount;
+    body.promiseDate = v.promiseDate;
+  }
+  return body;
+}
+
+/** The refusal in words: the API's own text for the contact rules and conflicts, a plain line for a role the API refuses. */
+export function contactErrorMessage(error: unknown): string {
+  if (!(error instanceof ApiError)) return 'Something went wrong. Try again.';
+  if (error.status === 403) return 'Only the Collections team can work collection cases.';
+  // A 422 on fields (a promise above the balance, a date outside the window) says why in its field messages.
+  const reasons = Object.values(error.fieldErrors);
+  return error.status === 422 && reasons.length > 0 ? reasons.join(' ') : error.message;
+}
+
+/** The same wording for a screen that could not load: a 403 says who may open it. */
+export function loadErrorMessage(error: unknown): string {
+  return contactErrorMessage(error);
+}
+
+export const isNotAllowed = (error: unknown): boolean => error instanceof ApiError && error.status === 403;
+
+const HISTORY_WORDS: Record<string, string> = {
+  opened: 'Case opened from the feed',
+  reopened: 'Loan back in the feed, case reopened',
+  contact: 'Contact logged',
+  promise_recorded: 'Promise to pay recorded',
+  promise_kept: 'Promise kept: the loan left the feed',
+  promise_broken: 'Promise broken: the date passed and the loan is still overdue',
+  cured: 'Case cured: the loan left the feed',
+};
+
+export const historyWords = (h: Pick<CaseHistoryDto, 'kind'>): string => HISTORY_WORDS[h.kind] ?? h.kind;
+
+const PROMISE_WORDS = { open: 'Open', kept: 'Kept', broken: 'Broken' } as const;
+export const promiseStatusWords = (status: keyof typeof PROMISE_WORDS): string => PROMISE_WORDS[status];
+
+/** The result of a feed load in one sentence. */
+export function loadResultWords(r: { opened: number; refreshed: number; cured: number; promisesKept: number; promisesBroken: number }): string {
+  const parts = [`${r.opened} opened`, `${r.refreshed} refreshed`, `${r.cured} cured`];
+  if (r.promisesKept > 0) parts.push(`${r.promisesKept} promise${r.promisesKept === 1 ? '' : 's'} kept`);
+  if (r.promisesBroken > 0) parts.push(`${r.promisesBroken} promise${r.promisesBroken === 1 ? '' : 's'} broken`);
+  return `Feed loaded: ${parts.join(', ')}.`;
+}
