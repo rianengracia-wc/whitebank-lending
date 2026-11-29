@@ -26,6 +26,8 @@ S9a gave rule-set versions a state, maker-checker publish and an append-only `ru
 
 ## Risks / Trade-offs
 
+- **Existing tests touched by the `ruleset-publishing` delta:** none change. The scenarios AC-S9A-09 and AC-S9A-26 (`apps/api/src/acceptance/s9a/ruleset-publish.acceptance.spec.ts`, `packages/base/src/rulesets/rulesets.changelog.spec.ts`) keep their steps; the delta only adds `test_run` to the list of recorded actions. `schema.spec.ts` counts one more migration and `openapi.spec.ts` lists one more route.
+
 - **Seeded decision records may hold partial snapshots** (summarise already tolerates fixture rows) → they show as not run, which is the intended behavior and is tested (AC-S9B-04).
 - **Two baselines.** The stored record may be an older version than the live one, so a single comparison could blame the draft for an older pinned version's result. Each row carries both comparisons and names the stored version. Cost: one extra `decide` per record. Stated as A-S9b-3.
 - **Not gated.** A checker can approve without testing; S9a approval stays unchanged so its suite is untouched (A-S9b-2).

@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: A rule-set version is run over stored historical decisions
-A credit risk manager or tenant administrator SHALL be able to run any rule-set version (Draft, In review, Published or Archived) over the stored inputs of every decided application of its product. The run SHALL use the inputs snapshot of each decision record and the same pure `decide` function the replay uses, with the tested version's config. It SHALL call no external port and SHALL write no decision record, application, check result or case-history row, so every decision record is unchanged by a run. The response SHALL be labelled simulated (LND-DEC-004, LND-NFR-011).
+A credit risk manager or tenant administrator SHALL be able to run any rule-set version (Draft, In review, Published or Archived) over the stored inputs of every decided application of its product. The run SHALL use the inputs stored with each decision record and the same decision logic the replay uses, with the tested version's values. It SHALL call no external service and SHALL write no decision record, application, check result or case-history row, so every decision record is unchanged by a run. The response SHALL be labelled simulated (LND-DEC-004, LND-NFR-011).
 
 #### Scenario: AC-S9B-01 a draft is run over past applications
 - **GIVEN** decided applications exist and a Draft v3 exists
@@ -14,7 +14,8 @@ A credit risk manager or tenant administrator SHALL be able to run any rule-set 
 - **THEN** no port was called and every one of those tables is identical afterwards
 
 #### Scenario: AC-S9B-05 an unknown version is refused
-- **WHEN** a version id that does not exist is run
+- **GIVEN** no rule-set version has a given id
+- **WHEN** that id is run
 - **THEN** the response is 404 and no change-log row is written
 
 ### Requirement: Each result is compared with the live version and with the stored decision
@@ -54,18 +55,21 @@ The live version (the Published version in force) SHALL be run over the same sto
 Each run SHALL add one entry to the append-only rule-set change log with action test run, actor, time, version and a note carrying the tested, changed and not-run counts, readable through the existing change-log read by the two rule-set roles. Result rows SHALL NOT be stored (LND-NFR-011).
 
 #### Scenario: AC-S9B-07 a run is logged
-- **WHEN** a version is run
-- **THEN** the change log gains a test run entry with the actor, version and counts, and the module issues no update or delete on the log
+- **GIVEN** a rule-set version exists
+- **WHEN** it is run
+- **THEN** the change log gains a test run entry with the actor, version and counts, and no earlier entry is changed or removed
 
 ### Requirement: Only the two rule-set roles may run the harness
 The run route SHALL return 401 without a token and 403 for every role other than credit risk manager and tenant administrator. Either of the two roles SHALL be allowed, the maker on their own draft and the checker on a version in review (LND-NFR-009, ADR-003).
 
 #### Scenario: AC-S9B-08 other roles are refused
+- **GIVEN** a rule-set version exists
 - **WHEN** a loan officer, approver, loan ops, supervisor, compliance or demo operator user runs a version
 - **THEN** each gets 403, and a request with no token gets 401
 
 #### Scenario: AC-S9B-08 both rule-set roles may run
-- **WHEN** the maker runs their Draft and the checker runs the same version In review
+- **GIVEN** a Draft by the maker that was then submitted for review
+- **WHEN** the maker runs it as a Draft and the checker runs it In review
 - **THEN** both succeed
 
 ### Requirement: The review screen shows the test result before approval
@@ -77,9 +81,11 @@ The rule-set review screen SHALL offer a panel "Test against past applications",
 - **THEN** the summary and the two differing rows are shown above or beside the approve and reject actions, labelled simulated
 
 #### Scenario: AC-S9B-09 nothing differs
-- **WHEN** a run finds no differences
+- **GIVEN** a version that changes no decision
+- **WHEN** it is run
 - **THEN** the screen shows an empty state that says so, with the tested count
 
 #### Scenario: AC-S9B-09 the API refuses
-- **WHEN** the run returns an error
+- **GIVEN** the service refuses the run
+- **WHEN** the user presses Run test
 - **THEN** the screen shows the API message and no result
