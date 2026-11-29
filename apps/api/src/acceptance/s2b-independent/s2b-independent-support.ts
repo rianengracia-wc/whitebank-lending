@@ -77,7 +77,9 @@ export const lapsed = (ms = 60 * 60 * 1000) => new Date(Date.now() - ms);
 /** Counts of loan account, schedule and disbursement rows for an application. */
 export async function loanRecords(ctx: S3Ctx, id: string): Promise<{ accounts: number; schedule: number; disbursements: number }> {
   const n = async (t: string) => (await ctx.ds.query(`SELECT count(*)::int AS n FROM ${t} WHERE application_id = $1`, [id]))[0].n as number;
-  return { accounts: await n('sim_loan_accounts'), schedule: await n('sim_schedule_rows'), disbursements: await n('sim_disbursements') };
+  // The schedule rows hang off the loan account, they carry no application id of their own.
+  const rows = (await ctx.ds.query(`SELECT count(*)::int AS n FROM sim_schedule_rows WHERE account_id IN (SELECT id FROM sim_loan_accounts WHERE application_id = $1)`, [id]))[0].n as number;
+  return { accounts: await n('sim_loan_accounts'), schedule: rows, disbursements: await n('sim_disbursements') };
 }
 export const NO_LOAN = { accounts: 0, schedule: 0, disbursements: 0 };
 

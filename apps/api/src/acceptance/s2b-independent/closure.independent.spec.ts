@@ -4,7 +4,7 @@
  */
 import type { ApplicationDto } from '@whitebank/core';
 import {
-  S3Ctx, S3User, bookedCase, boot2b, cancel, caseDto, entries, expectReadable409, failedBooking, fieldsOf, fixture, historyCount, historyOf, itDb, lapsed,
+  S3Ctx, S3User, bookedCase, boot2b, call, cancel, caseDto, entries, expectReadable409, failedBooking, fieldsOf, fixture, historyCount, historyOf, itDb, lapsed,
   setOfferExpiry, shutdown, statusOf, terminalCase, withdraw, REASON, readCase, escalated,
 } from './s2b-independent-support';
 
@@ -130,8 +130,8 @@ describe('S2b independent acceptance: withdrawal and cancellation', () => {
   itDb('AC-S2B-06 a request without a token is 401 and nothing changes', async () => {
     const id = await fixture(ctx, 'Recommended');
     const before = await historyCount(ctx, id);
-    expect((await withdraw(ctx, id, { reason: REASON }, undefined)).status).toBe(401);
-    expect((await cancel(ctx, id, { reason: REASON }, undefined)).status).toBe(401);
+    expect((await call(ctx, 'post', `/applications/${id}/withdraw`, undefined, { reason: REASON })).status).toBe(401);
+    expect((await call(ctx, 'post', `/applications/${id}/cancel`, undefined, { reason: REASON })).status).toBe(401);
     expect(await statusOf(ctx, id)).toBe('Recommended');
     expect(await historyCount(ctx, id)).toBe(before);
   });

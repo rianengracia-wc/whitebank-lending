@@ -41,7 +41,7 @@ Definitions used below (assumptions A52 to A58 in assumptions.md):
 | AC-S2B-15 | An offer at or after its expiry cannot be accepted: the answer is 409 saying the offer has expired, and the case is Expired. Accepting one millisecond before the expiry still works. | LND-WF-012 | S, I | Must |
 | AC-S2B-16 | An expired offer cannot be booked: booking cannot be prepared or approved for it, and no loan, schedule or disbursement exists. | LND-WF-012, LND-BKG-001 | I | Must |
 | AC-S2B-17 | Reading the case, the case list or a queue after the expiry shows the case as Expired, never as an open offer. | LND-WF-012 | S | Must |
-| AC-S2B-18 | Expiry writes one history entry per case: actor "system", action "Offer expired", status before and after, the expiry time and the validity applied; repeated reads add no second entry. | LND-WF-011, LND-WF-012 | S | Must |
+| AC-S2B-18 | Expiry writes one history entry per case: actor "system" (actor name "system"), action "Offer expired", status before and after, `note.expiredAt` (the offer's own expiry time, not the time of the read) and `note.validityDays` (the validity applied); repeated reads add no second entry. The closed case carries the closure reason "Offer validity elapsed" and no closing user. | LND-WF-011, LND-WF-012 | S | Must |
 | AC-S2B-19 | An accepted offer does not expire (Offer accepted, Pending booking approval, Booking failed, Booked stay as they are), and a case with no offer yet (Referred, Recommended, Escalated) does not expire. | LND-WF-012 | S | Must |
 
 ## Screen
