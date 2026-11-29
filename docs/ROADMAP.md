@@ -114,7 +114,7 @@ Module totals match the PRD: PC 9, INT 9, WF 12, DOC 7, COL 6, BKG 6, SS 8, CLX 
 | LND-WF-004 | WF | Approval matrix, delegated authority | Partial | Per-approver amount limit from seeded config (Rina PHP 1,000,000); no risk grade or exception dimensions. Rest: S9. |
 | LND-WF-006 | WF | Unified case view | Partial | Applicant, rules, score, reasons, trigger, bureau summary; no documents. Rest: S5. |
 | LND-WF-009 | WF | Counter-offer accepted or rejected in-app | Partial | Staff-marked simulated acceptance (A9). Rest: S7. |
-| LND-DEC-006 | DEC | Configurable referral triggers | Partial | Thin file, no bureau hit, amount above limit, grey zone. Income mismatch S5, related party S10. |
+| LND-DEC-006 | DEC | Configurable referral triggers | Partial | Thin file, no bureau hit, amount above limit, grey zone, related party (S10a, code-owned, not configurable). Income mismatch S5. |
 | LND-AIS-011 | AIS | Override capture feeding monitoring | Partial | Reason code and rationale stored; no monitoring feed. Rest: S9. |
 | LND-PLT-003 | PLT | Tenant branding and localisation | Partial | One tenant from versioned configuration: name, logo, theme colours, locale, currency, date format, time zone; served by `GET /tenant-config`, applied by the UI with a safe fallback. No translated UI text, no settings editor (no admin console in the MVP), no per-tenant fonts. Rest: S9 (editor) and S11 (multi-tenancy). Criteria: `docs/acceptance/plt-theming.md`. |
 
@@ -222,7 +222,7 @@ Design notes (4 to 6 pages), AI evidence, e2e F1 and F2 if time allows. Mechanic
 | LND-AIS-009 | AIS | Production monitoring and drift alerts | Deferred | Planned. |
 | LND-AIS-010 | AIS | Fairness testing | Deferred | Planned. |
 | LND-AIS-012 | AIS | Prohibited features list | Deferred | Planned. |
-| LND-RPT-003 | RPT | Decision mix and reason codes | Deferred | Planned; decisioning dashboard for rollout and kill switch. |
+| LND-RPT-003 | RPT | Decision mix and reason codes | Partial | S10a: outcomes, reason codes and overrides for the supervisor; no rollout or kill-switch dashboard, no charts. |
 | LND-PLT-005 | PLT | Holiday calendars, business-day rules | Deferred | Planned; MVP SLA ignores holidays. |
 | LND-PLT-006 | PLT | Feature flags per module | Deferred | Planned. |
 | LND-IH-002 | IH | Per-tenant provider selection, vault credentials | Deferred | Planned. |
@@ -236,8 +236,8 @@ Design notes (4 to 6 pages), AI evidence, e2e F1 and F2 if time allows. Mechanic
 
 | ID | Module | Requirement | Status | Note |
 |---|---|---|---|---|
-| LND-RPT-001 | RPT | Origination funnel | Deferred | Planned. |
-| LND-RPT-002 | RPT | Turnaround and SLA compliance | Deferred | Planned. |
+| LND-RPT-001 | RPT | Origination funnel | Partial | S10a: by product, from the case history; no channel split (one channel), started equals submitted. |
+| LND-RPT-002 | RPT | Turnaround and SLA compliance | Partial | S10a: by stage and user, SLA for the referral stage only (24 h); no team split, no other SLA targets. |
 | LND-RPT-004 | RPT | Portfolio quality | Deferred | Planned; needs S8 data. |
 | LND-RPT-005 | RPT | Collections performance | Deferred | Planned; needs S8. |
 | LND-RPT-006 | RPT | Scheduled exports and data feed | Deferred | Planned. |
@@ -245,7 +245,7 @@ Design notes (4 to 6 pages), AI evidence, e2e F1 and F2 if time allows. Mechanic
 | LND-CMP-001 | CMP | Consent management, versioned, revocable | Deferred | Planned. |
 | LND-CMP-003 | CMP | Bureau data submission files | Deferred | Planned; generated and validated, not submitted. |
 | LND-CMP-004 | CMP | Data privacy, access requests, retention | Deferred | Planned. |
-| LND-CMP-006 | CMP | Related-party and insider controls | Deferred | Planned; adds referral trigger. |
+| LND-CMP-006 | CMP | Related-party and insider controls | Partial | S10a: flag from the simulated KYC/AML, mandatory referral through the S2 flow, counted in the decision mix. No register, no special approval workflow. |
 
 ### S11 Phase 2 and production readiness (post-MVP, 10)
 

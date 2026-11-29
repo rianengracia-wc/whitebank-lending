@@ -18,6 +18,15 @@ export const kycAmlChecks = (h: ConformanceHarness<KycAmlPort>): Check[] => {
       expect((await h.port.screen(h.customerId)).sanctionsHit).toBe(false);
       if (h.sanctionedCustomerId) expect((await h.port.screen(h.sanctionedCustomerId)).sanctionsHit).toBe(true);
     }],
+    ['AC-CMP-01 the related-party persona is flagged, repeatably and labelled simulated; the others are not (AC-CMP-06)', async () => {
+      if (!h.relatedPartyCustomerId) return;
+      const r = await h.port.screen(h.relatedPartyCustomerId);
+      expect(r).toMatchObject({ relatedParty: true, sanctionsHit: false, simulated: true });
+      expect(await h.port.screen(h.relatedPartyCustomerId)).toEqual(r);
+      expect(r.raw).toMatchObject({ relatedParty: true });
+      expect((await h.port.screen(h.customerId)).relatedParty).toBeFalsy();
+      for (const id of h.otherCustomerIds ?? []) expect((await h.port.screen(id)).relatedParty).toBeFalsy();
+    }],
     ['AC-S3-30 an outage is reported as unavailable after 3 attempts', async () => {
       if (!h.setMode) return;
       h.setMode('outage');

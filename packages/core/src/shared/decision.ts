@@ -11,7 +11,7 @@ export interface DecisionInputs {
     creditHistoryYears: number;
   } | null;
   /** Null when KYC/AML was not consulted. */
-  kyc: { sanctionsHit: boolean } | null;
+  kyc: { sanctionsHit: boolean; relatedParty?: boolean } | null;
   /** The date used to compute the age, kept so a replay gives the same answer. */
   asOf: string;
 }
@@ -64,6 +64,10 @@ export const SYSTEM_REASON_CODES = {
   },
   RF_KYC_UNAVAILABLE: {
     staffText: 'KYC/AML screening was unavailable, so the application was referred',
+    borrowerText: 'Your application needs a further review by our team.',
+  },
+  RF_RELATED_PARTY: {
+    staffText: 'The applicant is a related party or insider, so the application is referred for review',
     borrowerText: 'Your application needs a further review by our team.',
   },
 } as const satisfies Record<string, { staffText: string; borrowerText: string }>;

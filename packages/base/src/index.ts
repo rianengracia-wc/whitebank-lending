@@ -19,3 +19,4 @@ export * from './tenant-settings';
 export * from './integration';
 export * from './dev';
 export * from './compliance';
+export * from './reports';
