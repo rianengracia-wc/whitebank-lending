@@ -25,6 +25,12 @@ export function itWithDb(name: string, fn: jest.ProvidesCallback, timeout?: numb
 
 // seeders is emptied with the tables it describes, or the reseed below would be skipped.
 const TABLES = [
+  'collection_case_history',
+  'collection_promises',
+  'collection_contacts',
+  'collection_cases',
+  'collections_config',
+  'sim_delinquent_loans',
   'consent_events',
   'consent_texts',
   'seeders',

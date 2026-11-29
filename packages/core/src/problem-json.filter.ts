@@ -27,6 +27,7 @@ export class ProblemJsonFilter implements ExceptionFilter {
     let status = 500;
     let detail = 'Something went wrong on our side. Please try again later.';
     let errors: ProblemDetails['errors'];
+    let code: string | undefined;
 
     if (exception instanceof HttpException) {
       status = exception.getStatus();
@@ -34,6 +35,7 @@ export class ProblemJsonFilter implements ExceptionFilter {
       const message = typeof body === 'string' ? body : (body as { message?: string | string[] }).message;
       detail = Array.isArray(message) ? message.join('; ') : (message ?? exception.message);
       if (exception instanceof ValidationFailedException) errors = exception.errors;
+      if (typeof body === 'object' && typeof (body as { code?: unknown }).code === 'string') code = (body as { code: string }).code;
     } else if ((exception as { driverError?: { code?: string } })?.driverError?.code === UNIQUE_VIOLATION) {
       status = 409;
       detail = 'This conflicts with a record that already exists.';
@@ -50,6 +52,7 @@ export class ProblemJsonFilter implements ExceptionFilter {
       instance: (req.originalUrl ?? req.url ?? '').split('?')[0],
       requestId: res.getHeader('x-request-id') as string | undefined,
       ...(errors ? { errors } : {}),
+      ...(code ? { code } : {}),
     };
     res.status(status).type('application/problem+json').json(problem);
   }

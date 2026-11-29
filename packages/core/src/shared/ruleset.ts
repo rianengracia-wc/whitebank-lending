@@ -44,5 +44,16 @@ export interface RuleSetConfig {
   referral?: { triggers: ReferralTrigger[] };
   /** Approver user id to the largest amount she may approve (a decimal string). Pinned with the rule set (ADR-003 R3). */
   authorityLimits?: Record<string, string>;
+  /** How many days an offer stays open for acceptance; absent means 7 (A55). Pinned with the rule-set version. */
+  offerValidityDays?: number;
   reasonCodes: Record<string, ReasonCodeText>;
+}
+
+export const DEFAULT_OFFER_VALIDITY_DAYS = 7;
+
+/** When an offer made at `from` stops being open: exactly the validity in days later. */
+export function offerExpiry(config: Pick<RuleSetConfig, 'offerValidityDays'>, from: Date): Date {
+  const days = config.offerValidityDays;
+  // A value that is not a positive finite number would expire the offer at once or make an invalid date: use the default.
+  return new Date(from.getTime() + (typeof days === 'number' && Number.isFinite(days) && days > 0 ? days : DEFAULT_OFFER_VALIDITY_DAYS) * 86_400_000);
 }
