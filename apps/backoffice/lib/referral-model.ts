@@ -111,3 +111,16 @@ export function offerState(app: ApplicationDto, canAccept: boolean): OfferState 
   if (app.status === 'Escalated') return { kind: 'waiting', reason: 'The case is escalated and waits for a higher authority.' };
   return { kind: 'none' };
 }
+/** The rule names in staff words. The sanctions screen is not named (the inputs summary never carries it by name either). */
+export const RULE_WORDS: Record<string, string> = {
+  age: 'Applicant age',
+  sanctions: 'Screening checks',
+  existing_default: 'No existing default',
+  debt_to_income: 'Debt-to-income ratio',
+};
+export const ruleWords = (rule: string): string => RULE_WORDS[rule] ?? rule;
+
+export const BUREAU_FILE_WORDS = { full: 'Full file', thin: 'Thin file', none: 'No file' } as const;
+
+/** True when any term differs from the request, so the card shows the request beside the offer. */
+export const termsDiffer = (c: TermsChange): boolean => c.amount !== 'same' || c.tenor !== 'same' || c.rate !== 'same';

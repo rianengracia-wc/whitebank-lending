@@ -77,3 +77,17 @@ describe('offerState', () => {
     expect(offerState(application({ status: 'Offer accepted', offerAcceptedAt: '2026-11-28T02:00:00Z' }), true)).toEqual({ kind: 'accepted' });
   });
 });
+describe('wave 4 additions', () => {
+  it('AC-F2-06 names rules in staff words and a bureau file type', async () => {
+    const m = await import('./referral-model');
+    expect(m.ruleWords('debt_to_income')).toBe('Debt-to-income ratio');
+    expect(m.ruleWords('other')).toBe('other');
+    expect(m.BUREAU_FILE_WORDS.thin).toBe('Thin file');
+  });
+  it('AC-F2-18 says whether an offer differs from the request', async () => {
+    const m = await import('./referral-model');
+    const req = { amount: '200000.00', tenorMonths: 36, annualRate: '12.00' };
+    expect(m.termsDiffer(m.termsChange(req, req))).toBe(false);
+    expect(m.termsDiffer(m.termsChange(req, { ...req, amount: '120000.00' }))).toBe(true);
+  });
+});
