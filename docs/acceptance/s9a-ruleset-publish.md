@@ -30,7 +30,7 @@ Not repeated here, already covered and must stay green: replay of a decision aga
 |---|---|---|---|---|
 | AC-S9A-10 | An application submitted after a publish is pinned to and decided with the newly published version; its decision record names that version. | LND-PC-006 | S | Must |
 | AC-S9A-11 | An application submitted before the publish keeps its pinned version: its later steps (recommendation, approval authority limit, booking) use the old version's values, and replaying its decision still matches the stored record. | LND-PC-006, LND-NFR-011 | S | Must |
-| AC-S9A-12 | Publishing does not rewrite or delete any earlier version, so every decision record's version can still be loaded; an Archived version is still readable. | LND-NFR-011 | S | Must |
+| AC-S9A-12 | Publishing does not rewrite or delete any earlier version, so every decision record's version can still be loaded; an Archived version is still readable, and the database refuses to change or delete a version that has left Draft. | LND-NFR-011 | S | Must |
 
 ## Rollback
 | ID | Criterion | PRD | Tests | Priority |

@@ -24,7 +24,7 @@
 ## 4. Tests (one per scenario, named with the AC id; success, invalid input, unauthorized)
 
 - [x] 4.1 AC-S9A-01, 02: draft creation, forbidden groups, invalid bands and limits, non-approver limit
-- [x] 4.2 AC-S9A-03, 08: submit locks, only the maker submits, rejection with and without reason, draft is never pinned
+- [x] 4.2 AC-S9A-03, 08: submit locks, only the maker submits, rejection with and without reason, the maker cannot reject their own version, draft is never pinned
 - [x] 4.3 AC-S9A-05, 06, 07: publish and archive, self-approval 403, wrong state 409, concurrent approvals publish once
 - [x] 4.4 AC-S9A-10, 11, 12, 20: new application on the new version, earlier application keeps its limit (Rina approval) and replays equal, archived version readable
 - [x] 4.5 AC-S9A-13, 14, 15: rollback as draft, different checker, restored values for new applications, 404 and 409

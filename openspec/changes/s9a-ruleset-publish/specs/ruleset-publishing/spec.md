@@ -38,7 +38,7 @@ A credit risk manager or tenant administrator SHALL create a Draft from the Publ
 - **THEN** it is rejected with 422
 
 ### Requirement: The maker submits a draft for review
-Only the maker SHALL submit their Draft; it becomes In review and SHALL no longer be editable. The checker MAY reject an In review version with a reason, which returns it to Draft with the reason shown (LND-PC-005).
+Only the maker SHALL submit their Draft; it becomes In review and SHALL no longer be editable. A user other than the maker MAY reject an In review version with a reason, which returns it to Draft with the reason shown; the maker SHALL NOT reject their own version (LND-PC-005, ADR-003 R2).
 
 #### Scenario: AC-S9A-03 submit locks the draft
 - **GIVEN** a Draft made by the credit risk manager
