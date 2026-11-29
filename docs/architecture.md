@@ -142,6 +142,12 @@ Simulated output is labelled in the UI, the decision record and history.
 - Related party: `KycAmlResult.relatedParty` (optional, simulated) is stored in the decision inputs when true; `decide` adds the code-owned `RF_RELATED_PARTY` after the knockouts (before thin file; after the unavailable codes on an outage referral). A knockout or a score under 600 still declines. No rule-set version change.
 - Staff console: `/reports` (supervisor navigation entry), `lib/reports-model.ts` for the pure display logic, three report queries behind the BFF allow-list (GET only).
 
+
+## Built in S10c (collections performance report)
+
+- `packages/base/src/reports`: `ReportsService.collectionsPerformance` runs one on-request SQL aggregate over `collection_cases`, `collection_contacts` and `collection_promises` for the cases created in the range, and computes rates and sums with decimal.js (`GET /reports/collections-performance`, `@Roles('loan_ops_supervisor')`, GET only, no table, no migration). The date-range validation is shared with the other reports (`parseRange`).
+- `packages/core`: `CollectionsPerformanceDto` and `COLLECTIONS_REPORT_MIN_CASES`. No new role or action (`view_reports`).
+- Staff console: a fourth section on `/reports`, `lib/reports-model.ts` for the display logic, one more query behind the BFF allow-list.
 ## Built in S2b (withdrawal, cancellation, expiry)
 Decision record: [ADR-007](adr/007-closure-and-lazy-offer-expiry.md).
 - `packages/core`: statuses Withdrawn, Cancelled, Expired (`TERMINAL_STATUSES`, part of `CLOSED_STATUSES`, so the duplicate check frees them), `WITHDRAWABLE_STATUSES`, action `close_case` (loan officer), `offerValidityDays` and `offerExpiry` in the rule-set config (default 7 days).

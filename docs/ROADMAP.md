@@ -45,6 +45,7 @@ The product owner decided that later-phase requirements we build before the dead
 | S9a | S9 | LND-DEC-003 | LND-PC-005 deferred whole |
 | S9b | S9 | LND-DEC-004 | |
 | S10b | S10 | LND-CMP-001 | |
+| S10c | S10 | LND-RPT-005 (LND-RPT-004 dropped whole) | |
 | S5a | S5 | LND-PC-004, LND-DOC-001, 003, 006 | S5b: LND-DOC-002 |
 | S8a | S8 | LND-CLX-001, 004, 007 | |
 
@@ -253,8 +254,8 @@ Design notes (4 to 6 pages), AI evidence, e2e F1 and F2 if time allows. Mechanic
 |---|---|---|---|---|
 | LND-RPT-001 | RPT | Origination funnel | Partial | S10a: by product, from the case history; no channel split (one channel), started equals submitted. |
 | LND-RPT-002 | RPT | Turnaround and SLA compliance | Partial | S10a: by stage and user, SLA for the referral stage only (24 h); no team split, no other SLA targets. |
-| LND-RPT-004 | RPT | Portfolio quality | Deferred | Planned; needs S8 data. |
-| LND-RPT-005 | RPT | Collections performance | Deferred | Planned; needs S8. |
+| LND-RPT-004 | RPT | Portfolio quality | Deferred | Dropped whole from S10c: vintage curves, roll rates and the NPL ratio need an origination month per loan, a bucket snapshot per feed load and the whole portfolio balance, none of which exists; needs S8b and snapshots. |
+| LND-RPT-005 | RPT | Collections performance | Partial | S10c: contact, promise-kept and cure rates and recovery by bucket for the supervisor, over the S8a cases, simulated; recovery means the loan left the feed (no payments feed), no per-collector or per-channel split, no charts. |
 | LND-RPT-006 | RPT | Scheduled exports and data feed | Deferred | Planned. |
 | LND-RPT-007 | RPT | Regulatory extracts per jurisdiction | Deferred | Planned. |
 | LND-CMP-001 | CMP | Consent management, versioned, revocable | In | S10b: four types plus terms, versioned simulated texts, staff view, grant, revoke and re-grant with who, when and why, history entries, six blocked actions, case screen and a Compliance consent records list. Consent text editor, data subject requests (LND-CMP-004) and borrower view stay deferred. |
