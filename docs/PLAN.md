@@ -18,7 +18,7 @@ apps/web, apps/admin, borrower apps, collateral, e-sign, AI model (cold-start sc
 | S3b Escalation demo | A seeded approver with a low authority limit (PHP 100,000) so escalation can be shown, and the replay test over offered terms. Done. | P1 | S3 |
 | S4b Deployment | Deploy the staff console to Vercel and the API with PostgreSQL to Render, as code plus a runbook and a post-deploy smoke test. The target is still to be confirmed against the participant guide. | P0 for submission | S3 |
 | S10a Reports | Origination funnel, turnaround and SLA, decision mix (LND-RPT-001 to 003) and the related-party referral trigger (LND-CMP-006). Done. | P2 extra | S3 |
-| S9a Rule-set publish | Rule sets versioned and published under maker-checker (LND-DEC-003), draft, review, publish and rollback (LND-PC-005). | P2 extra | S3 |
+| S9a Rule-set publish | Rule sets versioned and published under maker-checker with effective dates (LND-DEC-003), with draft, review, publish and rollback. LND-PC-005 (all configuration) is deferred whole. | P2 extra | S3 |
 | S10b Consent management | Versioned, revocable consent (LND-CMP-001): four consent types, six blocked actions, an append-only event log. | P2 extra | S3 |
 | S5a Case documents | Document checklist (LND-PC-004), upload validation with a simulated virus scan (LND-DOC-001), checklist tracking (LND-DOC-003), versioned immutable storage (LND-DOC-006). | P2 extra | S3 |
 | S8a Collections core | Delinquency feed and buckets (LND-CLX-001), collector queue with contact log and promise to pay (LND-CLX-004), contact rules (LND-CLX-007). Staff only, simulated delinquent loans. | P2 extra | S3 |

@@ -63,8 +63,8 @@ export async function createTestApp(databaseUrl: string): Promise<INestApplicati
   throw new Error('The test database did not connect in time');
 }
 
-/** Signs in as a seeded user (paolo, rina, marco, ella, diane or demo) with the demo password and returns the token. */
-export async function signIn(app: INestApplication, username: 'paolo' | 'rina' | 'carlos' | 'marco' | 'ella' | 'diane' | 'demo'): Promise<string> {
+/** Signs in as a seeded user (paolo, rina, carlos, marco, ella, diane, demo, celia or leo) with the demo password and returns the token. */
+export async function signIn(app: INestApplication, username: 'paolo' | 'rina' | 'carlos' | 'marco' | 'ella' | 'diane' | 'demo' | 'celia' | 'leo'): Promise<string> {
   const res = await request(app.getHttpServer()).post('/auth/login').send({ username, password: DEMO_PASSWORD });
   if (res.status !== 200 && res.status !== 201) throw new Error(`Sign-in as ${username} failed with ${res.status}`);
   return res.body.token as string;

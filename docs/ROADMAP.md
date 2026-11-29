@@ -42,7 +42,7 @@ The product owner decided that later-phase requirements we build before the dead
 | Slice | Phase | Requirements built | Planned next, not started |
 |---|---|---|---|
 | S10a | S10 | LND-RPT-001, 002, 003, LND-CMP-006 (merged) | |
-| S9a | S9 | LND-DEC-003, LND-PC-005 | S9b: LND-DEC-004 |
+| S9a | S9 | LND-DEC-003 | S9b: LND-DEC-004; LND-PC-005 deferred whole |
 | S10b | S10 | LND-CMP-001 | |
 | S5a | S5 | LND-PC-004, LND-DOC-001, 003, 006 | S5b: LND-DOC-002 |
 | S8a | S8 | LND-CLX-001, 004, 007 | |
@@ -225,9 +225,9 @@ Design notes (4 to 6 pages), AI evidence, e2e F1 and F2 if time allows. Mechanic
 | ID | Module | Requirement | Status | Note |
 |---|---|---|---|---|
 | LND-PC-003 | PC | Form fields per product and channel | Deferred | Planned. |
-| LND-PC-005 | PC | Versioning: draft, review, publish, rollback | Deferred | Planned; MVP pins a seeded version only. |
+| LND-PC-005 | PC | Versioning: draft, review, publish, rollback | Deferred | Deferred as a whole requirement (docs/deferrals.md): products, workflows and templates have no editor in the MVP, so there is nothing to version. The same pattern is built for rule sets under LND-DEC-003. |
 | LND-PC-007 | PC | Config export and import between environments | Deferred | Planned. |
-| LND-DEC-003 | DEC | Rule sets versioned, published under maker-checker | Deferred | Planned. |
+| LND-DEC-003 | DEC | Rule sets versioned, published under maker-checker | In | S9a: versioned, published under maker-checker with effective dates, rollback, change log; in-flight applications keep their version. Criteria: `docs/acceptance/s9a-ruleset-publish.md`. |
 | LND-DEC-004 | DEC | Test harness against historical applications | Deferred | Planned. |
 | LND-DEC-008 | DEC | External decision engine option | Deferred | Planned. |
 | LND-AIS-005 | AIS | Tenant-specific models | Deferred | Planned. |

@@ -91,16 +91,26 @@ The API SHALL reject an application when the same applicant already has an open 
 - **THEN** it is accepted
 
 ### Requirement: The rule-set version in force is pinned to the application
-Each application SHALL store the rule-set version in force when it is created and SHALL keep it when a newer version is added later (LND-PC-006).
+Each application SHALL store the rule-set version in force at the moment it is created, which is the Published version with the latest effective date that is not after that moment, and SHALL keep it when another version is added, submitted for review, published or takes effect later (LND-PC-006). A version that is Draft, In review or Archived, or Published with an effective date still ahead, SHALL never be pinned to a new application.
 
 #### Scenario: AC-F1-10 the application stores the version in force
 - **WHEN** an application is created while rule set v1 is in force
 - **THEN** the application shows rule-set version v1
 
-#### Scenario: AC-F1-10 a newer version does not change an existing application
+#### Scenario: AC-F1-10 a newer published version does not change an existing application
 - **GIVEN** an application pinned to v1
-- **WHEN** a rule set v2 is added
+- **WHEN** a rule set v2 is published and in force
 - **THEN** the application still shows v1, and a new application is pinned to v2
+
+#### Scenario: AC-S9A-03 a version that is only added is not pinned
+- **GIVEN** v1 is in force
+- **WHEN** a rule set v2 is added as Draft or In review and a new application is created
+- **THEN** the new application is pinned to v1
+
+#### Scenario: AC-S9A-22 a scheduled version is not pinned before its date
+- **GIVEN** v1 is in force and v2 is Published with an effective date ahead
+- **WHEN** a new application is created before that date
+- **THEN** the new application is pinned to v1
 
 ### Requirement: Money must be a decimal string with at most two decimals
 Every money field on a request (the application amount, a recommended or counter-offer amount) SHALL be a decimal string such as "150000.00" or "150000" with at most two decimals. A JSON number, a string that is not decimal, a string with more than two decimals and a negative or zero amount SHALL be rejected with a field-level problem JSON error (RFC 9457) and no record SHALL be created or changed (LND-PC-002, ADR-001 R1).
