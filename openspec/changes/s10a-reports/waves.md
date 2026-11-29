@@ -34,3 +34,11 @@ Wave 2 holds two implementers and the test-engineer on disjoint folders (A and B
 
 - The related-party persona must reach the approve band (score 742) through the existing scorecard; if a seed value does not, Agent A tunes the persona only, never the scorecard or the rule set.
 - Both agents use `packages/base/src/test-support`; A owns the persona helper, B uses its own history-row builders in `reports/`.
+
+## UI check result (ship-change step 5)
+
+- Real API walkthrough (fresh migrate and seed on a throwaway database, API on 4100 and console on 4101, started after a full build): signed in as the supervisor, Reports shown in the navigation, one h1 and three h2s; figures matched the API (3 submitted, 1 referred, 2 approved, 1 declined, SLA 1 of 1 within a day, the sanctions decline only as "Declined (restricted)", 1 overridden). A bad range (To before From) showed the message and sent no call; a good range sent the three requests; an empty range showed the three empty lines. Console: only a favicon 404 (not part of this slice).
+- Layout check (`docs/ui-checks/layout-check.md`) on `/reports` at 375, 768, 1280, 1920 and 2560 px: 0 failures.
+- Screenshots reviewed at 375 and 1280 px: tables become cards under 640 px, no sideways scroll.
+- Not run: `/impeccable critique` (two isolated design assessments). Open for the user's decision at this gate.
+- Not exercised in the browser: the other roles (the API tests cover 403 and 401), and the error state with a failing API (covered by the screen tests).
