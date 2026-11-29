@@ -1,5 +1,5 @@
 import { PortMalformedError, type PortName } from './errors';
-import type { BureauResult, DelinquencyFeedResult, KycAmlResult, LoanAccountResult, VirusScanResult } from './index';
+import type { BureauResult, DelinquencyFeedResult, KycAmlResult, LoanAccountResult, OcrResult, VirusScanResult } from './index';
 
 const DECIMAL = /^\d+(\.\d{1,2})?$/;
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -44,6 +44,15 @@ export function parseLoanAccountResult(raw: unknown): LoanAccountResult {
   must(typeof r.created === 'boolean', 'core', raw, 'created');
   must(r.simulated === true, 'core', raw, 'simulated');
   return raw as LoanAccountResult;
+}
+
+export function parseOcrResult(raw: unknown): OcrResult {
+  must(isObject(raw), 'ocr', raw, 'not an object');
+  const r = raw as Record<string, unknown>;
+  must(r.documentType === 'proof_of_income', 'ocr', raw, 'documentType');
+  must(r.statedMonthlyIncome === null || (typeof r.statedMonthlyIncome === 'string' && /^\d+\.\d{2}$/.test(r.statedMonthlyIncome)), 'ocr', raw, 'statedMonthlyIncome');
+  must(r.simulated === true, 'ocr', raw, 'simulated');
+  return raw as OcrResult;
 }
 
 /** Checks a delinquency feed reply against the contract; throws PortMalformedError otherwise (S8a). */

@@ -1,3 +1,4 @@
+import { raisedTriggersFor } from '../income-verification/raised-triggers';
 import { ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { DataSource, In, Not, type EntityManager } from 'typeorm';
 import {
@@ -49,6 +50,8 @@ import { HISTORY_SERVICE, type IHistoryService } from '../history';
 import { TENANT_ID } from '../seed-data';
 
 const CHANNEL = 'staff';
+
+const NO_OFFER_STATUSES: ApplicationStatus[] = ['Referred', 'Recommended', 'Escalated'];
 
 @Injectable()
 export class ApplicationsService {
@@ -236,6 +239,7 @@ export class ApplicationsService {
     const decisions = new Map((await m.findBy(DecisionRecordEntity, { applicationId: In(ids) })).map((r) => [r.applicationId, r]));
     const escalated = new Set((await m.findBy(ComplianceEscalationEntity, { applicationId: In(ids) })).map((e) => e.applicationId));
     const failedBookings = new Map((await m.findBy(BookingRequestEntity, { applicationId: In(ids), status: 'failed' })).map((b) => [b.applicationId, b]));
+    const raised = await raisedTriggersFor(m, ids);
     const referredAt = new Map<string, Date>();
     for (const h of await m.find(CaseHistoryEntity, { where: { applicationId: In(ids), toStatus: 'Referred' }, order: { id: 'ASC' } })) {
       if (!referredAt.has(h.applicationId)) referredAt.set(h.applicationId, h.createdAt);
@@ -246,7 +250,8 @@ export class ApplicationsService {
       const a = byId.get(id)!;
       const rec = recs.get(id);
       const appr = apprs.get(id);
-      const triggers = ((decisions.get(id)?.reasonCodes ?? []) as ReasonCodeEntry[]).filter((c) => c.code.startsWith('RF_'));
+      // A trigger raised after the decision (S5b income mismatch) follows the decision's own and is never part of its record.
+      const triggers = [...((decisions.get(id)?.reasonCodes ?? []) as ReasonCodeEntry[]).filter((c) => c.code.startsWith('RF_')), ...(raised.get(id) ?? [])];
       const referral: ReferralDto | null = referredAt.has(id)
         ? { primaryTrigger: triggers[0]?.code ?? null, triggers, referredAt: referredAt.get(id)!.toISOString() }
         : null;
@@ -303,7 +308,8 @@ export class ApplicationsService {
         offerAcceptedAt: a.offerAcceptedAt?.toISOString() ?? null,
         offerAcceptedBy: a.offerAcceptedBy,
         offer:
-          a.offeredAmount !== null && a.offeredTenorMonths !== null
+          // A case sent back to Referred by an income mismatch keeps its auto-offer columns, but there is no offer until it is approved again (S5b).
+          a.offeredAmount !== null && a.offeredTenorMonths !== null && !NO_OFFER_STATUSES.includes(a.status as ApplicationStatus)
             ? { amount: a.offeredAmount, tenorMonths: a.offeredTenorMonths, annualRate: products.get(a.productId)?.annualRate ?? '', expiresAt: a.offerExpiresAt?.toISOString() ?? null }
             : null,
         referral,

@@ -45,7 +45,8 @@ The product owner decided that later-phase requirements we build before the dead
 | S9a | S9 | LND-DEC-003 | LND-PC-005 deferred whole |
 | S9b | S9 | LND-DEC-004 | |
 | S10b | S10 | LND-CMP-001 | |
-| S5a | S5 | LND-PC-004, LND-DOC-001, 003, 006 | S5b: LND-DOC-002 |
+| S5a | S5 | LND-PC-004, LND-DOC-001, 003, 006 | |
+| S5b | S5 | LND-DOC-002 (Partial: proof of income only), LND-DEC-006 income-mismatch clause | |
 | S8a | S8 | LND-CLX-001, 004, 007 | |
 
 What is not built, and why: [deferrals.md](deferrals.md).
@@ -127,9 +128,9 @@ Module totals match the PRD: PC 9, INT 9, WF 12, DOC 7, COL 6, BKG 6, SS 8, CLX 
 | LND-WF-002 | WF | Work queues by role, branch, product, priority | Partial | Role queues only; no assignment rules. Rest: S9. |
 | LND-WF-003 | WF | SLA timers with escalation and breach alerts | Partial | Informational timer on the case; no breach alerts or escalation. Rest: S7 with NTF-002. |
 | LND-WF-004 | WF | Approval matrix, delegated authority | Partial | Per-approver amount limit from seeded config (Rina PHP 1,000,000); no risk grade or exception dimensions. Rest: S9. |
-| LND-WF-006 | WF | Unified case view | Partial | Applicant, rules, score, reasons, trigger, bureau summary, and (S5a) a Documents panel with the checklist, versions and review. Rest: S5 (OCR, S5b). |
+| LND-WF-006 | WF | Unified case view | Partial | Applicant, rules, score, reasons, trigger, bureau summary, and (S5a) a Documents panel with the checklist, versions and review. (S5b) the income check on the proof of income and the raised trigger in the decision area. Rest: S5 (assisted intake). |
 | LND-WF-009 | WF | Counter-offer accepted or rejected in-app | Partial | Staff-marked simulated acceptance (A9). Rest: S7. |
-| LND-DEC-006 | DEC | Configurable referral triggers | Partial | Thin file, no bureau hit, amount above limit, grey zone, related party (S10a, code-owned, not configurable). Income mismatch S5. |
+| LND-DEC-006 | DEC | Configurable referral triggers | Partial | Thin file, no bureau hit, amount above limit, grey zone, related party (S10a, code-owned, not configurable). Income mismatch (S5b): raised after the decision by a proof of income check (10% tolerance, a code constant, not configurable); an Auto-approved case becomes Referred. |
 | LND-AIS-011 | AIS | Override capture feeding monitoring | Partial | Reason code and rationale stored; no monitoring feed. Rest: S9. |
 | LND-PLT-003 | PLT | Tenant branding and localisation | Partial | One tenant from versioned configuration: name, logo, theme colours, locale, currency, date format, time zone; served by `GET /tenant-config`, applied by the UI with a safe fallback. No translated UI text, no settings editor (no admin console in the MVP), no per-tenant fonts. Rest: S9 (editor) and S11 (multi-tenancy). Criteria: `docs/acceptance/plt-theming.md`. |
 
@@ -159,7 +160,7 @@ Design notes (4 to 6 pages), AI evidence, e2e F1 and F2 if time allows. Mechanic
 | LND-INT-004 | INT | Loan calculator and indicative offer via core | Deferred | Planned; F3 step 1. |
 | LND-INT-010 | INT | Email and file intake with OCR, draft applications | Deferred | Planned; F4. |
 | LND-DOC-001 | DOC | Upload with type, size, format validation, virus scan | Partial | S5a: staff upload in the backoffice with a simulated virus scan. No upload from borrower apps (needs a borrower app and login). |
-| LND-DOC-002 | DOC | OCR with mismatch flags | Deferred | Planned; F3 income mismatch trigger. |
+| LND-DOC-002 | DOC | OCR with mismatch flags | Partial | S5b: a SIMULATED OCR port reads the stated income of a proof of income; a figure more than 10% from the declared income is a mismatch (income check per version, append-only, history entries). Cut: extraction from IDs and bank statements. |
 | LND-DOC-003 | DOC | Document checklist tracking | In | S5a: Missing, Received, Verified, Rejected with a reason, per version, with case-history entries and a Documents panel on the case. |
 | LND-DOC-006 | DOC | Versioned immutable storage, retention | In | S5a: append-only versions and bytes in Postgres behind a storage port, a retention rule per type recorded as `retain_until`, download of any version. A purge job and editable retention rules stay with S10. |
 

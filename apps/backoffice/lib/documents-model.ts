@@ -1,5 +1,6 @@
-import type { DocumentGroupDto, DocumentReviewDto, DocumentStatus, DocumentVersionDto, DocumentsViewDto, Role } from '@whitebank/core/shared';
+import type { DocumentGroupDto, IncomeCheckDto, IncomeCheckOutcome, DocumentReviewDto, DocumentStatus, DocumentVersionDto, DocumentsViewDto, Role } from '@whitebank/core/shared';
 import { DOCUMENT_STATUS_LABELS, MAX_DOCUMENT_BYTES, MIN_REJECT_REASON_LENGTH, can } from '@whitebank/core/shared';
+import type { Tone } from './status';
 
 /** What the Documents tab says and decides, as pure functions: tested without rendering. The components format dates. */
 
@@ -62,4 +63,48 @@ export function base64ToBytes(text: string): Uint8Array {
 export function reviewLine(review: DocumentReviewDto): string {
   const who = `${review.decision === 'verified' ? 'Verified' : 'Rejected'} by ${review.reviewerName}`;
   return review.decision === 'rejected' && review.reason ? `${who}: ${review.reason}` : who;
+}
+
+const INCOME_CHECK_WORDS: Record<IncomeCheckOutcome, { label: string; tone: Tone }> = {
+  matches: { label: 'Matches', tone: 'success' },
+  mismatch: { label: 'Income mismatch', tone: 'warning' },
+  not_read: { label: 'Could not be read', tone: 'neutral' },
+  unavailable: { label: 'OCR unavailable', tone: 'neutral' },
+};
+
+const DASH = '\u2013';
+
+/** The check of the latest version of a group, or null (S5b). */
+export const currentIncomeCheck = (group: Pick<DocumentGroupDto, 'versions'>): IncomeCheckDto | null => latestVersion(group)?.incomeCheck ?? null;
+
+/** The income check block of a proof of income version (AC-S5B-17). `money` formats a money string; the difference carries its sign. */
+export function incomeCheckView(check: IncomeCheckDto, opts: { current: boolean; money?: (v: string) => string }) {
+  const money = opts.money ?? ((v: string) => v);
+  const diff = check.difference;
+  const differenceText = diff === null ? DASH : diff.startsWith('-') ? `-${money(diff.slice(1))}` : /^0+(\.0+)?$/.test(diff) ? money(diff) : `+${money(diff)}`;
+  return {
+    ...INCOME_CHECK_WORDS[check.outcome],
+    statedText: check.statedMonthlyIncome === null ? DASH : money(check.statedMonthlyIncome),
+    declaredText: money(check.declaredMonthlyIncome),
+    differenceText,
+    simulatedLabel: 'Simulated' as const,
+    currentLabel: opts.current ? 'Latest' : null,
+  };
+}
+
+/** A check the officer should look at before verifying the document: anything but a match (S5b). */
+export const incomeCheckNeedsReview = (check: IncomeCheckDto | null | undefined): boolean => !!check && check.outcome !== 'matches';
+
+/** The one line under a check that tells the officer what to do next; null for a match (S5b). */
+export function incomeCheckHelp(check: IncomeCheckDto): string | null {
+  switch (check.outcome) {
+    case 'mismatch':
+      return `The stated income differs from the declared income by more than ${check.tolerancePercent}%. Check the document before you verify it.`;
+    case 'not_read':
+      return 'No monthly income line was found. Check the document by eye.';
+    case 'unavailable':
+      return 'The simulated OCR did not answer. The file is stored; upload a new version to try again.';
+    default:
+      return null;
+  }
 }
