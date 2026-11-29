@@ -11,7 +11,7 @@ const STATUS_TONE: Record<string, Tone> = {
   Declined: 'danger',
   Withdrawn: 'neutral',
   Cancelled: 'neutral',
-  Expired: 'warning',
+  Expired: 'neutral',
   // Rule-set versions (S9a)
   Draft: 'neutral',
   'In review': 'warning',

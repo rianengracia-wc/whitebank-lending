@@ -52,8 +52,10 @@ describe('AC-S2B-20 withdraw and cancel on the case view', () => {
     renderAs('loan_officer', <CaseClosure application={application({ status: 'Referred' })} />);
     const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: 'Withdraw case' }));
+    await vi.waitFor(() => expect(screen.getByLabelText('Reason')).toHaveFocus());
     await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Withdraw case' }));
-    expect(await screen.findByText('Write the reason')).toBeInTheDocument();
+    expect(await screen.findByText('Write the reason for closing this case')).toBeInTheDocument();
+    expect(screen.getByLabelText('Reason')).toHaveFocus();
     expect(api.sent('POST /applications/app-1/withdraw')).toHaveLength(0);
     expect(screen.getByRole('alertdialog')).toBeInTheDocument();
 
@@ -97,7 +99,7 @@ describe('AC-S2B-21 closed and expiring cases', () => {
     for (const kind of ['Withdrawn', 'Cancelled'] as const) {
       const { unmount } = renderAs('loan_officer', <ClosureNotice application={closed(kind)} />);
       expect(screen.getByRole('status')).toHaveTextContent(`${kind} by Paolo Tan`);
-      expect(screen.getByRole('status')).toHaveTextContent('Borrower found another lender');
+      expect(screen.getByRole('status')).toHaveTextContent('Reason: Borrower found another lender');
       unmount();
     }
   });

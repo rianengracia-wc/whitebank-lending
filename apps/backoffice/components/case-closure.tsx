@@ -4,7 +4,7 @@ import { can, type ApplicationDto } from '@whitebank/core/shared';
 import { Button, ConfirmDialog } from '@whitebank/ui';
 import { errorMessage } from '../lib/api';
 import { closureActions, closureLine, stopsBooking } from '../lib/case-model';
-import { reasonError } from '../lib/closure-form';
+import { REASON_MAX, reasonError } from '../lib/closure-form';
 import { useCaseClosure } from '../lib/queries';
 import type { CloseKind } from '../lib/resources';
 import { useFormat } from '../lib/tenant-context';
@@ -16,7 +16,13 @@ import { Alert, inputClass } from './ui';
 export function ClosureNotice({ application }: { application: ApplicationDto }) {
   const fmt = useFormat();
   const line = closureLine(application, fmt.dateTime);
-  return line ? <p className="whitespace-pre-line break-words text-sm" role="status">{line}</p> : null;
+  const ref = React.useRef<HTMLParagraphElement>(null);
+  const shownAtLoad = React.useRef(line !== null);
+  // The notice appears when a close succeeds (the button that had focus is gone): move focus to it so it is read out.
+  React.useEffect(() => {
+    if (line && !shownAtLoad.current) ref.current?.focus();
+  }, [line]);
+  return line ? <p ref={ref} tabIndex={-1} className="whitespace-pre-line break-words text-sm outline-none" role="status">{line}</p> : null;
 }
 
 /** Withdraw and Cancel case for a loan officer on a withdrawable case; each asks for the reason before anything is sent. */
@@ -30,6 +36,7 @@ export function CaseClosure({ application }: { application: ApplicationDto }) {
   const [error, setError] = React.useState<string | null>(null);
   // The dialog closes itself when its confirm button is pressed; it must stay open for a blank reason and until the request settles.
   const keepOpen = React.useRef(false);
+  const reasonField = React.useRef<HTMLTextAreaElement>(null);
   // A refusal (closed by someone else) refreshes the case to a closed one, which has no actions: keep the open dialog and its message.
   const last = React.useRef(live);
   if (live.length > 0) last.current = live;
@@ -55,6 +62,7 @@ export function CaseClosure({ application }: { application: ApplicationDto }) {
     keepOpen.current = true;
     if (problem) {
       setFieldError(problem);
+      reasonField.current?.focus();
       return;
     }
     setError(null);
@@ -82,6 +90,7 @@ export function CaseClosure({ application }: { application: ApplicationDto }) {
             description={stopsBooking(application) ? `${a.description} Any prepared booking is stopped.` : a.description}
             confirmLabel={a.label}
             cancelLabel="Keep case open"
+            onOpenAutoFocus={(e) => { e.preventDefault(); reasonField.current?.focus(); }}
             onConfirm={() => confirm(a.kind)}
             pending={mutation.isPending}
           >
@@ -91,13 +100,15 @@ export function CaseClosure({ application }: { application: ApplicationDto }) {
               <label htmlFor={`close-reason-${a.kind}`} className="text-sm font-medium">Reason</label>
               <textarea
                 id={`close-reason-${a.kind}`}
+                ref={reasonField}
                 rows={3}
                 className={`${inputClass} h-auto py-2`}
                 value={reason}
                 onChange={(e) => { setReason(e.target.value); setFieldError(null); }}
                 aria-invalid={!!fieldError}
-                aria-describedby={fieldError ? `close-reason-${a.kind}-error` : undefined}
+                aria-describedby={`close-reason-${a.kind}-count${fieldError ? ` close-reason-${a.kind}-error` : ''}`}
               />
+              <p id={`close-reason-${a.kind}-count`} className="num text-sm text-foreground/70">{reason.trim().length} of {REASON_MAX} characters</p>
               {fieldError && <p id={`close-reason-${a.kind}-error`} role="alert" className="text-sm text-danger">{fieldError}</p>}
             </div>
           </ConfirmDialog>

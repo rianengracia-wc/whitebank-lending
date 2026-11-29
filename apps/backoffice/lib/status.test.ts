@@ -10,7 +10,7 @@ describe('statusTone', () => {
     expect(statusTone('Auto-approved')).toBe('info');
     expect(statusTone('Withdrawn')).toBe('neutral');
     expect(statusTone('Cancelled')).toBe('neutral');
-    expect(statusTone('Expired')).toBe('warning');
+    expect(statusTone('Expired')).toBe('neutral');
     expect(statusTone('Something new')).toBe('neutral');
   });
 });

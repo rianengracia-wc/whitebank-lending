@@ -136,7 +136,7 @@ describe('closure (AC-S2B-20, 21)', () => {
     const when = (iso: string) => `@${iso.slice(0, 10)}`;
     const at = '2026-11-29T03:00:00.000Z';
     expect(closureLine(application(), when)).toBeNull();
-    expect(closureLine(application({ status: 'Withdrawn', closure: { kind: 'Withdrawn', reason: 'Changed mind', byName: 'Paolo Tan', at } }), when)).toBe('Withdrawn by Paolo Tan on @2026-11-29: Changed mind');
+    expect(closureLine(application({ status: 'Withdrawn', closure: { kind: 'Withdrawn', reason: 'Changed mind', byName: 'Paolo Tan', at } }), when)).toBe('Withdrawn by Paolo Tan on @2026-11-29.\nReason: Changed mind');
     expect(closureLine(application({ status: 'Expired', closure: { kind: 'Expired', reason: 'Offer validity elapsed', byName: null, at } }), when)).toBe('The offer expired on @2026-11-29 without being accepted.');
   });
 });

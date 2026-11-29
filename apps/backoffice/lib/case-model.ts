@@ -145,5 +145,5 @@ export function closureLine(app: ApplicationDto, when: (iso: string) => string):
   const c = app.closure;
   if (!c) return null;
   if (c.kind === 'Expired') return `The offer expired on ${when(c.at)} without being accepted.`;
-  return `${c.kind} by ${c.byName ?? 'a loan officer'} on ${when(c.at)}: ${c.reason}`;
+  return `${c.kind} by ${c.byName ?? 'a loan officer'} on ${when(c.at)}.\nReason: ${c.reason}`;
 }
