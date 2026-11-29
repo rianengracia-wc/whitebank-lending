@@ -12,6 +12,7 @@ import { useCase, useConsents } from '../lib/queries';
 import { CaseActions } from './case-actions';
 import { Alert, CaseRef, Disclosure, Fact, Loading, PageHeader, Section, SimulatedLabel, StatusBadge } from './ui';
 import { ApprovalReview } from './approval-review';
+import { RaisedTriggers } from './case-evidence';
 import { BookingFailedPanel } from './booking-failed-panel';
 import { ComplianceCase } from './compliance-case';
 import { ConsentPanel } from './consent-panel';
@@ -49,6 +50,7 @@ export function DecisionPanel({ decision }: { decision: DecisionDto }) {
           ))}
         </ul>
       )}
+      {!declined && <RaisedTriggers decision={decision} />}
       <p className="mt-2 text-xs text-foreground/70">
         Rule set {decision.ruleSetVersion}, decided {fmt.dateTime(decision.createdAt)}
       </p>
