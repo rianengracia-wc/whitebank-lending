@@ -34,8 +34,8 @@ Spec column is filled when an OpenSpec change exists; Tests column when tests ex
 | S3 | F6 Ramon sanctions decline | Done | S3 16-20 | [s3-hardening](../openspec/changes/archive/2026-11-29-s3-hardening/) | [waves.md](../openspec/changes/archive/2026-11-29-s3-hardening/waves.md) |
 | S3 | Remaining invalid-input and role tests | Done | S3 21-29 | [s3-hardening](../openspec/changes/archive/2026-11-29-s3-hardening/) | [waves.md](../openspec/changes/archive/2026-11-29-s3-hardening/waves.md) |
 | S3 | Conformance, timing, responsive UI | Done | S3 30-33 | [s3-hardening](../openspec/changes/archive/2026-11-29-s3-hardening/) | [waves.md](../openspec/changes/archive/2026-11-29-s3-hardening/waves.md) |
-| S4 | Design notes (4-6 pages) | Not started | - | - | - |
-| S4 | AI evidence log | Not started | - | - | - |
+| S4 | Design notes (4-6 pages) | Done | n/a | [submission-deliverables](../openspec/specs/submission-deliverables/spec.md) | [design-notes.md](submission/design-notes.md), `scripts/check-deliverables.test.mjs` |
+| S4 | AI evidence log | Done | n/a | [submission-deliverables](../openspec/specs/submission-deliverables/spec.md) | [ai-evidence.md](submission/ai-evidence.md), `scripts/check-deliverables.test.mjs` |
 | S4 | e2e Playwright F1, F2 (if time) | Not started | - | - | - |
 | Held | Video walkthrough | Not started | - | - | - |
 | Held | Deployment to dev environment | Not started | - | - | - |
