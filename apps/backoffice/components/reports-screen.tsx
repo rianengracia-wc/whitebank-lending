@@ -9,9 +9,13 @@ import {
   decisionMixView,
   EMPTY_TEXT,
   FUNNEL_COLUMNS,
+  FUNNEL_NOTE,
   funnelIsEmpty,
   funnelRows,
+  MIX_NOTE,
+  periodText,
   stageViews,
+  TURNAROUND_NOTE,
   turnaroundIsEmpty,
 } from '../lib/reports-model';
 import { Alert, inputClass, Loading, PageHeader } from './ui';
@@ -90,7 +94,8 @@ export function ReportsScreen() {
           <Button type="submit">Show</Button>
           <Button
             type="button"
-            variant="ghost"
+            variant="outline"
+            aria-pressed={range === ''}
             onClick={() => {
               setFrom('');
               setTo('');
@@ -105,6 +110,7 @@ export function ReportsScreen() {
             </p>
           )}
         </form>
+        <p role="status" className="text-sm font-medium">{periodText(range)}</p>
 
         <ReportSection title="Origination funnel" q={funnel} isEmpty={funnelIsEmpty}>
           {(d) => {
@@ -142,6 +148,7 @@ export function ReportsScreen() {
                     </li>
                   ))}
                 </ul>
+                <p className="mt-3 text-sm text-foreground/70">{FUNNEL_NOTE}</p>
               </>
             );
           }}
@@ -192,7 +199,12 @@ export function ReportsScreen() {
                 </ul>
                 {stages.map((s) => (
                   <div key={s.stage} className="mt-4">
-                    {s.sla && <p className="mb-2 text-sm">{s.sla}</p>}
+                    {s.sla && (
+                      <p className={s.slaOpen > 0 ? 'mb-2 text-base font-semibold text-danger' : 'mb-2 text-sm'}>
+                        {s.slaOpen > 0 ? 'Needs attention: ' : ''}
+                        {s.sla}
+                      </p>
+                    )}
                     {s.byUser.length > 0 && (
                       <details className="rounded-md border border-border">
                         <summary className="flex min-h-11 cursor-pointer items-center px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring">
@@ -225,6 +237,7 @@ export function ReportsScreen() {
                     )}
                   </div>
                 ))}
+                <p className="mt-3 text-sm text-foreground/70">{TURNAROUND_NOTE}</p>
               </>
             );
           }}
@@ -249,6 +262,7 @@ export function ReportsScreen() {
                     </ul>
                   </>
                 )}
+                <p className="mt-3 text-sm text-foreground/70">{MIX_NOTE}</p>
               </>
             );
           }}

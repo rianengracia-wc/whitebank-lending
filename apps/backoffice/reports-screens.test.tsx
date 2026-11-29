@@ -53,7 +53,10 @@ describe('reports screen', () => {
     const table = await screen.findByRole('table', { name: 'Time taken by stage' });
     expect(within(table).getAllByText('1 h 20 min').length).toBeGreaterThan(0);
     expect(within(table).getAllByText('None yet').length).toBeGreaterThan(0);
-    expect(screen.getByText('8 of 10 referrals within 1 day, 2 open past target')).toBeInTheDocument();
+    expect(screen.getByText(/Needs attention: 8 of 10 referrals within 1 day, 2 open past target/)).toBeInTheDocument();
+    expect(screen.getByText(/the columns can add up to more than Submitted/)).toBeInTheDocument();
+    expect(screen.getByText(/0 s means both happened in the same second/)).toBeInTheDocument();
+    expect(screen.getByText(/Overridden: cases where an officer recommended/)).toBeInTheDocument();
     expect(screen.getByText('45 s')).toBeInTheDocument();
     expect(screen.getByText('Lia Cruz')).toBeInTheDocument();
   });
@@ -91,6 +94,8 @@ describe('reports screen', () => {
     const user = userEvent.setup();
     renderAs('loan_ops_supervisor', <ReportsScreen />);
     await screen.findByRole('table', { name: 'Applications by product and stage' });
+    expect(screen.getByRole('status')).toHaveTextContent('Showing all time');
+    expect(screen.getByRole('button', { name: 'All time' })).toHaveAttribute('aria-pressed', 'true');
     await user.type(screen.getByLabelText('From'), '2026-11-30');
     await user.type(screen.getByLabelText('To'), '2026-11-01');
     await user.click(screen.getByRole('button', { name: 'Show' }));
@@ -104,5 +109,7 @@ describe('reports screen', () => {
     await user.type(screen.getByLabelText('To'), '2026-11-30');
     await user.click(screen.getByRole('button', { name: 'Show' }));
     await vi.waitFor(() => expect(api.calls.map((c) => c.key)).toContain('GET /reports/funnel?from=2026-11-01&to=2026-11-30'));
+    expect(screen.getByRole('status')).toHaveTextContent('Showing 2026-11-01 to 2026-11-30');
+    expect(screen.getByRole('button', { name: 'All time' })).toHaveAttribute('aria-pressed', 'false');
   });
 });

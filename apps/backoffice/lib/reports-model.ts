@@ -25,6 +25,20 @@ export function buildRange(from: string, to: string): RangeResult {
   return { query: parts.length ? `?${parts.join('&')}` : '' };
 }
 
+/** What the tables below cover, from the applied query string ("Showing all time", "Showing 2026-11-01 to 2026-11-30"). ISO dates, so no locale formatting. */
+export function periodText(range: string): string {
+  const p = new URLSearchParams(range);
+  const from = p.get('from');
+  const to = p.get('to');
+  if (!from && !to) return 'Showing all time';
+  if (from && to) return `Showing ${from} to ${to}`;
+  return from ? `Showing from ${from}` : `Showing up to ${to}`;
+}
+
+export const FUNNEL_NOTE = 'A case counts in every stage it reached, so the columns can add up to more than Submitted (for example, referred and then approved).';
+export const TURNAROUND_NOTE = 'Time between two steps in the case history; 0 s means both happened in the same second.';
+export const MIX_NOTE = 'Overridden: cases where an officer recommended on a referral. Referred and Declined here are the automated outcomes.';
+
 /** Whole seconds as "45 s", "12 min" or "1 h 20 min". */
 export function durationText(seconds: number): string {
   const s = Math.max(0, Math.floor(seconds));
@@ -86,6 +100,8 @@ export interface StageView extends TurnaroundFiguresView {
   stage: string;
   label: string;
   sla: string | null;
+  /** Referrals still open past the target; above 0 the line needs attention. */
+  slaOpen: number;
   byUser: ({ userName: string } & TurnaroundFiguresView)[];
 }
 
@@ -95,6 +111,7 @@ export function stageViews(r: TurnaroundReportDto): StageView[] {
     label: s.label,
     ...figures(s),
     sla: s.sla ? slaSentence(s.sla) : null,
+    slaOpen: s.sla?.openPastTarget ?? 0,
     byUser: s.byUser.map((u) => ({ userName: u.userName, ...figures(u) })),
   }));
 }
