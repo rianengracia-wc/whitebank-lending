@@ -41,7 +41,7 @@ Folder: `packages/base/src/reports` and `apps/api` tests. Depends on 1.2.
 
 Folder: `apps/backoffice` (load the `web-conventions` skill first). Depends on 3.1 for the DTOs.
 
-- [ ] 4.0 Shape the Reports screen (`/impeccable shape`, with the user) and write `screens.md` before 4.1: one page, a date range card, one table per report, the three states.
+- [x] 4.0 Shape the Reports screen (`/impeccable shape`, with the user) and write `screens.md` before 4.1: one page, a date range card, one table per report, the three states.
 - [ ] 4.1 `lib/reports-model.ts`: pure functions for display (stage labels, durations as hours and minutes, percentages, empty detection) with Vitest tests; no `fetch` in components.
 - [ ] 4.2 `lib/queries.ts` and `lib/resources.ts`: the three report queries with the date range.
 - [ ] 4.3 One page `app/reports/page.tsx`: date range, a table per report, loading, empty and error states; responsive at phone and desktop widths; BFF route if the other pages use one.
