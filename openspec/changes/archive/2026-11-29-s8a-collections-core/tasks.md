@@ -46,6 +46,6 @@
 
 - [x] 6.1 `docs/assumptions.md`: A-S8a-1 to A-S8a-3 as in design.md; the Deferred list in the acceptance file in ROADMAP.md terms; `docs/ROADMAP.md`: LND-CLX-001, 004 and 007 marked In (each built completely), with CLX-002, 003, 005, 006, 008, SS-007 and CMP-009 still Deferred as whole requirements (F7 steps 3 and 4); `docs/deferrals.md`: update only the S8a row (add CLX-006 agencies, P2; note that booked loans into collections is S8b and reports are S10c); `docs/STATUS.md`: S8a lines and the priority-count table with the new acceptance file; `docs/architecture.md` if it lists modules.
 - [x] 6.2 Run lint, typecheck, build and the test suites against Postgres; the F1, F2, S3 and S3b acceptance files are unedited (git diff empty). `apps/api/src/cli.spec.ts` (3 tests that spawn ts-node) timed out on this machine and is not verified here.
-- [ ] 6.5 Run `/spec-review`, then `/code-review` (user-invoked), and fix what they find.
-- [ ] 6.3 Before the PR: rebase on develop and keep edits in shared files (roles.ts, entities.ts, seed-data.ts, app.module.ts, STATUS.md, ROADMAP.md) to this slice's own lines; use only migration numbers 1764006000000 to 1764006999999. Do not push.
-- [ ] 6.4 Output for the PR: specs relied on, this change folder, tasks done, and the four spec gaps in design.md.
+- [x] 6.5 Run `/spec-review`, then `/code-review` (user-invoked), and fix what they find.
+- [x] 6.3 Before the PR: rebase on develop and keep edits in shared files (roles.ts, entities.ts, seed-data.ts, app.module.ts, STATUS.md, ROADMAP.md) to this slice's own lines; use only migration numbers 1764006000000 to 1764006999999. Do not push.
+- [x] 6.4 Output for the PR: specs relied on, this change folder, tasks done, and the four spec gaps in design.md.
