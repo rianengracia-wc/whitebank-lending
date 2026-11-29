@@ -1,8 +1,8 @@
-Status: running
+Status: waiting-human
 Wave: 5 of 5
 Gates: proposal APPROVE; waves.md approved; waves 1-4 narrow gates green; reviews round 1 (code-review none, rules-auditor PASS, spec-review one blocker fixed); UI gate passed with the product owner's choice to fix the P2 items first, done and re-checked live; final narrow gate since develop: eslint clean, typecheck 10 tasks, backoffice related 136
-Open decisions: none (retro proposals below wait for the user)
-Last result: P2 items fixed and re-verified; archive, merge develop and the PR draft next
+Open decisions: the PR draft (below) and the five retro proposals; the user pushes and opens the one PR
+Last result: archived, develop merged (90affca), merged-tree narrow gate green; PR draft ready, nothing pushed
 
 Retro proposals (for the user to approve or reject; nothing was edited in AGENTS.md, docs/adr, skills or agent files):
 1. The design cited `ApplicantEntity.monthlyIncome` and the verifier confirmed it; the field is on `SimCustomerEntity` (found only in apply). Rule: a proposal or design that names an entity field must name the entity class opened for it, and the verifier checklist opens the class (extends "read it and name it" in AGENTS.md working process step 2).
