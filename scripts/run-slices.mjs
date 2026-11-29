@@ -1,8 +1,9 @@
-// Slice runner: `node scripts/run-slices.mjs [--base <ref>] [--scope <text>] [--hc] <id>...` makes a worktree and branch
+// Slice runner: `node scripts/run-slices.mjs [--plan] [--ready] [--base <ref>] [--scope <text>] [--hc] [<id>...]` makes a worktree and branch
 // per slice and starts (or prints the command for) the Claude session at the step the slice is at: propose, plan or ship.
+// `--plan` prints each slice of openspec/slices.json as merged, running, ready or blocked; `--ready` selects the ready ones;
 // `--status <id>...` prints one line per slice. The session still stops at the human gates of each step.
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -42,7 +43,31 @@ export function sessionCommand(id, dir, step = 'ship', scope) {
   return `cd "${dir}" && claude "${stepCommand(step, id, scope)}"`;
 }
 
+/**
+ * Where each slice is, from the plan (openspec/slices.json) and what exists on disk. `merged` = its change is archived on
+ * develop; `running` = it has a worktree; `ready` = every dependency is merged; else `blocked` by the unmerged ones.
+ */
+export function slicePlan(slices, { merged, started }) {
+  return slices.map((s) => {
+    if (merged.has(s.id)) return { id: s.id, state: 'merged', waitingOn: [] };
+    const waitingOn = (s.dependsOn ?? []).filter((d) => !merged.has(d));
+    if (started.has(s.id)) return { id: s.id, state: 'running', waitingOn };
+    return { id: s.id, state: waitingOn.length ? 'blocked' : 'ready', waitingOn };
+  });
+}
+
+export function planLine(r) {
+  return `${r.id} | ${r.state}${r.waitingOn.length ? ` | waiting for ${r.waitingOn.join(', ')}` : ''}`;
+}
+
 const git = (...a) => execFileSync('git', a, { encoding: 'utf8' }).trim();
+
+const archivedIds = () => {
+  const dir = join('openspec', 'changes', 'archive');
+  return new Set(existsSync(dir) ? readdirSync(dir).map((n) => n.replace(/^\d{4}-\d{2}-\d{2}-/, '')) : []);
+};
+
+const loadSlices = () => JSON.parse(readFileSync(join('openspec', 'slices.json'), 'utf8')).slices;
 
 function stepOf(id, dir) {
   const change = join(dir, 'openspec', 'changes', id);
@@ -61,13 +86,22 @@ function takeOption(argv, name) {
 
 function main(argv) {
   const base = takeOption(argv, '--base') ?? 'develop';
-  const scope = takeOption(argv, '--scope');
+  const scopeOption = takeOption(argv, '--scope');
   const status = argv.includes('--status');
   const launch = argv.includes('--hc');
-  const ids = argv.filter((a) => !a.startsWith('--'));
-  if (!ids.length) throw new Error('usage: run-slices.mjs [--status] [--base <ref>] [--scope <text>] [--hc] <id>...');
+  const slices = existsSync(join('openspec', 'slices.json')) ? loadSlices() : [];
+  const rows = slicePlan(slices, { merged: archivedIds(), started: new Set(slices.map((s) => s.id).filter((id) => existsSync(join(ROOT, id)))) });
+  if (argv.includes('--plan')) {
+    for (const r of rows) console.log(planLine(r));
+    return;
+  }
+  let ids = argv.filter((a) => !a.startsWith('--'));
+  if (argv.includes('--ready')) ids = [...ids, ...rows.filter((r) => r.state === 'ready').map((r) => r.id)];
+  if (!ids.length) throw new Error('usage: run-slices.mjs [--plan] [--ready] [--status] [--base <ref>] [--scope <text>] [--hc] [<id>...]');
   for (const id of ids) {
     if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) throw new Error(`bad slice id: ${id}`);
+    const row = rows.find((r) => r.id === id);
+    if (row?.state === 'blocked' && !argv.includes('--force')) throw new Error(`${id} is blocked: waiting for ${row.waitingOn.join(', ')} to be merged (use --force to start it stacked on ${base})`);
     const dir = join(ROOT, id);
     if (status) {
       const f = join(dir, 'openspec', 'changes', id, 'ship-state.md');
@@ -76,6 +110,7 @@ function main(argv) {
     }
     if (!existsSync(dir)) git('worktree', 'add', dir, '-b', `feat/${id}`, base);
     const step = stepOf(id, dir);
+    const scope = scopeOption ?? slices.find((x) => x.id === id)?.scope;
     if (launch) {
       // shortcut: assumes `hc` is on PATH and a name is free; a name clash makes hc fail loudly, rename the old terminal.
       execFileSync('hc', ['run', '--bg', '--name', id, '--cwd', dir, '--outlive-parent', 'claude', stepCommand(step, id, scope)], { stdio: 'inherit' });
