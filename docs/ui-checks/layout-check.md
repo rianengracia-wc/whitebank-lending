@@ -11,6 +11,7 @@ Rules it enforces (see `DESIGN.md` Layout):
 - The last item in the page header (its action or status) lines up with the right edge of the content below it, unless the header wrapped onto two lines on a narrow screen.
 - Every interactive element is at least 44 px tall, except the skip link.
 - Exactly one `h1`.
+- No card or list item in the content is narrower than 240 px (a side-by-side layout inside a narrow column can squeeze it to a sliver that still passes the overflow check).
 - Everything clickable (links, buttons, summaries, selects, checkboxes, and the labels around checkboxes) shows `cursor: pointer`; disabled controls show `not-allowed`.
 
 An empty queue shows a short empty-state line and no list, so the "content stops short" check reports it as a false failure; seed at least one row before running the check on a queue.
@@ -62,6 +63,8 @@ async (page) => {
             .filter((e) => { const c = getComputedStyle(e).cursor; return e.disabled || e.getAttribute('aria-disabled') === 'true' ? c !== 'not-allowed' : c !== 'pointer'; })
             .map((e) => `${e.tagName.toLowerCase()} "${(e.textContent || e.name || '').trim().slice(0, 24)}" cursor ${getComputedStyle(e).cursor}`),
           small,
+          narrow: [...main.querySelectorAll('[role=group], li')].filter(visible).filter((e) => e.getBoundingClientRect().width < 240)
+            .map((e) => `${e.tagName.toLowerCase()} "${(e.getAttribute('aria-label') || e.textContent || '').trim().slice(0, 24)}" ${Math.round(e.getBoundingClientRect().width)}px wide`),
         };
       });
       const at = `${route} @${w}`;
@@ -71,6 +74,7 @@ async (page) => {
       if (!r.hasForm && !r.wrapped && Math.abs(r.headerGap) > 8) failures.push(`${at}: header action is ${r.headerGap}px from the content's right edge`);
       if (r.h1s !== 1) failures.push(`${at}: ${r.h1s} h1 elements`);
       for (const s of r.small) failures.push(`${at}: target under 44px: ${s}`);
+      for (const s of r.narrow) failures.push(`${at}: narrower than 240px: ${s}`);
       for (const s of r.badCursor) failures.push(`${at}: wrong cursor: ${s}`);
     }
   }
