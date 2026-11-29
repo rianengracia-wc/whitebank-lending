@@ -2,7 +2,9 @@
 
 ## Purpose
 Decides every submitted personal loan application at once with deterministic rules: knockouts, a cold-start scorecard and decision bands. Each decision keeps an immutable, reproducible record. This is a new capability.
+
 ## Requirements
+
 ### Requirement: A submitted application is decided at once
 Submitting an application SHALL create it with status Submitted and decide it in the same request, so the response carries the decided status: Auto-approved, Referred or Declined (LND-DEC-001, LND-DEC-005).
 
@@ -96,7 +98,7 @@ After scoring, the system SHALL auto-approve a score of 700 or more when the req
 - **THEN** the first is Auto-approved and the second is Referred with RF_AMOUNT_ABOVE_LIMIT
 
 ### Requirement: Every decline and referral carries reason codes
-Every Declined or Referred decision SHALL carry at least one reason code with staff text and borrower-safe text. Codes: KO_AGE, KO_SANCTIONS, KO_DEFAULT, KO_DTI, SC_LOW_SCORE, RF_GREY_ZONE, RF_AMOUNT_ABOVE_LIMIT, RF_THIN_FILE, and the system codes RF_BUREAU_UNAVAILABLE and RF_KYC_UNAVAILABLE for a service that could not be consulted (LND-DEC-007, LND-CMP-007). For a case escalated to Compliance, only Compliance SHALL see the code KO_SANCTIONS, the knockout results and the screening inputs; every other role SHALL see the generic borrower-safe reason only (compliance-screening).
+Every Declined or Referred decision SHALL carry at least one reason code with staff text and borrower-safe text. Codes: KO_AGE, KO_SANCTIONS, KO_DEFAULT, KO_DTI, SC_LOW_SCORE, RF_GREY_ZONE, RF_AMOUNT_ABOVE_LIMIT, RF_THIN_FILE, and the system codes RF_BUREAU_UNAVAILABLE and RF_KYC_UNAVAILABLE for a service that could not be consulted, and RF_RELATED_PARTY for a related-party or insider applicant (LND-DEC-007, LND-CMP-007, LND-CMP-006). For a case escalated to Compliance, only Compliance SHALL see the code KO_SANCTIONS, the knockout results and the screening inputs; every other role SHALL see the generic borrower-safe reason only (compliance-screening).
 
 #### Scenario: AC-F1-14 every decline and referral has a reason code
 - **GIVEN** a Declined decision and a Referred decision
@@ -122,6 +124,11 @@ Every Declined or Referred decision SHALL carry at least one reason code with st
 - **GIVEN** a referral for RF_BUREAU_UNAVAILABLE and one for RF_KYC_UNAVAILABLE
 - **WHEN** the staff text and the borrower-safe text are read
 - **THEN** both exist for each, and the borrower-safe text shows no score, no threshold and no rule name
+
+#### Scenario: AC-CMP-03 the related-party code has staff and borrower-safe text
+- **GIVEN** a referral for RF_RELATED_PARTY
+- **WHEN** the staff text and the borrower-safe text are read
+- **THEN** both exist, and the borrower-safe text mentions no relationship, no score, no threshold and no rule name
 
 ### Requirement: Each decision creates one immutable decision record
 Each decision SHALL create exactly one decision record holding the inputs snapshot, rule-set version, scorecard version, a pass or fail result per knockout (a rule whose data was not available is marked not evaluated), score, grade, band (the score, grade and band are empty when the bureau was not consulted), per-factor points, reason codes, outcome, which services were consulted, the label "simulated" and the time (LND-NFR-011). For a case escalated to Compliance, only Compliance SHALL see the code KO_SANCTIONS, the knockout results and the screening inputs; every other role SHALL see the generic borrower-safe reason only (compliance-screening).
@@ -257,3 +264,25 @@ The sanctions decline SHALL store one immutable decision record holding the inpu
 - **WHEN** Compliance reads and replays its decision
 - **THEN** the record has the inputs, versions, the sanctions rule as failed and the others passed, reason code KO_SANCTIONS, outcome decline and the label simulated, and the replay matches it
 
+### Requirement: A related-party applicant is always referred
+When the KYC/AML result marks the applicant as a related party or insider, the decision SHALL add the system code RF_RELATED_PARTY after the knockouts and the score, so an application that would auto-approve is Referred; with the bureau unavailable it is listed after the unavailable codes. A knockout failure or a score under the decline threshold SHALL still decline. No rule-set version is added (LND-CMP-006, LND-DEC-006, Partial: not configurable).
+
+#### Scenario: AC-CMP-01 a related party in the approve band is referred
+- **GIVEN** a related-party applicant with a score of 742 and an amount of PHP 100,000.00
+- **WHEN** the application is decided
+- **THEN** the outcome is Referred with RF_RELATED_PARTY as the primary trigger, and it is not Auto-approved
+
+#### Scenario: AC-CMP-02 a knockout or a low score still declines
+- **GIVEN** a related-party applicant under the minimum age, and another with a score under 600
+- **WHEN** each application is decided
+- **THEN** the first is Declined by the knockout and the second with SC_LOW_SCORE, and neither is Referred
+
+#### Scenario: AC-CMP-04 the decision record stores the flag and replays
+- **GIVEN** a related-party application is Referred
+- **WHEN** its decision is read and replayed
+- **THEN** the record holds the inputs including the related-party flag and the code, and the replay returns the same outcome and codes
+
+#### Scenario: AC-CMP-06 Maria, Joel and Ramon decide as before
+- **GIVEN** the F1, F2 and F6 personas, none of which is a related party
+- **WHEN** each application is decided
+- **THEN** Maria is Auto-approved with score 742, Joel is Referred with score 612 and RF_THIN_FILE first, and Ramon is Declined with KO_SANCTIONS, with the same rule-set version as before

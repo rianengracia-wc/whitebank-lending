@@ -21,6 +21,8 @@ export interface BureauResult extends Simulated {
 export interface KycAmlResult extends Simulated {
   kyc: 'pass' | 'fail';
   sanctionsHit: boolean;
+  /** Related-party or insider applicant (LND-CMP-006); absent means false. */
+  relatedParty?: boolean;
   fraud: 'low' | 'medium' | 'high';
   raw: unknown;
 }

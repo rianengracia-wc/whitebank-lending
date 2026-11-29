@@ -32,6 +32,7 @@ export const ACTIONS = [
   'view_compliance_queue',
   'view_compliance_detail',
   'control_simulators',
+  'view_reports',
   'manage_rulesets',
 ] as const;
 export type Action = (typeof ACTIONS)[number];
@@ -46,7 +47,7 @@ export const ROLE_ACTIONS: Record<Role, readonly Action[]> = {
   approver: ['view_recommended_applications', 'decide_referral', 'view_approval_queue'],
   // Only loan ops retries a failed booking; the supervisor may read the exception queue (A41).
   loan_ops: ['prepare_booking', 'view_accepted_applications', 'retry_booking', 'view_booking_failed_queue'],
-  loan_ops_supervisor: ['prepare_booking', 'approve_booking', 'view_accepted_applications', 'view_booking_failed_queue'],
+  loan_ops_supervisor: ['prepare_booking', 'approve_booking', 'view_accepted_applications', 'view_booking_failed_queue', 'view_reports'],
   // Read-only; sees only cases escalated to Compliance (A20).
   compliance: ['view_compliance_queue', 'view_compliance_detail'],
   demo_operator: ['control_simulators'],

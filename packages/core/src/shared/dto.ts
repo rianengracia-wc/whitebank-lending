@@ -259,3 +259,61 @@ export interface ComplianceDetailDto {
   screening: { result: unknown; raw: unknown };
   simulated: boolean;
 }
+
+/** Optional ISO dates (YYYY-MM-DD) for every report; the range filters on the submission time (LND-RPT-001). */
+export interface ReportRange {
+  from?: string;
+  to?: string;
+}
+
+export interface FunnelCounts {
+  submitted: number;
+  referred: number;
+  approved: number;
+  declined: number;
+  booked: number;
+}
+
+/** The origination funnel by product (LND-RPT-001); an application counts for a stage when its history reached it. */
+export interface FunnelReportDto {
+  from: string | null;
+  to: string | null;
+  rows: ({ productCode: string; productName: string } & FunnelCounts)[];
+  totals: FunnelCounts;
+}
+
+export interface TurnaroundFigures {
+  /** Applications that reached the end of the stage. */
+  count: number;
+  /** Whole seconds. */
+  medianSeconds: number;
+  maxSeconds: number;
+}
+
+export const TURNAROUND_STAGES = ['referral', 'decision', 'booking'] as const;
+export type TurnaroundStage = (typeof TURNAROUND_STAGES)[number];
+
+/** Turnaround and SLA by stage and by user (LND-RPT-002). `sla` is set for the referral stage only (A35). */
+export interface TurnaroundReportDto {
+  from: string | null;
+  to: string | null;
+  stages: (TurnaroundFigures & {
+    stage: TurnaroundStage;
+    /** Referred to Recommended, Recommended to an outcome, Offer accepted to Booked. */
+    label: string;
+    byUser: (TurnaroundFigures & { userName: string })[];
+    sla?: { targetSeconds: number; withinTarget: number; ended: number; openPastTarget: number };
+  })[];
+}
+
+/** One generic bucket for escalated sanctions declines, so KO_SANCTIONS never reaches a report (AC-RPT-08). */
+export const RESTRICTED_DECLINE_CODE = 'DECLINED_RESTRICTED';
+
+/** The decision mix with reason codes and overrides (LND-RPT-003). */
+export interface DecisionMixReportDto {
+  from: string | null;
+  to: string | null;
+  outcomes: { autoApproved: number; declined: number; referred: number };
+  overridden: number;
+  reasonCodes: { code: string; staffText: string; count: number }[];
+}

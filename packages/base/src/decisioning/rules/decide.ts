@@ -84,6 +84,8 @@ export const decide: DecideFn = (inputs: DecisionInputs, ruleSet: RuleSetConfig)
     // No bureau: no score, grade or band; a fixed system referral (A42).
     const reasonCodes = [systemReason('RF_BUREAU_UNAVAILABLE')];
     if (!kyc) reasonCodes.push(systemReason('RF_KYC_UNAVAILABLE'));
+    // The flag comes from KYC/AML, so it is known only when KYC was consulted; it ranks after the unavailable codes.
+    if (kyc?.relatedParty) reasonCodes.push(systemReason('RF_RELATED_PARTY'));
     if (new Money(inputs.application.amount).gt(bands.maxAutoAmount)) reasonCodes.push(reason(ruleSet, 'RF_AMOUNT_ABOVE_LIMIT'));
     return { outcome: 'refer', score: null, grade: null, band: null, ruleResults, factorPoints: [], reasonCodes };
   }
@@ -148,6 +150,10 @@ export const decide: DecideFn = (inputs: DecisionInputs, ruleSet: RuleSetConfig)
   if (!kyc && outcome !== 'decline') {
     // KYC/AML down: keep the score, but a person must look at it (a decline band still declines).
     return { outcome: 'refer', score, grade, band: 'refer', ruleResults, factorPoints, reasonCodes: [systemReason('RF_KYC_UNAVAILABLE'), ...reasonCodes] };
+  }
+  if (kyc?.relatedParty && outcome !== 'decline') {
+    // Related party (code-owned, not in a rule set): a person must look, ahead of the policy triggers.
+    return { outcome: 'refer', score, grade, band: 'refer', ruleResults, factorPoints, reasonCodes: [systemReason('RF_RELATED_PARTY'), ...reasonCodes] };
   }
   return { outcome, score, grade, band, ruleResults, factorPoints, reasonCodes };
 };

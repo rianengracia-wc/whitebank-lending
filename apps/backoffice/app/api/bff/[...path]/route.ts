@@ -6,7 +6,7 @@ const ID = '[A-Za-z0-9-]{1,64}';
 /** The only API routes the browser may reach through this proxy; sign-in goes through /api/session, never here. */
 const ALLOWED: Record<string, RegExp> = {
   GET: new RegExp(
-    `^(applicants|products|applications|applications/${ID}|applications/${ID}/(history|decision|loan|recommendation|compliance)|queues/(referral|approval|booking-failed|compliance)|override-reasons|tenant-config|rulesets|rulesets/${ID})$`,
+    `^(applicants|products|applications|applications/${ID}|applications/${ID}/(history|decision|loan|recommendation|compliance)|queues/(referral|approval|booking-failed|compliance)|reports/(funnel|turnaround|decision-mix)|override-reasons|tenant-config|rulesets|rulesets/${ID})$`,
   ),
   PUT: new RegExp(`^rulesets/${ID}$`),
   POST: new RegExp(

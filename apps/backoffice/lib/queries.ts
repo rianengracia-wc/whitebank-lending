@@ -10,6 +10,9 @@ export const keys = {
   bookingFailedQueue: ['queues', 'booking-failed'] as const,
   complianceQueue: ['queues', 'compliance'] as const,
   complianceDetail: (id: string) => ['applications', id, 'compliance'] as const,
+  funnelReport: (range: string) => ['reports', 'funnel', range] as const,
+  turnaroundReport: (range: string) => ['reports', 'turnaround', range] as const,
+  decisionMixReport: (range: string) => ['reports', 'decision-mix', range] as const,
   overrideReasons: ['override-reasons'] as const,
   case: (id: string) => ['applications', id, 'case'] as const,
   formLists: ['form-lists'] as const,
@@ -70,6 +73,19 @@ export function useReferralQueue() {
 
 export function useBookingFailedQueue() {
   return useQuery({ queryKey: keys.bookingFailedQueue, queryFn: resources.bookingFailedQueue });
+}
+
+/** `range` is a ready query string such as `?from=2026-11-01&to=2026-11-30`, or empty for all time. */
+export function useFunnelReport(range: string) {
+  return useQuery({ queryKey: keys.funnelReport(range), queryFn: () => resources.funnelReport(range) });
+}
+
+export function useTurnaroundReport(range: string) {
+  return useQuery({ queryKey: keys.turnaroundReport(range), queryFn: () => resources.turnaroundReport(range) });
+}
+
+export function useDecisionMixReport(range: string) {
+  return useQuery({ queryKey: keys.decisionMixReport(range), queryFn: () => resources.decisionMixReport(range) });
 }
 
 export function useComplianceQueue() {

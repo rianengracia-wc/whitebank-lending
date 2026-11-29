@@ -46,6 +46,12 @@ describe('S3 roles and actions', () => {
   });
 });
 
+describe('S10a reports', () => {
+  it('AC-RPT-09 only the loan ops supervisor can view the reports', () => {
+    expect(ROLES.filter((r) => can(r, 'view_reports'))).toEqual(['loan_ops_supervisor']);
+  });
+});
+
 describe('Booking failed status', () => {
   it('stays open and loan ops can see it with the accepted cases', () => {
     expect(isOpen('Booking failed')).toBe(true);
