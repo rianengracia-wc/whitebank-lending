@@ -69,7 +69,7 @@ describe('S3 local timing assertions', () => {
 
   itWithDb('AC-S3-31 the main read and write endpoints answer in under 500 ms at p95', async () => {
     const results: Record<string, number> = {};
-    const submit = async (i: number) =>
+    const submit = async () =>
       auth(request(app.getHttpServer()).post('/applications'), paolo).send(applicationBody(await newApplicant({ app, ds, tokens: {} as never }), { amount: '100000.00' }));
 
     results['POST /auth/login'] = p95(
@@ -78,8 +78,8 @@ describe('S3 local timing assertions', () => {
     const ids: string[] = [];
     const submits = await time(
       SAMPLES,
-      async (i) => {
-        const res = await submit(i);
+      async () => {
+        const res = await submit();
         ids.push(res.body.id as string);
         return res;
       },
