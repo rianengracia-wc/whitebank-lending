@@ -5,7 +5,7 @@ import { Button, ConfirmDialog } from '@whitebank/ui';
 import { ApiError, errorMessage } from '../lib/api';
 import { CHANGE_WORDS, decidedTerms, escalationFacts } from '../lib/approval-model';
 import { useDecide, useOverrideReasons } from '../lib/queries';
-import { approverCaseState, termsChange } from '../lib/referral-model';
+import { approverCaseState, termsChange, yearsText } from '../lib/referral-model';
 import { declineHint, declineSchema, placeDeclineError, toNewDecline } from '../lib/recommendation-form';
 import { useFormat } from '../lib/tenant-context';
 import { useUser } from '../lib/user-context';
@@ -174,11 +174,11 @@ function Review({ application: a, decision, userId }: { application: Application
             <dl className="grid gap-2 pb-3 sm:grid-cols-3">
               <Fact label="Age" value={decision.inputs.age} />
               <Fact label="Monthly income" value={fmt.money(decision.inputs.monthlyIncome)} />
-              <Fact label="Employment" value={`${decision.inputs.employmentYears} years`} />
+              <Fact label="Employment" value={yearsText(decision.inputs.employmentYears)} />
               <Fact label="Credit file" value={decision.inputs.bureau.file} />
               <Fact label="Monthly obligations" value={fmt.money(decision.inputs.bureau.monthlyObligations)} />
               <Fact label="Delinquencies, 12 months" value={decision.inputs.bureau.delinquencies12m} />
-              <Fact label="Credit history" value={`${decision.inputs.bureau.creditHistoryYears} years`} />
+              <Fact label="Credit history" value={yearsText(decision.inputs.bureau.creditHistoryYears)} />
             </dl>
           </Disclosure>
           <hr className="border-border" />
