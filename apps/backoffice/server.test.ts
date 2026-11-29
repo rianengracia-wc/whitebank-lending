@@ -215,6 +215,21 @@ describe('/api/bff proxy', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('AC-S8B-16 forwards the two booked-loan demo routes with the right methods, and refuses near misses', async () => {
+    const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    expect((await call('GET', ['dev', 'booked-loans'])).status).toBe(200);
+    expect((await call('POST', ['dev', 'booked-loans', 'SIM-1234567890', 'missed-installments'])).status).toBe(200);
+    fetchMock.mockClear();
+    expect((await call('POST', ['dev', 'booked-loans'])).status).toBe(404);
+    expect((await call('GET', ['dev', 'booked-loans', 'SIM-1234567890', 'missed-installments'])).status).toBe(404);
+    expect((await call('GET', ['dev', 'booked-loans', 'SIM-1234567890'])).status).toBe(404);
+    expect((await call('POST', ['dev', 'booked-loans', 'SIM-1234567890', 'missed-installments', 'x'])).status).toBe(404);
+    const del = (path: string[]) => bffPost(new Request(`http://localhost:3000/api/bff/${path.join('/')}`, { method: 'DELETE' }), { params: Promise.resolve({ path }) });
+    expect((await del(['dev', 'booked-loans', 'SIM-1234567890', 'missed-installments'])).status).toBe(405);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('forwards the read routes and the case actions', async () => {
     const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);

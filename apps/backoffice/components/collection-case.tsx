@@ -4,7 +4,10 @@ import Link from 'next/link';
 import { Button } from '@whitebank/ui';
 import { CHANNEL_LABELS, CONTACT_CHANNELS, CONTACT_OUTCOMES, NOTE_MAX, OUTCOME_LABELS, type ContactWindowDto } from '@whitebank/core/shared';
 import {
+  applicationReference,
   contactErrorMessage,
+  missedInstallmentLine,
+  sourceLabel,
   EMPTY_CONTACT_FORM,
   historyWords,
   loadErrorMessage,
@@ -18,6 +21,7 @@ import {
 } from '../lib/collections-model';
 import { useCollectionCase, useLogContact } from '../lib/queries';
 import { useFormat } from '../lib/tenant-context';
+import { useUser } from '../lib/user-context';
 import { Alert, Fact, inputClass, Loading, PageHeader, Section, Select, SimulatedLabel } from './ui';
 
 function FieldMessage({ id, message }: { id: string; message?: string }) {
@@ -173,7 +177,9 @@ function ContactForm({ id, window: contactWindow }: { id: string; window: Contac
 /** One collection case: the money first, then the promise and the contact form, the contact log and the history (all simulated data). */
 export function CollectionCase({ id }: { id: string }) {
   const fmt = useFormat();
+  const user = useUser();
   const { data: c, error, refetch } = useCollectionCase(id);
+  const appRef = c?.applicationId ? applicationReference(user.role, c.applicationId) : { text: '', href: null };
   return (
     <>
       <PageHeader title={c ? c.borrowerName : 'Collection case'}>
@@ -211,8 +217,37 @@ export function CollectionCase({ id }: { id: string }) {
                 <dl className="grid gap-3 sm:grid-cols-2">
                   <Fact label="Account" value={c.accountNumber} />
                   <Fact label="Feed date" value={c.lastFeedDate} />
+                  <Fact label="Source" value={sourceLabel(c.source)} />
+                  {c.source === 'booked' && c.applicationId && (
+                    <Fact
+                      label="Application"
+                      value={
+                        appRef.href ? (
+                          <>
+                            {appRef.text}{' '}
+                            <Link href={appRef.href} className="inline-flex min-h-11 cursor-pointer items-center font-medium underline underline-offset-4">
+                              Open application
+                            </Link>
+                          </>
+                        ) : (
+                          appRef.text
+                        )
+                      }
+                    />
+                  )}
                 </dl>
               </Section>
+              {c.source === 'booked' && (
+                <Section title="Missed installments" simulated>
+                  <ul className="divide-y divide-border">
+                    {c.missedInstallments.map((m) => (
+                      <li key={m.number} className="num py-2 text-sm">
+                        {missedInstallmentLine(m, fmt.money)}
+                      </li>
+                    ))}
+                  </ul>
+                </Section>
+              )}
               <Section title="Promise to pay">
                 {c.promises.length === 0 && <p className="text-sm text-foreground/70">No promise yet.</p>}
                 <ul className="divide-y divide-border">
@@ -258,7 +293,8 @@ export function CollectionCase({ id }: { id: string }) {
                 <ol className="divide-y divide-border">
                   {c.history.map((h) => (
                     <li key={h.id} className="py-2 text-sm">
-                      <p className="font-medium">{historyWords(h)}</p>
+                      <p className="font-medium">{historyWords(h)}
+                        {h.kind === 'installment_missed' && <SimulatedLabel />}</p>
                       <p className="text-foreground/70">
                         {h.actorName}, {fmt.dateTime(h.occurredAt)}
                       </p>

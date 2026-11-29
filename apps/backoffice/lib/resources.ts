@@ -5,7 +5,10 @@ import type {
   DocumentsViewDto,
   ReviewDecision,
   ApplicantDto,
+  BookedLoanListDto,
   CollectionCaseDetailDto,
+  MarkedInstallmentDto,
+  MarkMissedInstallmentBody,
   CollectionQueueDto,
   CollectionsOverviewDto,
   FeedLoadResultDto,
@@ -124,6 +127,10 @@ export const resources = {
   collectionsQueue: (bucket?: string) => api<CollectionQueueDto>(`/collections/queue${bucket ? `?bucket=${encodeURIComponent(bucket)}` : ''}`),
   collectionCase: (id: string) => api<CollectionCaseDetailDto>(`/collections/cases/${id}`),
   loadCollectionsFeed: () => api<FeedLoadResultDto>('/collections/feed/load', { method: 'POST' }),
+  // S8b demo operator (simulated): booked loans and the missed-installment mark.
+  bookedLoans: () => api<BookedLoanListDto>('/dev/booked-loans'),
+  markMissedInstallment: (accountNumber: string, body: MarkMissedInstallmentBody) =>
+    api<MarkedInstallmentDto>(`/dev/booked-loans/${encodeURIComponent(accountNumber)}/missed-installments`, { method: 'POST', body: JSON.stringify(body) }),
   logCollectionContact: (id: string, body: LogContactBody) =>
     api<CollectionCaseDetailDto>(`/collections/cases/${id}/contacts`, { method: 'POST', body: JSON.stringify(body) }),
   tenantConfig: () => api<TenantSettingsDto>('/tenant-config'),

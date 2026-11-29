@@ -1,6 +1,6 @@
 'use client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { LogContactBody } from '@whitebank/core/shared';
+import type { LogContactBody, MarkMissedInstallmentBody } from '@whitebank/core/shared';
 import { resources, type CaseActionPath, type CloseKind, type NewApplication, type NewDecline, type NewDocument, type NewDocumentReview, type NewRecommendation, type RuleSetVerb } from './resources';
 
 /** Cache keys. A case lives under its application, so invalidating `applications` refreshes the list and every open case. */
@@ -14,6 +14,7 @@ export const keys = {
   funnelReport: (range: string) => ['reports', 'funnel', range] as const,
   turnaroundReport: (range: string) => ['reports', 'turnaround', range] as const,
   decisionMixReport: (range: string) => ['reports', 'decision-mix', range] as const,
+  bookedLoans: ['booked-loans'] as const,
   collections: ['collections'] as const,
   collectionsOverview: ['collections', 'overview'] as const,
   collectionsQueue: (bucket?: string) => ['collections', 'queue', bucket ?? 'all'] as const,
@@ -269,6 +270,19 @@ export function useLoadFeed() {
   return useMutation({
     mutationFn: () => resources.loadCollectionsFeed(),
     onSettled: () => client.invalidateQueries({ queryKey: keys.collections }),
+  });
+}
+
+export function useBookedLoans() {
+  return useQuery({ queryKey: keys.bookedLoans, queryFn: resources.bookedLoans });
+}
+
+/** Marks an installment missed; the list refreshes, and any collections data is stale until the next feed load. */
+export function useMarkMissed(accountNumber: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: MarkMissedInstallmentBody) => resources.markMissedInstallment(accountNumber, body),
+    onSettled: () => client.invalidateQueries({ queryKey: keys.bookedLoans }),
   });
 }
 
