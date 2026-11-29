@@ -1,7 +1,7 @@
 import { formatPeso, RESTRICTED_DECLINE_CODE } from '@whitebank/core/shared';
 import type { CollectionsPerformanceDto, CollectionsPerformanceFigures, DecisionMixReportDto, FunnelCounts, FunnelReportDto, TurnaroundReportDto } from '@whitebank/core/shared';
 
-/** What the Reports screen says and decides, as pure functions (screens.md section 1). Counts are integers; no percentages are shown. */
+/** What the Reports screen says and decides, as pure functions (screens.md section 1). Counts are integers; the collections rates are shown as whole percents. */
 
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 

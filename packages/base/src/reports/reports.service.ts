@@ -24,7 +24,7 @@ const toDate = (s: string): Date | null => {
 /**
  * Reports are computed on request with SQL aggregates over case history and decision records.
  * shortcut: no read model, cache or index on case_history(to_status, created_at); add them when volume needs it.
- * No money value appears in any report.
+ * Only the collections performance report carries money (exact decimal strings); the others carry counts and durations.
  */
 @Injectable()
 export class ReportsService {
