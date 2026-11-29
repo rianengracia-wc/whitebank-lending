@@ -226,6 +226,23 @@ export async function createRuleSetVersion(
   });
 }
 
+/**
+ * Moves a version's stored effective and publication dates by `ms` (negative: earlier), so a test can pass a scheduled
+ * date without waiting. Intake and the service read the database clock, so this stands in for a fake clock. The guard is
+ * switched off for the one transaction and on again; test use only.
+ */
+export async function shiftRulesetDates(dataSource: DataSource, version: string, ms: number): Promise<void> {
+  await dataSource.transaction(async (m) => {
+    await m.query(`ALTER TABLE ruleset_versions DISABLE TRIGGER ruleset_versions_guard`);
+    await m.query(
+      `UPDATE ruleset_versions SET effective_from = effective_from + ($2 || ' milliseconds')::interval, published_at = published_at + ($2 || ' milliseconds')::interval
+       WHERE version = $1 AND tenant_id = $3`,
+      [version, String(ms), TENANT_ID],
+    );
+    await m.query(`ALTER TABLE ruleset_versions ENABLE TRIGGER ruleset_versions_guard`);
+  });
+}
+
 /** Adds a tenant settings version (active) from the WhiteBank defaults and the given changes. */
 export async function createTenantSettings(
   dataSource: DataSource,
