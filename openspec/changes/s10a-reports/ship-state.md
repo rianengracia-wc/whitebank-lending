@@ -1,5 +1,5 @@
 Status: running
-Wave: 2 of 4
-Gates: proposal APPROVE; wave 1 scoped gate @ e9c90ec; wave 2 scoped gate (lint, typecheck, base 142, api 552 tests) @ 15db3b2
-Open decisions: none (wave 3 next: Agent C builds the Reports screen; screens.md confirmed)
-Last result: related-party referral and the three reports merged; independent tests pass after two fixes (band expectation, RF_RELATED_PARTY on an outage referral)
+Wave: 3 of 4
+Gates: proposal APPROVE; wave 1 @ e9c90ec; wave 2 @ 15db3b2; wave 3 full gate (lint, typecheck, build, tests: core 69, contracts 7, base 142, api 553, backoffice) @ faf29f3; criteria check: all Must AC ids have named tests
+Open decisions: none yet (reviews running, then UI check gate)
+Last result: Reports screen merged; reviews (spec-review, rules-auditor, code-review) in fresh agents
