@@ -1,6 +1,6 @@
 'use client';
 import * as React from 'react';
-import { DOCUMENT_TYPES, DOCUMENT_TYPE_LABELS, type DocumentGroupDto, type DocumentType, type DocumentVersionDto, type IncomeCheckDto, type IncomeCheckOutcome, type ReviewDecision, type Role } from '@whitebank/core/shared';
+import { DOCUMENT_TYPES, DOCUMENT_TYPE_LABELS, type DocumentGroupDto, type DocumentType, type DocumentVersionDto, type IncomeCheckDto, type ReviewDecision, type Role } from '@whitebank/core/shared';
 import { Button, ConfirmDialog } from '@whitebank/ui';
 import { errorMessage } from '../lib/api';
 import {
@@ -11,6 +11,8 @@ import {
   canViewDocuments,
   checkFileBeforeUpload,
   formatBytes,
+  incomeCheckHelp,
+  incomeCheckNeedsReview,
   incomeCheckView,
   latestVersion,
   rejectReasonError,
@@ -263,6 +265,8 @@ function DocumentRow({ group, role, busy, downloadingId, errors, onDownload, onV
   const latest = latestVersion(group);
   const reviewable = latest !== null && group.status !== 'missing' && canReviewVersion(role, group, latest);
   const name = group.label;
+  // A proof of income whose check is not a match: Verify loses its weight and the officer can upload a corrected file (S5b).
+  const flagged = latest !== null && incomeCheckNeedsReview(latest.incomeCheck);
   return (
     <div role="group" aria-label={name} className="rounded-md border border-border bg-surface p-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -277,13 +281,13 @@ function DocumentRow({ group, role, busy, downloadingId, errors, onDownload, onV
               {downloadingId === latest.id ? 'Downloading…' : 'Download'}
             </Button>
           )}
-          {onStartUpload && (group.status === 'missing' || group.status === 'rejected') && (
-            <Button className="min-h-11 w-full sm:w-auto" onClick={() => onStartUpload(group.documentType)} aria-label={`Upload ${group.label}`}>
-              {group.status === 'rejected' ? 'Upload a new version' : 'Upload'}
+          {onStartUpload && (group.status === 'missing' || group.status === 'rejected' || flagged) && (
+            <Button variant={flagged ? 'outline' : undefined} className="min-h-11 w-full sm:w-auto" onClick={() => onStartUpload(group.documentType)} aria-label={`Upload ${group.label}`}>
+              {group.status === 'missing' ? 'Upload' : 'Upload a new version'}
             </Button>
           )}
           {reviewable && latest && group.status !== 'verified' && (
-            <Button className="min-h-11 w-full sm:w-auto" disabled={busy} onClick={() => onVerify(group, latest)} aria-label={`Verify ${group.label} version ${latest.version}`}>Verify</Button>
+            <Button variant={flagged ? 'outline' : undefined} className="min-h-11 w-full sm:w-auto" disabled={busy} onClick={() => onVerify(group, latest)} aria-label={`Verify ${group.label} version ${latest.version}`}>Verify</Button>
           )}
           {reviewable && latest && group.status !== 'rejected' && (
             <Button variant="outline" className="min-h-11 w-full sm:w-auto" disabled={busy} onClick={() => onReject(group, latest)} aria-label={`Reject ${group.label} version ${latest.version}`}>Reject</Button>
@@ -324,16 +328,12 @@ const CHECK_TONES: Record<Tone, string> = {
   danger: 'bg-danger-soft text-danger',
 };
 
-const CHECK_HELP: Partial<Record<IncomeCheckOutcome, string>> = {
-  not_read: 'No monthly income line was found. Check the document by eye.',
-  unavailable: 'The simulated OCR did not answer. The file is stored; upload again to retry.',
-};
-
 /** The payslip income check of a proof of income version (S5b screens.md section 1). */
 function IncomeCheckBlock({ check, current }: { check: IncomeCheckDto; current: boolean }) {
   const fmt = useFormat();
   const v = incomeCheckView(check, { current, money: fmt.money });
   const figures = check.statedMonthlyIncome !== null;
+  const helpText = incomeCheckHelp(check);
   return (
     <div className="mt-2" role="group" aria-label="Income check">
       <div className="flex flex-wrap items-center gap-2">
@@ -348,7 +348,7 @@ function IncomeCheckBlock({ check, current }: { check: IncomeCheckDto; current: 
         <dl className="mt-2 grid grid-cols-1 gap-x-4 gap-y-2 text-sm sm:grid-cols-2">
           <div>
             <dt className="text-foreground/70">Stated on the payslip</dt>
-            <dd className="num font-medium">{v.statedText}<SimulatedLabel /></dd>
+            <dd className="num font-medium">{v.statedText} <SimulatedLabel /></dd>
           </div>
           <div>
             <dt className="text-foreground/70">Declared by the applicant</dt>
@@ -360,7 +360,7 @@ function IncomeCheckBlock({ check, current }: { check: IncomeCheckDto; current: 
           </div>
         </dl>
       )}
-      {CHECK_HELP[check.outcome] && <p className="mt-2 text-xs text-foreground/70">{CHECK_HELP[check.outcome]}</p>}
+      {helpText && <p className="mt-2 text-xs text-foreground/70">{helpText}</p>}
     </div>
   );
 }

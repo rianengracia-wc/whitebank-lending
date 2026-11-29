@@ -11,6 +11,8 @@ import {
   checkFileBeforeUpload,
   currentIncomeCheck,
   formatBytes,
+  incomeCheckHelp,
+  incomeCheckNeedsReview,
   incomeCheckView,
   latestVersion,
   rejectReasonError,
@@ -121,7 +123,7 @@ describe('income check view', () => {
 
   it('AC-S5B-17 shows stated, declared, signed difference, a chip in words and the Simulated label', () => {
     expect(incomeCheckView(check(), { current: true, money })).toEqual({
-      label: 'Income mismatch', tone: 'warning', statedText: 'PHP 120000.00', declaredText: 'PHP 90000.00', differenceText: '+PHP 30000.00', simulatedLabel: 'Simulated', currentLabel: 'Current',
+      label: 'Income mismatch', tone: 'warning', statedText: 'PHP 120000.00', declaredText: 'PHP 90000.00', differenceText: '+PHP 30000.00', simulatedLabel: 'Simulated', currentLabel: 'Latest',
     });
     expect(incomeCheckView(check({ difference: '-5000.00' }), { current: false, money }).differenceText).toBe('-PHP 5000.00');
     expect(incomeCheckView(check({ difference: '0.00' }), { current: false }).differenceText).toBe('0.00');
@@ -141,5 +143,26 @@ describe('income check view', () => {
     expect(currentIncomeCheck(group([old, latest]))?.outcome).toBe('mismatch');
     expect(currentIncomeCheck(group([latest, version('v3', 3)]))).toBeNull();
     expect(currentIncomeCheck(group([]))).toBeNull();
+  });
+});
+
+describe('income check next step (AC-S5B-17)', () => {
+  const c = (over: Partial<IncomeCheckDto> = {}): IncomeCheckDto => ({
+    outcome: 'mismatch', statedMonthlyIncome: '120000.00', declaredMonthlyIncome: '90000.00', difference: '30000.00', tolerancePercent: 10, simulated: true, checkedAt: '2026-11-28T01:30:00.000Z', ...over,
+  });
+
+  it('AC-S5B-17 anything but a match needs a look', () => {
+    expect(incomeCheckNeedsReview(c())).toBe(true);
+    expect(incomeCheckNeedsReview(c({ outcome: 'not_read' }))).toBe(true);
+    expect(incomeCheckNeedsReview(c({ outcome: 'unavailable' }))).toBe(true);
+    expect(incomeCheckNeedsReview(c({ outcome: 'matches' }))).toBe(false);
+    expect(incomeCheckNeedsReview(undefined)).toBe(false);
+  });
+
+  it('AC-S5B-17 the help line names the tolerance for a mismatch and is empty for a match', () => {
+    expect(incomeCheckHelp(c())).toBe('The stated income differs from the declared income by more than 10%. Check the document before you verify it.');
+    expect(incomeCheckHelp(c({ outcome: 'not_read' }))).toBe('No monthly income line was found. Check the document by eye.');
+    expect(incomeCheckHelp(c({ outcome: 'unavailable' }))).toBe('The simulated OCR did not answer. The file is stored; upload a new version to try again.');
+    expect(incomeCheckHelp(c({ outcome: 'matches' }))).toBeNull();
   });
 });

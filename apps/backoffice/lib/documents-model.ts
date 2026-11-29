@@ -88,6 +88,23 @@ export function incomeCheckView(check: IncomeCheckDto, opts: { current: boolean;
     declaredText: money(check.declaredMonthlyIncome),
     differenceText,
     simulatedLabel: 'Simulated' as const,
-    currentLabel: opts.current ? 'Current' : null,
+    currentLabel: opts.current ? 'Latest' : null,
   };
+}
+
+/** A check the officer should look at before verifying the document: anything but a match (S5b). */
+export const incomeCheckNeedsReview = (check: IncomeCheckDto | null | undefined): boolean => !!check && check.outcome !== 'matches';
+
+/** The one line under a check that tells the officer what to do next; null for a match (S5b). */
+export function incomeCheckHelp(check: IncomeCheckDto): string | null {
+  switch (check.outcome) {
+    case 'mismatch':
+      return `The stated income differs from the declared income by more than ${check.tolerancePercent}%. Check the document before you verify it.`;
+    case 'not_read':
+      return 'No monthly income line was found. Check the document by eye.';
+    case 'unavailable':
+      return 'The simulated OCR did not answer. The file is stored; upload a new version to try again.';
+    default:
+      return null;
+  }
 }
