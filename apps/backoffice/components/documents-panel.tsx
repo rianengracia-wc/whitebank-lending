@@ -32,12 +32,19 @@ export function DocumentsPanel({ applicationId, applicantName }: { applicationId
   const review = useReviewDocument(applicationId);
   const content = useDocumentContent(applicationId);
   const [type, setType] = React.useState<DocumentType>('valid_id');
+  const typeTouched = React.useRef(false);
   const [uploadError, setUploadError] = React.useState<string | null>(null);
   const [rowErrors, setRowErrors] = React.useState<Record<string, string>>({});
   const [announcement, setAnnouncement] = React.useState('');
   const [rejecting, setRejecting] = React.useState<{ group: DocumentGroupDto; version: DocumentVersionDto } | null>(null);
   const [reason, setReason] = React.useState('');
   const fileRef = React.useRef<HTMLInputElement>(null);
+
+  const firstOutstanding = query.data?.required.find((g) => g.status === 'missing' || g.status === 'rejected')?.documentType;
+  // The type defaults to the first document still outstanding, until the officer picks one.
+  React.useEffect(() => {
+    if (firstOutstanding && !typeTouched.current) setType(firstOutstanding);
+  }, [firstOutstanding]);
 
   const wrapper = React.useRef<HTMLDivElement>(null);
   // The toggle event does not bubble, so the shared Disclosure is observed in the capture phase; only the panel's own details counts.
@@ -87,6 +94,13 @@ export function DocumentsPanel({ applicationId, applicantName }: { applicationId
     }
   }
 
+  function startUpload(documentType: DocumentType) {
+    typeTouched.current = true;
+    setType(documentType);
+    document.getElementById('doc-upload')?.scrollIntoView?.({ block: 'center' });
+    fileRef.current?.focus();
+  }
+
   function reject() {
     if (rejecting) void decide(rejecting.group, rejecting.version, 'rejected', reason);
   }
@@ -116,6 +130,7 @@ export function DocumentsPanel({ applicationId, applicantName }: { applicationId
     onDownload: download,
     onVerify: (g: DocumentGroupDto, v: DocumentVersionDto) => void decide(g, v, 'verified'),
     onReject: (g: DocumentGroupDto, v: DocumentVersionDto) => setRejecting({ group: g, version: v }),
+    onStartUpload: canUploadDocuments(role) ? startUpload : undefined,
   };
 
   return (
@@ -131,7 +146,7 @@ export function DocumentsPanel({ applicationId, applicantName }: { applicationId
                   <span className="num font-medium">{summaryText(view)}</span>
                   <span className="ml-2 text-xs text-foreground/70">Checklist {view.checklistVersion}</span>
                 </p>
-                <div className={canUploadDocuments(role) ? 'grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start' : ''}>
+                <div className="flex flex-col gap-4">
                   <div className="flex min-w-0 flex-col gap-4">
                     <div>
                       <h3 className="mb-2 text-sm font-semibold">Required documents</h3>
@@ -158,13 +173,13 @@ export function DocumentsPanel({ applicationId, applicantName }: { applicationId
                     )}
                   </div>
                   {canUploadDocuments(role) && (
-                    <div className="flex flex-col gap-3">
+                    <div id="doc-upload" className="flex flex-col gap-3">
                       {uploadError && <Alert>{uploadError}</Alert>}
                       <div className="flex flex-col gap-3 rounded-md border border-border bg-muted/40 p-3">
                         <h3 className="text-sm font-semibold">Upload a document</h3>
                         <div className="flex flex-col gap-1.5">
                           <label htmlFor="doc-type" className="text-sm font-medium">Document type</label>
-                          <Select id="doc-type" value={type} onChange={(e) => setType(e.target.value as DocumentType)}>
+                          <Select id="doc-type" value={type} onChange={(e) => { typeTouched.current = true; setType(e.target.value as DocumentType); }}>
                             {DOCUMENT_TYPES.map((t) => <option key={t} value={t}>{DOCUMENT_TYPE_LABELS[t]}</option>)}
                           </Select>
                         </div>
@@ -238,9 +253,11 @@ interface RowProps {
   onDownload: (v: DocumentVersionDto) => void;
   onVerify: (g: DocumentGroupDto, v: DocumentVersionDto) => void;
   onReject: (g: DocumentGroupDto, v: DocumentVersionDto) => void;
+  /** Set for the loan officer: a Missing or Rejected row starts an upload of its own type. */
+  onStartUpload: ((t: DocumentType) => void) | undefined;
 }
 
-function DocumentRow({ group, role, busy, downloadingId, errors, onDownload, onVerify, onReject }: RowProps & { group: DocumentGroupDto }) {
+function DocumentRow({ group, role, busy, downloadingId, errors, onDownload, onVerify, onReject, onStartUpload }: RowProps & { group: DocumentGroupDto }) {
   const latest = latestVersion(group);
   const reviewable = latest !== null && group.status === 'received' && canReviewVersion(role, group, latest);
   const name = group.label;
@@ -251,10 +268,24 @@ function DocumentRow({ group, role, busy, downloadingId, errors, onDownload, onV
         <StatusBadge status={statusWords(group.status)} />
       </div>
       {latest ? <VersionFacts version={latest} /> : <p className="mt-2 text-sm text-foreground/70">Nothing uploaded yet.</p>}
-      {reviewable && latest && (
-        <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-          <Button className="min-h-11 w-full sm:w-auto" disabled={busy} onClick={() => onVerify(group, latest)} aria-label={`Verify ${group.label} version ${latest.version}`}>Verify</Button>
-          <Button variant="outline" className="min-h-11 w-full sm:w-auto" disabled={busy} onClick={() => onReject(group, latest)} aria-label={`Reject ${group.label} version ${latest.version}`}>Reject</Button>
+      {(latest || (onStartUpload && (group.status === 'missing' || group.status === 'rejected'))) && (
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+          {latest && (
+            <Button variant="outline" className="min-h-11 w-full sm:w-auto" disabled={downloadingId === latest.id} onClick={() => onDownload(latest)} aria-label={`Download latest ${group.label} (version ${latest.version})`}>
+              {downloadingId === latest.id ? 'Downloading…' : 'Download'}
+            </Button>
+          )}
+          {onStartUpload && (group.status === 'missing' || group.status === 'rejected') && (
+            <Button className="min-h-11 w-full sm:w-auto" onClick={() => onStartUpload(group.documentType)} aria-label={`Upload ${group.label}`}>
+              {group.status === 'rejected' ? 'Upload a new version' : 'Upload'}
+            </Button>
+          )}
+          {reviewable && latest && (
+            <>
+              <Button className="min-h-11 w-full sm:w-auto" disabled={busy} onClick={() => onVerify(group, latest)} aria-label={`Verify ${group.label} version ${latest.version}`}>Verify</Button>
+              <Button variant="outline" className="min-h-11 w-full sm:w-auto" disabled={busy} onClick={() => onReject(group, latest)} aria-label={`Reject ${group.label} version ${latest.version}`}>Reject</Button>
+            </>
+          )}
         </div>
       )}
       {latest && errors[latest.id] && <div className="mt-3"><Alert>{errors[latest.id]}</Alert></div>}
@@ -288,10 +319,11 @@ function VersionFacts({ version: v }: { version: DocumentVersionDto }) {
       <p className="[overflow-wrap:anywhere]">
         {v.fileName} <span className="num text-foreground/70">{formatBytes(v.sizeBytes)}</span>
       </p>
-      <p className="text-foreground/70">Uploaded by {v.uploadedByName}, {fmt.dateTime(v.createdAt)}</p>
-      <p className="text-foreground/70">Virus scan: clean<SimulatedLabel /></p>
-      <p className="text-foreground/70">Keep until {fmt.dateTime(v.retainUntil)}</p>
       {v.review && <p className="font-medium [overflow-wrap:anywhere]">{reviewLine(v.review)}, {fmt.dateTime(v.review.createdAt)}</p>}
+      <p className="text-foreground/70">Uploaded by {v.uploadedByName}, {fmt.dateTime(v.createdAt)}</p>
+      <p className="text-xs text-foreground/70">
+        <span>Virus scan: clean</span><SimulatedLabel /> <span aria-hidden="true">&middot;</span> <span>Keep until {fmt.dateTime(v.retainUntil)}</span>
+      </p>
     </div>
   );
 }

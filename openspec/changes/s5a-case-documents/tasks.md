@@ -35,16 +35,16 @@
 - [x] 4.11c Hook (S5b attachment point): a registered handler is called once after a stored upload with no bytes or file name, not after a refused or failed one, and a throwing handler leaves the upload stored.
 - [x] 4.12a Widen `setSwitch` and `resetSwitches` in `apps/api/src/test-utils.ts` to `virus_scan` before the scan tests, and reset it after each.
 - [x] 4.12 AC-S5A-03 route list: update the exact route list in `apps/api/src/openapi.spec.ts` with the four routes and their roles.
-- [ ] 4.13 AC-S5A-21: run the F1, F2 and S3 acceptance suites unedited, plus the whole api and base suites, lint and typecheck; paste the counts in the PR description.
+- [x] 4.13 AC-S5A-21: run the F1, F2 and S3 acceptance suites unedited, plus the whole api and base suites, lint and typecheck; paste the counts in the PR description.
 
 ## 5. Staff screen (apps/backoffice; load the `web-conventions` skill first)
 
 - [x] 5.1 `lib/documents-model.ts` (status words, size text, row actions per role, base64 helpers) with unit tests; `lib/resources.ts` and `lib/queries.ts` entries; the four routes in the proxy allow-list and in `server.test.ts` (it enumerates the allow-list).
 - [x] 5.2 `components/documents-panel.tsx` mounted in `case-view.tsx` as a disclosure that fetches only when opened; the "Simulated" label on the scan result and the retain-until date on each version. Build notes from the main session: the data hook is disabled (not only hidden) for Compliance and the demo operator (`enabled` is false unless the role can view documents and the panel is open); use the shared `Disclosure` component and `useFormat()` for sizes and dates.
-- [ ] 5.3 AC-S5A-22, 25: tests for officer upload and verify, the Additional documents list, read-only for loan ops, a readable 422 message, and the layout check at 375 px and 1280 px. Walkthrough (step 5 of ship-change): download a file with the real API as the loan officer, and show the refusal as another role.
+- [x] 5.3 AC-S5A-22, 25: tests for officer upload and verify, the Additional documents list, read-only for loan ops, a readable 422 message, and the layout check at 375 px and 1280 px. Walkthrough (step 5 of ship-change): download a file with the real API as the loan officer, and show the refusal as another role.
 
 ## 6. Docs (same PR)
 
 - [x] 6.0 Rebased on develop (f37828a); ROADMAP rows for LND-DOC-001 and LND-PC-004 set to Partial with the two cuts, and two rows added to docs/deferrals.md.
-- [ ] 6.1 `docs/assumptions.md`: next A-numbers for the assumptions in design.md; `docs/STATUS.md` rows and the priority counts (25 criteria) for `s5a-case-documents.md`; `docs/ROADMAP.md`: LND-DOC-001 and LND-PC-004 as Partial naming the two cuts (borrower-app upload, checklist configuration), LND-DOC-003 and LND-DOC-006 as Done; `docs/deferrals.md`: one row each for the two cuts; the other deferred requirements stay Deferred. Rebase on develop first (deferrals.md arrives with it) and edit only this slice's rows; `docs/architecture.md`: the documents module and the two ports.
-- [ ] 6.2 Add AI evidence lines to `docs/submission/ai-evidence.md` per the definition of done; report the open questions in the PR description.
+- [x] 6.1 `docs/assumptions.md`: next A-numbers for the assumptions in design.md; `docs/STATUS.md` rows and the priority counts (25 criteria) for `s5a-case-documents.md`; `docs/ROADMAP.md`: LND-DOC-001 and LND-PC-004 as Partial naming the two cuts (borrower-app upload, checklist configuration), LND-DOC-003 and LND-DOC-006 as Done; `docs/deferrals.md`: one row each for the two cuts; the other deferred requirements stay Deferred. Rebase on develop first (deferrals.md arrives with it) and edit only this slice's rows; `docs/architecture.md`: the documents module and the two ports.
+- [x] 6.2 Add AI evidence lines to `docs/submission/ai-evidence.md` per the definition of done; report the open questions in the PR description.

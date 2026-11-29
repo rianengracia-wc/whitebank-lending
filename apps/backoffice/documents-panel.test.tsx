@@ -145,6 +145,23 @@ describe('documents panel', () => {
     expect(screen.queryByRole('button', { name: /^Reject/ })).not.toBeInTheDocument();
   });
 
+  it('AC-S5A-22 a Missing row starts its own upload, the type defaults to the first outstanding document, and a file row offers Download', async () => {
+    mockApi({
+      [`GET ${DOCS}`]: view({
+        required: [group('valid_id', 'Valid ID', 'verified', [version({ review: { decision: 'verified', reason: null, reviewerName: 'Paolo Tan', createdAt: '2026-11-28T02:00:00.000Z' } })]), group('proof_of_income', 'Proof of income', 'missing'), group('bank_statement', 'Bank statement', 'missing')],
+        total: 3,
+      }),
+    });
+    renderAs('loan_officer', <DocumentsPanel applicationId="app-1" applicantName="Maria Santos" />);
+    await openPanel();
+    expect(await screen.findByText('0 of 3 verified')).toBeInTheDocument();
+    // the type follows what is outstanding, not always Valid ID
+    expect(screen.getByLabelText('Document type')).toHaveValue('proof_of_income');
+    expect(row('Valid ID').getByRole('button', { name: 'Download latest Valid ID (version 1)' })).toBeInTheDocument();
+    await userEvent.click(row('Bank statement').getByRole('button', { name: 'Upload Bank statement' }));
+    expect(screen.getByLabelText('Document type')).toHaveValue('bank_statement');
+  });
+
   it('AC-S5A-22 shows the API message above the upload card when a file is refused (422)', async () => {
     const api = mockApi({
       [`GET ${DOCS}`]: view(),
