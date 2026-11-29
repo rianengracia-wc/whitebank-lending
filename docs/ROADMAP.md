@@ -192,7 +192,7 @@ Design notes (4 to 6 pages), AI evidence, e2e F1 and F2 if time allows. Mechanic
 | LND-INT-003 | INT | Save and resume for 30 days | Deferred | Planned. |
 | LND-INT-011 | INT | Lead capture, pre-approved offer acceptance | Deferred | Planned. |
 | LND-WF-007 | WF | Request additional information in borrower app | Deferred | Planned; F2 step 3. |
-| LND-WF-012 | WF | Withdrawal, expiry, cancellation | Deferred | Planned. |
+| LND-WF-012 | WF | Withdrawal, expiry, cancellation | In | S2b: staff withdraw and cancel with a reason; seeded offer validity (rule set, 7 days); expired offers cannot be accepted or booked (A52 to A58). |
 | LND-DOC-007 | DOC | Bank statement analysis | Deferred | Planned; F2 step 4. |
 | LND-SS-001 | SS | Status tracker | Deferred | Planned. |
 | LND-SS-002 | SS | Offer review and acceptance | Deferred | Planned; replaces simulated acceptance A9. |
@@ -211,12 +211,12 @@ Design notes (4 to 6 pages), AI evidence, e2e F1 and F2 if time allows. Mechanic
 | ID | Module | Requirement | Status | Note |
 |---|---|---|---|---|
 | LND-SS-007 | SS | Restructuring or payment holiday request | Deferred | Planned; F7 step 3. |
-| LND-CLX-001 | CLX | Daily delinquency feed and buckets | Deferred | Planned. |
+| LND-CLX-001 | CLX | Daily delinquency feed and buckets | In | S8a: simulated feed port, buckets from a seeded versioned configuration, daily trigger, case history. Linking booked loans is S8b. |
 | LND-CLX-002 | CLX | Collection strategies | Deferred | Planned. |
 | LND-CLX-003 | CLX | Pre-due and overdue reminders | Deferred | Planned; uses S7 notifications. |
-| LND-CLX-004 | CLX | Collector queues, contact log, promise to pay | Deferred | Planned. |
+| LND-CLX-004 | CLX | Collector queues, contact log, promise to pay | In | S8a: Collections role (Jun Ramos), queue, append-only contact log, promise tracking, screens. |
 | LND-CLX-005 | CLX | Restructuring and settlement, booked in core | Deferred | Planned. |
-| LND-CLX-007 | CLX | Contact rules: hours and frequency | Deferred | Planned. |
+| LND-CLX-007 | CLX | Contact rules: hours and frequency | In | S8a: hours and frequency enforced on the server (A-S8a-2). Scripts and complaints stay with LND-CMP-009. |
 | LND-CLX-008 | CLX | Write-off recommendation and recovery | Deferred | Planned. |
 | LND-CMP-009 | CMP | Fair collection practices, complaint logging | Deferred | Planned. |
 

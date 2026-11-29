@@ -138,6 +138,16 @@ describe('/api/bff proxy', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('AC-S2B-20 forwards the withdraw and cancel routes with POST only; near misses never reach the API', async () => {
+    const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    for (const path of [['applications', 'a1', 'withdraw'], ['applications', 'a1', 'cancel']]) expect((await call('POST', path)).status).toBe(200);
+    fetchMock.mockClear();
+    for (const path of [['applications', 'a1', 'withdraw'], ['applications', 'a1', 'cancel']]) expect((await call('GET', path)).status).toBe(404);
+    for (const path of [['applications', 'withdraw'], ['applications', 'a1', 'withdraw', 'x'], ['queues', 'cancel']]) expect((await call('POST', path)).status).toBe(404);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('AC-S3-33 forwards the S3 routes: the failed-booking and Compliance queues, the compliance detail and the retry; the simulator switches stay out', async () => {
     const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);
@@ -189,6 +199,19 @@ describe('/api/bff proxy', () => {
     expect((await call('POST', ['rulesets', 'r1', 'delete'])).status).toBe(404);
     expect((await call('GET', ['rulesets', 'r1', 'test-run'])).status).toBe(404);
     expect((await put(['rulesets'])).status).toBe(404);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('AC-S8A-22 forwards the collections routes with the right methods, and refuses near misses without reaching the API', async () => {
+    const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    for (const path of [['collections', 'overview'], ['collections', 'queue'], ['collections', 'cases', 'c1']]) expect((await call('GET', path)).status).toBe(200);
+    for (const path of [['collections', 'feed', 'load'], ['collections', 'cases', 'c1', 'contacts']]) expect((await call('POST', path)).status).toBe(200);
+    fetchMock.mockClear();
+    for (const path of [['collections', 'feed', 'load'], ['collections', 'cases', 'c1', 'contacts']]) expect((await call('GET', path)).status).toBe(404);
+    for (const path of [['collections', 'overview'], ['collections', 'cases', 'c1'], ['collections', 'cases', 'c1', 'delete'], ['collections', 'cases']]) expect((await call('POST', path)).status).toBe(404);
+    const put = (path: string[]) => bffPost(new Request(`http://localhost:3000/api/bff/${path.join('/')}`, { method: 'PUT' }), { params: Promise.resolve({ path }) });
+    expect((await put(['collections', 'cases', 'c1'])).status).toBe(404);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 

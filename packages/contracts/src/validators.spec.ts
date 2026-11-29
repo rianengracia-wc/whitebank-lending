@@ -3,6 +3,16 @@ import { parseBureauResult, parseKycAmlResult, parseLoanAccountResult, parseOcrR
 
 const bureau = { file: 'full', monthlyObligations: '16200.00', existingDefault: false, delinquencies12m: 0, creditHistoryYears: 6, simulated: true, raw: {} };
 
+import { parseDelinquencyFeed } from './validators';
+
+describe('S8a delinquency feed contract', () => {
+  const loan = (accountNumber: string) => ({ accountNumber, borrowerName: 'A', daysPastDue: 5, overdueAmount: '1.00', outstandingBalance: '2.00', source: 'seed', simulated: true });
+  it('AC-S8A-27 accepts a feed of distinct accounts and refuses a repeated account number as malformed', () => {
+    expect(parseDelinquencyFeed({ simulated: true, asOf: '2026-11-30', loans: [loan('A'), loan('B')] }).loans).toHaveLength(2);
+    expect(() => parseDelinquencyFeed({ simulated: true, asOf: '2026-11-30', loans: [loan('A'), loan('A')] })).toThrow(/duplicate accountNumber/);
+  });
+});
+
 describe('reply validators (AC-S3-06)', () => {
   it('AC-S3-06 a valid bureau reply passes', () => {
     expect(parseBureauResult(bureau)).toBe(bureau);

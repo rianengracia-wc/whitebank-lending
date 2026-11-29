@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { ExpiryService } from '../closure/expiry.service';
 import { DataSource, In } from 'typeorm';
 import { Money } from '@whitebank/core';
 import type {
@@ -23,10 +24,14 @@ import { raisedTriggersFor } from '../income-verification/raised-triggers';
 /** The role queues (LND-WF-002, Partial: role queues only). */
 @Injectable()
 export class ReferralService {
-  constructor(@Inject(DataSource) private readonly dataSource: DataSource) {}
+  constructor(
+    @Inject(DataSource) private readonly dataSource: DataSource,
+    private readonly expiry: ExpiryService,
+  ) {}
 
   /** Referred cases for the loan officer, oldest first. */
   async referralQueue(_user: AuthUser): Promise<QueueRowDto[]> {
+    await this.expiry.expireDue();
     const apps = await this.dataSource.getRepository(ApplicationEntity).findBy({ status: 'Referred' });
     const rows = await this.rows(apps);
     return rows.sort((a, b) => (a.referredAt ?? '').localeCompare(b.referredAt ?? ''));
@@ -34,6 +39,7 @@ export class ReferralService {
 
   /** Cases that have a recommendation, for the approver, newest first, with the limit headroom. */
   async approvalQueue(user: AuthUser): Promise<QueueRowDto[]> {
+    await this.expiry.expireDue();
     const apps = await this.dataSource
       .getRepository(ApplicationEntity)
       .createQueryBuilder('a')

@@ -1,7 +1,7 @@
 /** Why a port call failed. Raised by the integration helper after its bounded retry (LND-IH-003, A21). */
 export type PortFailureCause = 'outage' | 'timeout' | 'malformed';
 
-export type PortName = 'bureau' | 'kyc_aml' | 'core' | 'virus_scan' | 'ocr';
+export type PortName = 'bureau' | 'kyc_aml' | 'core' | 'delinquency_feed' | 'virus_scan' | 'ocr';
 
 /** A port could not give a usable answer. `attempts` is how many calls were made; `raw` is a malformed reply, kept for the check result. */
 export class PortUnavailableError extends Error {

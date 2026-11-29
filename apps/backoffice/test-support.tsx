@@ -27,6 +27,7 @@ export const USERS: Record<Role, UserDto> = {
   demo_operator: { id: 'u6', username: 'demo', fullName: 'Demo Operator', role: 'demo_operator' },
   credit_risk_manager: { id: 'u7', username: 'celia', fullName: 'Celia Ortiz', role: 'credit_risk_manager' },
   tenant_admin: { id: 'u8', username: 'leo', fullName: 'Leo Santiago', role: 'tenant_admin' },
+  collections: { id: 'u9', username: 'jun', fullName: 'Jun Ramos', role: 'collections' },
 };
 
 /** A fresh query cache and no retries, so one test never sees another's data and a failure shows at once. */
@@ -61,6 +62,7 @@ export const application = (over: Partial<ApplicationDto> = {}): ApplicationDto 
   authorityLimit: null,
   readOnly: false,
   bookingFailure: null,
+  closure: null,
   simulated: true,
   ...over,
 });

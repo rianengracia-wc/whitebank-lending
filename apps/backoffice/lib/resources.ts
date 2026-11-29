@@ -5,6 +5,11 @@ import type {
   DocumentsViewDto,
   ReviewDecision,
   ApplicantDto,
+  CollectionCaseDetailDto,
+  CollectionQueueDto,
+  CollectionsOverviewDto,
+  FeedLoadResultDto,
+  LogContactBody,
   ApplicationDto,
   BookingFailedRowDto,
   ComplianceDetailDto,
@@ -74,6 +79,8 @@ export interface NewDecline {
 /** The action routes on a case. Booking approval is the only one that sends an idempotency key. */
 export type CaseActionPath = 'accept-offer' | 'booking' | 'booking/approve';
 
+/** Withdraw (the borrower asked to stop) or cancel (the bank stopped) an open case; the reason goes to the history. */
+export type CloseKind = 'withdraw' | 'cancel';
 export type RuleSetVerb = 'submit' | 'approve' | 'reject' | 'rollback';
 
 export const resources = {
@@ -112,7 +119,16 @@ export const resources = {
   complianceDetail: (id: string) => api<ComplianceDetailDto>(`/applications/${id}/compliance`),
   /** Loan ops retries a Booking failed application; the API reuses the stored idempotency key. */
   retryBooking: (id: string) => api<LoanDto>(`/applications/${id}/booking/retry`, { method: 'POST' }),
+  // S8a collections (simulated data): the Collections role only; the API enforces it.
+  collectionsOverview: () => api<CollectionsOverviewDto>('/collections/overview'),
+  collectionsQueue: (bucket?: string) => api<CollectionQueueDto>(`/collections/queue${bucket ? `?bucket=${encodeURIComponent(bucket)}` : ''}`),
+  collectionCase: (id: string) => api<CollectionCaseDetailDto>(`/collections/cases/${id}`),
+  loadCollectionsFeed: () => api<FeedLoadResultDto>('/collections/feed/load', { method: 'POST' }),
+  logCollectionContact: (id: string, body: LogContactBody) =>
+    api<CollectionCaseDetailDto>(`/collections/cases/${id}/contacts`, { method: 'POST', body: JSON.stringify(body) }),
   tenantConfig: () => api<TenantSettingsDto>('/tenant-config'),
+  closeCase: (id: string, kind: CloseKind, reason: string) =>
+    api<ApplicationDto>(`/applications/${id}/${kind}`, { method: 'POST', body: JSON.stringify({ reason }) }),
   consents: (id: string) => api<ConsentsDto>(`/applications/${id}/consents`),
   grantConsent: (id: string, type: string) => api<ConsentsDto>(`/applications/${id}/consents/${type}/grant`, { method: 'POST' }),
   revokeConsent: (id: string, type: string, reason: string) =>

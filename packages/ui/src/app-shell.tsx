@@ -1,6 +1,6 @@
 'use client';
 import * as React from 'react';
-import { ClipboardCheck, FilePlus2, FileSearch, FileText, Landmark, Menu, ShieldCheck, TriangleAlert } from 'lucide-react';
+import { ClipboardCheck, FilePlus2, FileSearch, FileText, Landmark, Menu, PhoneCall, ShieldCheck, TriangleAlert } from 'lucide-react';
 import { Button } from './components/button';
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from './components/sheet';
 import { cn } from './lib/utils';
@@ -8,7 +8,7 @@ import { cn } from './lib/utils';
 export const PRODUCT_NAME = 'WhiteBank Lending';
 export const MAIN_CONTENT_ID = 'main-content';
 
-const NAV_ICONS = { failed: TriangleAlert, compliance: ShieldCheck, applications: FileText, new: FilePlus2, booking: Landmark, referrals: FileSearch, approvals: ClipboardCheck };
+const NAV_ICONS = { failed: TriangleAlert, compliance: ShieldCheck, applications: FileText, new: FilePlus2, booking: Landmark, referrals: FileSearch, approvals: ClipboardCheck, collections: PhoneCall };
 
 export interface NavItem {
   href: string;

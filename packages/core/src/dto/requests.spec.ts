@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
-import { DeclineRequest, RecommendationRequest } from './requests';
+import { CloseCaseRequest, DeclineRequest, RecommendationRequest } from './requests';
 
 const fields = async <T extends object>(cls: new () => T, body: unknown) =>
   (await validate(plainToInstance(cls, body) as object)).map((e) => e.property).sort();
@@ -32,5 +32,12 @@ describe('DeclineRequest', () => {
   it('needs a reason code and a rationale', async () => {
     expect(await fields(DeclineRequest, { reasonCode: 'OV_OTHER', rationale: 'Income cannot be verified' })).toEqual([]);
     expect(await fields(DeclineRequest, {})).toEqual(['rationale', 'reasonCode']);
+  });
+});
+describe('CloseCaseRequest', () => {
+  it('AC-S2B-05 needs a reason of 1 to 500 characters that is not blank', async () => {
+    expect(await fields(CloseCaseRequest, { reason: 'Borrower changed their mind' })).toEqual([]);
+    expect(await fields(CloseCaseRequest, { reason: 'x'.repeat(500) })).toEqual([]);
+    for (const reason of [undefined, '', '   ', '\n\t', 'x'.repeat(501), 42]) expect(await fields(CloseCaseRequest, { reason })).toEqual(['reason']);
   });
 });
