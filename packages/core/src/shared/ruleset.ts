@@ -53,5 +53,7 @@ export const DEFAULT_OFFER_VALIDITY_DAYS = 7;
 
 /** When an offer made at `from` stops being open: exactly the validity in days later. */
 export function offerExpiry(config: Pick<RuleSetConfig, 'offerValidityDays'>, from: Date): Date {
-  return new Date(from.getTime() + (config.offerValidityDays ?? DEFAULT_OFFER_VALIDITY_DAYS) * 86_400_000);
+  const days = config.offerValidityDays;
+  // A value that is not a positive finite number would expire the offer at once or make an invalid date: use the default.
+  return new Date(from.getTime() + (typeof days === 'number' && Number.isFinite(days) && days > 0 ? days : DEFAULT_OFFER_VALIDITY_DAYS) * 86_400_000);
 }

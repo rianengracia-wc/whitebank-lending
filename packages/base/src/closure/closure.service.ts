@@ -1,6 +1,6 @@
 import { ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { can, isWithdrawable, type ApplicationDto, type ApplicationStatus, type AuthUser } from '@whitebank/core';
+import { ValidationFailedException, can, isWithdrawable, type ApplicationDto, type ApplicationStatus, type AuthUser } from '@whitebank/core';
 import { ApplicationsService } from '../applications';
 import { ComplianceService } from '../compliance';
 import { ApplicationEntity, UserEntity } from '../entities';
@@ -23,6 +23,8 @@ export class ClosureService {
   async close(kind: ClosureKind, id: string, reason: string, user: AuthUser): Promise<ApplicationDto> {
     // The controller already limits the routes to the loan officer; the rule is repeated here so another caller cannot bypass it (ADR-003 R2).
     if (!can(user.role, 'close_case')) throw new ForbiddenException('Only a loan officer can withdraw or cancel a case.');
+    const text = reason.trim();
+    if (!text || text.length > 500) throw new ValidationFailedException([{ field: 'reason', message: 'Give a reason of 1 to 500 characters' }]);
     // A lapsed offer is Expired before the status check below, so the answer names what the case really is.
     await this.expiry.expireDue();
     await this.dataSource.transaction(async (m) => {
@@ -32,7 +34,6 @@ export class ClosureService {
       const from = app.status as ApplicationStatus;
       if (!isWithdrawable(from)) throw new ConflictException(`A case that is ${from} cannot be ${kind.toLowerCase()}.`);
       const now = new Date();
-      const text = reason.trim();
       await m.update(ApplicationEntity, { id }, { status: kind, closedReason: text, closedBy: user.id, closedAt: now, updatedAt: now });
       const actor = await m.findOneBy(UserEntity, { id: user.id });
       await this.history.append(m, {

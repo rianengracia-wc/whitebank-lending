@@ -27,7 +27,13 @@ export class ExpiryService {
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
+  /** The sweep's notion of now, so a caller can compare an expiry time inside its own transaction. */
+  now(): Date {
+    return this.clock.now();
+  }
+
   // shortcut: a sweep over the partial index on every read (GETs write), no scheduler; add a job and drop the read-time call when one exists.
+  // Known limit: if the sweep throws, every read that calls it answers 500 until the cause is fixed; it is idempotent, so the next call retries.
   async expireDue(): Promise<void> {
     const now = this.clock.now();
     await this.dataSource.transaction(async (m) => {

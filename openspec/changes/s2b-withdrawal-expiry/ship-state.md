@@ -1,5 +1,5 @@
 Status: running
 Wave: 3 of 4
-Gates: proposal APPROVE; wave 1 contracts @ d9a6ac2; wave 2 independent tests (42) merged @ 2b3f482; develop (dcdab0d) merged @ 51e658e; narrow gate (eslint on 57 changed files, typecheck --filter=...[develop], related tests in base, core, api and backoffice, canaries openapi, schema, roles, server) passed after the commit below; screens.md confirmed by the user
+Gates: proposal APPROVE; wave 1 contracts @ d9a6ac2; wave 2 independent tests (42) merged @ 2b3f482; develop (dcdab0d) merged @ 51e658e; narrow gate passed @ be67297; reviews round 1: spec-review clean, code-review no blocking, rules-auditor no blocking (four non-blocking, three fixed, one documented); fixed-code narrow runs (core ruleset, api s2b, s2b-independent, booking, approvals) pass
 Open decisions: none
-Last result: after the s9a merge, AC-S2B-14 failed in both suites because s9a intake only pins a Published rule set with an effective time; the test inserts were fixed (test gap, not a code gap); next: fresh-agent reviews (spec-review, rules-auditor, code-review), then the UI check under the heavy lock
+Last result: review fixes committed; next: UI check (impeccable critique, layout check at five widths, real-API walkthrough as each role) under the heavy lock C:/wbc/.heavy.lock, then drift check, retro, archive, PR draft

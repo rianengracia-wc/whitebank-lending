@@ -63,7 +63,8 @@ export class BookingService {
     await this.dataSource.transaction(async (m) => {
       const app = await this.lock(m, id);
       await this.compliance.assertWritable(m, id);
-      if (app.status === 'Expired') throw new ConflictException('Cannot accept the offer: the offer has expired.');
+      // The sweep ran before this transaction; an offer that lapsed while this request waited for the row lock is caught here.
+      if (app.status === 'Expired' || (app.offerExpiresAt && app.offerExpiresAt <= this.expiry.now())) throw new ConflictException('Cannot accept the offer: the offer has expired.');
       if (app.status !== 'Auto-approved' && app.status !== 'Approved') {
         throw new ConflictException('Cannot accept the offer: the application is not in a state that allows it.');
       }

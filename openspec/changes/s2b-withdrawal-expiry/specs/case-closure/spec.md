@@ -135,7 +135,7 @@ An offer that is not yet accepted (case Auto-approved or Approved) SHALL expire 
 - **THEN** both answer 409 and no loan account, schedule or disbursement exists
 
 ### Requirement: Expiry is applied when a case is read or acted on
-Whenever a case, the case list, a queue, or an action on a case is requested, the system SHALL first move every case whose unaccepted offer has expired to Expired and write one history entry for each, with the actor "system", the action "Offer expired", the status before and after, the expiry time and the validity applied. A repeated read SHALL add no second entry. An accepted offer (Offer accepted, Pending booking approval, Booking failed, Booked) and a case with no offer (Referred, Recommended, Escalated) SHALL NOT expire (LND-WF-012, LND-WF-011).
+Whenever a case, the case list, a queue, or an action on a case is requested, the system SHALL first move every case whose unaccepted offer has expired to Expired and write one history entry for each, with the actor "system", the action "Offer expired", the status before and after, the expiry time (`note.expiredAt`, the offer's own expiry time) and the validity applied (`note.validityDays`). The case SHALL carry the closure reason "Offer validity elapsed" and no closing user. A repeated read SHALL add no second entry. An accepted offer (Offer accepted, Pending booking approval, Booking failed, Booked) and a case with no offer (Referred, Recommended, Escalated) SHALL NOT expire (LND-WF-012, LND-WF-011).
 
 #### Scenario: AC-S2B-17 a read shows the case as Expired
 - **GIVEN** an Auto-approved case whose expiry time has passed
