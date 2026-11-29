@@ -44,12 +44,12 @@ describe('F1 journey: Maria Santos, PHP 150,000, auto-approved and booked', () =
 
     // The decision: score 742, grade A, auto-approve, simulated.
     const decision = (await http().get(`/applications/${id}/decision`).set(as(paolo))).body as DecisionDto;
-    expect(decision).toMatchObject({ outcome: 'auto_approve', score: 742, grade: 'A', band: 'approve', simulated: true, ruleSetVersion: 'v1' });
+    expect(decision).toMatchObject({ outcome: 'auto_approve', score: 742, grade: 'A', band: 'approve', simulated: true, ruleSetVersion: 'v2' });
     expect((await http().post(`/applications/${id}/decision/replay`).set(as(paolo))).body.matchesStored).toBe(true);
 
-    // Loan ops cannot see the case until the offer is accepted; Rina (approver) can.
+    // Loan ops cannot see the case until the offer is accepted; the approver cannot either (no recommendation, AC-F2-07).
     expect((await http().get(`/applications/${id}`).set(as(marco))).status).toBe(403);
-    expect((await http().get(`/applications/${id}`).set(as(rina))).status).toBe(200);
+    expect((await http().get(`/applications/${id}`).set(as(rina))).status).toBe(403);
 
     // Paolo marks the offer accepted (a simulated e-signature).
     const accepted = await http().post(`/applications/${id}/accept-offer`).set(as(paolo));

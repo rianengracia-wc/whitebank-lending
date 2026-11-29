@@ -11,6 +11,8 @@ import type {
   UserDto,
 } from '@whitebank/core/shared';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { DEFAULT_TENANT_SETTINGS, type TenantSettingsDto } from '@whitebank/core/shared';
+import { TenantProvider } from './lib/tenant-context';
 import { UserProvider } from './lib/user-context';
 
 export const router: Record<'push' | 'replace' | 'refresh', Mock> = { push: vi.fn(), replace: vi.fn(), refresh: vi.fn() };
@@ -29,8 +31,8 @@ export function withQueries(ui: React.ReactElement): React.ReactElement {
   return <QueryClientProvider client={client}>{ui}</QueryClientProvider>;
 }
 
-export function renderAs(role: Role, ui: React.ReactElement): RenderResult {
-  return render(withQueries(<UserProvider user={USERS[role]}>{ui}</UserProvider>));
+export function renderAs(role: Role, ui: React.ReactElement, tenant: TenantSettingsDto = DEFAULT_TENANT_SETTINGS): RenderResult {
+  return render(withQueries(<TenantProvider settings={tenant}><UserProvider user={USERS[role]}>{ui}</UserProvider></TenantProvider>));
 }
 
 export const application = (over: Partial<ApplicationDto> = {}): ApplicationDto => ({
@@ -48,6 +50,11 @@ export const application = (over: Partial<ApplicationDto> = {}): ApplicationDto 
   createdBy: 'Paolo Tan',
   offerAcceptedAt: null,
   offerAcceptedBy: null,
+  offer: null,
+  referral: null,
+  recommendation: null,
+  approval: null,
+  authorityLimit: null,
   simulated: true,
   ...over,
 });
@@ -63,6 +70,14 @@ export const approvedDecision: DecisionDto = {
   band: 'approve',
   ruleResults: [],
   factorPoints: [],
+  inputs: {
+    applicantName: 'Maria Santos',
+    age: 36,
+    monthlyIncome: '90000.00',
+    employmentYears: 5,
+    bureau: { file: 'full', monthlyObligations: '16200.00', delinquencies12m: 0, creditHistoryYears: 6, existingDefault: false },
+    kycCleared: true,
+  },
   reasonCodes: [{ code: 'R-APPROVE', staffText: 'Score in the approval band', borrowerText: 'Approved' }],
   simulated: true,
   createdAt: '2026-11-28T01:00:01.000Z',

@@ -68,7 +68,7 @@ describe('applications, decisions and history over HTTP', () => {
   itDb('AC-F1-04 create an application for Maria, read it back and see it in the list', async () => {
     const res = await submit(body(SEED_IDS.mariaApplicant));
     expect(res.status).toBe(201);
-    expect(res.body).toMatchObject({ applicantName: 'Maria Santos', amount: '150000.00', tenorMonths: 24, status: 'Auto-approved', ruleSetVersion: 'v1', simulated: true });
+    expect(res.body).toMatchObject({ applicantName: 'Maria Santos', amount: '150000.00', tenorMonths: 24, status: 'Auto-approved', ruleSetVersion: 'v2', simulated: true });
     expect(res.body.id).toEqual(expect.any(String));
 
     const again = await http().get(`/applications/${res.body.id}`).set(as(tokens.paolo));
@@ -200,9 +200,10 @@ describe('applications, decisions and history over HTTP', () => {
 
   // ---- visibility ----
 
-  itDb('role visibility, loan officer and approver see every application', async () => {
+  itDb('role visibility, the loan officer sees every application (the approver no longer does, AC-F2-07)', async () => {
     const auto = await submitFor();
-    for (const t of [tokens.paolo, tokens.rina]) {
+    // A28 is superseded for the approver (AC-F2-07): only the officer sees every case.
+    for (const t of [tokens.paolo]) {
       const list: ApplicationDto[] = (await http().get('/applications').set(as(t))).body;
       expect(list.map((a) => a.id)).toContain(auto.id);
       expect((await http().get(`/applications/${auto.id}`).set(as(t))).status).toBe(200);
@@ -255,7 +256,7 @@ describe('applications, decisions and history over HTTP', () => {
     expect(history[1]).toMatchObject({ actorType: 'system', actorName: 'system', simulated: true, note: { outcome: 'auto_approve', score: 742, grade: 'A', reasonCodes: [] } });
     for (let i = 1; i < history.length; i++) expect(Date.parse(history[i].createdAt)).toBeGreaterThanOrEqual(Date.parse(history[i - 1].createdAt));
 
-    const dHistory: HistoryEntryDto[] = (await http().get(`/applications/${declined.id}/history`).set(as(tokens.rina))).body;
+    const dHistory: HistoryEntryDto[] = (await http().get(`/applications/${declined.id}/history`).set(as(tokens.paolo))).body;
     expect(dHistory[1].note).toMatchObject({ outcome: 'decline', score: null, reasonCodes: ['KO_AGE'] });
   });
 
@@ -264,7 +265,7 @@ describe('applications, decisions and history over HTTP', () => {
     const first: DecisionDto = (await http().get(`/applications/${maria.id}/decision`).set(as(tokens.paolo))).body;
     const second: DecisionDto = (await http().get(`/applications/${maria.id}/decision`).set(as(tokens.paolo))).body;
     expect(second).toEqual(first);
-    expect(first).toMatchObject({ applicationId: maria.id, ruleSetVersion: 'v1', scorecardVersion: 'v1', outcome: 'auto_approve', score: 742, grade: 'A', band: 'approve', simulated: true });
+    expect(first).toMatchObject({ applicationId: maria.id, ruleSetVersion: 'v2', scorecardVersion: 'v1', outcome: 'auto_approve', score: 742, grade: 'A', band: 'approve', simulated: true });
     expect(first.ruleResults.map((r) => r.rule)).toEqual(['age', 'sanctions', 'existing_default', 'debt_to_income']);
     expect(first.factorPoints.map((f) => f.points)).toEqual([60, 40, 30, 20, 12]);
     expect(Number.isNaN(Date.parse(first.createdAt))).toBe(false);
@@ -286,10 +287,10 @@ describe('applications, decisions and history over HTTP', () => {
     expect((await http().get(`/applications/${maria.id}/decision`).set(as(tokens.paolo))).body).toEqual(stored);
 
     const ko = await submitFor(TEST_PERSONAS.sanctionsHit.customerId);
-    const koReplay = await http().post(`/applications/${ko.id}/decision/replay`).set(as(tokens.rina));
+    const koReplay = await http().post(`/applications/${ko.id}/decision/replay`).set(as(tokens.paolo));
     expect(koReplay.body).toMatchObject({ outcome: 'decline', score: null, matchesStored: true });
     const historyBefore = await count('case_history', 'application_id = $1', [ko.id]);
-    await http().post(`/applications/${ko.id}/decision/replay`).set(as(tokens.rina));
+    await http().post(`/applications/${ko.id}/decision/replay`).set(as(tokens.paolo));
     expect(await count('case_history', 'application_id = $1', [ko.id])).toBe(historyBefore);
   });
 
@@ -305,25 +306,25 @@ describe('applications, decisions and history over HTTP', () => {
     expect((await http().get(`/applications/${maria.id}/decision`).set(as(tokens.paolo))).body).toEqual(before);
   });
 
-  // ---- pinned versions (last: it leaves a v2 rule set in the database) ----
+  // ---- pinned versions (last: it leaves a v3 rule set in the database) ----
 
-  itDb('AC-F1-10 a newer rule set v2 leaves an earlier application on v1, decided and replayed under v1', async () => {
+  itDb('AC-F1-10 a newer rule set v3 leaves an earlier application on v2, decided and replayed under v2', async () => {
     const earlier = await submitFor();
-    expect(earlier.ruleSetVersion).toBe('v1');
+    expect(earlier.ruleSetVersion).toBe('v2');
 
-    // v2 only lowers the auto-approval ceiling, so under v2 the same 150,000.00 request would be referred.
-    const v2 = { ...RULESET_V1, version: 'v2', termsVersion: 'v4.0', bands: { ...RULESET_V1.bands, maxAutoAmount: '100000.00' } };
-    await ds.query(`INSERT INTO ruleset_versions (tenant_id, product_id, version, config, created_at) VALUES ($1,$2,'v2',$3, now() + interval '1 second')`, [TENANT_ID, SEED_IDS.product, JSON.stringify(v2)]);
+    // v3 only lowers the auto-approval ceiling, so under v3 the same 150,000.00 request would be referred.
+    const v3 = { ...RULESET_V1, version: 'v3', termsVersion: 'v4.0', bands: { ...RULESET_V1.bands, maxAutoAmount: '100000.00' } };
+    await ds.query(`INSERT INTO ruleset_versions (tenant_id, product_id, version, config, created_at) VALUES ($1,$2,'v3',$3, now() + interval '1 second')`, [TENANT_ID, SEED_IDS.product, JSON.stringify(v3)]);
 
     const read = (await http().get(`/applications/${earlier.id}`).set(as(tokens.paolo))).body as ApplicationDto;
-    expect(read.ruleSetVersion).toBe('v1');
+    expect(read.ruleSetVersion).toBe('v2');
     const record: DecisionDto = (await http().get(`/applications/${earlier.id}/decision`).set(as(tokens.paolo))).body;
-    expect(record).toMatchObject({ ruleSetVersion: 'v1', outcome: 'auto_approve' });
+    expect(record).toMatchObject({ ruleSetVersion: 'v2', outcome: 'auto_approve' });
     const replay = await http().post(`/applications/${earlier.id}/decision/replay`).set(as(tokens.paolo));
-    expect(replay.body).toMatchObject({ ruleSetVersion: 'v1', outcome: 'auto_approve', matchesStored: true });
+    expect(replay.body).toMatchObject({ ruleSetVersion: 'v2', outcome: 'auto_approve', matchesStored: true });
 
     const later = await submitFor();
-    expect(later.ruleSetVersion).toBe('v2');
+    expect(later.ruleSetVersion).toBe('v3');
     expect(later.status).toBe('Referred');
     expect(later.consents[0].termsVersion).toBe('v4.0');
   });

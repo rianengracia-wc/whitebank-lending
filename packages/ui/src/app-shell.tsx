@@ -1,6 +1,6 @@
 'use client';
 import * as React from 'react';
-import { FilePlus2, FileText, Landmark, Menu } from 'lucide-react';
+import { ClipboardCheck, FilePlus2, FileSearch, FileText, Landmark, Menu } from 'lucide-react';
 import { Button } from './components/button';
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from './components/sheet';
 import { cn } from './lib/utils';
@@ -8,7 +8,7 @@ import { cn } from './lib/utils';
 export const PRODUCT_NAME = 'WhiteBank Lending';
 export const MAIN_CONTENT_ID = 'main-content';
 
-const NAV_ICONS = { applications: FileText, new: FilePlus2, booking: Landmark };
+const NAV_ICONS = { applications: FileText, new: FilePlus2, booking: Landmark, referrals: FileSearch, approvals: ClipboardCheck };
 
 export interface NavItem {
   href: string;
@@ -17,11 +17,16 @@ export interface NavItem {
   icon?: keyof typeof NAV_ICONS;
 }
 
-function Wordmark({ dark, compact }: { dark?: boolean; compact?: boolean }) {
+function Wordmark({ dark, compact, name, logoUrl }: { dark?: boolean; compact?: boolean; name: string; logoUrl?: string | null }) {
   return (
     <span className="flex min-w-0 items-center gap-2.5">
-      <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent font-display text-base font-bold text-white">W</span>
-      <span className={cn('min-w-0 truncate font-display text-base font-bold tracking-tight', dark && 'text-white', compact && 'max-sm:sr-only')}>{PRODUCT_NAME}</span>
+      {logoUrl ? (
+        // Fixed box, so the logo loading never shifts the layout.
+        <img src={logoUrl} alt={name} width={32} height={32} className="size-8 shrink-0 rounded-lg object-contain" />
+      ) : (
+        <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent font-display text-base font-bold text-white">{name.charAt(0).toUpperCase()}</span>
+      )}
+      <span className={cn('min-w-0 truncate font-display text-base font-bold tracking-tight', dark && 'text-white', compact && 'max-sm:sr-only')}>{name}</span>
     </span>
   );
 }
@@ -83,7 +88,7 @@ function NavList({
               aria-current={active ? 'page' : undefined}
               className={cn(
                 'flex items-center gap-3 rounded-md px-3 py-3 text-sm focus-visible:outline-2 focus-visible:outline-ring',
-                dark ? 'text-slate-300 hover:bg-sidebar-hover hover:text-white' : 'hover:bg-muted',
+                dark ? 'text-sidebar-foreground hover:bg-sidebar-hover hover:text-white' : 'hover:bg-muted',
                 active && (dark ? 'bg-sidebar-hover font-semibold text-white' : 'bg-muted font-semibold'),
               )}
             >
@@ -102,6 +107,9 @@ export interface AppShellProps {
   activePath: string;
   linkComponent?: LinkComponent;
   user?: { name: string; roleLabel: string };
+  /** The tenant's product name and logo; the default name and the monogram when omitted. */
+  productName?: string;
+  logoUrl?: string | null;
   onSignOut?: () => void;
   children?: React.ReactNode;
 }
@@ -111,6 +119,8 @@ export function AppShell({
   activePath,
   linkComponent = DefaultLink,
   user,
+  productName = PRODUCT_NAME,
+  logoUrl,
   onSignOut,
   children,
 }: AppShellProps) {
@@ -119,7 +129,7 @@ export function AppShell({
     <div className="flex min-h-dvh bg-background text-foreground">
       <SkipLink />
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col bg-sidebar p-4 lg:flex">
-        <div className="mb-8 px-2 pt-1"><Wordmark dark /></div>
+        <div className="mb-8 px-2 pt-1"><Wordmark dark name={productName} logoUrl={logoUrl} /></div>
         <nav aria-label="Main" data-testid="inline-nav" className="hidden lg:block">
           <NavList items={items} activePath={activePath} Link={linkComponent} dark />
         </nav>
@@ -146,7 +156,7 @@ export function AppShell({
               </nav>
             </SheetContent>
           </Sheet>
-          <span className="min-w-0 lg:hidden"><Wordmark compact /></span>
+          <span className="min-w-0 lg:hidden"><Wordmark compact name={productName} logoUrl={logoUrl} /></span>
           {user && (
             <div className="ml-auto flex min-w-0 items-center gap-3">
               <div className="min-w-0 text-right text-sm leading-tight">
@@ -165,7 +175,10 @@ export function AppShell({
           data-testid="content"
           className="min-w-0 flex-1 p-4 outline-none lg:p-8"
         >
-          {children}
+          {/* Fluid up to a maximum, then centred: a wide monitor never stretches a screen or leaves a dead strip on one side. */}
+          <div data-content-column className="mx-auto w-full max-w-[100rem]">
+            {children}
+          </div>
         </main>
       </div>
     </div>

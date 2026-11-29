@@ -1,15 +1,18 @@
 'use client';
 import * as React from 'react';
-import { can, formatPeso, formatRate, type ApplicationDto } from '@whitebank/core/shared';
+import { can, type ApplicationDto } from '@whitebank/core/shared';
 import { Button, ConfirmDialog } from '@whitebank/ui';
 import { errorMessage } from '../lib/api';
+import { useFormat } from '../lib/tenant-context';
 import { useCaseAction } from '../lib/queries';
-import { nextAction, type CaseAction } from '../lib/case-model';
+import { actionDoneMessage, loanTerms, nextAction, type CaseAction } from '../lib/case-model';
 import { useUser } from '../lib/user-context';
-import { Alert, formatWhen } from './ui';
+import { Alert } from './ui';
 
 /** The facts the person is about to act on, repeated in the dialog so a confirmation is an informed one. */
 function Summary({ application: a }: { application: ApplicationDto }) {
+  const fmt = useFormat();
+  const terms = loanTerms(a);
   return (
     <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 rounded-md bg-muted p-3 text-sm">
       <div className="col-span-2">
@@ -18,17 +21,18 @@ function Summary({ application: a }: { application: ApplicationDto }) {
       </div>
       <div>
         <dt className="text-foreground/70">Amount</dt>
-        <dd className="num text-base font-semibold">{formatPeso(a.amount)}</dd>
+        <dd className="num text-base font-semibold">{fmt.money(terms.amount)}</dd>
       </div>
       <div>
         <dt className="text-foreground/70">Tenor and rate</dt>
-        <dd className="num font-medium">{a.tenorMonths} months at {formatRate(a.annualRate)}</dd>
+        <dd className="num font-medium">{terms.tenorMonths} months at {fmt.rate(a.annualRate)}</dd>
       </div>
     </dl>
   );
 }
 
 export function CaseActions({ application }: { application: ApplicationDto }) {
+  const fmt = useFormat();
   const user = useUser();
   const [error, setError] = React.useState<string | null>(null);
   const [done, setDone] = React.useState<string | null>(null);
@@ -46,7 +50,7 @@ export function CaseActions({ application }: { application: ApplicationDto }) {
         idempotencyKey: a.idempotent ? (approvalKey.current ??= crypto.randomUUID()) : undefined,
       });
       approvalKey.current = null;
-      setDone(`${a.label}: done at ${formatWhen(new Date().toISOString())}.`);
+      setDone(actionDoneMessage(a.path, fmt.dateTime(new Date().toISOString())));
     } catch (e) {
       setError(errorMessage(e));
     }

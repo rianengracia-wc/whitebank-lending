@@ -76,6 +76,9 @@ export class ApplicationEntity {
   @Column({ name: 'updated_at', type: 'timestamptz', default: () => 'now()' }) updatedAt!: Date;
   @Column({ name: 'offer_accepted_at', type: 'timestamptz', nullable: true }) offerAcceptedAt!: Date | null;
   @Column({ name: 'offer_accepted_by', type: 'uuid', nullable: true }) offerAcceptedBy!: string | null;
+  /** The terms offered to the borrower; null until auto-approval or approval. The request in mount and 	enorMonths never changes. */
+  @Column({ name: 'offered_amount', type: 'numeric', precision: 18, scale: 2, nullable: true }) offeredAmount!: string | null;
+  @Column({ name: 'offered_tenor_months', type: 'int', nullable: true }) offeredTenorMonths!: number | null;
 }
 
 @Entity('application_consents')
@@ -189,6 +192,63 @@ export class SimDisbursementEntity {
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' }) createdAt!: Date;
 }
 
+
+@Entity('override_reason_codes')
+export class OverrideReasonCodeEntity {
+  @PrimaryColumn() code!: string;
+  @Column({ name: 'tenant_id' }) tenantId!: string;
+  @Column() label!: string;
+}
+
+/** A loan officer's recommendation on a referred case. Immutable (ADR-005 R2, R3); one per application. */
+@Entity('recommendations')
+export class RecommendationEntity {
+  @PrimaryGeneratedColumn('uuid') id!: string;
+  @Column({ name: 'tenant_id' }) tenantId!: string;
+  @Column({ name: 'application_id', type: 'uuid' }) applicationId!: string;
+  @Column({ name: 'decision_record_id', type: 'uuid' }) decisionRecordId!: string;
+  @Column() decision!: string;
+  @Column({ type: 'numeric', precision: 18, scale: 2, nullable: true }) amount!: string | null;
+  @Column({ name: 'tenor_months', type: 'int', nullable: true }) tenorMonths!: number | null;
+  @Column({ name: 'reason_code' }) reasonCode!: string;
+  @Column() rationale!: string;
+  @Column({ name: 'author_id', type: 'uuid' }) authorId!: string;
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' }) createdAt!: Date;
+}
+
+/** An approver's approval, decline or escalation. Immutable (ADR-005 R2, R3); one per application. */
+@Entity('approvals')
+export class ApprovalEntity {
+  @PrimaryGeneratedColumn('uuid') id!: string;
+  @Column({ name: 'tenant_id' }) tenantId!: string;
+  @Column({ name: 'application_id', type: 'uuid' }) applicationId!: string;
+  @Column({ name: 'decision_record_id', type: 'uuid' }) decisionRecordId!: string;
+  @Column() outcome!: string;
+  @Column({ name: 'approver_id', type: 'uuid' }) approverId!: string;
+  @Column({ type: 'numeric', precision: 18, scale: 2 }) amount!: string;
+  @Column({ name: 'limit_amount', type: 'numeric', precision: 18, scale: 2 }) limitAmount!: string;
+  @Column({ name: 'reason_code', type: 'varchar', nullable: true }) reasonCode!: string | null;
+  @Column({ type: 'varchar', nullable: true }) rationale!: string | null;
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' }) createdAt!: Date;
+}
+
+/** Versioned tenant branding and localisation (LND-PLT-003). The highest active version is served. */
+@Entity('tenant_settings')
+export class TenantSettingsEntity {
+  @PrimaryGeneratedColumn('uuid') id!: string;
+  @Column({ name: 'tenant_id' }) tenantId!: string;
+  @Column({ type: 'int' }) version!: number;
+  @Column({ default: true }) active!: boolean;
+  @Column({ name: 'product_name' }) productName!: string;
+  @Column({ name: 'logo_url', type: 'varchar', nullable: true }) logoUrl!: string | null;
+  @Column({ type: 'jsonb' }) theme!: Record<string, string>;
+  @Column() locale!: string;
+  @Column() currency!: string;
+  @Column({ name: 'date_style' }) dateStyle!: string;
+  @Column({ name: 'time_zone' }) timeZone!: string;
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' }) createdAt!: Date;
+}
+
 export const ALL_ENTITIES = [
   UserEntity,
   ProductEntity,
@@ -204,4 +264,8 @@ export const ALL_ENTITIES = [
   SimLoanAccountEntity,
   SimScheduleRowEntity,
   SimDisbursementEntity,
+  OverrideReasonCodeEntity,
+  RecommendationEntity,
+  ApprovalEntity,
+  TenantSettingsEntity,
 ];

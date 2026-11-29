@@ -1,0 +1,188 @@
+# staff-workspace Specification
+
+## Purpose
+Gives bank staff the screens to sign in, create and review loan applications, and prepare and approve bookings, with each role seeing the work that suits it.
+## Requirements
+### Requirement: Staff sign in with demo credentials
+The staff UI SHALL show a sign-in screen that lists the demo credentials, SHALL send unsigned users to it, and SHALL let a signed-in user sign out.
+
+#### Scenario: AC-F1-01 sign in as a role
+- **GIVEN** the sign-in screen
+- **WHEN** a user enters the credentials of a seeded demo user
+- **THEN** the user is signed in and lands on the home screen of their role
+
+#### Scenario: Unsigned user is sent to sign-in
+- **WHEN** a user who is not signed in opens any screen other than sign-in
+- **THEN** the user is shown the sign-in screen
+
+#### Scenario: Sign out
+- **GIVEN** a signed-in user
+- **WHEN** the user signs out
+- **THEN** the user is shown the sign-in screen and cannot reach other screens without signing in again
+
+### Requirement: Bad credentials give a readable message
+The sign-in screen SHALL show a readable message for a failed sign-in and SHALL NOT say whether the user name or the password was wrong.
+
+#### Scenario: AC-F1-01 wrong password
+- **WHEN** a user enters a valid user name with a wrong password
+- **THEN** the screen shows a message that the sign-in details are not correct, without naming the field
+
+### Requirement: Each role lands on its home screen
+The staff UI SHALL send a loan officer to the applications list after sign-in, an approver to the approver queue, and a loan ops user or supervisor to the booking queue.
+
+#### Scenario: Landing by role
+- **WHEN** Paolo Tan (loan officer), Rina Aquino (approver), Marco Bautista (loan ops) and Ella Reyes (loan ops supervisor) each sign in
+- **THEN** Paolo sees the applications list, Rina sees the approver queue, and Marco and Ella see the booking queue
+
+### Requirement: Navigation fits the role
+The staff UI SHALL show navigation entries that suit the signed-in role (the loan officer's applications and referral queue, the approver's queue, the booking queue for loan ops), SHALL mark the active entry, and SHALL NOT rely on hiding entries for security, because the API enforces permissions.
+
+#### Scenario: Entries by role
+- **WHEN** a loan officer, an approver and a loan ops user each look at the navigation
+- **THEN** each sees only the entries for their own work, and the entry of the current screen is marked as active
+
+### Requirement: Pages are accessible to keyboard and screen readers
+Every page SHALL make a skip-to-content link its first focusable element and SHALL have exactly one h1, and the phone-width navigation sheet SHALL close when an entry is chosen.
+
+#### Scenario: Skip link
+- **WHEN** a user presses Tab once on any page
+- **THEN** focus lands on the skip-to-content link, and using it moves focus to the main content
+
+#### Scenario: One heading
+- **WHEN** any page is displayed
+- **THEN** it contains exactly one h1
+
+#### Scenario: Phone navigation closes
+- **GIVEN** a phone-width viewport with the navigation sheet open
+- **WHEN** the user chooses an entry
+- **THEN** the sheet closes and the chosen screen is shown
+
+### Requirement: Loan officer captures an application
+The staff UI SHALL give a loan officer a form with applicant, product, amount, tenor and three consent checkboxes (credit check, data processing, terms), SHALL show field-level errors from the API beside the fields, and SHALL ask for confirmation before submitting.
+
+#### Scenario: AC-F1-29 confirm before submit
+- **GIVEN** a loan officer who completed the form
+- **WHEN** the officer chooses to submit
+- **THEN** a confirmation is shown first and the application is sent only after the officer confirms
+
+#### Scenario: AC-F1-30 field errors beside fields
+- **GIVEN** a form with an amount above the product limit
+- **WHEN** the API answers with field-level errors
+- **THEN** each message appears beside its field and the entered values are kept
+
+### Requirement: Case view explains the case in plain words
+The case view SHALL show the status in words (Auto-approved, Referred, Recommended, Approved, Escalated, Declined, Offer accepted, Pending booking approval or Booked), the decision outcome with reason codes labelled "simulated", the offer, and the history, and SHALL use borrower-safe wording for a decline. For a referred case it SHALL show the primary referral trigger first.
+
+#### Scenario: AC-F1-29 plain status and decision
+- **GIVEN** an application that was auto-approved
+- **WHEN** a permitted user opens its case view
+- **THEN** it shows "Auto-approved", the decision outcome with reason codes and the label "simulated", the offer, and the history
+
+#### Scenario: AC-F2-06 the referred case explains why it was referred
+- **GIVEN** Joel's application is Referred
+- **WHEN** a loan officer opens its case view
+- **THEN** one line under the header names the primary trigger, and the view shows the applicant data, the rule results as pass or fail, the score 612 and grade C, the reason codes, the referral triggers and the bureau summary
+
+### Requirement: Consequential actions ask for confirmation
+The staff UI SHALL ask for confirmation before it submits an application, accepts an offer, prepares a booking or approves a booking, and SHALL NOT run the action if the user cancels.
+
+#### Scenario: AC-F1-29 cancel changes nothing
+- **GIVEN** a user who chose to accept an offer
+- **WHEN** the user cancels at the confirmation
+- **THEN** no request is sent and the status is unchanged
+
+#### Scenario: AC-F1-29 confirmation runs the action
+- **GIVEN** a supervisor who chose to approve a booking
+- **WHEN** the supervisor confirms
+- **THEN** the booking is approved
+
+### Requirement: Booking screens support maker and checker
+The staff UI SHALL let loan ops or the supervisor prepare a booking and let a different supervisor approve it, and after approval SHALL show the loan account number, the schedule table and the disbursement, all labelled "simulated".
+
+#### Scenario: Prepare then approve
+- **GIVEN** an application at Offer accepted
+- **WHEN** Marco Bautista prepares the booking and Ella Reyes approves it
+- **THEN** the case shows Booked with the loan account number, the schedule table and the disbursement
+
+### Requirement: API errors are shown as readable messages
+The staff UI SHALL show the `detail` of an API error as a readable message and SHALL NOT show raw JSON or a stack trace.
+
+#### Scenario: AC-F1-30 maker-checker refusal
+- **GIVEN** a supervisor who prepared a booking
+- **WHEN** the same supervisor tries to approve it and the API refuses
+- **THEN** the screen shows the refusal as a readable message and the status stays Pending booking approval
+
+### Requirement: Key screens work at phone and desktop widths
+The sign-in, application form, case view, booking screens and every screen of the referral flow SHALL be usable at 375 px, 768 px, 1280 px, 1920 px and 2560 px without horizontal scrolling or hidden actions, SHALL fill the content column and be centred above its maximum width, and SHALL show a pointer cursor on everything clickable.
+
+#### Scenario: AC-F1-32 phone width
+- **GIVEN** a viewport 375 px wide
+- **WHEN** a user opens the sign-in, application form, case view and booking screens
+- **THEN** none scrolls horizontally and every action is reachable
+
+#### Scenario: AC-F1-32 desktop width
+- **GIVEN** a viewport 1280 px wide
+- **WHEN** a user opens the same screens
+- **THEN** none scrolls horizontally and every action is visible
+
+#### Scenario: AC-F2-23 the referral screens at every width
+- **WHEN** the referral queue, the case review, the approver queue, the approver case and the offer screen are opened at 375, 768, 1280, 1920 and 2560 px
+- **THEN** none scrolls horizontally, none leaves a dead strip beside its content, and every clickable element shows a pointer cursor
+
+### Requirement: The loan officer works referred cases from a queue
+The staff UI SHALL give the loan officer a referral queue listing each referred case with applicant, amount over tenor, primary trigger, a status chip and the time since referral, and SHALL show the referral SLA target of one business day with the elapsed time on the case as information only (LND-WF-002, LND-WF-003, Partial: no breach alerts).
+
+#### Scenario: AC-F2-04 the referral queue lists Joel's case
+- **GIVEN** Joel's application is Referred
+- **WHEN** a loan officer opens the referral queue
+- **THEN** the row shows Joel Reyes, PHP 200,000.00 over 36 months, RF_THIN_FILE, the Referred chip and the time since referral
+
+#### Scenario: AC-F2-22 the SLA is informational
+- **GIVEN** a case referred more than one business day ago
+- **WHEN** a loan officer opens it
+- **THEN** the case shows the target of one business day and the elapsed time, and no alert, block or status change occurs
+
+### Requirement: The loan officer records a recommendation on a form
+The staff UI SHALL give the loan officer a recommendation form on a referred case (decision, amount and tenor for a counter-offer, reason code, rationale), SHALL show validation errors beside their fields, and SHALL ask for confirmation that repeats the applicant, the terms and the override reason before sending.
+
+#### Scenario: AC-F2-09 an out-of-limit counter-offer shows its error beside the field
+- **GIVEN** the recommendation form on Joel's case
+- **WHEN** the officer enters an amount above the product limit and sends it
+- **THEN** the API's message appears beside the amount, the entered values are kept and nothing is submitted
+
+#### Scenario: AC-F2-10 the confirmation repeats the facts
+- **WHEN** the officer completes the form for PHP 120,000.00 over 36 months with a reason code and a rationale and chooses to send
+- **THEN** a confirmation repeats the applicant, the amount, the tenor and the reason code, and the recommendation is sent only after the officer confirms
+
+### Requirement: The approver works recommended cases from a queue and a case screen
+The staff UI SHALL give the approver a queue of recommended cases with the recommended terms, an Override chip with its reason code, the recommender and the limit headroom. The approver's case screen SHALL show, above the buttons, the recommender, the decision, the reason code and rationale, her own authority limit, and the request beside the counter-offer with the changed values marked. Approve SHALL be the primary action and Decline a secondary one. An approval above her limit SHALL show the block and the Escalated state with its history entry, and the confirmation SHALL repeat the applicant, the amount and the tenor (LND-WF-004, LND-AIS-011).
+
+#### Scenario: AC-F2-24 the queue row carries the decisive facts
+- **GIVEN** Paolo recommended a counter-offer on Joel's case
+- **WHEN** the approver opens her queue
+- **THEN** the row shows PHP 120,000.00 over 36 months, the Override chip with OV_MITIGATING_FACTORS, Paolo, and the headroom against PHP 1,000,000.00
+
+#### Scenario: AC-F2-12 the approver's case compares the request and the counter-offer
+- **WHEN** Rina opens Joel's recommended case
+- **THEN** the request (PHP 200,000.00 over 36 months) and the counter-offer (PHP 120,000.00 over 36 months) appear side by side with the changed values marked, above the Approve and Decline buttons, next to "Your limit PHP 1,000,000.00"
+
+#### Scenario: AC-F2-13 an out-of-limit approval shows the block and the escalation
+- **GIVEN** a Recommended case above Rina's limit
+- **WHEN** she confirms the approval
+- **THEN** the screen shows the API's message naming the limit, the case status Escalated and the history entry, and the Approve button is gone
+
+### Requirement: The offer screen shows the counter-offer and its acceptance
+The staff UI SHALL show an approved counter-offer as the offer with the original request beside it, SHALL keep Mark accepted unavailable with the reason shown until the case is approved, and SHALL ask for confirmation before marking it accepted (LND-WF-009).
+
+#### Scenario: AC-F2-18 acceptance is unavailable before approval
+- **GIVEN** Joel's case is Recommended
+- **WHEN** a loan officer opens it
+- **THEN** Mark accepted is not offered and the screen says the offer must be approved first
+
+### Requirement: Every screen follows the design contract and passes the layout check
+Every screen of this change SHALL be shaped before it is built, SHALL follow `DESIGN.md`, SHALL use the shared formatters and the tenant theme tokens, and SHALL pass `docs/ui-checks/layout-check.md` with no failures before the change is shipped.
+
+#### Scenario: AC-F2-23 the layout check passes for every new screen
+- **WHEN** the layout check runs against the referral queue, case review, approver queue, approver case and offer screens
+- **THEN** it reports no failures at any of its five widths
+

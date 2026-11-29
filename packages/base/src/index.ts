@@ -12,3 +12,7 @@ export * from './decisioning/service';
 export * from './booking';
 export * from './history';
 export * from './simulators';
+export * from './referral';
+export * from './recommendations';
+export * from './approvals';
+export * from './tenant-settings';

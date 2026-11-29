@@ -12,6 +12,7 @@ import {
 import type {
   ApplicationStatus,
   DecisionDto,
+  DecisionInputsSummaryDto,
   DecisionInputs,
   DecisionOutcome,
   DecisionResult,
@@ -25,8 +26,8 @@ import {
   RuleSetVersionEntity,
 } from '../../entities';
 import { HISTORY_SERVICE, type IHistoryService } from '../../history';
-import { decide } from '../rules';
-import { manilaDate } from './dates';
+import { ageInYears, decide } from '../rules/decide';
+import { tenantToday } from './dates';
 
 export const OUTCOME_STATUS: Record<DecisionOutcome, ApplicationStatus> = {
   auto_approve: 'Auto-approved',
@@ -40,7 +41,27 @@ const OUTCOME_LABEL: Record<DecisionOutcome, string> = {
   decline: 'Decided: declined',
 };
 
-export const toDecisionDto = (r: DecisionRecordEntity): DecisionDto => ({
+/** Staff summary of the stored snapshot. Tolerates snapshots that lack a part (a fixture row), never throws. */
+function summarise(r: DecisionRecordEntity, applicantName: string): DecisionInputsSummaryDto {
+  const i = (r.inputs ?? {}) as Partial<DecisionInputs>;
+  const asOf = i.asOf ?? r.createdAt.toISOString();
+  return {
+    applicantName,
+    age: i.customer?.dateOfBirth ? ageInYears(i.customer.dateOfBirth, asOf) : 0,
+    monthlyIncome: i.customer?.monthlyIncome ?? '0.00',
+    employmentYears: i.customer?.employmentYears ?? 0,
+    bureau: {
+      file: i.bureau?.file ?? 'none',
+      monthlyObligations: i.bureau?.monthlyObligations ?? '0.00',
+      delinquencies12m: i.bureau?.delinquencies12m ?? 0,
+      creditHistoryYears: i.bureau?.creditHistoryYears ?? 0,
+      existingDefault: i.bureau?.existingDefault ?? false,
+    },
+    kycCleared: !(i.kyc?.sanctionsHit ?? false),
+  };
+}
+
+export const toDecisionDto = (r: DecisionRecordEntity, applicantName = ''): DecisionDto => ({
   id: r.id,
   applicationId: r.applicationId,
   ruleSetVersion: r.ruleSetVersion,
@@ -52,6 +73,7 @@ export const toDecisionDto = (r: DecisionRecordEntity): DecisionDto => ({
   ruleResults: r.ruleResults as DecisionDto['ruleResults'],
   factorPoints: (r.factorPoints ?? []) as DecisionDto['factorPoints'],
   reasonCodes: r.reasonCodes as DecisionDto['reasonCodes'],
+  inputs: summarise(r, applicantName),
   simulated: r.simulated,
   createdAt: r.createdAt.toISOString(),
 });
@@ -113,7 +135,7 @@ export class DecisionService {
         creditHistoryYears: bureau.creditHistoryYears,
       },
       kyc: { sanctionsHit: kyc.sanctionsHit },
-      asOf: manilaDate(),
+      asOf: await tenantToday(m),
     };
     const result = decide(inputs, config);
 
@@ -138,7 +160,9 @@ export class DecisionService {
     const record = await m.findOneByOrFail(DecisionRecordEntity, { id: inserted.id });
 
     const status = OUTCOME_STATUS[result.outcome];
-    await m.update(ApplicationEntity, { id: app.id }, { status, updatedAt: new Date() });
+    // An auto-approved application is offered exactly what was requested (design D2); the request itself is never updated.
+    const offer = result.outcome === 'auto_approve' ? { offeredAmount: app.amount, offeredTenorMonths: app.tenorMonths } : {};
+    await m.update(ApplicationEntity, { id: app.id }, { status, updatedAt: new Date(), ...offer });
     await this.history.append(m, {
       tenantId: app.tenantId,
       applicationId: app.id,
@@ -156,6 +180,20 @@ export class DecisionService {
     return this.dataSource.getRepository(DecisionRecordEntity).findOneBy({ applicationId });
   }
 
+  /** The stored decision as a staff DTO, with the applicant's name; null when there is no decision yet. */
+  async getDto(applicationId: string): Promise<DecisionDto | null> {
+    const record = await this.getRecord(applicationId);
+    return record ? toDecisionDto(record, await this.applicantName(applicationId)) : null;
+  }
+
+  private async applicantName(applicationId: string): Promise<string> {
+    const rows: { name: string }[] = await this.dataSource.query(
+      `SELECT ap.name FROM applicants ap JOIN applications a ON a.applicant_id = ap.id WHERE a.id = $1`,
+      [applicationId],
+    );
+    return rows[0]?.name ?? '';
+  }
+
   /** Recomputes from the stored inputs and the stored rule set version; writes nothing (AC-F1-16). */
   async replay(applicationId: string): Promise<(DecisionDto & { matchesStored: boolean }) | null> {
     const record = await this.getRecord(applicationId);
@@ -167,6 +205,6 @@ export class DecisionService {
     );
     if (!rows[0]) throw new ConflictException('The rule set version used for this decision is no longer available, so it cannot be replayed.');
     const result = decide(record.inputs as DecisionInputs, rows[0].config);
-    return { ...toDecisionDto(record), ...result, matchesStored: matchesRecord(result, record) };
+    return { ...toDecisionDto(record, await this.applicantName(applicationId)), ...result, matchesStored: matchesRecord(result, record) };
   }
 }

@@ -2,6 +2,9 @@ export const APPLICATION_STATUSES = [
   'Submitted',
   'Auto-approved',
   'Referred',
+  'Recommended',
+  'Approved',
+  'Escalated',
   'Declined',
   'Offer accepted',
   'Pending booking approval',
@@ -9,7 +12,7 @@ export const APPLICATION_STATUSES = [
 ] as const;
 export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
 
-/** An application is open until it is Declined or Booked (assumption A13). */
+/** An application is open until it is Declined or Booked (assumption A13). Escalated stays open: a higher authority acts in a later slice (A33). */
 export const CLOSED_STATUSES: readonly ApplicationStatus[] = ['Declined', 'Booked'];
 export function isOpen(status: ApplicationStatus): boolean {
   return !CLOSED_STATUSES.includes(status);

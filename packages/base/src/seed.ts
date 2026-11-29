@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { DataSource } from 'typeorm';
-import { DEMO_PASSWORD, MARIA, PRODUCT, RULESET_V1, SEED_IDS, SEED_USERS, TENANT_ID } from './seed-data';
+import { DEMO_PASSWORD, MARIA, OVERRIDE_REASONS, PRODUCT, RULESET_V1, RULESET_V2, SEED_IDS, SEED_USERS, TENANT_ID, WHITEBANK_TENANT_SETTINGS } from './seed-data';
+import { TEST_PERSONAS } from './simulators/personas';
 
 /**
  * Idempotent seed: running it twice leaves exactly one of each row. Seeds the tenant's product, rule set v1,
@@ -22,6 +23,21 @@ export async function seed(dataSource: DataSource): Promise<void> {
        VALUES ($1,$2,$3,$4,$5) ON CONFLICT (id) DO NOTHING`,
       [SEED_IDS.ruleSetV1, TENANT_ID, SEED_IDS.product, RULESET_V1.version, JSON.stringify(RULESET_V1)],
     );
+    // Created a moment later than v1 so intake, which pins the newest rule set, picks v2 for new applications.
+    await m.query(
+      `INSERT INTO ruleset_versions (id, tenant_id, product_id, version, config, created_at)
+       VALUES ($1,$2,$3,$4,$5, now() + interval '1 second') ON CONFLICT (id) DO NOTHING`,
+      [SEED_IDS.ruleSetV2, TENANT_ID, SEED_IDS.product, RULESET_V2.version, JSON.stringify(RULESET_V2)],
+    );
+    for (const o of OVERRIDE_REASONS) {
+      await m.query(`INSERT INTO override_reason_codes (code, tenant_id, label) VALUES ($1,$2,$3) ON CONFLICT (code) DO NOTHING`, [o.code, TENANT_ID, o.label]);
+    }
+    const t = WHITEBANK_TENANT_SETTINGS;
+    await m.query(
+      `INSERT INTO tenant_settings (tenant_id, version, active, product_name, logo_url, theme, locale, currency, date_style, time_zone)
+       VALUES ($1,$2,true,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT (tenant_id, version) DO NOTHING`,
+      [TENANT_ID, t.version, t.productName, t.logoUrl, JSON.stringify(t.theme), t.locale, t.currency, t.dateStyle, t.timeZone],
+    );
     for (const u of SEED_USERS) {
       await m.query(
         `INSERT INTO users (id, tenant_id, username, full_name, role, password_hash)
@@ -37,6 +53,17 @@ export async function seed(dataSource: DataSource): Promise<void> {
     await m.query(
       `INSERT INTO applicants (id, tenant_id, name, customer_id) VALUES ($1,$2,$3,$4) ON CONFLICT (id) DO NOTHING`,
       [SEED_IDS.mariaApplicant, TENANT_ID, MARIA.name, SEED_IDS.mariaCustomer],
+    );
+    // Joel Reyes (F2): a thin file, so the simulated bureau refers him (persona in simulators/personas.ts).
+    const joel = TEST_PERSONAS.joel;
+    await m.query(
+      `INSERT INTO sim_customers (id, tenant_id, name, date_of_birth, monthly_income, employment_years)
+       VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (id) DO NOTHING`,
+      [joel.customerId, TENANT_ID, joel.name, joel.dateOfBirth, joel.monthlyIncome, joel.employmentYears],
+    );
+    await m.query(
+      `INSERT INTO applicants (id, tenant_id, name, customer_id) VALUES ($1,$2,$3,$4) ON CONFLICT (id) DO NOTHING`,
+      [SEED_IDS.joelApplicant, TENANT_ID, joel.name, joel.customerId],
     );
   });
 }

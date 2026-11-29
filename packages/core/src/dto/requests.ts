@@ -1,5 +1,6 @@
-import { IsArray, IsIn, IsInt, IsNotEmpty, IsString, IsUUID, MaxLength, Min, registerDecorator, ValidationOptions } from 'class-validator';
+import { IsArray, IsIn, IsInt, IsNotEmpty, IsString, IsUUID, MaxLength, Min, MinLength, ValidateIf, registerDecorator, ValidationOptions } from 'class-validator';
 import { isMoneyString } from '../shared/money';
+import { RECOMMENDATION_DECISIONS, type RecommendationDecision } from '../shared/dto';
 import { CONSENT_TYPES, type ConsentType } from '../shared/status';
 
 /** The value must be a decimal string with at most two decimals; a JSON number is rejected (ADR-001 R1). */
@@ -49,4 +50,41 @@ export class CreateApplicationRequest {
   @IsArray()
   @IsIn(CONSENT_TYPES, { each: true })
   consents!: ConsentType[];
+}
+
+/** A loan officer's recommendation on a referred case. Every one departs from the automated outcome, so a reason and a rationale are required (A31). */
+export class RecommendationRequest {
+  @IsIn(RECOMMENDATION_DECISIONS)
+  decision!: RecommendationDecision;
+
+  /** A counter-offer carries its own terms; the product limits are checked against the product. */
+  @ValidateIf((o: RecommendationRequest) => o.decision === 'counter_offer')
+  @IsMoneyString()
+  amount?: string;
+
+  @ValidateIf((o: RecommendationRequest) => o.decision === 'counter_offer')
+  @IsInt()
+  @Min(1)
+  tenorMonths?: number;
+
+  @IsString()
+  @IsNotEmpty()
+  reasonCode!: string;
+
+  @IsString()
+  @MinLength(10)
+  @MaxLength(2000)
+  rationale!: string;
+}
+
+/** An approver's decline needs a reason code and a rationale (AC-F2-17). */
+export class DeclineRequest {
+  @IsString()
+  @IsNotEmpty()
+  reasonCode!: string;
+
+  @IsString()
+  @MinLength(10)
+  @MaxLength(2000)
+  rationale!: string;
 }

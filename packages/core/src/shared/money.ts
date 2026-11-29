@@ -24,3 +24,15 @@ export function formatRate(fraction: string): string {
   const padded = `${decimals}0000`.slice(0, 4);
   return `${Number(whole) * 100 + Number(padded.slice(0, 2))}.${padded.slice(2)}%`;
 }
+
+/** Compares two money strings as exact decimals by digits, with no float and no arithmetic: -1 when a is less than b, 0 when equal, 1 when greater. */
+export function compareMoney(a: string, b: string): -1 | 0 | 1 {
+  const [aw, ac] = normalizeMoney(a).split('.');
+  const [bw, bc] = normalizeMoney(b).split('.');
+  const wa = aw.replace(/^0+(?=\d)/, '');
+  const wb = bw.replace(/^0+(?=\d)/, '');
+  if (wa.length !== wb.length) return wa.length < wb.length ? -1 : 1;
+  if (wa !== wb) return wa < wb ? -1 : 1;
+  if (ac !== bc) return ac < bc ? -1 : 1;
+  return 0;
+}

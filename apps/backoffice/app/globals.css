@@ -12,14 +12,18 @@
   --color-primary: #2d2d3d;
   --color-primary-foreground: #ffffff;
   --color-accent: #a5631a;
+  /* Gold as text on light surfaces: the brand gold is 4.39:1 on paper, this is 5.55:1. */
+  --color-accent-ink: #8f5514;
+  --color-selection: #f2d6a8;
+  --color-sidebar-foreground: #ececf2;
   --color-ring: #d88728;
   --color-sidebar: #1e1e29;
   --color-sidebar-hover: #2d2d3d;
   --color-info: #435289;
   --color-info-soft: #eef1f9;
-  --color-success: #2e7d5b;
+  --color-success: #276b4d;
   --color-success-soft: #eaf6f0;
-  --color-warning: #a5631a;
+  --color-warning: #8f5514;
   --color-warning-soft: #fbf3e3;
   --color-danger: #b23138;
   --color-danger-soft: #fcecee;
@@ -43,9 +47,32 @@ h2 {
   text-wrap: balance;
 }
 
+/* Tailwind 4 resets buttons to the default arrow; anything you can click shows a pointer, anything disabled says so. */
+@layer base {
+  a[href],
+  button,
+  summary,
+  select,
+  [role='button'],
+  input:is([type='checkbox'], [type='radio']),
+  label:has(input:is([type='checkbox'], [type='radio'])) {
+    cursor: pointer;
+  }
+  :disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+}
+
+/* Keyboard focus is always the same amber ring, on every focusable element. */
+:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+}
+
 /* Browser surfaces take the palette too. */
 ::selection {
-  background: #f2d6a8;
+  background: var(--color-selection);
 }
 
 input,

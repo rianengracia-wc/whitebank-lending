@@ -1,6 +1,6 @@
 # Architecture
 
-Status: S0 skeleton and S1 (flow F1, Maria) built; F2 referral and counter-offer, hardening (S3) and everything after are planned. Update with reality at the end of each slice.
+Status: S0 skeleton, S1 (flow F1, Maria) and S2 (flow F2, Joel referral and counter-offer, plus tenant theming) built; hardening (S3) and everything after are planned. Update with reality at the end of each slice.
 SIMULATED = built in this repo to stand in for an external service (LND-IH-007). Layout per AGENTS.md; MVP builds `apps/api` and `apps/backoffice` only.
 
 ## 1. Components and ports
@@ -49,7 +49,11 @@ erDiagram
   PRODUCT ||--o{ APPLICATION : for
   RULESET_VERSION ||--o{ APPLICATION : pinned
   APPLICATION ||--|| DECISION_RECORD : "automated"
-  APPLICATION ||--o{ REVIEW : "recommendation, approval"
+  APPLICATION ||--o| RECOMMENDATION : "officer, an override"
+  APPLICATION ||--o| APPROVAL : "approver or escalation"
+  DECISION_RECORD ||--o{ RECOMMENDATION : references
+  DECISION_RECORD ||--o{ APPROVAL : references
+  TENANT ||--o{ TENANT_SETTINGS : "versioned branding"
   APPLICATION ||--o| BOOKING_REQUEST : prepares
   BOOKING_REQUEST ||--o| LOAN_ACCOUNT : creates
   LOAN_ACCOUNT ||--|{ SCHEDULE_ROW : has

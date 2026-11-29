@@ -1,7 +1,8 @@
 'use client';
 import Link from 'next/link';
-import { formatPeso, type ApplicationStatus } from '@whitebank/core/shared';
+import { type ApplicationStatus } from '@whitebank/core/shared';
 import { errorMessage } from '../lib/api';
+import { useFormat } from '../lib/tenant-context';
 import { useApplications } from '../lib/queries';
 import { CaseActions } from './case-actions';
 import { Alert, Loading, PageHeader, StatusBadge } from './ui';
@@ -13,6 +14,7 @@ const GROUPS: { title: string; status: ApplicationStatus; empty: string }[] = [
 ];
 
 export function BookingQueue() {
+  const fmt = useFormat();
   const { data, error, refetch } = useApplications();
   return (
     <>
@@ -20,7 +22,7 @@ export function BookingQueue() {
       {error && <Alert onRetry={() => refetch()}>{errorMessage(error)}</Alert>}
       {!data && !error && <Loading label="Loading the queue" />}
       {data && (
-        <div className="flex max-w-3xl flex-col gap-8">
+        <div className="flex flex-col gap-8">
           {GROUPS.map((g) => {
             const rows = data.filter((a) => a.status === g.status);
             return (
@@ -41,12 +43,12 @@ export function BookingQueue() {
                           <div className="min-w-0">
                             <Link
                               href={`/applications/${a.id}`}
-                              className="font-semibold text-accent underline underline-offset-4"
+                              className="inline-flex min-h-11 items-center font-semibold text-accent-ink underline underline-offset-4"
                             >
                               {a.applicantName}
                             </Link>
                             <p className="text-sm text-foreground/70">
-                              <span className="num font-semibold text-foreground">{formatPeso(a.amount)}</span> over {a.tenorMonths} months
+                              <span className="num font-semibold text-foreground">{fmt.money(a.amount)}</span> over {a.tenorMonths} months
                             </p>
                           </div>
                           <StatusBadge status={a.status} />

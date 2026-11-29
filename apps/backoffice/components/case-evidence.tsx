@@ -1,0 +1,52 @@
+import type { DecisionDto } from '@whitebank/core/shared';
+import { ruleGroups } from '../lib/case-model';
+import { ruleWords } from '../lib/referral-model';
+import { Disclosure } from './ui';
+
+/** The rules, score and reason codes of a decision in staff words, shared by the officer's and the approver's review so labels match. Failed rules stand out; passed ones collapse. */
+export function RulesEvidence({ decision }: { decision: DecisionDto }) {
+  const { failed, passed, passedLine } = ruleGroups(decision.ruleResults);
+  return (
+    <>
+      {failed.length > 0 && (
+        <ul className="space-y-1 text-sm">
+          {failed.map((r) => (
+            <li key={r.rule} className="flex items-baseline gap-2">
+              <span aria-hidden="true" className="size-2 shrink-0 translate-y-px rounded-full bg-danger" />
+              <span>
+                <span className="font-medium text-danger">Failed</span>: {ruleWords(r.rule)}
+                {r.detail ? <span className="text-foreground/70">, {r.detail}</span> : null}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {passedLine && (
+        <Disclosure summary={passedLine}>
+          <ul className="space-y-1 pb-2 pl-6 text-sm">
+            {passed.map((r) => (
+              <li key={r.rule}>
+                <span className="font-medium">Passed</span>: {ruleWords(r.rule)}
+                {r.detail ? <span className="text-foreground/70">, {r.detail}</span> : null}
+              </li>
+            ))}
+          </ul>
+        </Disclosure>
+      )}
+      {decision.score !== null && (
+        <p className="num mt-3 text-sm">
+          Score {decision.score}
+          {decision.grade ? `, grade ${decision.grade}` : ''}
+        </p>
+      )}
+      <ul className="mt-3 space-y-1 text-sm">
+        {decision.reasonCodes.map((r) => (
+          <li key={r.code}>
+            <code className="mr-2 text-xs">{r.code}</code>
+            {r.staffText}
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}

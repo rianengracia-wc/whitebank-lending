@@ -4,20 +4,26 @@ import { MAIN_CONTENT_ID, SkipLink } from '@whitebank/ui';
 import { StaffShell } from '../components/staff-shell';
 import { Providers } from '../lib/providers';
 import { getCurrentUser } from '../lib/session';
+import { getTenantSettings, themeVars } from '../lib/tenant';
+import { TenantProvider } from '../lib/tenant-context';
 import './globals.css';
 
 const manrope = Manrope({ subsets: ['latin'], variable: '--font-manrope', display: 'swap' });
 const bricolage = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-bricolage', weight: ['600', '700', '800'], display: 'swap' });
 const jetbrains = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains', display: 'swap' });
 
-export const metadata: Metadata = { title: { default: 'WhiteBank Lending', template: '%s · WhiteBank Lending' } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { productName } = await getTenantSettings();
+  return { title: { default: productName, template: `%s · ${productName}` } };
+}
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const user = await getCurrentUser();
+  const [user, tenant] = await Promise.all([getCurrentUser(), getTenantSettings()]);
   return (
-    <html lang="en" className={`${manrope.variable} ${bricolage.variable} ${jetbrains.variable}`}>
+    <html lang="en" className={`${manrope.variable} ${bricolage.variable} ${jetbrains.variable}`} style={themeVars(tenant) as React.CSSProperties}>
       <body>
         <Providers>
+          <TenantProvider settings={tenant}>
           {user ? (
             <StaffShell user={user}>{children}</StaffShell>
           ) : (
@@ -28,6 +34,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </main>
             </>
           )}
+          </TenantProvider>
         </Providers>
       </body>
     </html>
