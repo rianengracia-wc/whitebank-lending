@@ -41,7 +41,7 @@ describe('S10a independent: related-party referral', () => {
     expect(app.status).not.toBe('Auto-approved');
     expect(app.referral?.primaryTrigger).toBe('RF_RELATED_PARTY');
     const d = await decisionOf(app.id);
-    expect(d).toMatchObject({ outcome: 'refer', band: 'approve' }); // the score alone is in the approve band
+    expect(d).toMatchObject({ outcome: 'refer', band: 'refer' }); // every referral has band refer, as with thin file
     expect(d.score).toBeGreaterThanOrEqual(700);
     expect(codes(d)[0]).toBe('RF_RELATED_PARTY');
     expect(d.ruleResults.every((r) => r.passed)).toBe(true);

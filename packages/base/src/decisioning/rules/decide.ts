@@ -84,6 +84,8 @@ export const decide: DecideFn = (inputs: DecisionInputs, ruleSet: RuleSetConfig)
     // No bureau: no score, grade or band; a fixed system referral (A42).
     const reasonCodes = [systemReason('RF_BUREAU_UNAVAILABLE')];
     if (!kyc) reasonCodes.push(systemReason('RF_KYC_UNAVAILABLE'));
+    // The flag comes from KYC/AML, so it is known only when KYC was consulted; it ranks after the unavailable codes.
+    if (kyc?.relatedParty) reasonCodes.push(systemReason('RF_RELATED_PARTY'));
     if (new Money(inputs.application.amount).gt(bands.maxAutoAmount)) reasonCodes.push(reason(ruleSet, 'RF_AMOUNT_ABOVE_LIMIT'));
     return { outcome: 'refer', score: null, grade: null, band: null, ruleResults, factorPoints: [], reasonCodes };
   }
