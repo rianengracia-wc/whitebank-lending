@@ -43,13 +43,13 @@ export function CollectionsScreen() {
           {overview.data.buckets.map((b) => {
             const active = bucket === b.bucket;
             return (
-              <li key={b.bucket}>
+              <li key={b.bucket} className="min-w-0">
                 <button
                   type="button"
                   aria-pressed={active}
                   onClick={() => setBucket(active ? undefined : b.bucket)}
                   className={cn(
-                    'min-h-11 w-full cursor-pointer rounded-lg border bg-surface p-3 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring',
+                    'min-h-11 w-full min-w-0 cursor-pointer [overflow-wrap:anywhere] rounded-lg border bg-surface p-3 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring',
                     active ? 'border-primary' : 'border-border',
                   )}
                 >

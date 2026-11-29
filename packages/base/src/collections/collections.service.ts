@@ -258,6 +258,8 @@ export class CollectionsService implements OnModuleInit, OnModuleDestroy {
       [id],
     );
     const history: HistoryRow[] = await m.query(`SELECT * FROM collection_case_history WHERE case_id = $1 ORDER BY created_at, id`, [id]);
+    const config = await this.config(m);
+    const pad = (h: number) => `${String(h).padStart(2, '0')}:00`;
     return {
       id: c.id,
       accountNumber: c.account_number,
@@ -268,6 +270,7 @@ export class CollectionsService implements OnModuleInit, OnModuleDestroy {
       outstandingBalance: c.outstanding_balance,
       simulated: true,
       status: c.status as 'open' | 'cured',
+      contactWindow: { start: pad(config.contactRules.startHour), end: pad(config.contactRules.endHour), timeZone: await this.zone(m) },
       source: c.source,
       configVersion: c.config_version,
       lastFeedDate: dateOnly(c.last_feed_date),

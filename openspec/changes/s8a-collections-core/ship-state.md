@@ -1,5 +1,5 @@
-Status: running
+Status: waiting-human
 Wave: 5 of 5
-Gates: proposal APPROVE; screens.md confirmed; wave 1 scoped gate @ 479e21d; independent test-engineer tests (21) green @ 224e031; develop merged (no conflicts); narrow gate green (eslint changed files, typecheck, related tests, canaries) against 373c9c3; reviews round 1 (spec-review, rules-auditor, code-review): no blocking findings, non-blocking fixed @ 0582ea9
-Open decisions: none
-Last result: review round 1 done; next the UI check (impeccable critique, layout check, real-API walkthrough as Jun and one other role) under the heavy lock
+Gates: proposal APPROVE; screens.md confirmed; wave 1 gate @ 479e21d; independent tests (21) green; develop e4c9731 merged (tracked seeders: collections-demo) @ 3333960; narrow gate green; reviews round 1 no blocking, fixed @ 0582ea9; UI critique P1 fixed, layout check and real-API walkthrough clean
+Open decisions: UI check gate (this file's waves.md section); then drift check, retro proposals, archive, PR draft
+Last result: UI check done, waiting for the user at the UI gate

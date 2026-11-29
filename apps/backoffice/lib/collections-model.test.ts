@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ApiError } from './api';
 import { navItemsFor } from './nav';
 import { homeFor } from './server';
-import { EMPTY_CONTACT_FORM, contactErrorMessage, historyWords, loadResultWords, queueHeading, toContactBody, validateContactForm } from './collections-model';
+import { EMPTY_CONTACT_FORM, contactErrorMessage, historyWords, loadResultWords, queueHeading, toContactBody, validateContactForm, windowNote } from './collections-model';
 
 const form = (over: Partial<typeof EMPTY_CONTACT_FORM> = {}) => ({ ...EMPTY_CONTACT_FORM, channel: 'call', outcome: 'reached', ...over });
 
@@ -59,6 +59,10 @@ describe('AC-S8A-14 the refusal in words', () => {
 });
 
 describe('S8a wording', () => {
+  it('AC-S8A-14 says the contact hours before the form is filled', () => {
+    expect(windowNote({ start: '08:00', end: '19:00', timeZone: 'Asia/Manila' })).toBe('Contacts are allowed from 08:00 to 19:00 (Asia/Manila).');
+  });
+
   it('words the queue, the history and a feed load', () => {
     expect(queueHeading(1)).toBe('1 open case');
     expect(queueHeading(4)).toBe('4 open cases');

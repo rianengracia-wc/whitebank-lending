@@ -12,6 +12,9 @@ import { ApiError } from './api';
 /** What the collector sees about simulated data, on every collections screen (LND-IH-007). */
 export const SIMULATED_NOTE = 'Simulated: the feed, the loans and every figure here are simulated.';
 
+/** The contact hours in words, shown on the form before anything is typed (the API stays the guard). */
+export const windowNote = (w: { start: string; end: string; timeZone: string }): string => `Contacts are allowed from ${w.start} to ${w.end} (${w.timeZone}).`;
+
 export const queueHeading = (n: number): string => `${n} open ${n === 1 ? 'case' : 'cases'}`;
 
 export interface ContactFormValues {

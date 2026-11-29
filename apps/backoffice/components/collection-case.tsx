@@ -2,7 +2,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { Button } from '@whitebank/ui';
-import { CHANNEL_LABELS, CONTACT_CHANNELS, CONTACT_OUTCOMES, NOTE_MAX, OUTCOME_LABELS } from '@whitebank/core/shared';
+import { CHANNEL_LABELS, CONTACT_CHANNELS, CONTACT_OUTCOMES, NOTE_MAX, OUTCOME_LABELS, type ContactWindowDto } from '@whitebank/core/shared';
 import {
   contactErrorMessage,
   EMPTY_CONTACT_FORM,
@@ -12,6 +12,7 @@ import {
   SIMULATED_NOTE,
   toContactBody,
   validateContactForm,
+  windowNote,
   type ContactFormErrors,
   type ContactFormValues,
 } from '../lib/collections-model';
@@ -28,8 +29,10 @@ function FieldMessage({ id, message }: { id: string; message?: string }) {
 }
 
 /** Logs a contact, and a promise when the outcome is "promise to pay". The contact rules are the API's: its refusal is shown as it is. */
-function ContactForm({ id }: { id: string }) {
+function ContactForm({ id, window: contactWindow }: { id: string; window: ContactWindowDto }) {
   const log = useLogContact(id);
+  const formRef = React.useRef<HTMLFormElement>(null);
+  const refusalRef = React.useRef<HTMLDivElement>(null);
   const [values, setValues] = React.useState<ContactFormValues>(EMPTY_CONTACT_FORM);
   const [errors, setErrors] = React.useState<ContactFormErrors>({});
   const set = (name: keyof ContactFormValues) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
@@ -40,18 +43,26 @@ function ContactForm({ id }: { id: string }) {
     e.preventDefault();
     const found = validateContactForm(values);
     setErrors(found);
-    if (Object.keys(found).length > 0) return;
+    if (log.isPending) return;
+    if (Object.keys(found).length > 0) {
+      // Keyboard and screen-reader users land on the first field that needs attention.
+      requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
+      return;
+    }
     log.mutate(toContactBody(values), {
       onSuccess: () => {
         setValues(EMPTY_CONTACT_FORM);
         setErrors({});
       },
+      // A refusal by the contact rules is read out and focus stays on the form, on the message.
+      onError: () => requestAnimationFrame(() => refusalRef.current?.focus()),
     });
   }
 
   return (
     <Section title="Log a contact">
-      <form onSubmit={submit} noValidate className="grid gap-4 sm:grid-cols-2">
+      <p className="mb-3 text-sm text-foreground/70">{windowNote(contactWindow)}</p>
+      <form ref={formRef} onSubmit={submit} noValidate className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1">
           <label htmlFor="channel" className="text-sm font-medium">
             Channel
@@ -130,14 +141,19 @@ function ContactForm({ id }: { id: string }) {
           />
           <FieldMessage id="note-error" message={errors.note} />
         </div>
-        {log.isError && <Alert className="sm:col-span-2">{contactErrorMessage(log.error)}</Alert>}
+        {log.isError && (
+          <div ref={refusalRef} tabIndex={-1} className="sm:col-span-2 outline-none">
+            <Alert>{contactErrorMessage(log.error)}</Alert>
+          </div>
+        )}
         {log.isSuccess && (
           <p role="status" className="text-sm font-medium sm:col-span-2">
             Contact logged.
           </p>
         )}
         <div className="sm:col-span-2">
-          <Button type="submit" disabled={log.isPending}>
+          {/* aria-disabled, not disabled: a disabled button drops keyboard focus while the call runs. */}
+          <Button type="submit" aria-disabled={log.isPending} className={log.isPending ? 'cursor-not-allowed opacity-70' : undefined}>
             {log.isPending ? 'Logging…' : 'Log contact'}
           </Button>
         </div>
@@ -146,7 +162,7 @@ function ContactForm({ id }: { id: string }) {
   );
 }
 
-/** One collection case: the loan figures, the contact form, the promise, the contact log and the case history (all simulated data). */
+/** One collection case: the money first, then the promise and the contact form, the contact log and the history (all simulated data). */
 export function CollectionCase({ id }: { id: string }) {
   const fmt = useFormat();
   const { data: c, error, refetch } = useCollectionCase(id);
@@ -164,70 +180,87 @@ export function CollectionCase({ id }: { id: string }) {
       {error && <Alert onRetry={() => refetch()}>{loadErrorMessage(error)}</Alert>}
       {!c && !error && <Loading label="Loading the case" />}
       {c && (
-        <div className="grid gap-4 xl:grid-cols-2">
-          <div className="flex flex-col gap-4">
-            <Section title="Loan" simulated>
-              <dl className="grid gap-3 sm:grid-cols-2">
-                <Fact label="Account" value={c.accountNumber} />
-                <Fact label="Status" value={c.status === 'open' ? 'Open' : 'Cured'} />
-                <Fact label="Days past due" value={`${c.daysPastDue} (bucket ${c.bucket})`} />
-                <Fact label="Overdue" value={fmt.money(c.overdueAmount)} />
-                <Fact label="Outstanding balance" value={fmt.money(c.outstandingBalance)} />
-                <Fact label="Feed date" value={c.lastFeedDate} />
-              </dl>
-            </Section>
-            {c.status === 'open' ? (
-              <ContactForm id={id} />
-            ) : (
-              <p role="status" className="rounded-md border border-border bg-muted px-3 py-2 text-sm font-medium">
-                This case is cured: the loan left the feed, so no contact or promise can be added.
-              </p>
-            )}
-            <Section title="Promise to pay">
-              {c.promises.length === 0 && <p className="text-sm text-foreground/70">No promise yet.</p>}
-              <ul className="divide-y divide-border">
-                {c.promises.map((p) => (
-                  <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
-                    <span className="num font-medium">
-                      {fmt.money(p.amount)} by {p.dueDate}
-                    </span>
-                    <span className="rounded-full bg-muted px-2.5 py-0.5 font-medium">{promiseStatusWords(p.status)}</span>
-                  </li>
-                ))}
-              </ul>
-            </Section>
+        <>
+          <section aria-label="Amount overdue" className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-2 rounded-lg border border-border bg-surface p-4 sm:p-5">
+            <div>
+              <p className="text-sm text-foreground/70">Overdue</p>
+              <p className="num text-3xl font-semibold tracking-tight">{fmt.money(c.overdueAmount)}</p>
+              <p className="num text-sm text-foreground/70">of {fmt.money(c.outstandingBalance)} outstanding</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-muted px-2.5 py-0.5 font-medium">
+                <span aria-hidden="true" className={c.status === 'open' ? 'size-1.5 rounded-full bg-warning' : 'size-1.5 rounded-full bg-success'} />
+                {c.status === 'open' ? 'Open' : 'Cured'}
+              </span>
+              <span className="num font-medium">
+                {c.daysPastDue} days past due, bucket {c.bucket}
+              </span>
+            </div>
+          </section>
+          <div className="grid gap-4 xl:grid-cols-2">
+            <div className="flex flex-col gap-4">
+              <Section title="Loan">
+                <dl className="grid gap-3 sm:grid-cols-2">
+                  <Fact label="Account" value={c.accountNumber} />
+                  <Fact label="Feed date" value={c.lastFeedDate} />
+                </dl>
+              </Section>
+              <Section title="Promise to pay">
+                {c.promises.length === 0 && <p className="text-sm text-foreground/70">No promise yet.</p>}
+                <ul className="divide-y divide-border">
+                  {c.promises.map((p) => (
+                    <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+                      <span className="num font-medium">
+                        {fmt.money(p.amount)} by {p.dueDate}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-0.5 font-medium">
+                        <span aria-hidden="true" className={p.status === 'broken' ? 'size-1.5 rounded-full bg-danger' : p.status === 'kept' ? 'size-1.5 rounded-full bg-success' : 'size-1.5 rounded-full bg-warning'} />
+                        {promiseStatusWords(p.status)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+              {c.status === 'open' ? (
+                <ContactForm id={id} window={c.contactWindow} />
+              ) : (
+                <p role="status" className="rounded-md border border-border bg-muted px-3 py-2 text-sm font-medium">
+                  This case is cured: the loan left the feed, so no contact or promise can be added.
+                </p>
+              )}
+            </div>
+            <div className="flex flex-col gap-4">
+              <Section title="Contact log">
+                {c.contacts.length === 0 && <p className="text-sm text-foreground/70">No contacts yet.</p>}
+                <ul className="divide-y divide-border">
+                  {c.contacts.map((k) => (
+                    <li key={k.id} className="py-2 text-sm">
+                      <p className="font-medium">
+                        {CHANNEL_LABELS[k.channel]}: {OUTCOME_LABELS[k.outcome]}
+                      </p>
+                      <p className="text-foreground/70">
+                        {k.collectorName}, {fmt.dateTime(k.occurredAt)}
+                      </p>
+                      {k.note && <p className="mt-1 [overflow-wrap:anywhere]">{k.note}</p>}
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+              <Section title="Case history">
+                <ol className="divide-y divide-border">
+                  {c.history.map((h) => (
+                    <li key={h.id} className="py-2 text-sm">
+                      <p className="font-medium">{historyWords(h)}</p>
+                      <p className="text-foreground/70">
+                        {h.actorName}, {fmt.dateTime(h.occurredAt)}
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+              </Section>
+            </div>
           </div>
-          <div className="flex flex-col gap-4">
-            <Section title="Contact log" simulated>
-              {c.contacts.length === 0 && <p className="text-sm text-foreground/70">No contacts yet.</p>}
-              <ul className="divide-y divide-border">
-                {c.contacts.map((k) => (
-                  <li key={k.id} className="py-2 text-sm">
-                    <p className="font-medium">
-                      {CHANNEL_LABELS[k.channel]}: {OUTCOME_LABELS[k.outcome]}
-                    </p>
-                    <p className="text-foreground/70">
-                      {k.collectorName}, {fmt.dateTime(k.occurredAt)}
-                    </p>
-                    {k.note && <p className="mt-1 [overflow-wrap:anywhere]">{k.note}</p>}
-                  </li>
-                ))}
-              </ul>
-            </Section>
-            <Section title="Case history" simulated>
-              <ol className="divide-y divide-border">
-                {c.history.map((h) => (
-                  <li key={h.id} className="py-2 text-sm">
-                    <p className="font-medium">{historyWords(h)}</p>
-                    <p className="text-foreground/70">
-                      {h.actorName}, {fmt.dateTime(h.occurredAt)}
-                    </p>
-                  </li>
-                ))}
-              </ol>
-            </Section>
-          </div>
-        </div>
+        </>
       )}
     </>
   );

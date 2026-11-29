@@ -111,8 +111,17 @@ export interface CaseHistoryDto {
   simulated: true;
 }
 
+/** The permitted contact hours of the configuration in force, so a screen can say them before anyone fills a form. */
+export interface ContactWindowDto {
+  /** HH:MM in the tenant time zone. */
+  start: string;
+  end: string;
+  timeZone: string;
+}
+
 export interface CollectionCaseDetailDto extends Omit<CollectionCaseRowDto, 'openPromise'> {
   status: CaseStatus;
+  contactWindow: ContactWindowDto;
   source: string;
   configVersion: string;
   lastFeedDate: string;

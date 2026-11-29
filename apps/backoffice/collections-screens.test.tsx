@@ -39,6 +39,7 @@ const detail = (over: Partial<CollectionCaseDetailDto> = {}): CollectionCaseDeta
     { id: 'h2', kind: 'contact', actorType: 'user', actorName: 'Jun Ramos', detail: {}, occurredAt: '2026-11-30T02:00:00.000Z', simulated: true },
   ],
   ...over,
+  contactWindow: over.contactWindow ?? { start: '08:00', end: '19:00', timeZone: 'Asia/Manila' },
 });
 
 describe('AC-S8A-22 the Collections page', () => {
@@ -92,9 +93,11 @@ describe('AC-S8A-22 the case page', () => {
     mockApi({ 'GET /collections/cases/c2': detail() });
     renderAs('collections', <CollectionCase id="c2" />);
     expect(await screen.findByRole('heading', { name: 'Teresa Villanueva' })).toBeInTheDocument();
-    expect(screen.getByText(/48,000\.00/)).toBeInTheDocument();
+    expect(screen.getByText(/8,400\.50/, { selector: 'p.text-3xl' })).toBeInTheDocument();
+    expect(screen.getByText(/of .*48,000\.00 outstanding/)).toBeInTheDocument();
+    expect(screen.getByText('34 days past due, bucket 31-60')).toBeInTheDocument();
     expect(screen.getByText(/5,000\.00 by 2026-12-03/)).toBeInTheDocument();
-    expect(screen.getByText('Open', { selector: 'span.rounded-full' })).toBeInTheDocument();
+    expect(screen.getAllByText('Open', { selector: 'span.rounded-full' }).length).toBeGreaterThan(0);
     expect(screen.getByText('Call: Reached')).toBeInTheDocument();
     expect(screen.getByText('Asked for more time.')).toBeInTheDocument();
     expect(screen.getByText('Case opened from the feed')).toBeInTheDocument();
@@ -142,6 +145,26 @@ describe('AC-S8A-22 the case page', () => {
     expect(JSON.parse(api.sent('POST /collections/cases/c2/contacts')[0].init!.body as string)).toEqual({
       channel: 'call', outcome: 'promise_to_pay', promiseAmount: '5000.00', promiseDate: '2026-12-03',
     });
+  });
+
+  it('AC-S8A-14 says the contact hours above the form before anything is typed', async () => {
+    mockApi({ 'GET /collections/cases/c2': detail() });
+    renderAs('collections', <CollectionCase id="c2" />);
+    expect(await screen.findByText('Contacts are allowed from 08:00 to 19:00 (Asia/Manila).')).toBeInTheDocument();
+  });
+
+  it('AC-S8A-22 moves focus to the first invalid field, and to the refusal message after the API says no', async () => {
+    const text = 'Contacts are allowed from 08:00 to 19:00 (Asia/Manila). It is 22:30 now.';
+    mockApi({ 'GET /collections/cases/c2': detail(), 'POST /collections/cases/c2/contacts': fail(422, problem(422, text)) });
+    renderAs('collections', <CollectionCase id="c2" />);
+    await screen.findByRole('heading', { name: 'Teresa Villanueva' });
+    fireEvent.click(screen.getByRole('button', { name: 'Log contact' }));
+    await waitFor(() => expect(screen.getByLabelText('Channel')).toHaveFocus());
+    fireEvent.change(screen.getByLabelText('Channel'), { target: { value: 'call' } });
+    fireEvent.change(screen.getByLabelText('Outcome'), { target: { value: 'no_answer' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Log contact' }));
+    const message = await screen.findByText(text);
+    await waitFor(() => expect(message.closest('[tabindex="-1"]')).toHaveFocus());
   });
 
   it('a cured case has no form and says why', async () => {

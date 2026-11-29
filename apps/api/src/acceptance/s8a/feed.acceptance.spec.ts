@@ -114,6 +114,7 @@ describe('S8a acceptance: feed, buckets, queue and history', () => {
     const d = await detail(ctx, teresa.id);
     expect(d).toMatchObject({ borrowerName: 'Teresa Villanueva', outstandingBalance: '48000.00', status: 'open', source: 'seed', configVersion: 'v1' });
     expect(d.contacts).toHaveLength(1);
+    expect(d.contactWindow).toEqual({ start: '08:00', end: '19:00', timeZone: 'Asia/Manila' });
     expect(d.promises).toMatchObject([{ amount: '5000.00', dueDate: '2026-12-03', status: 'open' }]);
     for (const id of ['00000000-0000-4000-8000-000000000000', 'not-a-uuid']) {
       const res = await call(ctx, 'get', `/collections/cases/${id}`, ctx.tokens.jun);
