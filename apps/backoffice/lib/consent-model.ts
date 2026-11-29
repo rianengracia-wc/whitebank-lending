@@ -111,3 +111,6 @@ export function recordRowView(r: ConsentRecordDto, when: (iso: string) => string
     reason: r.reason,
   };
 }
+
+/** The consent records list is for Compliance only (the API refuses every other role; this keeps the page from offering it). */
+export const canSeeConsentRecords = (role: Role): boolean => role === 'compliance';

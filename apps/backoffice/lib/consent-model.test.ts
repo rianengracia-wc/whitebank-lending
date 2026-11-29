@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ConsentViewDto, ConsentsDto } from '@whitebank/core/shared';
-import { blockedNotice, consentDetail, controlFor, reasonError, recordRowView, recordsHeading, recordsQuery, trailLine } from './consent-model';
+import { blockedNotice, canSeeConsentRecords, consentDetail, controlFor, reasonError, recordRowView, recordsHeading, recordsQuery, trailLine } from './consent-model';
 
 const when = (iso: string) => `at ${iso.slice(0, 10)}`;
 const view = (over: Partial<ConsentViewDto>): ConsentViewDto => ({
@@ -76,5 +76,12 @@ describe('consent records (AC-S10B-26, 29)', () => {
     );
     expect(row).toMatchObject({ label: 'Data processing', status: 'Revoked', tone: 'danger', reason: 'withdrew' });
     expect(row.detail).toBe('terms v3.2, via staff, revoked at 2026-11-29 by Paolo Tan');
+  });
+});
+
+describe('who is offered the consent records list (AC-S10B-29)', () => {
+  it('is Compliance only', () => {
+    for (const role of ['loan_officer', 'approver', 'loan_ops', 'loan_ops_supervisor', 'demo_operator'] as const) expect(canSeeConsentRecords(role)).toBe(false);
+    expect(canSeeConsentRecords('compliance')).toBe(true);
   });
 });

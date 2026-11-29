@@ -89,8 +89,8 @@ function ConsentRow({ applicationId, consent: c }: { applicationId: string; cons
             <p>{c.text}</p>
             {c.simulated && <p className="mt-1 text-xs text-foreground/70">{SIMULATED_TEXT_NOTE}</p>}
             <ul className="num mt-2 space-y-1 text-foreground/80">
-              {c.trail.map((e) => (
-                <li key={`${e.action}|${e.at}`}>{trailLine(e, fmt.dateTime)}</li>
+              {c.trail.map((e, i) => (
+                <li key={`${e.action}|${e.at}|${i}`}>{trailLine(e, fmt.dateTime)}</li>
               ))}
             </ul>
           </div>

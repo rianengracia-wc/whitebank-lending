@@ -10,7 +10,7 @@ The staff UI SHALL show each consent of a case on the existing case view with it
 
 #### Scenario: AC-S10B-23 revoking asks for a reason and a confirmation
 - **WHEN** the loan officer starts a revocation
-- **THEN** a reason field and a confirmation are shown, and an empty reason is not submitted and shows the API's field error
+- **THEN** a reason field and a confirmation are shown, and an empty or too short reason is not submitted and shows the message "Give a reason of 3 to 500 characters." (the same wording the API returns as the field error for `reason`)
 
 #### Scenario: AC-S10B-24 the change and its effect are shown
 - **GIVEN** a consent revoked by Paolo with a reason

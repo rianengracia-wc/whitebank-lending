@@ -21,7 +21,7 @@ import {
   type ConsentsDto,
   type RuleSetConfig,
 } from '@whitebank/core';
-import { DataSource, type EntityManager } from 'typeorm';
+import { DataSource, In, type EntityManager } from 'typeorm';
 import { ApplicationsService } from '../applications';
 import { ComplianceService } from '../compliance';
 import {
@@ -213,15 +213,15 @@ export class ConsentsService {
   }
 
   private async rows(m: EntityManager, id: string) {
-    const names = new Map((await m.find(UserEntity)).map((u) => [u.id, u.fullName]));
     const app = await m.findOneByOrFail(ApplicationEntity, { id });
-    const f1 = new Map<string, F1ConsentRow>(
-      (await m.findBy(ApplicationConsentEntity, { applicationId: id })).map((c) => [
-        c.type,
-        { grantedAt: c.grantedAt, termsVersion: c.termsVersion, channel: c.channel, actorName: names.get(app.createdBy) ?? null },
-      ]),
-    );
+    const f1Rows = await m.findBy(ApplicationConsentEntity, { applicationId: id });
     const events = await m.find(ConsentEventEntity, { where: { applicationId: id }, order: { createdAt: 'ASC', id: 'ASC' } });
+    // Only the people who appear in this case, not the whole users table.
+    const people = [...new Set([app.createdBy, ...events.map((e) => e.actorId)])];
+    const names = new Map((await m.findBy(UserEntity, { id: In(people) })).map((u) => [u.id, u.fullName]));
+    const f1 = new Map<string, F1ConsentRow>(
+      f1Rows.map((c) => [c.type, { grantedAt: c.grantedAt, termsVersion: c.termsVersion, channel: c.channel, actorName: names.get(app.createdBy) ?? null }]),
+    );
     const byType = new Map<string, ConsentEventRow[]>();
     for (const e of events) {
       const row: ConsentEventRow = { action: e.action, termsVersion: e.termsVersion, channel: e.channel, actorName: names.get(e.actorId) ?? null, reason: e.reason, createdAt: e.createdAt };

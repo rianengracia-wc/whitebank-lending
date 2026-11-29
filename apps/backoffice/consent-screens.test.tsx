@@ -173,6 +173,16 @@ describe('consent records for Compliance', () => {
     expect(screen.getByText('1 consent record')).toBeInTheDocument();
   });
 
+  it('AC-S10B-29 filtering by consent type asks the API with that filter', async () => {
+    const api = mockApi({ 'GET /consent-records': records, 'GET /consent-records?type=marketing': { total: 1, records: [records.records[1]] } });
+    renderAs('compliance', <ConsentRecords />);
+    await screen.findByText('Maria Santos');
+    await userEvent.selectOptions(screen.getByLabelText('Consent type'), 'marketing');
+    await waitFor(() => expect(screen.queryByText('Maria Santos')).toBeNull());
+    expect(api.sent('GET /consent-records?type=marketing')).toHaveLength(1);
+    expect(screen.getByText('Joel Reyes')).toBeInTheDocument();
+  });
+
   it('AC-S10B-29 shows an empty state and an API error as a message', async () => {
     mockApi({ 'GET /consent-records': { total: 0, records: [] } });
     const { unmount } = renderAs('compliance', <ConsentRecords />);
