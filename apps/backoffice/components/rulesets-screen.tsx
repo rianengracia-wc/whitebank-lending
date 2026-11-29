@@ -5,8 +5,8 @@ import { Button, ConfirmDialog } from '@whitebank/ui';
 import { errorMessage } from '../lib/api';
 import { useCreateRuleSetDraft, useEditRuleSet, useRuleSet, useRuleSetAction, useRuleSetApprovers, useRuleSetChangeLog, useRuleSets, useRunRuleSetTest } from '../lib/queries';
 import { staleAfterSave } from '../lib/ruleset-test-model';
-import { CONFIRMATIONS, actionsFor, addableApprovers, approverName, changeLogLine, checkForm, diffView, effectiveNote, formFromVersion, formToBody, rejectHint, statusLabel, versionByline, type RuleSetForm } from '../lib/ruleset-model';
-import { useFormat } from '../lib/tenant-context';
+import { CONFIRMATIONS, actionsFor, addableApprovers, approverLimitLabel, changeLogLine, checkForm, diffView, effectiveNote, formFromVersion, formToBody, rejectHint, statusLabel, versionByline, type RuleSetForm } from '../lib/ruleset-model';
+import { useFormat, useTenant } from '../lib/tenant-context';
 import { useUser } from '../lib/user-context';
 import { TestRunPanel } from './test-run-panel';
 import { Alert, Disclosure, Loading, PageHeader, Select, StatusBadge, inputClass } from './ui';
@@ -15,7 +15,9 @@ import { Alert, Disclosure, Loading, PageHeader, Select, StatusBadge, inputClass
 export function RuleSetsScreen() {
   const { data, error, refetch } = useRuleSets();
   const create = useCreateRuleSetDraft();
-  const [open, setOpen] = React.useState<string | null>(null);
+  const [open, setOpen] = React.useState<ReadonlySet<string>>(new Set());
+  const show = (id: string) => setOpen((o) => new Set(o).add(id));
+  const toggle = (id: string) => setOpen((o) => { const n = new Set(o); if (!n.delete(id)) n.add(id); return n; });
   const [message, setMessage] = React.useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const hasDraft = data?.some((v) => v.status === 'draft' || v.status === 'in_review');
 
@@ -23,7 +25,7 @@ export function RuleSetsScreen() {
     setMessage(null);
     try {
       const v = await create.mutateAsync();
-      setOpen(v.id);
+      show(v.id);
       setMessage({ kind: 'ok', text: `Draft ${v.version} created from the Published version.` });
     } catch (e) {
       setMessage({ kind: 'error', text: errorMessage(e) });
@@ -43,7 +45,7 @@ export function RuleSetsScreen() {
       {data && (
         <ul className="space-y-3">
           {data.map((v) => (
-            <VersionRow key={v.id} version={v} open={open === v.id} onToggle={() => setOpen(open === v.id ? null : v.id)} onMessage={setMessage} onOpen={setOpen} />
+            <VersionRow key={v.id} version={v} open={open.has(v.id)} onToggle={() => toggle(v.id)} onMessage={setMessage} onOpen={show} />
           ))}
         </ul>
       )}
@@ -88,6 +90,9 @@ function VersionRow({ version: v, open, onToggle, onMessage, onOpen }: { version
   const [rejecting, setRejecting] = React.useState(false);
   const [reason, setReason] = React.useState('');
   const label = statusLabel(v.status);
+  // Fetched on the first open; afterwards it stays mounted (hidden) so unsaved edits survive.
+  const [opened, setOpened] = React.useState(open);
+  if (open && !opened) setOpened(true);
 
   async function run(verb: 'submit' | 'approve' | 'reject' | 'rollback', body?: unknown) {
     onMessage(null);
@@ -108,7 +113,7 @@ function VersionRow({ version: v, open, onToggle, onMessage, onOpen }: { version
         <StatusBadge status={label} />
         <p className="min-w-0 flex-1 basis-60 text-sm text-foreground/70">{versionByline(v)}{v.publishedAt ? `, ${fmt.dateTime(v.publishedAt)}` : ''}</p>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" aria-expanded={open} aria-label={`${open ? 'Hide' : 'Show'} details of ${v.version}`} onClick={onToggle} className="min-h-11">{open ? 'Hide details' : 'Details'}</Button>
+          <Button variant="outline" aria-expanded={open} aria-controls={`detail-${v.id}`} aria-label={`${open ? 'Hide' : 'Show'} details of ${v.version}`} onClick={onToggle} className="min-h-11">{open ? 'Hide details' : 'Details'}</Button>
           {can.submit && <Confirm verb="submit" version={v.version} pending={act.isPending} onConfirm={() => run('submit')} />}
           {can.approve && <Confirm verb="approve" version={v.version} pending={act.isPending} onConfirm={() => run('approve')} />}
           {can.reject && (
@@ -133,7 +138,9 @@ function VersionRow({ version: v, open, onToggle, onMessage, onOpen }: { version
       </div>
       <p className="mt-1 text-sm text-foreground/70">{effectiveNote(v, fmt.dateTime)}</p>
       {v.rejectionReason && v.status === 'draft' && <p className="mt-2 text-sm"><span className="font-medium">Rejected:</span> {v.rejectionReason}</p>}
-      {open && <Detail id={v.id} editable={can.edit} onMessage={onMessage} />}
+      <div id={`detail-${v.id}`} role="region" aria-label={`Details of ${v.version}`} hidden={!open}>
+        {opened && <Detail id={v.id} editable={can.edit} onMessage={onMessage} />}
+      </div>
     </li>
   );
 }
@@ -160,18 +167,24 @@ function Detail({ id, editable, onMessage }: { id: string; editable: boolean; on
 
 function DetailBody({ detail, editable, onMessage }: { detail: RuleSetDetailDto; editable: boolean; onMessage: Say }) {
   const fmt = useFormat();
+  const { timeZone } = useTenant();
   const edit = useEditRuleSet();
   const test = useRunRuleSetTest();
   const approvers = useRuleSetApprovers().data;
-  const [form, setForm] = React.useState<RuleSetForm>(() => formFromVersion(detail));
-  const problems = checkForm(form, detail, approvers);
+  const [form, setForm] = React.useState<RuleSetForm>(() => formFromVersion(detail, timeZone));
+  const problems = checkForm(form, detail, approvers, new Date(), timeZone);
+  const added = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    if (added.current) document.getElementById(`${detail.id}-limit-${added.current}`)?.focus();
+    added.current = null;
+  }, [form.limits, detail.id]);
   const addable = addableApprovers(form.limits, approvers);
   const set = (k: 'approveMin' | 'referMin' | 'maxAutoAmount') => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value });
 
   async function save() {
     onMessage(null);
     try {
-      await edit.mutateAsync({ id: detail.id, body: formToBody(form) });
+      await edit.mutateAsync({ id: detail.id, body: formToBody(form, timeZone) });
       if (staleAfterSave(test.data, detail.version)) test.reset();
       onMessage({ kind: 'ok', text: `${detail.version} saved.` });
     } catch (e) {
@@ -216,7 +229,7 @@ function DetailBody({ detail, editable, onMessage }: { detail: RuleSetDetailDto;
           <div><dt className="text-foreground/70">Refer from score</dt><dd className="num font-medium">{detail.bands.referMin}</dd></div>
           <div><dt className="text-foreground/70">Largest automatic approval</dt><dd className="num font-medium">{fmt.money(detail.bands.maxAutoAmount)}</dd></div>
           {Object.entries(detail.authorityLimits).map(([id, amount]) => (
-            <div key={id}><dt className="text-foreground/70">Approver limit: {approverName(id, approvers)}</dt><dd className="num font-medium">{fmt.money(amount)}</dd></div>
+            <div key={id}><dt className="text-foreground/70">{approverLimitLabel(id, approvers)}</dt><dd className="num font-medium">{fmt.money(amount)}</dd></div>
           ))}
         </dl>
       )}
@@ -227,9 +240,9 @@ function DetailBody({ detail, editable, onMessage }: { detail: RuleSetDetailDto;
           {field('max', 'Largest automatic approval', 'maxAutoAmount', problems['bands.maxAutoAmount'])}
           {Object.keys(form.limits).map((id) => (
             <div key={id} className="flex flex-col gap-1.5">
-              <label htmlFor={`${detail.id}-limit-${id}`} className="text-sm font-medium">Approver limit: {approverName(id, approvers)}</label>
-              <input id={`${detail.id}-limit-${id}`} className={`${inputClass} num`} inputMode="decimal" value={form.limits[id]} onChange={(e) => setForm({ ...form, limits: { ...form.limits, [id]: e.target.value } })} aria-invalid={problems[`authorityLimits.${id}`] ? true : undefined} />
-              {problems[`authorityLimits.${id}`] && <p className="text-sm text-danger">{problems[`authorityLimits.${id}`]}</p>}
+              <label htmlFor={`${detail.id}-limit-${id}`} className="text-sm font-medium">{approverLimitLabel(id, approvers)}</label>
+              <input id={`${detail.id}-limit-${id}`} className={`${inputClass} num`} inputMode="decimal" value={form.limits[id]} onChange={(e) => setForm({ ...form, limits: { ...form.limits, [id]: e.target.value } })} aria-invalid={problems[`authorityLimits.${id}`] ? true : undefined} aria-describedby={problems[`authorityLimits.${id}`] ? `${detail.id}-limit-${id}-err` : undefined} />
+              {problems[`authorityLimits.${id}`] && <p id={`${detail.id}-limit-${id}-err`} className="text-sm text-danger">{problems[`authorityLimits.${id}`]}</p>}
             </div>
           ))}
           {addable.length > 0 && (
@@ -238,7 +251,11 @@ function DetailBody({ detail, editable, onMessage }: { detail: RuleSetDetailDto;
               <Select
                 id={`${detail.id}-add-limit`}
                 value=""
-                onChange={(e) => e.target.value && setForm({ ...form, limits: { ...form.limits, [e.target.value]: '' } })}
+                onChange={(e) => {
+                  if (!e.target.value) return;
+                  added.current = e.target.value;
+                  setForm({ ...form, limits: { ...form.limits, [e.target.value]: '' } });
+                }}
               >
                 <option value="">Choose an approver</option>
                 {addable.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
@@ -246,7 +263,7 @@ function DetailBody({ detail, editable, onMessage }: { detail: RuleSetDetailDto;
             </div>
           )}
           <div className="flex flex-col gap-1.5 sm:col-span-2">
-            <label htmlFor={`${detail.id}-effective`} className="text-sm font-medium">Takes effect (date and time, optional)</label>
+            <label htmlFor={`${detail.id}-effective`} className="text-sm font-medium">Takes effect (date and time in {timeZone}, optional)</label>
             <input
               id={`${detail.id}-effective`}
               type="datetime-local"

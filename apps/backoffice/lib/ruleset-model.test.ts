@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RuleSetVersionDto } from '@whitebank/core/shared';
-import { actionsFor, addableApprovers, approverName, changeLogLine, checkForm, diffView, effectiveNote, formFromVersion, formToBody, fromLocalInput, rejectHint, statusLabel, toLocalInput, versionByline } from './ruleset-model';
+import { CONFIRMATIONS, actionsFor, addableApprovers, approverLimitLabel, approverName, changeLogLine, checkForm, diffView, effectiveNote, formFromVersion, formToBody, fromLocalInput, rejectHint, statusLabel, toLocalInput, versionByline } from './ruleset-model';
 import { statusTone } from './status';
 
 const RINA = '1c000000-0000-4000-8000-000000000002';
@@ -101,7 +101,9 @@ describe('AC-S9A-27 AC-S9A-28 approvers by name and adding a limit', () => {
   it('names an approver and never falls back to an id', () => {
     expect(approverName(RINA, APPROVERS)).toBe('Rina Aquino');
     expect(approverName('unknown-id', APPROVERS)).toBe('Approver');
-    expect(approverName(RINA, undefined)).toBe('Approver');
+    expect(approverName(RINA, undefined)).toBeNull(); // loading: no bare repeated word
+    expect(approverLimitLabel(RINA, undefined)).toBe('Approver limit (loading name)');
+    expect(approverLimitLabel(RINA, APPROVERS)).toBe('Approver limit: Rina Aquino');
   });
   it('offers only the approvers the draft has no limit for', () => {
     expect(addableApprovers({ [RINA]: '1.00' }, APPROVERS)).toEqual([{ id: CARLOS, name: 'Carlos Mendoza' }]);
@@ -125,3 +127,56 @@ describe('AC-S9A-26 change-log line', () => {
   });
 });
 
+
+describe('AC-S9A-05 approve copy', () => {
+  it('does not say the current version is archived and explains the date', () => {
+    const d = CONFIRMATIONS.approve.description;
+    expect(d).not.toMatch(/archived/i);
+    expect(d).toMatch(/With no date it takes effect now/);
+    expect(d).toMatch(/stays in force until that moment/);
+  });
+});
+
+describe('AC-S9A-32 date field in the tenant time zone', () => {
+  it('Asia/Manila (UTC+8, no DST), whatever the machine zone', () => {
+    expect(toLocalInput('2026-12-05T01:00:00.000Z', 'Asia/Manila')).toBe('2026-12-05T09:00');
+    expect(fromLocalInput('2026-12-05T09:00', 'Asia/Manila')).toBe('2026-12-05T01:00:00.000Z');
+    expect(fromLocalInput('2026-12-05T00:30', 'Asia/Manila')).toBe('2026-12-04T16:30:00.000Z');
+  });
+  it('America/New_York with and without DST, and a time skipped by the clock change', () => {
+    expect(fromLocalInput('2026-01-15T09:00', 'America/New_York')).toBe('2026-01-15T14:00:00.000Z');
+    expect(fromLocalInput('2026-07-15T09:00', 'America/New_York')).toBe('2026-07-15T13:00:00.000Z');
+    expect(toLocalInput('2026-07-15T13:00:00.000Z', 'America/New_York')).toBe('2026-07-15T09:00');
+    // 2026-03-08 02:30 does not exist; it moves forward to 03:30 EDT
+    expect(fromLocalInput('2026-03-08T02:30', 'America/New_York')).toBe('2026-03-08T07:30:00.000Z');
+    // the hour after the fall-back
+    expect(fromLocalInput('2026-11-01T03:00', 'America/New_York')).toBe('2026-11-01T08:00:00.000Z');
+  });
+  it('round trips and passes bad text on', () => {
+    for (const zone of ['Asia/Manila', 'America/New_York', 'UTC']) {
+      const iso = '2026-10-31T17:45:00.000Z';
+      expect(fromLocalInput(toLocalInput(iso, zone), zone)).toBe(iso);
+    }
+    expect(fromLocalInput('next week', 'Asia/Manila')).toBe('next week');
+    expect(fromLocalInput('2026-02-31T10:00', 'Asia/Manila')).toBe('2026-02-31T10:00');
+  });
+  it('the zone threads through the form and the body', () => {
+    const ver = v({ effectiveFrom: '2030-01-02T01:00:00.000Z' });
+    const form = formFromVersion(ver, 'Asia/Manila');
+    expect(form.effectiveFrom).toBe('2030-01-02T09:00');
+    expect(formToBody(form, 'Asia/Manila').effectiveFrom).toBe('2030-01-02T01:00:00.000Z');
+  });
+});
+
+describe('AC-S9A-31 an unchanged passed date is not flagged', () => {
+  const NOW = new Date('2026-11-29T00:00:00.000Z');
+  const past = '2026-11-01T01:00:00.000Z';
+  it('keeps the draft saveable when the date is the stored one, still flags a changed past date', () => {
+    const ver = v({ effectiveFrom: past });
+    const form = formFromVersion(ver, 'Asia/Manila');
+    expect(checkForm(form, ver, APPROVERS, NOW, 'Asia/Manila')).toEqual({});
+    expect(checkForm({ ...form, approveMin: '710' }, ver, APPROVERS, NOW, 'Asia/Manila')).toEqual({});
+    const moved = { ...form, effectiveFrom: toLocalInput('2026-11-02T01:00:00.000Z', 'Asia/Manila') };
+    expect(Object.keys(checkForm(moved, ver, APPROVERS, NOW, 'Asia/Manila'))).toEqual(['effectiveFrom']);
+  });
+});
