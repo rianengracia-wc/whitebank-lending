@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { type DecisionDto, type LoanDto } from '@whitebank/core/shared';
 import { errorMessage } from '../lib/api';
 import { useFormat } from '../lib/tenant-context';
-import { consentLine, OUTCOME_WORDS } from '../lib/case-model';
+import { can } from '@whitebank/core/shared';
+import { consentLine, OUTCOME_WORDS, showDecisionCard } from '../lib/case-model';
+import { useUser } from '../lib/user-context';
 import { useCase } from '../lib/queries';
 import { CaseActions } from './case-actions';
 import { Alert, CaseRef, Fact, Loading, PageHeader, Section, SimulatedLabel, StatusBadge } from './ui';
@@ -96,6 +98,7 @@ export function LoanPanel({ loan }: { loan: LoanDto }) {
 
 export function CaseView({ id }: { id: string }) {
   const fmt = useFormat();
+  const user = useUser();
   const { data, error, refetch } = useCase(id);
   const reload = () => refetch();
 
@@ -136,7 +139,7 @@ export function CaseView({ id }: { id: string }) {
         )}
       </Section>
 
-      {decision && <DecisionPanel decision={decision} />}
+      {decision && showDecisionCard(a, can(user.role, 'recommend')) && <DecisionPanel decision={decision} />}
         </div>
 
       <HistoryPanel history={history} onRetry={reload} />

@@ -16,7 +16,7 @@ import {
   type RecommendationField,
   type RecommendationValues,
 } from '../lib/recommendation-form';
-import { BUREAU_FILE_WORDS, ruleWords, slaInfo, triggerSentence } from '../lib/referral-model';
+import { BUREAU_FILE_WORDS, ruleWords, slaInfo, triggerSentence, yearsText } from '../lib/referral-model';
 import { useFormat } from '../lib/tenant-context';
 import { useUser } from '../lib/user-context';
 import { Alert, Fact, Section, Select, inputClass } from './ui';
@@ -43,7 +43,7 @@ function Evidence({ application: a, decision }: { application: ApplicationDto; d
         <dl className="grid grid-cols-2 gap-2">
           <Fact label="Age" value={inputs.age} />
           <Fact label="Monthly income" value={fmt.money(inputs.monthlyIncome)} />
-          <Fact label="Employment" value={`${inputs.employmentYears} years`} />
+          <Fact label="Employment" value={yearsText(inputs.employmentYears)} />
           <Fact label="KYC" value={inputs.kycCleared ? 'Cleared' : 'Not cleared'} />
         </dl>
       </Section>
@@ -76,7 +76,7 @@ function Evidence({ application: a, decision }: { application: ApplicationDto; d
           <Fact label="File" value={BUREAU_FILE_WORDS[inputs.bureau.file]} />
           <Fact label="Monthly obligations" value={fmt.money(inputs.bureau.monthlyObligations)} />
           <Fact label="Delinquencies, 12 months" value={inputs.bureau.delinquencies12m} />
-          <Fact label="Credit history" value={`${inputs.bureau.creditHistoryYears} years`} />
+          <Fact label="Credit history" value={yearsText(inputs.bureau.creditHistoryYears)} />
         </dl>
       </Section>
     </div>

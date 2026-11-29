@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { can } from '@whitebank/core/shared';
 import { application, history } from '../test-support';
-import { acceptedBy, consentLine, historyLine, nextAction } from './case-model';
+import { acceptedBy, consentLine, historyLine, nextAction, showDecisionCard } from './case-model';
 
 const allowed = (role: Parameters<typeof can>[0]) => (a: Parameters<typeof can>[1]) => can(role, a);
 
@@ -43,5 +43,13 @@ describe('case wording', () => {
       label: 'Credit check',
       detail: 'terms v3.2, via staff',
     });
+  });
+});
+describe('AC-F2-06 the decision card', () => {
+  const app = (status: string) => ({ status }) as never;
+  it('is hidden for the officer on a referred case (the review shows it) and shown otherwise', () => {
+    expect(showDecisionCard(app('Referred'), true)).toBe(false);
+    expect(showDecisionCard(app('Referred'), false)).toBe(true);
+    expect(showDecisionCard(app('Approved'), true)).toBe(true);
   });
 });

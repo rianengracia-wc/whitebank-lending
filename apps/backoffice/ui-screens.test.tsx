@@ -151,8 +151,8 @@ describe('case view', () => {
     expect(screen.getAllByText('Simulated').length).toBeGreaterThan(0);
     expect(screen.getByText('PHP 150,000.00')).toBeInTheDocument();
     expect(screen.getByText('24 months')).toBeInTheDocument();
-    expect(screen.getByText(/Submitted by Paolo Tan/)).toBeInTheDocument();
-    expect(screen.getByText(/Decided by System, now Auto-approved/)).toBeInTheDocument();
+    expect(screen.getByText(/Submitted the application/)).toBeInTheDocument();
+    expect(screen.getByText(/Decided/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /accept|prepare|approve/i })).not.toBeInTheDocument();
   });
 

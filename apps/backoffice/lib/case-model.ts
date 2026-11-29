@@ -20,6 +20,11 @@ const ACTION_WORDS: Record<string, string> = {
   approve_booking: 'Booking approved',
 };
 
+/** The referral review already shows the score and reason codes, so the separate Decision card would repeat them. */
+export function showDecisionCard(app: ApplicationDto, canRecommend: boolean): boolean {
+  return !(canRecommend && (app.status === 'Referred' || app.status === 'Recommended'));
+}
+
 export function historyLine(h: HistoryEntryDto): string {
   const now = h.fromStatus !== h.toStatus && h.toStatus ? `, now ${h.toStatus}` : '';
   return `${ACTION_WORDS[h.action] ?? h.action} by ${h.actorName}${now}`;

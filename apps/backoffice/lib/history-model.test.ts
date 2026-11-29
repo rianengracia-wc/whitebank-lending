@@ -18,9 +18,11 @@ describe('AC-F2-21 history wording', () => {
     const v = historyView(entry({ action: 'escalate', actorName: 'Rina Aquino', note: { amount: '1000100.00', limit: '1000000.00' } }), money);
     expect(v.escalation).toEqual({ amount: 'PHP 1000100.00', limit: 'PHP 1000000.00' });
   });
-  it('falls back to the generic line and keeps the simulated flag for system entries', () => {
-    const v = historyView(entry({ action: 'decided', actorType: 'system', actorName: 'System', simulated: true }), money);
-    expect(v.sentence).toContain('System');
-    expect(v.simulated).toBe(true);
+  it('words the other steps without repeating the actor and keeps the simulated flag', () => {
+    const sys = historyView(entry({ action: 'Decided: referred', actorType: 'system', actorName: 'System', fromStatus: 'Submitted', toStatus: 'Referred', simulated: true }), money);
+    expect(sys.sentence).toBe('Decided: referred');
+    expect(sys.simulated).toBe(true);
+    expect(historyView(entry({ action: 'Submitted', fromStatus: 'Submitted', toStatus: 'Submitted' }), money).sentence).toBe('Submitted the application');
+    expect(historyView(entry({ action: 'accept_offer', fromStatus: 'Approved', toStatus: 'Offer accepted' }), money).sentence).toBe('Marked the offer accepted');
   });
 });

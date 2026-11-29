@@ -1,5 +1,4 @@
 import type { HistoryEntryDto } from '@whitebank/core/shared';
-import { historyLine } from './case-model';
 
 /** What one history entry says, as pure functions: tested without rendering. Money is formatted by the caller's `money`. */
 
@@ -19,6 +18,20 @@ const terms = (n: Record<string, unknown>, money: (v: string) => string) => {
   const tenor = typeof n.tenorMonths === 'number' ? n.tenorMonths : null;
   return amount && tenor ? ` of ${money(amount)} over ${tenor} months` : '';
 };
+
+const WORDS: Record<string, string> = {
+  Submitted: 'Submitted the application',
+  accept_offer: 'Marked the offer accepted',
+  prepare_booking: 'Prepared the booking',
+  approve_booking: 'Approved the booking',
+};
+
+/** The actor is shown beside the sentence, so the sentence never repeats the name. */
+function plain(h: HistoryEntryDto): string {
+  const what = WORDS[h.action] ?? h.action;
+  const moved = h.toStatus && h.fromStatus !== h.toStatus && !what.toLowerCase().includes(h.toStatus.toLowerCase()) && h.action !== 'Submitted';
+  return moved ? `${what}, now ${h.toStatus}` : what;
+}
 
 export function historyView(h: HistoryEntryDto, money: (v: string) => string): HistoryView {
   const n = h.note ?? {};
@@ -42,6 +55,6 @@ export function historyView(h: HistoryEntryDto, money: (v: string) => string): H
       return { ...base, sentence: 'Escalated to a higher authority', escalation: amount && limit ? { amount: money(amount), limit: money(limit) } : null };
     }
     default:
-      return { ...base, sentence: historyLine(h) };
+      return { ...base, sentence: plain(h) };
   }
 }

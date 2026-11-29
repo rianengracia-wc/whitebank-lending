@@ -124,3 +124,5 @@ export const BUREAU_FILE_WORDS = { full: 'Full file', thin: 'Thin file', none: '
 
 /** True when any term differs from the request, so the card shows the request beside the offer. */
 export const termsDiffer = (c: TermsChange): boolean => c.amount !== 'same' || c.tenor !== 'same' || c.rate !== 'same';
+
+export const yearsText = (n: number): string => `${n} ${n === 1 ? 'year' : 'years'}`;
