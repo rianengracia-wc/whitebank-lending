@@ -41,6 +41,9 @@ export class IntegrationService {
           onAttemptFailed?.({ attempt, cause: 'malformed' });
           throw new PortUnavailableError(port, 'malformed', attempt, e.raw);
         }
+        // A defect in our own code or a database error is not an outage: retrying it would hide it (and a failed SQL
+        // statement has already aborted the caller's transaction). Everything else a port throws counts as an outage.
+        if (e !== TIMED_OUT && isDefect(e)) throw e;
         cause = e === TIMED_OUT ? 'timeout' : 'outage';
       }
       onAttemptFailed?.({ attempt, cause });
@@ -64,3 +67,7 @@ export class IntegrationService {
 }
 
 const TIMED_OUT = Symbol('timed out');
+
+function isDefect(e: unknown): boolean {
+  return e instanceof TypeError || e instanceof RangeError || e instanceof ReferenceError || e instanceof SyntaxError || (e as { name?: string })?.name === 'QueryFailedError';
+}

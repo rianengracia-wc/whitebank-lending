@@ -58,6 +58,15 @@ describe('IntegrationService.call', () => {
     }
   });
 
+  it('AC-S3-05 a defect or a database error is rethrown at once, not retried as an outage', async () => {
+    const service = new IntegrationService({ timeoutMs: 50, maxAttempts: 3, backoffMs: 0 });
+    let calls = 0;
+    await expect(service.call('core', async () => { calls++; throw new TypeError('bug'); })).rejects.toBeInstanceOf(TypeError);
+    const dbError = Object.assign(new Error('relation missing'), { name: 'QueryFailedError' });
+    await expect(service.call('core', async () => { calls++; throw dbError; })).rejects.toBe(dbError);
+    expect(calls).toBe(2);
+  });
+
   it('AC-S3-07 an outage for 2 calls lets the third attempt succeed', async () => {
     const { switches, pull } = make();
     switches.set('bureau', 'outage', 2);

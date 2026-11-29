@@ -58,6 +58,7 @@ export class ComplianceService {
     }
   }
 
+  // shortcut: no tenant_id predicate, one tenant in the MVP (A14); add it with multi-tenancy (S11).
   async queue(): Promise<ComplianceRowDto[]> {
     const rows: { application_id: string; name: string; amount: string; tenor_months: number; created_at: Date }[] = await this.dataSource.query(
       `SELECT e.application_id, p.name, a.amount, a.tenor_months, e.created_at

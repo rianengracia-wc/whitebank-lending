@@ -129,6 +129,8 @@ export class BookingService {
 
   /** Loan ops retries a Booking failed application with the stored key; the checker approval already exists (A22). */
   async retry(id: string, user: AuthUser, key: string | undefined): Promise<LoanDto> {
+    // The controller already limits the route to loan ops; the rule is repeated here so another caller cannot bypass it (ADR-003 R2).
+    if (!can(user.role, 'retry_booking')) throw new ForbiddenException('Only loan operations can retry a booking.');
     const done = await this.dataSource.transaction(async (m) => {
       const app = await this.lock(m, id);
       await this.compliance.assertWritable(m, id);
@@ -247,6 +249,7 @@ export class BookingService {
   }
 
   /** Booking failed applications, oldest last attempt first. */
+  // shortcut: no tenant_id predicate, one tenant in the MVP (A14); add it with multi-tenancy (S11).
   async bookingFailedQueue(): Promise<BookingFailedRowDto[]> {
     const rows: { id: string; name: string; offered_amount: string; offered_tenor_months: number; last_attempt_at: Date; attempts: number; last_failure_reason: string | null; idempotency_key: string | null }[] = await this.dataSource.query(
       `SELECT a.id, p.name, a.offered_amount, a.offered_tenor_months, b.last_attempt_at, b.attempts, b.last_failure_reason, b.idempotency_key
