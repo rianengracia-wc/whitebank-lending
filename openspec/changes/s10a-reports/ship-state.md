@@ -1,5 +1,5 @@
 Status: running
-Wave: 1 of 4
-Gates: proposal APPROVE; wave 1 scoped gate (lint, typecheck, core, contracts, openapi tests) @ e9c90ec
-Open decisions: none (wave 2 next: agents A and B and test-engineer; 4.0 screen shaping with the user)
-Last result: contracts freeze committed; reports skeleton returns empty reports with the final DTO shape
+Wave: 2 of 4
+Gates: proposal APPROVE; wave 1 scoped gate @ e9c90ec; wave 2 scoped gate (lint, typecheck, base 142, api 552 tests) @ 15db3b2
+Open decisions: none (wave 3 next: Agent C builds the Reports screen; screens.md confirmed)
+Last result: related-party referral and the three reports merged; independent tests pass after two fixes (band expectation, RF_RELATED_PARTY on an outage referral)
