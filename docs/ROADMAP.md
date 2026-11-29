@@ -154,10 +154,10 @@ Design notes (4 to 6 pages), AI evidence, e2e F1 and F2 if time allows. Mechanic
 
 | ID | Module | Requirement | Status | Note |
 |---|---|---|---|---|
-| LND-PC-004 | PC | Document checklists per product with conditions | Deferred | Planned. |
+| LND-PC-004 | PC | Document checklists per product with conditions | Partial | S5a (planned, not merged): seeded checklist with amount and employment-years conditions, pinned to each case by creation time. No checklist configuration (needs the admin console and maker-checker). |
 | LND-INT-004 | INT | Loan calculator and indicative offer via core | Deferred | Planned; F3 step 1. |
 | LND-INT-010 | INT | Email and file intake with OCR, draft applications | Deferred | Planned; F4. |
-| LND-DOC-001 | DOC | Upload with type, size, format validation, virus scan | Deferred | Planned. |
+| LND-DOC-001 | DOC | Upload with type, size, format validation, virus scan | Partial | S5a (planned, not merged): staff upload in the backoffice with a simulated virus scan. No upload from borrower apps (needs a borrower app and login). |
 | LND-DOC-002 | DOC | OCR with mismatch flags | Deferred | Planned; F3 income mismatch trigger. |
 | LND-DOC-003 | DOC | Document checklist tracking | Deferred | Planned. |
 | LND-DOC-006 | DOC | Versioned immutable storage, retention | Deferred | Planned; retention config in S10. |
