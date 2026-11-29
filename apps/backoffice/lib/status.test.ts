@@ -8,6 +8,9 @@ describe('statusTone', () => {
     expect(statusTone('Referred')).toBe('warning');
     expect(statusTone('Pending booking approval')).toBe('warning');
     expect(statusTone('Auto-approved')).toBe('info');
+    expect(statusTone('Withdrawn')).toBe('neutral');
+    expect(statusTone('Cancelled')).toBe('neutral');
+    expect(statusTone('Expired')).toBe('neutral');
     expect(statusTone('Something new')).toBe('neutral');
   });
 });

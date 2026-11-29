@@ -9,6 +9,9 @@ const STATUS_TONE: Record<string, Tone> = {
   Booked: 'success',
   'Booking failed': 'danger',
   Declined: 'danger',
+  Withdrawn: 'neutral',
+  Cancelled: 'neutral',
+  Expired: 'neutral',
   // S5a document rows (a different set of words from the case statuses; no word is shared).
   Missing: 'warning',
   Received: 'info',

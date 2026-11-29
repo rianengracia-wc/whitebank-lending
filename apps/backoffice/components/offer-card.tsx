@@ -1,6 +1,6 @@
 'use client';
 import type { ApplicationDto, HistoryEntryDto } from '@whitebank/core/shared';
-import { acceptedBy as acceptedByName } from '../lib/case-model';
+import { acceptedBy as acceptedByName, openOfferExpiry } from '../lib/case-model';
 import { offerState, termsChange, termsDiffer } from '../lib/referral-model';
 import { useFormat } from '../lib/tenant-context';
 import { Fact, Section, SimulatedLabel } from './ui';
@@ -12,6 +12,7 @@ export function OfferCard({ application: a, history }: { application: Applicatio
   const fmt = useFormat();
   const acceptedBy = acceptedByName(history);
   const state = offerState(a, false);
+  const expiry = openOfferExpiry(a);
   const request = { amount: a.amount, tenorMonths: a.tenorMonths, annualRate: a.annualRate };
   const offer = a.offer ?? (state.kind === 'waiting' ? null : request);
   const change = offer ? termsChange(request, offer) : null;
@@ -41,6 +42,7 @@ export function OfferCard({ application: a, history }: { application: Applicatio
           )}
         </div>
       )}
+      {expiry && <p className="mt-3 text-sm text-foreground/70">{expiry.lapsed ? 'The offer period ended on ' : 'Open for acceptance until '}<span className="num">{fmt.dateTime(expiry.at)}</span>{expiry.lapsed && '. It can no longer be accepted.'}</p>}
       {a.offerAcceptedAt && (
         <p className="mt-3 text-sm">
           Accepted{acceptedBy ?? a.offerAcceptedBy ? ` by ${acceptedBy ?? a.offerAcceptedBy}` : ''} on {fmt.dateTime(a.offerAcceptedAt)} <SimulatedLabel />

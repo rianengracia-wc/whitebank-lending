@@ -23,5 +23,6 @@ description: Conventions for the staff UI in this repo. Use when writing or chan
   - No browser-default controls: use `Select`, `inputClass` and `Button`. A select has a drawn chevron; a fieldset has no border (use a `hr`).
   - Interaction basics, on every control: a pointer cursor on anything clickable (the base rule in `globals.css` does it; Tailwind 4 removed it), `not-allowed` when disabled, a hover state, the one amber focus ring, a 44 px target, and a visible disabled state. Never ship a control without them.
   - Run `docs/ui-checks/layout-check.md` for every screen you add or change; it must report no failures.
+- **Proxy routes:** a route a screen calls needs its entry in the BFF allow-list (`app/api/bff/[...path]/route.ts`) and a case in `server.test.ts`, in the same task as the screen. Mocked UI tests cannot see a missing entry; the real-API walkthrough can.
 - **Design:** use the `impeccable` skill to shape, critique and polish screens. Restrained, banking-appropriate; no decoration for its own sake.
 - **Tests:** Vitest. Mostly unit tests (Zod schemas, status mapping, money formatter), a few component tests (role-based rendering, outcome and reason-code display). Name tests with their AC id. Playwright specs for F1 and F2 only if time allows.

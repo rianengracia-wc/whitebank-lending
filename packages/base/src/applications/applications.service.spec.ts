@@ -10,6 +10,7 @@ import type { IntegrationService } from '../integration';
 import { SEED_IDS } from '../seed-data';
 import { SimulatedBureau, SimulatedCore, SimulatedKycAml } from '../simulators/adapters';
 import { ComplianceService } from '../compliance';
+import { ExpiryService, systemClock } from '../closure';
 import { SimulatorSwitches } from '../simulators/switches';
 import * as testing from '../test-support';
 import { ApplicationsService } from './applications.service';
@@ -45,6 +46,7 @@ describe('ApplicationsService.create in two steps', () => {
       ds,
       history,
       new DecisionService(over.core ?? new SimulatedCore(ds, new SimulatorSwitches()), over.bureau ?? new SimulatedBureau(new SimulatorSwitches()), new SimulatedKycAml(new SimulatorSwitches()), history, ds, integration, new ComplianceService(ds, history)),
+      new ExpiryService(ds, history, systemClock),
     );
   const count = () => ds.manager.count(ApplicationEntity);
 

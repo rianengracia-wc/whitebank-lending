@@ -1,5 +1,5 @@
 import { CASE_ROLES, ROLES, ROLE_ACTIONS, can } from './roles';
-import { APPLICATION_STATUSES, CLOSED_STATUSES, isOpen } from './status';
+import { APPLICATION_STATUSES, CLOSED_STATUSES, TERMINAL_STATUSES, WITHDRAWABLE_STATUSES, isOpen, isWithdrawable } from './status';
 
 describe('roles and statuses for the referral flow', () => {
   it('only a loan officer can recommend and only an approver can decide a referral', () => {
@@ -26,9 +26,22 @@ describe('roles and statuses for the referral flow', () => {
   it('the new statuses exist, and Escalated stays open while Declined and Booked close a case', () => {
     expect(APPLICATION_STATUSES).toEqual(expect.arrayContaining(['Referred', 'Recommended', 'Approved', 'Escalated']));
     expect(isOpen('Escalated')).toBe(true);
-    expect(CLOSED_STATUSES).toEqual(['Declined', 'Booked']);
+    expect(CLOSED_STATUSES).toEqual(['Declined', 'Booked', 'Withdrawn', 'Cancelled', 'Expired']);
   });
 });
+describe('S2b closure', () => {
+  it('AC-S2B-06 only the loan officer can close a case', () => {
+    expect(ROLES.filter((r) => can(r, 'close_case'))).toEqual(['loan_officer']);
+  });
+
+  it('AC-S2B-03/04 the withdrawable statuses are the open pre-booking ones, and terminal ones free the duplicate check', () => {
+    expect(WITHDRAWABLE_STATUSES).toEqual(['Auto-approved', 'Referred', 'Recommended', 'Approved', 'Escalated', 'Offer accepted', 'Pending booking approval']);
+    for (const s of ['Submitted', 'Booking failed', 'Booked', 'Declined', ...TERMINAL_STATUSES] as const) expect(isWithdrawable(s)).toBe(false);
+    for (const s of TERMINAL_STATUSES) expect(isOpen(s)).toBe(false);
+    expect(isOpen('Escalated')).toBe(true);
+  });
+});
+
 describe('S3 roles and actions', () => {
   it('AC-S3-21 only loan ops retries a booking; the supervisor reads the exception queue but cannot retry (A41)', () => {
     expect(ROLES.filter((r) => can(r, 'retry_booking'))).toEqual(['loan_ops']);

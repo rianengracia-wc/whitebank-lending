@@ -11,6 +11,8 @@ export interface ConfirmDialogProps {
   title: string;
   description: string;
   confirmLabel: string;
+  /** The label of the button that closes the dialog without acting; Cancel unless it would clash with the action name. */
+  cancelLabel?: string;
   onConfirm: () => void;
   /** Facts the person is about to act on, shown between the description and the buttons. */
   children?: React.ReactNode;
@@ -30,6 +32,7 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel,
+  cancelLabel = 'Cancel',
   onConfirm,
   children,
   pending,
@@ -61,7 +64,7 @@ export function ConfirmDialog({
           {children}
           <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <AlertDialog.Cancel asChild>
-              <Button variant="outline">Cancel</Button>
+              <Button variant="outline">{cancelLabel}</Button>
             </AlertDialog.Cancel>
             <AlertDialog.Action asChild>
               <Button onClick={onConfirm} disabled={pending} aria-describedby={confirmDescribedBy}>{confirmLabel}</Button>

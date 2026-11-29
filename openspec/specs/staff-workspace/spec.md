@@ -71,7 +71,7 @@ The staff UI SHALL give a loan officer a form with applicant, product, amount, t
 - **THEN** each message appears beside its field and the entered values are kept
 
 ### Requirement: Case view explains the case in plain words
-The case view SHALL show the status in words (Auto-approved, Referred, Recommended, Approved, Escalated, Declined, Offer accepted, Pending booking approval or Booked), the decision outcome with reason codes labelled "simulated", the offer, and the history, and SHALL use borrower-safe wording for a decline. For a referred case it SHALL show the primary referral trigger first.
+The case view SHALL show the status in words (Auto-approved, Referred, Recommended, Approved, Escalated, Declined, Offer accepted, Pending booking approval, Booked, Withdrawn, Cancelled or Expired), the decision outcome with reason codes labelled "simulated", the offer with its expiry time while the offer is open, and the history, and SHALL use borrower-safe wording for a decline. For a referred case it SHALL show the primary referral trigger first. For a Withdrawn or Cancelled case it SHALL show the closure reason, who closed it and when; for an Expired case it SHALL say the offer expired and when.
 
 #### Scenario: AC-F1-29 plain status and decision
 - **GIVEN** an application that was auto-approved
@@ -83,8 +83,18 @@ The case view SHALL show the status in words (Auto-approved, Referred, Recommend
 - **WHEN** a loan officer opens its case view
 - **THEN** one line under the header names the primary trigger, and the view shows the applicant data, the rule results as pass or fail, the score 612 and grade C, the reason codes, the referral triggers and the bureau summary
 
+#### Scenario: AC-S2B-21 the offer shows its expiry
+- **GIVEN** an Auto-approved case with an open offer
+- **WHEN** a loan officer opens its case view
+- **THEN** the offer shows the expiry date and time in the tenant's format
+
+#### Scenario: AC-S2B-21 a closed case shows why
+- **GIVEN** a Withdrawn case, a Cancelled case and an Expired case
+- **WHEN** a loan officer opens each
+- **THEN** each shows its own status label, the first two show the reason, who and when, the third says the offer expired and when, and the history panel lists the closure or expiry entry
+
 ### Requirement: Consequential actions ask for confirmation
-The staff UI SHALL ask for confirmation before it submits an application, accepts an offer, prepares a booking or approves a booking, and SHALL NOT run the action if the user cancels.
+The staff UI SHALL ask for confirmation before it submits an application, accepts an offer, prepares a booking, approves a booking, withdraws a case or cancels a case, and SHALL NOT run the action if the user cancels. The withdraw and cancel confirmations SHALL ask for the reason and SHALL NOT send the request while it is blank.
 
 #### Scenario: AC-F1-29 cancel changes nothing
 - **GIVEN** a user who chose to accept an offer
@@ -95,6 +105,11 @@ The staff UI SHALL ask for confirmation before it submits an application, accept
 - **GIVEN** a supervisor who chose to approve a booking
 - **WHEN** the supervisor confirms
 - **THEN** the booking is approved
+
+#### Scenario: AC-S2B-20 withdrawing asks for a reason
+- **GIVEN** a loan officer who chose to withdraw a case
+- **WHEN** the reason is blank and the user confirms, and then the reason is filled and the user confirms
+- **THEN** the first sends no request and shows the field error, the second sends the request with the reason
 
 ### Requirement: Booking screens support maker and checker
 The staff UI SHALL let loan ops or the supervisor prepare a booking and let a different supervisor approve it, and after approval SHALL show the loan account number, the schedule table and the disbursement, all labelled "simulated".
@@ -269,6 +284,24 @@ The credit risk manager and tenant administrator SHALL see a rule-set screen tha
 - **GIVEN** an own Draft with a limit for Rina only, and a second approver in the approvers list
 - **WHEN** the maker chooses the second approver by name, enters an amount and saves
 - **THEN** the edit request carries both limits, and an empty or invalid amount disables Save before any request
+
+### Requirement: The loan officer closes a case from the case view
+The case view SHALL show Withdraw and Cancel to a loan officer on a case in a withdrawable status, and SHALL NOT show them to any other role or on any other status. The screen SHALL show the API's readable message when the API refuses, and SHALL work at phone and desktop widths without horizontal scrolling or hidden actions (LND-WF-012).
+
+#### Scenario: AC-S2B-20 the actions follow role and status
+- **GIVEN** a Referred case
+- **WHEN** a loan officer opens it, and then an approver opens a Recommended case
+- **THEN** the loan officer sees Withdraw and Cancel, the approver sees neither, and neither role sees them on a Booked or Withdrawn case
+
+#### Scenario: AC-S2B-20 a refusal is readable
+- **GIVEN** a loan officer whose case was closed by someone else a moment ago
+- **WHEN** the loan officer confirms a withdrawal
+- **THEN** the screen shows the API's message and the status shown is refreshed
+
+#### Scenario: AC-S2B-22 the closure actions fit phone and desktop widths
+- **GIVEN** a case view at 375 px and at 1280 px
+- **WHEN** a loan officer opens the confirmation
+- **THEN** the dialog, the reason field and both buttons are visible without horizontal scrolling
 
 ### Requirement: The case view shows, grants and revokes consents
 The staff UI SHALL show each consent of a case on the existing case view with its status, terms version, event trail and, on request, its text; SHALL offer a loan officer a Revoke control (with a reason field and a confirmation) on an active revocable consent and a Grant control on a consent that is not given or revoked; and SHALL, after a change, show who, when and why and a notice naming the blocked actions as the API reports them. Other roles SHALL NOT see these controls; the API decides what is allowed. The screen SHALL add no new app and SHALL keep the F1 consent summary when nothing was changed (LND-CMP-001).

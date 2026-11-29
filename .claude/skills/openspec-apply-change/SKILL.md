@@ -180,6 +180,7 @@ What would you like to do?
 ```
 
 **Guardrails**
+- In this project, do not apply tasks unless `openspec/changes/<id>/waves.md` exists with `Status: approved`. Otherwise stop and tell the user to run `/plan-change <id>` and then `/ship-change <id>`; implementation outside that flow skips the independent tests, the reviews and the UI check.
 - Keep going through tasks until done or blocked
 - Always read context files before starting (from the apply instructions output)
 - If task is ambiguous, pause and ask before implementing

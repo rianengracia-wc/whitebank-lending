@@ -15,6 +15,7 @@ import {
   type KycAmlPort,
   type KycAmlResult,
 } from '@whitebank/contracts';
+import { offerExpiry } from '@whitebank/core';
 import type {
   ApplicationStatus,
   DecisionDto,
@@ -224,7 +225,7 @@ export class DecisionService {
 
     const status = OUTCOME_STATUS[result.outcome];
     // An auto-approved application is offered exactly what was requested (design D2); the request itself is never updated.
-    const offer = result.outcome === 'auto_approve' ? { offeredAmount: app.amount, offeredTenorMonths: app.tenorMonths } : {};
+    const offer = result.outcome === 'auto_approve' ? { offeredAmount: app.amount, offeredTenorMonths: app.tenorMonths, offerExpiresAt: offerExpiry(config, new Date()) } : {};
     await m.update(ApplicationEntity, { id: app.id }, { status, updatedAt: new Date(), ...offer });
     const base = { tenantId: app.tenantId, applicationId: app.id, actor: { type: 'system', name: 'system' } as const, simulated: true };
     // One entry per failed attempt of a service that answered in the end (AC-S3-07); one that never answered is in the decision entry.

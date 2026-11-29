@@ -10,7 +10,7 @@ import { useUser } from '../lib/user-context';
 import { Alert } from './ui';
 
 /** The facts the person is about to act on, repeated in the dialog so a confirmation is an informed one. */
-function Summary({ application: a }: { application: ApplicationDto }) {
+export function Summary({ application: a }: { application: ApplicationDto }) {
   const fmt = useFormat();
   const terms = loanTerms(a);
   return (

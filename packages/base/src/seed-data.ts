@@ -136,6 +136,7 @@ export const RULESET_V2: RuleSetConfig = {
   version: 'v2',
   referral: { triggers: ['thin_file', 'amount_above_limit', 'grey_zone'] },
   authorityLimits: { [SEED_IDS.rina]: '1000000.00', [SEED_IDS.carlos]: '100000.00' },
+  offerValidityDays: 7,
   reasonCodes: {
     ...RULESET_V1.reasonCodes,
     RF_THIN_FILE: {
