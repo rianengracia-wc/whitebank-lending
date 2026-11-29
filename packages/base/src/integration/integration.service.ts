@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { PortMalformedError, PortUnavailableError } from '@whitebank/contracts';
 import type { PortFailureCause, PortName } from '@whitebank/contracts';
 
 export const INTEGRATION_SETTINGS = Symbol('INTEGRATION_SETTINGS');
@@ -17,20 +18,49 @@ export interface AttemptFailure {
 
 /**
  * The one way a feature module calls a port (ADR-002 R1, design D1): a timeout per call, a bounded retry for an outage
- * or a timeout, a reply check, and a PortUnavailableError with the attempt count at the end. The body arrives in task 2.1;
- * this is the frozen interface and a single pass-through attempt.
+ * or a timeout, a reply check, and a PortUnavailableError with the attempt count at the end.
  */
 @Injectable()
 export class IntegrationService {
   constructor(@Inject(INTEGRATION_SETTINGS) readonly settings: IntegrationSettings) {}
 
   async call<T>(
-    _port: PortName,
+    port: PortName,
     fn: () => Promise<unknown>,
     validate?: (reply: unknown) => T,
-    _onAttemptFailed?: (failure: AttemptFailure) => void,
+    onAttemptFailed?: (failure: AttemptFailure) => void,
   ): Promise<T> {
-    const reply = await fn();
-    return validate ? validate(reply) : (reply as T);
+    const { timeoutMs, maxAttempts, backoffMs } = this.settings;
+    for (let attempt = 1; ; attempt++) {
+      let cause: PortFailureCause;
+      try {
+        const reply = await this.withTimeout(fn, timeoutMs);
+        return validate ? validate(reply) : (reply as T);
+      } catch (e) {
+        if (e instanceof PortMalformedError) {
+          onAttemptFailed?.({ attempt, cause: 'malformed' });
+          throw new PortUnavailableError(port, 'malformed', attempt, e.raw);
+        }
+        cause = e === TIMED_OUT ? 'timeout' : 'outage';
+      }
+      onAttemptFailed?.({ attempt, cause });
+      if (attempt >= maxAttempts) throw new PortUnavailableError(port, cause, attempt);
+      const pause = backoffMs * 2 ** (attempt - 1); // 200 then 400 ms by default
+      if (pause > 0) await new Promise((r) => setTimeout(r, pause));
+    }
+  }
+
+  private async withTimeout(fn: () => Promise<unknown>, ms: number): Promise<unknown> {
+    let timer: NodeJS.Timeout | undefined;
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(TIMED_OUT), ms);
+    });
+    try {
+      return await Promise.race([fn(), timeout]);
+    } finally {
+      clearTimeout(timer);
+    }
   }
 }
+
+const TIMED_OUT = Symbol('timed out');
