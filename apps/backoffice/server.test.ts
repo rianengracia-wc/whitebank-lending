@@ -136,6 +136,16 @@ describe('/api/bff proxy', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('AC-S2B-20 forwards the withdraw and cancel routes with POST only; near misses never reach the API', async () => {
+    const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    for (const path of [['applications', 'a1', 'withdraw'], ['applications', 'a1', 'cancel']]) expect((await call('POST', path)).status).toBe(200);
+    fetchMock.mockClear();
+    for (const path of [['applications', 'a1', 'withdraw'], ['applications', 'a1', 'cancel']]) expect((await call('GET', path)).status).toBe(404);
+    for (const path of [['applications', 'withdraw'], ['applications', 'a1', 'withdraw', 'x'], ['queues', 'cancel']]) expect((await call('POST', path)).status).toBe(404);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('AC-S3-33 forwards the S3 routes: the failed-booking and Compliance queues, the compliance detail and the retry; the simulator switches stay out', async () => {
     const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);

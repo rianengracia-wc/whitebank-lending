@@ -4,6 +4,7 @@ import {
   ACCEPTED_OR_LATER,
   CLOSED_STATUSES,
   CONSENT_TYPES,
+  TERMINAL_STATUSES,
   Money,
   ValidationFailedException,
   redactForRole,
@@ -42,6 +43,7 @@ import {
   RuleSetVersionEntity,
   UserEntity,
 } from '../entities';
+import { ExpiryService } from '../closure/expiry.service';
 import { DecisionService } from '../decisioning/service';
 import { HISTORY_SERVICE, type IHistoryService } from '../history';
 import { TENANT_ID } from '../seed-data';
@@ -54,6 +56,7 @@ export class ApplicationsService {
     @Inject(DataSource) private readonly dataSource: DataSource,
     @Inject(HISTORY_SERVICE) private readonly history: IHistoryService,
     private readonly decisions: DecisionService,
+    private readonly expiry: ExpiryService,
   ) {}
 
   async listApplicants(): Promise<ApplicantDto[]> {
@@ -76,6 +79,7 @@ export class ApplicationsService {
   }
 
   async create(user: AuthUser, body: CreateApplicationRequest): Promise<ApplicationDto> {
+    await this.expiry.expireDue(); // a lapsed offer must not block the duplicate check below
     // Step 1 (design D3): save the application and commit, so an outage or a crash below never loses it.
     const { saved, ruleSet } = await this.dataSource.transaction(async (m) => {
       const product = await m.findOneBy(ProductEntity, { id: body.productId });
@@ -150,6 +154,7 @@ export class ApplicationsService {
   }
 
   async list(user: AuthUser): Promise<ApplicationDto[]> {
+    await this.expiry.expireDue();
     const qb = this.dataSource.getRepository(ApplicationEntity).createQueryBuilder('a').orderBy('a.createdAt', 'DESC');
     if (user.role === 'approver') qb.where('EXISTS (SELECT 1 FROM recommendations r WHERE r.application_id = a.id)');
     else if (user.role === 'compliance') qb.where('EXISTS (SELECT 1 FROM compliance_escalations c WHERE c.application_id = a.id)');
@@ -206,6 +211,7 @@ export class ApplicationsService {
 
   /** 404 when the case does not exist, 403 when the role may not see it (read visibility only). */
   private async visible(user: AuthUser, id: string): Promise<void> {
+    await this.expiry.expireDue();
     const app = await this.dataSource.getRepository(ApplicationEntity).findOneBy({ id });
     if (!app) throw new NotFoundException('That application does not exist.');
     if (!(await this.canSee(user, app))) throw new ForbiddenException('Your role cannot open this case yet.');
@@ -229,7 +235,7 @@ export class ApplicationsService {
     for (const h of await m.find(CaseHistoryEntity, { where: { applicationId: In(ids), toStatus: 'Referred' }, order: { id: 'ASC' } })) {
       if (!referredAt.has(h.applicationId)) referredAt.set(h.applicationId, h.createdAt);
     }
-    const userIds = [...recs.values()].map((r) => r.authorId).concat([...apprs.values()].map((r) => r.approverId));
+    const userIds = [...recs.values()].map((r) => r.authorId).concat([...apprs.values()].map((r) => r.approverId), apps.flatMap((a) => (a.closedBy ? [a.closedBy] : [])));
     const names = new Map((userIds.length ? await m.findBy(UserEntity, { id: In(userIds) }) : []).map((u) => [u.id, u.fullName]));
     return ids.map((id) => {
       const a = byId.get(id)!;
@@ -293,7 +299,7 @@ export class ApplicationsService {
         offerAcceptedBy: a.offerAcceptedBy,
         offer:
           a.offeredAmount !== null && a.offeredTenorMonths !== null
-            ? { amount: a.offeredAmount, tenorMonths: a.offeredTenorMonths, annualRate: products.get(a.productId)?.annualRate ?? '' }
+            ? { amount: a.offeredAmount, tenorMonths: a.offeredTenorMonths, annualRate: products.get(a.productId)?.annualRate ?? '', expiresAt: a.offerExpiresAt?.toISOString() ?? null }
             : null,
         referral,
         recommendation,
@@ -308,6 +314,10 @@ export class ApplicationsService {
               idempotencyKeyRef: failedBookings.get(id)!.idempotencyKey ?? '',
             }
           : null,
+        closure:
+          a.closedAt && a.closedReason !== null && (TERMINAL_STATUSES as readonly string[]).includes(a.status)
+            ? { kind: a.status as 'Withdrawn' | 'Cancelled' | 'Expired', reason: a.closedReason, byName: a.closedBy ? (names.get(a.closedBy) ?? null) : null, at: a.closedAt.toISOString() }
+            : null,
         simulated: true,
       };
     });

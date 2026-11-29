@@ -7,6 +7,7 @@ import { ACCEPTED_OR_LATER, ValidationFailedException, can } from '@whitebank/co
 import type { ApplicationDto, ApplicationStatus, AuthUser, BookingFailedRowDto, LoanDto } from '@whitebank/core';
 import { DataSource, EntityManager } from 'typeorm';
 import { ApplicationsService } from '../applications';
+import { ExpiryService } from '../closure/expiry.service';
 import { ApplicationEntity, BookingRequestEntity, ProductEntity, RecommendationEntity, UserEntity } from '../entities';
 import { HISTORY_SERVICE } from '../history';
 import type { IHistoryService } from '../history';
@@ -33,6 +34,7 @@ export class BookingService {
     @Inject(HISTORY_SERVICE) private readonly history: IHistoryService,
     private readonly applications: ApplicationsService,
     private readonly compliance: ComplianceService,
+    private readonly expiry: ExpiryService,
     private readonly integration: IntegrationService,
   ) {}
 
@@ -56,9 +58,12 @@ export class BookingService {
   }
 
   async acceptOffer(id: string, user: AuthUser): Promise<ApplicationDto> {
+    // Before the transaction, so an expiry is committed and not rolled back by the 409 below (AC-S2B-15).
+    await this.expiry.expireDue();
     await this.dataSource.transaction(async (m) => {
       const app = await this.lock(m, id);
       await this.compliance.assertWritable(m, id);
+      if (app.status === 'Expired') throw new ConflictException('Cannot accept the offer: the offer has expired.');
       if (app.status !== 'Auto-approved' && app.status !== 'Approved') {
         throw new ConflictException('Cannot accept the offer: the application is not in a state that allows it.');
       }
@@ -79,6 +84,7 @@ export class BookingService {
   }
 
   async prepare(id: string, user: AuthUser): Promise<ApplicationDto> {
+    await this.expiry.expireDue();
     await this.dataSource.transaction(async (m) => {
       const app = await this.lock(m, id);
       await this.compliance.assertWritable(m, id);
@@ -98,6 +104,7 @@ export class BookingService {
   }
 
   async approve(id: string, user: AuthUser, key: string | undefined): Promise<LoanDto> {
+    await this.expiry.expireDue();
     if (!key || !key.trim() || key.length > MAX_KEY) {
       throw new ValidationFailedException([{ field: 'Idempotency-Key', message: `The Idempotency-Key header is required (1 to ${MAX_KEY} characters).` }]);
     }
@@ -129,6 +136,7 @@ export class BookingService {
 
   /** Loan ops retries a Booking failed application with the stored key; the checker approval already exists (A22). */
   async retry(id: string, user: AuthUser, key: string | undefined): Promise<LoanDto> {
+    await this.expiry.expireDue();
     // The controller already limits the route to loan ops; the rule is repeated here so another caller cannot bypass it (ADR-003 R2).
     if (!can(user.role, 'retry_booking')) throw new ForbiddenException('Only loan operations can retry a booking.');
     const done = await this.dataSource.transaction(async (m) => {
@@ -251,6 +259,7 @@ export class BookingService {
   /** Booking failed applications, oldest last attempt first. */
   // shortcut: no tenant_id predicate, one tenant in the MVP (A14); add it with multi-tenancy (S11).
   async bookingFailedQueue(): Promise<BookingFailedRowDto[]> {
+    await this.expiry.expireDue();
     const rows: { id: string; name: string; offered_amount: string; offered_tenor_months: number; last_attempt_at: Date; attempts: number; last_failure_reason: string | null; idempotency_key: string | null }[] = await this.dataSource.query(
       `SELECT a.id, p.name, a.offered_amount, a.offered_tenor_months, b.last_attempt_at, b.attempts, b.last_failure_reason, b.idempotency_key
        FROM applications a

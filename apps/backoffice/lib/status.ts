@@ -9,6 +9,9 @@ const STATUS_TONE: Record<string, Tone> = {
   Booked: 'success',
   'Booking failed': 'danger',
   Declined: 'danger',
+  Withdrawn: 'neutral',
+  Cancelled: 'neutral',
+  Expired: 'warning',
 };
 
 /** The tone a status is shown in; an unknown status is neutral. */

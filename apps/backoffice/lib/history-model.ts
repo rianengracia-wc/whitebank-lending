@@ -87,6 +87,11 @@ export function historyView(h: HistoryEntryDto, money: (v: string) => string): H
       const limit = str(n.limit);
       return { ...base, sentence: 'Escalated to a higher authority', escalation: amount && limit ? { amount: money(amount), limit: money(limit) } : null };
     }
+    case 'Withdrawn':
+    case 'Cancelled':
+      return { ...base, sentence: `${h.action === 'Withdrawn' ? 'Withdrew' : 'Cancelled'} the case${str(n.reason) ? `: ${str(n.reason)}` : ''}` };
+    case 'Offer expired':
+      return { ...base, sentence: 'The offer expired without being accepted' };
     default:
       return { ...base, sentence: plain(h) };
   }

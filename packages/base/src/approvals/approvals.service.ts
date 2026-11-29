@@ -1,7 +1,7 @@
 import { ComplianceService } from '../compliance';
 import { ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
-import { GENERIC_DECLINE_TEXT, Money, ValidationFailedException, can, formatMoney } from '@whitebank/core';
+import { GENERIC_DECLINE_TEXT, Money, ValidationFailedException, can, formatMoney, offerExpiry } from '@whitebank/core';
 import type { ApplicationDto, AuthUser, DeclineRequest, RuleSetConfig } from '@whitebank/core';
 import { ApplicationsService } from '../applications';
 import {
@@ -35,7 +35,7 @@ export class ApprovalsService {
 
   async approve(id: string, user: AuthUser): Promise<ApplicationDto> {
     const escalation = await this.dataSource.transaction(async (m) => {
-      const { app, rec, limit, record, name } = await this.open(m, id, user, true);
+      const { app, rec, limit, config, record, name } = await this.open(m, id, user, true);
       if (rec.decision === 'decline') throw new ConflictException('The recommendation is to decline, so it cannot be approved.');
       const amount = new Money(rec.decision === 'counter_offer' ? rec.amount! : app.amount).toFixed(2);
       const tenor = rec.decision === 'counter_offer' ? rec.tenorMonths! : app.tenorMonths;
@@ -56,7 +56,7 @@ export class ApprovalsService {
         return { amount, limit: limit! };
       }
       await m.insert(ApprovalEntity, { ...base, outcome: 'approved' });
-      await m.update(ApplicationEntity, { id }, { status: 'Approved', offeredAmount: amount, offeredTenorMonths: tenor, updatedAt: new Date() });
+      await m.update(ApplicationEntity, { id }, { status: 'Approved', offeredAmount: amount, offeredTenorMonths: tenor, offerExpiresAt: offerExpiry(config, new Date()), updatedAt: new Date() });
       await this.history.append(m, {
         tenantId: app.tenantId,
         applicationId: id,

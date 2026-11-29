@@ -20,3 +20,4 @@ export * from './integration';
 export * from './dev';
 export * from './compliance';
 export * from './reports';
+export * from './closure';

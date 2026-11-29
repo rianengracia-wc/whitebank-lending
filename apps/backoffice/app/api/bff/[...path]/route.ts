@@ -9,7 +9,7 @@ const ALLOWED: Record<string, RegExp> = {
     `^(applicants|products|applications|applications/${ID}|applications/${ID}/(history|decision|loan|recommendation|compliance)|queues/(referral|approval|booking-failed|compliance)|reports/(funnel|turnaround|decision-mix)|override-reasons|tenant-config)$`,
   ),
   POST: new RegExp(
-    `^(applications|applications/${ID}/(decision/replay|accept-offer|booking|booking/approve|booking/retry|recommendation|approval|decline))$`,
+    `^(applications|applications/${ID}/(decision/replay|accept-offer|booking|booking/approve|booking/retry|recommendation|approval|decline|withdraw|cancel))$`,
   ),
 };
 

@@ -50,6 +50,9 @@ export interface NewDecline {
 /** The action routes on a case. Booking approval is the only one that sends an idempotency key. */
 export type CaseActionPath = 'accept-offer' | 'booking' | 'booking/approve';
 
+/** Withdraw (the borrower asked to stop) or cancel (the bank stopped) an open case; the reason goes to the history. */
+export type CloseKind = 'withdraw' | 'cancel';
+
 export const resources = {
   applicants: () => api<ApplicantDto[]>('/applicants'),
   products: () => api<ProductDto[]>('/products'),
@@ -78,6 +81,8 @@ export const resources = {
   /** Loan ops retries a Booking failed application; the API reuses the stored idempotency key. */
   retryBooking: (id: string) => api<LoanDto>(`/applications/${id}/booking/retry`, { method: 'POST' }),
   tenantConfig: () => api<TenantSettingsDto>('/tenant-config'),
+  closeCase: (id: string, kind: CloseKind, reason: string) =>
+    api<ApplicationDto>(`/applications/${id}/${kind}`, { method: 'POST', body: JSON.stringify({ reason }) }),
   caseAction: (id: string, path: CaseActionPath, idempotencyKey?: string) =>
     api<unknown>(`/applications/${id}/${path}`, { method: 'POST', idempotencyKey }),
 };

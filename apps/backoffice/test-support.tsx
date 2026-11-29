@@ -59,6 +59,7 @@ export const application = (over: Partial<ApplicationDto> = {}): ApplicationDto 
   authorityLimit: null,
   readOnly: false,
   bookingFailure: null,
+  closure: null,
   simulated: true,
   ...over,
 });

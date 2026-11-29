@@ -9,6 +9,7 @@ import { backTarget, consentSummary, headline, OUTCOME_WORDS, showDecisionCard }
 import { useUser } from '../lib/user-context';
 import { useCase } from '../lib/queries';
 import { CaseActions } from './case-actions';
+import { CaseClosure, ClosureNotice } from './case-closure';
 import { Alert, CaseRef, Disclosure, Fact, Loading, PageHeader, Section, SimulatedLabel, StatusBadge } from './ui';
 import { ApprovalReview } from './approval-review';
 import { BookingFailedPanel } from './booking-failed-panel';
@@ -119,9 +120,11 @@ export function CaseView({ id, from }: { id: string; from?: string }) {
         <p className="text-sm text-foreground/70">{figure.label}</p>
         <p className="num text-3xl font-semibold tracking-tight">{fmt.money(figure.amount)} over {figure.tenorMonths} months</p>
       </div>
+      <ClosureNotice application={a} />
       <ComplianceCase application={a} />
       <BookingFailedPanel application={a} />
       <CaseActions application={a} />
+      <CaseClosure application={a} />
       <ReferralReview application={a} decision={decision} />
       <ApprovalReview application={a} decision={decision} />
       {loan && <LoanPanel loan={loan} />}

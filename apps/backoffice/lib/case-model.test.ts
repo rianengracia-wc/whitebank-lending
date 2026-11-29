@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { can } from '@whitebank/core/shared';
 import { application, history } from '../test-support';
-import { acceptedBy, actionDoneMessage, backTarget, consentLine, consentSummary, headline, historyLine, navPath, nextAction, ruleGroups, showDecisionCard, loanTerms } from './case-model';
+import { acceptedBy, actionDoneMessage, backTarget, consentLine, consentSummary, closureActions, closureLine, headline, historyLine, navPath, openOfferExpiry, nextAction, ruleGroups, showDecisionCard, loanTerms } from './case-model';
 
 const allowed = (role: Parameters<typeof can>[0]) => (a: Parameters<typeof can>[1]) => can(role, a);
 
@@ -77,7 +77,7 @@ describe('case page wayfinding and wording', () => {
   });
   it('headline says Requested before an offer and Offered after, with the offered terms', () => {
     expect(headline(application({ offer: null }))).toMatchObject({ label: 'Requested' });
-    expect(headline(application({ offer: { amount: '90000.00', tenorMonths: 12, annualRate: '0.12' } }))).toEqual({ label: 'Offered', amount: '90000.00', tenorMonths: 12 });
+    expect(headline(application({ offer: { amount: '90000.00', tenorMonths: 12, annualRate: '0.12', expiresAt: null } }))).toEqual({ label: 'Offered', amount: '90000.00', tenorMonths: 12 });
   });
   it('the approver review hides the system Decision card', () => {
     expect(showDecisionCard(application({ status: 'Recommended' }), false, true)).toBe(false);
@@ -112,5 +112,29 @@ describe('rules whose data was not available (AC-S3-04)', () => {
     expect(g.failed).toHaveLength(1);
     expect(g.notEvaluated).toHaveLength(1);
     expect(g.passedLine).toBe('1 check passed');
+  });
+});
+
+describe('closure (AC-S2B-20, 21)', () => {
+  it('offers withdraw and cancel only to a loan officer on a withdrawable case outside Compliance review', () => {
+    expect(closureActions(application({ status: 'Referred' }), allowed('loan_officer')).map((a) => a.kind)).toEqual(['withdraw', 'cancel']);
+    expect(closureActions(application({ status: 'Referred' }), allowed('approver'))).toEqual([]);
+    expect(closureActions(application({ status: 'Booked' }), allowed('loan_officer'))).toEqual([]);
+    expect(closureActions(application({ status: 'Escalated', readOnly: true }), allowed('loan_officer'))).toEqual([]);
+  });
+
+  it('shows the expiry only while the offer is open', () => {
+    const offer = { amount: '1.00', tenorMonths: 6, annualRate: '12.00', expiresAt: '2026-12-06T00:00:00.000Z' };
+    expect(openOfferExpiry(application({ status: 'Approved', offer }))).toBe(offer.expiresAt);
+    expect(openOfferExpiry(application({ status: 'Offer accepted', offer }))).toBeNull();
+    expect(openOfferExpiry(application({ status: 'Auto-approved', offer: { ...offer, expiresAt: null } }))).toBeNull();
+  });
+
+  it('words the closure of each terminal status', () => {
+    const when = (iso: string) => `@${iso.slice(0, 10)}`;
+    const at = '2026-11-29T03:00:00.000Z';
+    expect(closureLine(application(), when)).toBeNull();
+    expect(closureLine(application({ status: 'Withdrawn', closure: { kind: 'Withdrawn', reason: 'Changed mind', byName: 'Paolo Tan', at } }), when)).toBe('Withdrawn by Paolo Tan on @2026-11-29: Changed mind');
+    expect(closureLine(application({ status: 'Expired', closure: { kind: 'Expired', reason: 'Offer validity elapsed', byName: null, at } }), when)).toBe('The offer expired on @2026-11-29 without being accepted.');
   });
 });

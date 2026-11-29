@@ -190,7 +190,7 @@ Design notes (4 to 6 pages), AI evidence, e2e F1 and F2 if time allows. Mechanic
 | LND-INT-003 | INT | Save and resume for 30 days | Deferred | Planned. |
 | LND-INT-011 | INT | Lead capture, pre-approved offer acceptance | Deferred | Planned. |
 | LND-WF-007 | WF | Request additional information in borrower app | Deferred | Planned; F2 step 3. |
-| LND-WF-012 | WF | Withdrawal, expiry, cancellation | Deferred | Planned. |
+| LND-WF-012 | WF | Withdrawal, expiry, cancellation | In | S2b: staff withdraw and cancel with a reason; seeded offer validity (rule set, 7 days); expired offers cannot be accepted or booked (A52 to A58). |
 | LND-DOC-007 | DOC | Bank statement analysis | Deferred | Planned; F2 step 4. |
 | LND-SS-001 | SS | Status tracker | Deferred | Planned. |
 | LND-SS-002 | SS | Offer review and acceptance | Deferred | Planned; replaces simulated acceptance A9. |

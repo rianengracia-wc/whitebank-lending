@@ -1,6 +1,6 @@
 'use client';
 import type { ApplicationDto, HistoryEntryDto } from '@whitebank/core/shared';
-import { acceptedBy as acceptedByName } from '../lib/case-model';
+import { acceptedBy as acceptedByName, openOfferExpiry } from '../lib/case-model';
 import { offerState, termsChange, termsDiffer } from '../lib/referral-model';
 import { useFormat } from '../lib/tenant-context';
 import { Fact, Section, SimulatedLabel } from './ui';
@@ -41,6 +41,7 @@ export function OfferCard({ application: a, history }: { application: Applicatio
           )}
         </div>
       )}
+      {openOfferExpiry(a) && <p className="num mt-3 text-sm">Open for acceptance until {fmt.dateTime(openOfferExpiry(a)!)}</p>}
       {a.offerAcceptedAt && (
         <p className="mt-3 text-sm">
           Accepted{acceptedBy ?? a.offerAcceptedBy ? ` by ${acceptedBy ?? a.offerAcceptedBy}` : ''} on {fmt.dateTime(a.offerAcceptedAt)} <SimulatedLabel />
