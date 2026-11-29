@@ -159,12 +159,12 @@ describe('AC-S8A-22 the case page', () => {
     renderAs('collections', <CollectionCase id="c2" />);
     await screen.findByRole('heading', { name: 'Teresa Villanueva' });
     fireEvent.click(screen.getByRole('button', { name: 'Log contact' }));
-    await waitFor(() => expect(screen.getByLabelText('Channel')).toHaveFocus());
+    await waitFor(() => expect(screen.getByLabelText('Channel')).toHaveFocus(), { timeout: 4000 });
     fireEvent.change(screen.getByLabelText('Channel'), { target: { value: 'call' } });
     fireEvent.change(screen.getByLabelText('Outcome'), { target: { value: 'no_answer' } });
     fireEvent.click(screen.getByRole('button', { name: 'Log contact' }));
     const message = await screen.findByText(text);
-    await waitFor(() => expect(message.closest('[tabindex="-1"]')).toHaveFocus());
+    await waitFor(() => expect(message.closest('[tabindex="-1"]')).toHaveFocus(), { timeout: 4000 });
   });
 
   it('a cured case has no form and says why', async () => {

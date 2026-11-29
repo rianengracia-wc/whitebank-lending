@@ -33,11 +33,22 @@ function ContactForm({ id, window: contactWindow }: { id: string; window: Contac
   const log = useLogContact(id);
   const formRef = React.useRef<HTMLFormElement>(null);
   const refusalRef = React.useRef<HTMLDivElement>(null);
+  // Counted up on each failed check; the effect below runs after the errors are on screen, so the field is marked invalid by then.
+  const [invalidSubmits, setInvalidSubmits] = React.useState(0);
   const [values, setValues] = React.useState<ContactFormValues>(EMPTY_CONTACT_FORM);
   const [errors, setErrors] = React.useState<ContactFormErrors>({});
   const set = (name: keyof ContactFormValues) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setValues((v) => ({ ...v, [name]: e.target.value }));
   const invalid = (name: keyof ContactFormValues) => (errors[name] ? true : undefined);
+
+  // Keyboard and screen-reader users land on the first field that needs attention.
+  React.useEffect(() => {
+    if (invalidSubmits > 0) formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [invalidSubmits]);
+  // A refusal by the contact rules is read out, and focus stays on the form, on the message.
+  React.useEffect(() => {
+    if (log.isError) refusalRef.current?.focus();
+  }, [log.isError, log.submittedAt]);
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -45,8 +56,7 @@ function ContactForm({ id, window: contactWindow }: { id: string; window: Contac
     setErrors(found);
     if (log.isPending) return;
     if (Object.keys(found).length > 0) {
-      // Keyboard and screen-reader users land on the first field that needs attention.
-      requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
+      setInvalidSubmits((n) => n + 1);
       return;
     }
     log.mutate(toContactBody(values), {
@@ -54,8 +64,6 @@ function ContactForm({ id, window: contactWindow }: { id: string; window: Contac
         setValues(EMPTY_CONTACT_FORM);
         setErrors({});
       },
-      // A refusal by the contact rules is read out and focus stays on the form, on the message.
-      onError: () => requestAnimationFrame(() => refusalRef.current?.focus()),
     });
   }
 
