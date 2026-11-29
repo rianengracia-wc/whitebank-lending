@@ -265,6 +265,33 @@ export class TenantSettingsEntity {
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' }) createdAt!: Date;
 }
 
+/** The text of a consent for one terms version (simulated sample text). Append-only. */
+@Entity('consent_texts')
+export class ConsentTextEntity {
+  @PrimaryGeneratedColumn('uuid') id!: string;
+  @Column({ name: 'tenant_id' }) tenantId!: string;
+  @Column() type!: string;
+  @Column() version!: string;
+  @Column() text!: string;
+  @Column({ type: 'boolean', default: true }) simulated!: boolean;
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' }) createdAt!: Date;
+}
+
+/** A grant or a revocation of one consent of one application. Append-only; the latest event is the status (S10b). */
+@Entity('consent_events')
+export class ConsentEventEntity {
+  @PrimaryGeneratedColumn('uuid') id!: string;
+  @Column({ name: 'tenant_id' }) tenantId!: string;
+  @Column({ name: 'application_id', type: 'uuid' }) applicationId!: string;
+  @Column() type!: string;
+  @Column() action!: 'granted' | 'revoked';
+  @Column({ name: 'terms_version' }) termsVersion!: string;
+  @Column() channel!: string;
+  @Column({ name: 'actor_id', type: 'uuid' }) actorId!: string;
+  @Column({ type: 'varchar', nullable: true }) reason!: string | null;
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' }) createdAt!: Date;
+}
+
 export const ALL_ENTITIES = [
   UserEntity,
   ProductEntity,
@@ -285,4 +312,6 @@ export const ALL_ENTITIES = [
   ApprovalEntity,
   TenantSettingsEntity,
   ComplianceEscalationEntity,
+  ConsentTextEntity,
+  ConsentEventEntity,
 ];

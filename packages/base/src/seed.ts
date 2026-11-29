@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import { DataSource } from 'typeorm';
-import { DEMO_PASSWORD, MARIA, OVERRIDE_REASONS, PRODUCT, RULESET_V1, RULESET_V2, SEED_IDS, SEED_USERS, TENANT_ID, WHITEBANK_TENANT_SETTINGS } from './seed-data';
+import { CONSENT_TEXTS, CONSENT_TEXT_VERSION, DEMO_PASSWORD, MARIA, OVERRIDE_REASONS, PRODUCT, RULESET_V1, RULESET_V2, SEED_IDS, SEED_USERS, TENANT_ID, WHITEBANK_TENANT_SETTINGS } from './seed-data';
 import { TEST_PERSONAS } from './simulators/personas';
 
 /**
@@ -31,6 +31,12 @@ export async function seed(dataSource: DataSource): Promise<void> {
     );
     for (const o of OVERRIDE_REASONS) {
       await m.query(`INSERT INTO override_reason_codes (code, tenant_id, label) VALUES ($1,$2,$3) ON CONFLICT (code) DO NOTHING`, [o.code, TENANT_ID, o.label]);
+    }
+    for (const c of CONSENT_TEXTS) {
+      await m.query(
+        `INSERT INTO consent_texts (tenant_id, type, version, text, simulated) VALUES ($1,$2,$3,$4,true) ON CONFLICT (tenant_id, type, version) DO NOTHING`,
+        [TENANT_ID, c.type, CONSENT_TEXT_VERSION, c.text],
+      );
     }
     const t = WHITEBANK_TENANT_SETTINGS;
     await m.query(

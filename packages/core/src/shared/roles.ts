@@ -30,6 +30,8 @@ export const ACTIONS = [
   'view_compliance_queue',
   'view_compliance_detail',
   'control_simulators',
+  'grant_consent',
+  'revoke_consent',
   'view_reports',
 ] as const;
 export type Action = (typeof ACTIONS)[number];
@@ -39,7 +41,7 @@ export type Action = (typeof ACTIONS)[number];
  * The supervisor may also prepare a booking so maker-checker can be shown with one user (assumption A27).
  */
 export const ROLE_ACTIONS: Record<Role, readonly Action[]> = {
-  loan_officer: ['create_application', 'accept_offer', 'view_all_applications', 'recommend', 'view_referral_queue'],
+  loan_officer: ['create_application', 'accept_offer', 'view_all_applications', 'recommend', 'view_referral_queue', 'grant_consent', 'revoke_consent'],
   // The approver sees only cases that have a recommendation (design D7, A34); the predicate lives in the applications service.
   approver: ['view_recommended_applications', 'decide_referral', 'view_approval_queue'],
   // Only loan ops retries a failed booking; the supervisor may read the exception queue (A41).

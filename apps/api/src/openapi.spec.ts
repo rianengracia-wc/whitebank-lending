@@ -42,6 +42,11 @@ const ROUTES = [
   'GET /reports/funnel',
   'GET /reports/turnaround',
   'GET /reports/decision-mix',
+  // S10b
+  'GET /applications/{id}/consents',
+  'POST /applications/{id}/consents/{type}/grant',
+  'POST /applications/{id}/consents/{type}/revoke',
+  'GET /consent-records',
 ];
 
 const S3_ROUTES: [string, string][] = [
@@ -69,11 +74,37 @@ describe('OpenAPI document', () => {
     await app.close();
   });
 
-  it('is built from the controllers and lists exactly the routes of S1, S2 and S3, so no route is open by accident', () => {
+  it('is built from the controllers and lists exactly the routes of every slice built so far, so no route is open by accident', () => {
     expect(routeList(buildOpenApi(app))).toEqual([...ROUTES].sort());
   });
 
   it.each(S3_ROUTES)('AC-S3-21 %s %s needs a token: 401 without one', async (method, path) => {
+    const res = await (request(app.getHttpServer()) as unknown as Record<string, (p: string) => request.Test>)[method](path);
+    expect(res.status).toBe(401);
+  });
+});
+
+const S10B_ROUTES: [string, string][] = [
+  ['get', '/applications/1b000000-0000-4000-8000-000000000001/consents'],
+  ['post', '/applications/1b000000-0000-4000-8000-000000000001/consents/marketing/grant'],
+  ['post', '/applications/1b000000-0000-4000-8000-000000000001/consents/credit_check/revoke'],
+  ['get', '/consent-records'],
+];
+
+describe('OpenAPI document: consent routes', () => {
+  let app: INestApplication;
+
+  beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule.register(testAppOptions(UNREACHABLE_URL))] }).compile();
+    app = moduleRef.createNestApplication();
+    configureApp(app);
+    await app.init();
+  });
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it.each(S10B_ROUTES)('AC-S10B-27 %s %s needs a token: 401 without one', async (method, path) => {
     const res = await (request(app.getHttpServer()) as unknown as Record<string, (p: string) => request.Test>)[method](path);
     expect(res.status).toBe(401);
   });

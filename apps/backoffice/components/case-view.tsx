@@ -13,6 +13,7 @@ import { Alert, CaseRef, Disclosure, Fact, Loading, PageHeader, Section, Simulat
 import { ApprovalReview } from './approval-review';
 import { BookingFailedPanel } from './booking-failed-panel';
 import { ComplianceCase } from './compliance-case';
+import { ConsentPanel } from './consent-panel';
 import { HistoryPanel } from './history-panel';
 import { OfferCard } from './offer-card';
 import { ReferralReview } from './referral-review';
@@ -146,6 +147,7 @@ export function CaseView({ id, from }: { id: string; from?: string }) {
             {consent.line && <p className="num mt-2 text-sm text-foreground/70">{consent.line}</p>}
           </>
         )}
+        <ConsentPanel applicationId={a.id} />
       </Section>
 
       {decision && showDecisionCard(a, can(user.role, 'recommend'), can(user.role, 'decide_referral') && !!a.recommendation) && <DecisionPanel decision={decision} />}

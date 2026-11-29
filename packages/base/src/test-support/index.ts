@@ -24,6 +24,8 @@ export function itWithDb(name: string, fn: jest.ProvidesCallback, timeout?: numb
 }
 
 const TABLES = [
+  'consent_events',
+  'consent_texts',
   'compliance_escalations',
   'approvals',
   'recommendations',

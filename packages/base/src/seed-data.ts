@@ -128,3 +128,15 @@ export const OVERRIDE_REASONS: { code: string; label: string }[] = [
 
 /** The WhiteBank tenant settings, version 1: the default theme and formats (LND-PLT-003). */
 export const WHITEBANK_TENANT_SETTINGS: TenantSettingsDto = { ...DEFAULT_TENANT_SETTINGS };
+
+/** Terms version F1 records on every consent; the seeded texts below belong to it (S10b). */
+export const CONSENT_TEXT_VERSION = 'v3.2';
+
+/** Simulated sample consent texts, one per type for v3.2. Not legal wording (LND-CMP-001, assumption in docs/assumptions.md). */
+export const CONSENT_TEXTS: { type: string; text: string }[] = [
+  { type: 'credit_check', text: 'SIMULATED SAMPLE TEXT. I allow the bank to check my credit history with a credit bureau to assess this loan application.' },
+  { type: 'data_processing', text: 'SIMULATED SAMPLE TEXT. I allow the bank to collect and use my personal data to process this loan application and to manage the loan.' },
+  { type: 'terms', text: 'SIMULATED SAMPLE TEXT. I have read and accept the loan terms and conditions that apply to this application.' },
+  { type: 'marketing', text: 'SIMULATED SAMPLE TEXT. I allow the bank to send me offers about other products and services.' },
+  { type: 'data_sharing', text: 'SIMULATED SAMPLE TEXT. I allow the bank to share my data with its partners for the purposes stated in the privacy notice.' },
+];

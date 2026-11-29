@@ -8,7 +8,7 @@ What the MVP does not build, and why. Everything below is a whole requirement le
 |---|---|---|
 | Consent text editor under maker-checker | S10b, S9 | Needs the configuration editor (S9 rest) |
 | Data subject requests, retention (LND-CMP-004) | S10b, S10 | A separate requirement; no time |
-| Consent report and regulatory extracts (LND-RPT-007) | S10b, S10 | Reports beyond S10a: no time |
+| Regulatory extracts (LND-RPT-007); the PRD has no separate consent report, and consent records for Compliance are built in S10b | S10 | Reports beyond S10a: no time |
 | OCR with mismatch flags (LND-DOC-002) | S5a | Planned as S5b, starts after S5a merges |
 | Rule-set test harness (LND-DEC-004) | S9a | Planned as S9b, starts after S9a merges |
 | Reminders (LND-CLX-003), restructuring (LND-CLX-005, LND-SS-007), write-off (LND-CLX-008), fair collection and complaint logging (LND-CMP-009), collection strategies (LND-CLX-002) | S8a | Reminders need notifications; the rest are further collections requirements |

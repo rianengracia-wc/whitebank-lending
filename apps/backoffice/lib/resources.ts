@@ -4,6 +4,8 @@ import type {
   BookingFailedRowDto,
   ComplianceDetailDto,
   ComplianceRowDto,
+  ConsentRecordsDto,
+  ConsentsDto,
   ConsentType,
   DecisionDto,
   DecisionMixReportDto,
@@ -78,6 +80,12 @@ export const resources = {
   /** Loan ops retries a Booking failed application; the API reuses the stored idempotency key. */
   retryBooking: (id: string) => api<LoanDto>(`/applications/${id}/booking/retry`, { method: 'POST' }),
   tenantConfig: () => api<TenantSettingsDto>('/tenant-config'),
+  consents: (id: string) => api<ConsentsDto>(`/applications/${id}/consents`),
+  grantConsent: (id: string, type: string) => api<ConsentsDto>(`/applications/${id}/consents/${type}/grant`, { method: 'POST' }),
+  revokeConsent: (id: string, type: string, reason: string) =>
+    api<ConsentsDto>(`/applications/${id}/consents/${type}/revoke`, { method: 'POST', body: JSON.stringify({ reason }) }),
+  /** Compliance only; `query` is a ready query string such as `?status=revoked`, or empty. */
+  consentRecords: (query = '') => api<ConsentRecordsDto>(`/consent-records${query}`),
   caseAction: (id: string, path: CaseActionPath, idempotencyKey?: string) =>
     api<unknown>(`/applications/${id}/${path}`, { method: 'POST', idempotencyKey }),
 };

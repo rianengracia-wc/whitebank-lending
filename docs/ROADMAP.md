@@ -256,7 +256,7 @@ Design notes (4 to 6 pages), AI evidence, e2e F1 and F2 if time allows. Mechanic
 | LND-RPT-005 | RPT | Collections performance | Deferred | Planned; needs S8. |
 | LND-RPT-006 | RPT | Scheduled exports and data feed | Deferred | Planned. |
 | LND-RPT-007 | RPT | Regulatory extracts per jurisdiction | Deferred | Planned. |
-| LND-CMP-001 | CMP | Consent management, versioned, revocable | Deferred | Planned. |
+| LND-CMP-001 | CMP | Consent management, versioned, revocable | In | S10b: four types plus terms, versioned simulated texts, staff view, grant, revoke and re-grant with who, when and why, history entries, six blocked actions, case screen and a Compliance consent records list. Consent text editor, data subject requests (LND-CMP-004) and borrower view stay deferred. |
 | LND-CMP-003 | CMP | Bureau data submission files | Deferred | Planned; generated and validated, not submitted. |
 | LND-CMP-004 | CMP | Data privacy, access requests, retention | Deferred | Planned. |
 | LND-CMP-006 | CMP | Related-party and insider controls | Partial | S10a: flag from the simulated KYC/AML, mandatory referral through the S2 flow, counted in the decision mix. No register, no special approval workflow. |
