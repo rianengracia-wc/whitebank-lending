@@ -63,14 +63,14 @@ describe('S5b acceptance: ocr switch and failures', () => {
   });
 
   for (const mode of ['outage', 'timeout', 'malformed']) {
-    itDb(`AC-S5B-08 the demo operator sets ocr to ${mode}; GET /dev/simulators lists it and the other four unchanged`, async () => {
+    itDb(`AC-S5B-08 the demo operator sets ocr to ${mode}; GET /dev/simulators lists it and every other switch unchanged`, async () => {
       const before = await state();
       const res = await call(ctx, 'put', '/dev/simulators/ocr', ctx.tokens.demo, { mode });
       expect(res.status).toBe(200);
       const after = await state();
       expect(after.ocr).toEqual({ mode, remaining: null });
-      for (const name of ['bureau', 'kyc_aml', 'core', 'virus_scan']) expect(after[name]).toEqual(before[name]);
-      expect(Object.keys(after).sort()).toEqual(['bureau', 'core', 'kyc_aml', 'ocr', 'virus_scan']);
+      for (const name of Object.keys(before).filter((n) => n !== 'ocr')) expect(after[name]).toEqual(before[name]);
+      expect(Object.keys(after)).toEqual(expect.arrayContaining(['bureau', 'core', 'kyc_aml', 'ocr', 'virus_scan']));
     });
   }
 

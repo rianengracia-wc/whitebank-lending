@@ -130,7 +130,7 @@ describe('IncomeVerificationService (LND-DOC-002, AC-S5B)', () => {
   testing.itWithDb('AC-S5B-09: the decision shows raisedTriggers only after a mismatch, and the queue falls back to it', async () => {
     await setUp('Auto-approved');
     const decisions = new DecisionService(null as never, null as never, null as never, null as never, ds, null as never, null as never);
-    const referrals = new ReferralService(ds);
+    const referrals = new ReferralService(ds, { expireDue: async () => undefined } as never);
     expect(Object.keys((await decisions.getDto(appId))!)).not.toContain('raisedTriggers');
     await docs.upload(PAOLO, appId, upload(file('150000')));
     const dto = await decisions.getDto(appId);
@@ -143,7 +143,7 @@ describe('IncomeVerificationService (LND-DOC-002, AC-S5B)', () => {
   testing.itWithDb('AC-S5B-09: a decision RF_ code stays the primary trigger of the queue row', async () => {
     await setUp('Referred');
     await docs.upload(PAOLO, appId, upload(file('150000')));
-    const row = (await new ReferralService(ds).referralQueue(PAOLO)).find((r) => r.applicationId === appId);
+    const row = (await new ReferralService(ds, { expireDue: async () => undefined } as never).referralQueue(PAOLO)).find((r) => r.applicationId === appId);
     expect(row?.primaryTrigger).toBe('RF_THIN_FILE');
   });
 
