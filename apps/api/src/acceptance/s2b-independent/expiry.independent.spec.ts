@@ -172,12 +172,13 @@ describe('S2b independent acceptance: offer expiry', () => {
 
     const { offerValidityDays: _dropped, ...withoutSetting } = RULESET_V2 as typeof RULESET_V2 & { offerValidityDays?: number };
     void _dropped;
-    const add = (version: string, config: object, minutes: number) =>
-      ctx.ds.query(`INSERT INTO ruleset_versions (tenant_id, product_id, version, config, created_at) VALUES ($1,$2,$3,$4, now() + ($5 || ' minutes')::interval)`, [
-        TENANT_ID, SEED_IDS.product, version, JSON.stringify(config), String(minutes),
+    const add = (version: string, config: object, secondsAgo: number) =>
+      // s9a: intake pins the Published version in force, so these are Published with an effective time just before now (v7b the later).
+      ctx.ds.query(`INSERT INTO ruleset_versions (tenant_id, product_id, version, config, status, published_at, effective_from, created_at) VALUES ($1,$2,$3,$4,'published', now(), now() - ($5 || ' seconds')::interval, now())`, [
+        TENANT_ID, SEED_IDS.product, version, JSON.stringify(config), String(secondsAgo),
       ]);
-    await add('v7a', { ...withoutSetting, version: 'v7a' }, 1);
-    await add('v7b', { ...withoutSetting, version: 'v7b', offerValidityDays: 3 }, 2);
+    await add('v7a', { ...withoutSetting, version: 'v7a' }, 2);
+    await add('v7b', { ...withoutSetting, version: 'v7b', offerValidityDays: 3 }, 1);
 
     // the older application keeps 7 days although a newer rule set says 3
     const before = Date.now();

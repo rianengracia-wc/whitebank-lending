@@ -49,8 +49,8 @@ describe('S2b offer validity and expiry (AC-S2B-13 to 19)', () => {
     );
     const noSetting = await fixture(ctx, 'Recommended', { ruleSetId: none[0].id });
     await ctx.ds.query(
-      `INSERT INTO ruleset_versions (id, tenant_id, product_id, version, config, created_at)
-       SELECT gen_random_uuid(), tenant_id, product_id, 'v3', config || '{"offerValidityDays": 3}'::jsonb, now() + interval '1 hour' FROM ruleset_versions WHERE version = 'v2'`,
+      `INSERT INTO ruleset_versions (id, tenant_id, product_id, version, config, status, published_at, effective_from, created_at)
+       SELECT gen_random_uuid(), tenant_id, product_id, 'v3', config || '{"offerValidityDays": 3}'::jsonb, 'published', now(), now(), now() FROM ruleset_versions WHERE version = 'v2'`,
     );
     for (const id of [pinnedV2, noSetting]) {
       // The pinned v2 is approved after v3 exists; the rule set without the setting carries the authority limit through its copy of v2.
