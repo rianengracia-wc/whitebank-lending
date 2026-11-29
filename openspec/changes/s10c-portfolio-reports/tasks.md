@@ -10,10 +10,10 @@ Parallel plan (for `/plan-change`): group 1 serial (main) -> group 2 in parallel
 
 Owner: main session, serial. Folders: `packages/core`, `apps/backoffice` (shared lib files), `apps/api` (route lists).
 
-- [ ] 1.1 `packages/core/src/shared`: `COLLECTIONS_REPORT_MIN_CASES = 10` and `CollectionsPerformanceDto` (`simulated: true`, `from`, `to`, `lowVolume`, `rows` by bucket and `totals`, each with `cases`, `cured`, `contacts`, `reached`, `promises`, `kept`, `broken`, `open`, `overdue`, `recovered`, `contactRate`, `promiseKeptRate`, `cureRate`, `recoveryRate`; rates `string | null`, money strings).
-- [ ] 1.2 `apps/api/src/openapi.spec.ts`: add `GET /reports/collections-performance` to the two route lists.
-- [ ] 1.3 `apps/backoffice/lib/resources.ts`, `lib/queries.ts`: `collectionsPerformanceReport(range)` and its query key; BFF allow-list regex gains `collections-performance` (`app/api/bff/[...path]/route.ts`).
-- [ ] 1.4 grep for any test that reads the BFF allow-list or lists the report routes besides `openapi.spec.ts`, and update only what enumerates them.
+- [x] 1.1 `packages/core/src/shared`: `COLLECTIONS_REPORT_MIN_CASES = 10` and `CollectionsPerformanceDto` (`simulated: true`, `from`, `to`, `lowVolume`, `rows` by bucket and `totals`, each with `cases`, `cured`, `contacts`, `reached`, `promises`, `kept`, `broken`, `open`, `overdue`, `recovered`, `contactRate`, `promiseKeptRate`, `cureRate`, `recoveryRate`; rates `string | null`, money strings).
+- [x] 1.2 `apps/api/src/openapi.spec.ts`: add `GET /reports/collections-performance` to the two route lists.
+- [x] 1.3 `apps/backoffice/lib/resources.ts`, `lib/queries.ts`: `collectionsPerformanceReport(range)` and its query key; BFF allow-list regex gains `collections-performance` (`app/api/bff/[...path]/route.ts`).
+- [x] 1.4 grep for any test that reads the BFF allow-list or lists the report routes besides `openapi.spec.ts`, and update only what enumerates them.
 
 ## 2. Collections performance API (AC-RPT5-01 to 11)
 

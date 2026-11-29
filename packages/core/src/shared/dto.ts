@@ -330,3 +330,35 @@ export interface DecisionMixReportDto {
   overridden: number;
   reasonCodes: { code: string; staffText: string; count: number }[];
 }
+
+/** Under this many collection cases the performance rates are indicative only (A-S10c-3). */
+export const COLLECTIONS_REPORT_MIN_CASES = 10;
+
+/** Figures of one bucket row or the totals of the collections performance report (LND-RPT-005). Rates have 4 digits, or null when the denominator is 0; money has 2 digits. */
+export interface CollectionsPerformanceFigures {
+  cases: number;
+  cured: number;
+  contacts: number;
+  /** Contacts with outcome reached, promise_to_pay or refused_to_pay. */
+  reached: number;
+  promises: number;
+  kept: number;
+  broken: number;
+  open: number;
+  overdue: string;
+  recovered: string;
+  contactRate: string | null;
+  promiseKeptRate: string | null;
+  cureRate: string | null;
+  recoveryRate: string | null;
+}
+
+/** Collections performance over the cases created in the range (SIMULATED data, aggregates only). */
+export interface CollectionsPerformanceDto {
+  simulated: true;
+  from: string | null;
+  to: string | null;
+  lowVolume: boolean;
+  rows: ({ bucket: string } & CollectionsPerformanceFigures)[];
+  totals: CollectionsPerformanceFigures;
+}
