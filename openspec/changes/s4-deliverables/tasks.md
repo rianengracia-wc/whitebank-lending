@@ -30,4 +30,4 @@
 - [x] 5.1 Update `docs/STATUS.md`: S4 design notes and AI evidence rows to Done with links; e2e, video, deployment stay as they are.
 - [x] 5.2 Add the S4 evidence rows to `docs/ai-evidence.md` (this change's own AI use: verifier outcome, check findings).
 - [x] 5.3 Verified by inspection, not by an automated test (content judgments, no script can decide them). Compare the notes against STATUS.md for any claim of an unfinished item (Scenario "No claim of an unfinished item"); read the limitations part for the simulated and held statements (Scenario "Simulated and held items are stated").
-- [ ] 5.4 `/spec-review`, one rendered read of both files, `/code-review` on the script, then the PR (Conventional Commit title, e.g. `docs(submission): design notes and AI evidence`).
+- [x] 5.4 `/spec-review`, one rendered read of both files, `/code-review` on the script, then the PR (Conventional Commit title, e.g. `docs(submission): design notes and AI evidence`).
