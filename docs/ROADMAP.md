@@ -102,7 +102,7 @@ Module totals match the PRD: PC 9, INT 9, WF 12, DOC 7, COL 6, BKG 6, SS 8, CLX 
 | LND-NFR-008 | NFR | Encryption, field-level encryption, vault | Partial | Hashed passwords, secrets from environment, no PII or secrets in logs; TLS by hosting, no field encryption. Rest: S11. |
 | LND-NFR-009 | NFR | RBAC and ABAC, MFA | Partial | Backend RBAC and amount-based authority; no branch or product ABAC, no MFA. Rest: S11. |
 | LND-NFR-011 | NFR | Decisions reproducible | In | Decision record with inputs and versions; replay test. |
-| LND-CMP-010 | CMP | Tamper-evident audit trail | Partial | Append-only, DB rule against update and delete; no hash chain. Rest: S10. |
+| LND-CMP-010 | CMP | Tamper-evident audit trail | Partial | Append-only, DB trigger against update and delete; no hash chain. Rest: S10. |
 | LND-CMP-011 | CMP | Segregation of duties | In | Role design plus maker-checker. Compliance screen: S10. |
 
 ## S2 F2 Joel (MVP, 8)

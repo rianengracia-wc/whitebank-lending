@@ -19,7 +19,7 @@ All figures are synthetic.
 | A12 | Escalation of an over-limit approval just sets status Escalated and records history; no higher approver workflow is built. | AC-F2-13 |
 | A13 | Duplicate means same applicant and same product with an application still open (not Declined or Booked). | AC-F1-09 |
 | A14 | Tenant id is stored on every record with a single seeded tenant, per LND-NFR-007; no isolation logic. | All |
-| A15 | Audit log and case history are the same append-only history table; immutability is by API design and a database rule against update/delete, not cryptographic tamper evidence. | AC-F1-28 |
+| A15 | Audit log and case history are the same append-only history table; immutability is by API design and a database trigger that rejects update and delete, not cryptographic tamper evidence. | AC-F1-28 |
 | A16 | Money is NUMERIC(18,2) in PostgreSQL, decimal.js in code, decimal strings on the wire. | AC-F1-24 |
 | A17 | Status vocabulary shown to staff: Submitted, Auto-approved, Referred, Recommended, Approved, Declined, Escalated, Offer accepted, Pending booking approval, Booked, Booking failed. | AC-F1-29 |
 | A18 | CI runs lint, test and build only for packages touched by a diff; no deployment job, no seeded users in CI, no containers. Local Postgres is assumed available. | S0 |

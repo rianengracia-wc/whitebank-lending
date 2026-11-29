@@ -129,7 +129,7 @@ Simulated output is labelled in the UI, the decision record and history.
 - An application whose decision step crashes unexpectedly stays Submitted; no sweeper picks it up.
 - Idempotency and locking assume a single Postgres instance; no distributed locks, no outbox or reconciliation job.
 - Config is seeded and versioned in the database but there is no editor or maker-checker for config.
-- History immutability is by API design and a DB rule, not tamper-evident.
+- History immutability is by API design and a DB trigger, not tamper-evident.
 - No rate limiting beyond a basic throttler; no MFA; no field-level encryption.
 - No deployment yet (held).
 - The duplicate-open-application check is application-level, so two simultaneous submits could both pass; a partial unique index needs a migration and was left out in S1.

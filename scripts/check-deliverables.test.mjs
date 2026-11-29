@@ -32,7 +32,7 @@ const evidence = (total, text = evidenceBase) => ({ path: 'docs/submission/ai-ev
 const NT_TITLE = '# Notes';
 const diagram = '```mermaid\nflowchart LR\n  A --> B\n```';
 const decisions = (n) => Array.from({ length: n }, (_, i) => `### Decision ${i + 1}\nx`).join('\n');
-function notesText({ drop, decisionCount = 3, system = diagram, lifecycle = diagram, references = '' } = {}) {
+function notesText({ drop, swap = false, decisionCount = 3, system = diagram, lifecycle = diagram, references = '' } = {}) {
   const parts = [
     ['1. Problem and scope', 'x'],
     ['2. Referred-loan journey', 'x'],
@@ -42,6 +42,7 @@ function notesText({ drop, decisionCount = 3, system = diagram, lifecycle = diag
     ['6. Three technical decisions', decisions(decisionCount)],
     ['7. Limitations and next steps', 'x'],
   ].filter(([h]) => !drop || !h.includes(drop));
+  if (swap) [parts[2], parts[3]] = [parts[3], parts[2]];
   const refs = references ? `\n## References\n${references}` : '';
   return `${NT_TITLE}\n${parts.map(([h, b]) => `## ${h}\n${b}`).join('\n')}${refs}`;
 }
@@ -95,6 +96,11 @@ test('submission-deliverables: mermaid blocks are not counted as words', () => {
 test('submission-deliverables: a missing part fails naming it', () => {
   const problems = run(evidence(480), notes(2000, { drop: 'Security' }));
   assert.deepEqual(problems, ['docs/submission/design-notes.md: missing part "security boundaries"']);
+});
+
+test('submission-deliverables: parts out of order fail', () => {
+  const problems = run(evidence(480), notes(2000, { swap: true }));
+  assert.deepEqual(problems, ['docs/submission/design-notes.md: parts are out of order']);
 });
 
 test('submission-deliverables: two decisions fail, exactly three required', () => {

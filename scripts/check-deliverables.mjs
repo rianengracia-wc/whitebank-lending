@@ -43,6 +43,7 @@ function withoutTitle(text) {
 }
 
 // Splits at `## ` headings; text before the first one is the intro.
+// shortcut: a "# " or "## " line inside a code block is misread, upgrade to a fence-aware parse if the notes ever put headings in code.
 function sections(text) {
   const parts = text.split(/^(?=## )/m);
   const intro = parts[0].startsWith('## ') ? '' : parts.shift();
@@ -107,12 +108,12 @@ export function checkDeliverables({ evidence, notes, exists }) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const paths = { evidence: 'docs/submission/ai-evidence.md', notes: 'docs/submission/design-notes.md' };
+  const missing = Object.values(paths).filter((p) => !existsSync(p));
+  for (const p of missing) console.error(`${p}: missing file (run from the repo root)`);
+  if (missing.length) process.exit(1);
   const read = (path) => ({ path, text: readFileSync(path, 'utf8') });
-  const problems = checkDeliverables({
-    evidence: read('docs/submission/ai-evidence.md'),
-    notes: read('docs/submission/design-notes.md'),
-    exists: existsSync,
-  });
+  const problems = checkDeliverables({ evidence: read(paths.evidence), notes: read(paths.notes), exists: existsSync });
   for (const p of problems) console.error(p);
   if (problems.length) process.exit(1);
   console.log('deliverables ok');

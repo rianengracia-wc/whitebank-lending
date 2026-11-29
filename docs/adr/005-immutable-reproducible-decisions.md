@@ -7,7 +7,7 @@ Credit Risk needs every decision to be consistent, explainable and reproducible;
 
 ## Decision
 - R1: Each automated decision creates one decision record holding the inputs snapshot, rule-set version, scorecard version, rule results, score, band, reason codes, outcome and the "simulated" label.
-- R2: Decision records and case history are append-only. No endpoint, service method or repository method updates or deletes them; a database rule also blocks update and delete (A15).
+- R2: Decision records and case history are append-only. No endpoint, service method or repository method updates or deletes them; a database trigger also blocks update and delete (A15).
 - R3: Human decisions (recommendation, approval, override) are separate rows that reference the decision record; they never modify it.
 - R4: Rules and the scorecard are versioned. The version in force is pinned to the application at creation and copied into the decision record.
 - R5: A replay test re-runs the stored inputs against the stored versions and must reproduce the same outcome and score.
