@@ -33,7 +33,7 @@ describe('seeders are tracked in the database like migrations (dev-deployment)',
   itWithDb('First seed: every seeder runs in order and is recorded once', async () => {
     expect((await recorded(ds)).map((r) => r.name)).toEqual([...NAMES].sort());
     expect(SEEDERS.map((s) => s.name)).toEqual(NAMES);
-    expect(await counts(ds)).toEqual({ products: 1, ruleset_versions: 2, override_reason_codes: 5, tenant_settings: 1, users: 9, applicants: 3, sim_customers: 3 });
+    expect(await counts(ds)).toEqual({ products: 1, ruleset_versions: 2, override_reason_codes: 5, tenant_settings: 1, users: 9, applicants: 3, sim_customers: 3, consent_texts: 5 });
     const [{ n }] = await ds.query(`SELECT count(*)::int AS n FROM users WHERE id = $1`, [SEED_IDS.paolo]);
     expect(n).toBe(1);
   });
