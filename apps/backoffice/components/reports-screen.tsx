@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '@whitebank/ui';
 import { errorMessage } from '../lib/api';
 import { useDecisionMixReport, useFunnelReport, useTurnaroundReport } from '../lib/queries';
@@ -14,6 +14,7 @@ import {
   funnelRows,
   MIX_NOTE,
   periodText,
+  presetRange,
   stageViews,
   TURNAROUND_NOTE,
   turnaroundIsEmpty,
@@ -41,9 +42,11 @@ function ReportSection<T>({ title, q, isEmpty, children }: {
   );
 }
 
-function Figures({ items }: { items: { label: string; value: string }[] }) {
+const muted = (v: string) => (v === 'None yet' ? ' text-foreground/60 font-normal' : '');
+
+function Figures({ items, narrow }: { items: { label: string; value: string }[]; narrow?: boolean }) {
   return (
-    <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-5">
+    <dl className={`grid gap-x-4 gap-y-2 text-sm sm:grid-cols-5 ${narrow ? 'grid-cols-2' : 'grid-cols-3'}`}>
       {items.map((f) => (
         <div key={f.label}>
           <dt className="text-foreground/70">{f.label}</dt>
@@ -60,6 +63,7 @@ export function ReportsScreen() {
   const [to, setTo] = useState('');
   const [range, setRange] = useState('');
   const [rangeError, setRangeError] = useState<string | null>(null);
+  const toInput = useRef<HTMLInputElement>(null);
   const funnel = useFunnelReport(range);
   const turnaround = useTurnaroundReport(range);
   const mix = useDecisionMixReport(range);
@@ -67,16 +71,18 @@ export function ReportsScreen() {
   function apply(f: string, t: string) {
     const r = buildRange(f, t);
     setRangeError(r.error ?? null);
+    if (r.error) toInput.current?.focus();
     if (r.query !== undefined) setRange(r.query);
   }
 
   return (
     <>
       <PageHeader title="Reports" className="mb-2" />
-      <p className="mb-6 text-sm text-foreground/70">Counts and times from the case history. Read only.</p>
+      <p className="mb-6 text-sm text-foreground/70">Counts and times from the case history.</p>
       <div className="space-y-6">
         <form
           aria-label="Period"
+          noValidate
           className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-4 sm:flex-row sm:flex-wrap sm:items-end sm:p-5"
           onSubmit={(e) => {
             e.preventDefault();
@@ -85,13 +91,28 @@ export function ReportsScreen() {
         >
           <label className="block text-sm font-medium sm:w-48">
             From
-            <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} aria-invalid={rangeError ? true : undefined} aria-describedby={rangeError ? 'range-error' : undefined} className={`${inputClass} mt-1`} />
+            <input type="date" max={to || undefined} value={from} onChange={(e) => setFrom(e.target.value)} aria-invalid={rangeError ? true : undefined} aria-describedby={rangeError ? 'range-error' : undefined} className={`${inputClass} mt-1`} />
           </label>
           <label className="block text-sm font-medium sm:w-48">
             To
-            <input type="date" value={to} onChange={(e) => setTo(e.target.value)} aria-invalid={rangeError ? true : undefined} aria-describedby={rangeError ? 'range-error' : undefined} className={`${inputClass} mt-1`} />
+            <input ref={toInput} type="date" min={from || undefined} value={to} onChange={(e) => setTo(e.target.value)} aria-invalid={rangeError ? true : undefined} aria-describedby={rangeError ? 'range-error' : undefined} className={`${inputClass} mt-1`} />
           </label>
           <Button type="submit">Show</Button>
+          {([['Last 7 days', 'last7'], ['This month', 'month']] as const).map(([label, kind]) => (
+            <Button
+              key={kind}
+              type="button"
+              variant="outline"
+              onClick={() => {
+                const p = presetRange(kind, new Date());
+                setFrom(p.from);
+                setTo(p.to);
+                apply(p.from, p.to);
+              }}
+            >
+              {label}
+            </Button>
+          ))}
           <Button
             type="button"
             variant="outline"
@@ -175,8 +196,8 @@ export function ReportsScreen() {
                         <tr key={s.stage}>
                           <th scope="row" className={`${th} font-medium`}>{s.label}</th>
                           <td className={`${td} text-right`}>{s.completed}</td>
-                          <td className={`${td} text-right`}>{s.median}</td>
-                          <td className={`${td} text-right`}>{s.longest}</td>
+                          <td className={`${td} text-right${muted(s.median)}`}>{s.median}</td>
+                          <td className={`${td} text-right${muted(s.longest)}`}>{s.longest}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -206,8 +227,9 @@ export function ReportsScreen() {
                       </p>
                     )}
                     {s.byUser.length > 0 && (
-                      <details className="rounded-md border border-border">
-                        <summary className="flex min-h-11 cursor-pointer items-center px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring">
+                      <details className="group rounded-md border border-border">
+                        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring">
+                          <span aria-hidden className="transition-transform group-open:rotate-90">&#9656;</span>
                           By user: {s.label}
                         </summary>
                         <div className="overflow-x-auto px-1 pb-2">
@@ -248,10 +270,10 @@ export function ReportsScreen() {
             const v = decisionMixView(d);
             return (
               <>
-                <Figures items={v.figures} />
+                <Figures items={v.figures} narrow />
                 {v.reasons.length > 0 && (
                   <>
-                    <h3 className="mb-2 mt-5 text-sm font-semibold">Reasons</h3>
+                    <h3 className="mb-2 mt-5 text-sm font-semibold">Reasons for declines and referrals</h3>
                     <ul className="divide-y divide-border rounded-md border border-border">
                       {v.reasons.map((r) => (
                         <li key={r.code} className="flex items-baseline justify-between gap-4 px-3 py-2 text-sm">

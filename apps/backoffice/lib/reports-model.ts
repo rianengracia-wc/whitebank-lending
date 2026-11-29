@@ -35,6 +35,14 @@ export function periodText(range: string): string {
   return from ? `Showing from ${from}` : `Showing up to ${to}`;
 }
 
+/** Quick periods for the two date inputs, in UTC days as the API reads them. */
+export function presetRange(kind: 'last7' | 'month', today: Date): { from: string; to: string } {
+  const iso = (d: Date) => d.toISOString().slice(0, 10);
+  const to = iso(today);
+  if (kind === 'month') return { from: `${to.slice(0, 8)}01`, to };
+  return { from: iso(new Date(today.getTime() - 6 * 86_400_000)), to };
+}
+
 export const FUNNEL_NOTE = 'A case counts in every stage it reached, so the columns can add up to more than Submitted (for example, referred and then approved).';
 export const TURNAROUND_NOTE = 'Time between two steps in the case history; 0 s means both happened in the same second.';
 export const MIX_NOTE = 'Overridden: cases where an officer recommended on a referral. Referred and Declined here are the automated outcomes.';
@@ -77,9 +85,10 @@ function funnelRow(name: string, c: FunnelCounts): FunnelRowView {
   return { name, figures: FUNNEL_COLUMNS.map((col) => ({ label: col.label, value: String(c[col.key]) })) };
 }
 
-/** Product rows, then the Totals row last. */
+/** Product rows, then a Totals row last when there is more than one product (with one it would repeat the row). */
 export function funnelRows(r: FunnelReportDto): FunnelRowView[] {
-  return [...r.rows.map((p) => funnelRow(p.productName, p)), funnelRow('Totals', r.totals)];
+  const rows = r.rows.map((p) => funnelRow(p.productName, p));
+  return rows.length > 1 ? [...rows, funnelRow('Totals', r.totals)] : rows;
 }
 
 export const funnelIsEmpty = (r: FunnelReportDto): boolean => r.totals.submitted === 0 && r.rows.length === 0;

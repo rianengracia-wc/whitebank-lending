@@ -37,12 +37,12 @@ const mix: DecisionMixReportDto = {
 const ok = { 'GET /reports/funnel': funnel, 'GET /reports/turnaround': turnaround, 'GET /reports/decision-mix': mix };
 
 describe('reports screen', () => {
-  it('AC-RPT-01 AC-RPT-11 shows the funnel with Totals, one h1 and an h2 per report', async () => {
+  it('AC-RPT-01 AC-RPT-11 shows the funnel without a repeated Totals row for one product, one h1 and an h2 per report', async () => {
     mockApi(ok);
     renderAs('loan_ops_supervisor', <ReportsScreen />);
     const table = await screen.findByRole('table', { name: 'Applications by product and stage' });
     expect(within(table).getByRole('rowheader', { name: 'Personal loan' })).toBeInTheDocument();
-    expect(within(table).getByRole('rowheader', { name: 'Totals' })).toBeInTheDocument();
+    expect(within(table).queryByRole('rowheader', { name: 'Totals' })).toBeNull();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Origination funnel', 'Turnaround', 'Decision mix']);
   });
@@ -101,6 +101,7 @@ describe('reports screen', () => {
     await user.click(screen.getByRole('button', { name: 'Show' }));
     expect(screen.getByRole('alert')).toHaveTextContent('To is before From');
     expect(screen.getByLabelText('To')).toHaveAccessibleDescription(/To is before From/);
+    expect(screen.getByLabelText('To')).toHaveFocus();
     expect(api.calls.some((c) => c.key.includes('from='))).toBe(false);
 
     await user.clear(screen.getByLabelText('From'));
@@ -111,5 +112,16 @@ describe('reports screen', () => {
     await vi.waitFor(() => expect(api.calls.map((c) => c.key)).toContain('GET /reports/funnel?from=2026-11-01&to=2026-11-30'));
     expect(screen.getByRole('status')).toHaveTextContent('Showing 2026-11-01 to 2026-11-30');
     expect(screen.getByRole('button', { name: 'All time' })).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('AC-RPT-01 a quick period fills both dates and loads the reports', async () => {
+    const api = mockApi(ok);
+    const user = userEvent.setup();
+    renderAs('loan_ops_supervisor', <ReportsScreen />);
+    await screen.findByRole('table', { name: 'Applications by product and stage' });
+    await user.click(screen.getByRole('button', { name: 'This month' }));
+    await vi.waitFor(() => expect(api.calls.some((c) => /^GET \/reports\/funnel\?from=\d{4}-\d{2}-01&to=\d{4}-\d{2}-\d{2}$/.test(c.key))).toBe(true));
+    expect((screen.getByLabelText('From') as HTMLInputElement).value).toMatch(/-01$/);
+    expect(screen.getByRole('status')).toHaveTextContent(/^Showing \d{4}-\d{2}-01 to /);
   });
 });

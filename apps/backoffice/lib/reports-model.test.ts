@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { RESTRICTED_DECLINE_CODE } from '@whitebank/core/shared';
-import { buildRange, decisionMixIsEmpty, decisionMixView, durationText, funnelRows, periodText, slaSentence, stageViews } from './reports-model';
+import { buildRange, decisionMixIsEmpty, decisionMixView, durationText, funnelRows, periodText, presetRange, slaSentence, stageViews } from './reports-model';
 
 describe('reports model', () => {
   it('AC-RPT-11 builds the range, empty for all time, and rejects a bad one before the API', () => {
@@ -31,17 +31,25 @@ describe('reports model', () => {
     expect(periodText('?to=2026-11-30')).toBe('Showing up to 2026-11-30');
   });
 
+  it('AC-RPT-01 the quick periods are UTC days ending today', () => {
+    const today = new Date('2026-11-29T10:00:00Z');
+    expect(presetRange('last7', today)).toEqual({ from: '2026-11-23', to: '2026-11-29' });
+    expect(presetRange('month', today)).toEqual({ from: '2026-11-01', to: '2026-11-29' });
+  });
+
   it('AC-RPT-05 a stage view carries the referrals open past target', () => {
     const base = { stage: 'referral' as const, label: 'Referred to Recommended', count: 1, medianSeconds: 5, maxSeconds: 5, byUser: [] };
     const [s] = stageViews({ from: null, to: null, stages: [{ ...base, sla: { targetSeconds: 86400, withinTarget: 1, ended: 1, openPastTarget: 3 } }] });
     expect(s.slaOpen).toBe(3);
   });
 
-  it('AC-RPT-01 funnel rows end with Totals', () => {
+  it('AC-RPT-01 funnel rows end with Totals only when there is more than one product', () => {
     const c = { submitted: 3, referred: 1, approved: 1, declined: 1, booked: 0 };
-    const rows = funnelRows({ from: null, to: null, rows: [{ productCode: 'P', productName: 'Personal', ...c }], totals: c });
-    expect(rows.map((r) => r.name)).toEqual(['Personal', 'Totals']);
-    expect(rows[1].figures[0]).toEqual({ label: 'Submitted', value: '3' });
+    const one = funnelRows({ from: null, to: null, rows: [{ productCode: 'P', productName: 'Personal', ...c }], totals: c });
+    expect(one.map((r) => r.name)).toEqual(['Personal']);
+    const rows = funnelRows({ from: null, to: null, rows: [{ productCode: 'P', productName: 'Personal', ...c }, { productCode: 'Q', productName: 'Auto', ...c }], totals: { ...c, submitted: 6 } });
+    expect(rows.map((r) => r.name)).toEqual(['Personal', 'Auto', 'Totals']);
+    expect(rows[2].figures[0]).toEqual({ label: 'Submitted', value: '6' });
   });
 
   it('AC-RPT-02 stages without data read None yet', () => {
