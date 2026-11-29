@@ -170,20 +170,27 @@ export class CollectionsService implements OnModuleInit, OnModuleDestroy {
         const bucket = bucketFor(config.bucketBounds, loan.daysPastDue);
         const was = byAccount.get(loan.accountNumber);
         const figures = [loan.borrowerName, loan.daysPastDue, bucket, loan.overdueAmount, loan.outstandingBalance, loan.source, config.version, asOf];
+        // jsonb goes in as text; seeded loans carry neither value.
+        const booked = [loan.applicationId ?? null, loan.missedInstallments ? JSON.stringify(loan.missedInstallments) : null];
         if (!was) {
           const [created] = await m.query(
-            `INSERT INTO collection_cases (tenant_id, account_number, borrower_name, days_past_due, bucket, overdue_amount, outstanding_balance, source, config_version, last_feed_date)
-             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id`,
-            [TENANT_ID, loan.accountNumber, ...figures],
+            `INSERT INTO collection_cases (tenant_id, account_number, borrower_name, days_past_due, bucket, overdue_amount, outstanding_balance, source, config_version, last_feed_date, application_id, missed_installments)
+             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id`,
+            [TENANT_ID, loan.accountNumber, ...figures, ...booked],
           );
           byAccount.set(loan.accountNumber, { id: created.id, account_number: loan.accountNumber, status: 'open' });
-          await this.history(m, created.id, 'opened', actor, { accountNumber: loan.accountNumber, bucket, daysPastDue: loan.daysPastDue });
+          await this.history(m, created.id, 'opened', actor, {
+            accountNumber: loan.accountNumber,
+            bucket,
+            daysPastDue: loan.daysPastDue,
+            ...(loan.source === 'booked' && { source: 'booked', applicationId: loan.applicationId, missedInstallments: (loan.missedInstallments ?? []).map((i) => i.number) }),
+          });
           result.opened++;
         } else {
           await m.query(
             `UPDATE collection_cases SET borrower_name=$3, days_past_due=$4, bucket=$5, overdue_amount=$6, outstanding_balance=$7, source=$8, config_version=$9,
-               last_feed_date=$10, status='open', updated_at=now() WHERE tenant_id=$1 AND account_number=$2`,
-            [TENANT_ID, loan.accountNumber, ...figures],
+               last_feed_date=$10, application_id=$11, missed_installments=$12, status='open', updated_at=now() WHERE tenant_id=$1 AND account_number=$2`,
+            [TENANT_ID, loan.accountNumber, ...figures, ...booked],
           );
           if (was.status === 'cured') await this.history(m, was.id, 'reopened', actor, { bucket });
           result.refreshed++;

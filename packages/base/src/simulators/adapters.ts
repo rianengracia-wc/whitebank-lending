@@ -8,6 +8,7 @@ import type {
   CreateLoanAccountRequest,
   DelinquencyFeedPort,
   DelinquencyFeedResult,
+  DelinquentLoan,
   CustomerRecord,
   DisburseRequest,
   DisbursementPort,
@@ -20,6 +21,7 @@ import type {
 import { TENANT_ID } from '../seed-data';
 import type { SimulatorName } from '@whitebank/core';
 import { personaFor } from './personas';
+import { bookedLoanFigures } from './booked-loans';
 import { buildSchedule } from './schedule';
 import { SimulatorSwitches } from './switches';
 
@@ -186,7 +188,7 @@ export class SimulatedDisbursement implements DisbursementPort {
   }
 }
 
-/** The simulated daily delinquency feed (S8a): reads its own seeded rows, never the booking flow's loans. */
+/** The simulated daily delinquency feed (S8a seeded rows; S8b adds booked loans with a missed installment, figures from the core's schedule). */
 @Injectable()
 export class SimulatedDelinquencyFeed implements DelinquencyFeedPort {
   constructor(
@@ -205,7 +207,8 @@ export class SimulatedDelinquencyFeed implements DelinquencyFeedPort {
     return {
       simulated: true,
       asOf,
-      loans: rows.map((r) => ({
+      loans: [
+        ...rows.map((r) => ({
         simulated: true as const,
         accountNumber: r.account_number,
         borrowerName: r.borrower_name,
@@ -214,6 +217,42 @@ export class SimulatedDelinquencyFeed implements DelinquencyFeedPort {
         outstandingBalance: r.outstanding_balance,
         source: r.source,
       })),
+        ...(await this.bookedLoans(asOf)),
+      ],
     };
+  }
+
+  /** Booked loans with at least one missed installment (source `booked`); the borrower is the application's applicant. */
+  private async bookedLoans(asOf: string): Promise<DelinquentLoan[]> {
+    const missed: { account_number: string; application_id: string; borrower_name: string; id: string; number: number; due: string; amount: string }[] =
+      await this.dataSource.query(
+        `SELECT a.account_number, a.application_id, p.name AS borrower_name, a.id, m.installment AS number,
+                to_char(m.due_date, 'YYYY-MM-DD') AS due, m.amount
+         FROM sim_missed_installments m
+         JOIN sim_loan_accounts a ON a.account_number = m.account_number AND a.tenant_id = $1
+         JOIN applications ap ON ap.id = a.application_id
+         JOIN applicants p ON p.id = ap.applicant_id
+         ORDER BY a.account_number, m.installment`,
+        [TENANT_ID],
+      );
+    const loans: DelinquentLoan[] = [];
+    for (const account of new Set(missed.map((m) => m.account_number))) {
+      const mine = missed.filter((m) => m.account_number === account);
+      const schedule: ScheduleRow[] = await this.dataSource.query(
+        `SELECT number, instalment, interest, principal, balance FROM sim_schedule_rows WHERE account_id = $1 ORDER BY number`,
+        [mine[0].id],
+      );
+      const missedInstallments = mine.map((m) => ({ number: m.number, dueDate: m.due, amount: m.amount }));
+      loans.push({
+        simulated: true,
+        accountNumber: account,
+        borrowerName: mine[0].borrower_name,
+        ...bookedLoanFigures(schedule, missedInstallments, asOf),
+        source: 'booked',
+        applicationId: mine[0].application_id,
+        missedInstallments,
+      });
+    }
+    return loans;
   }
 }
