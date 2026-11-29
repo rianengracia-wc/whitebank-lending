@@ -21,6 +21,18 @@ export const feedChecks = (h: ConformanceHarness<DelinquencyFeedPort>): Check[] 
     expect(r.loans.length).toBeGreaterThan(0);
     expect(r.loans.every((l) => l.simulated === true && typeof l.source === 'string')).toBe(true);
   }],
+  ['AC-S8B-01 a booked loan carries its application and at least one missed installment, a seeded loan carries neither', async () => {
+    const { loans } = parseDelinquencyFeed(await h.port.getFeed(ASOF));
+    for (const l of loans) {
+      if (l.source === 'booked') {
+        expect(typeof l.applicationId).toBe('string');
+        expect((l.missedInstallments ?? []).length).toBeGreaterThan(0);
+      } else {
+        expect(l.applicationId).toBeUndefined();
+        expect(l.missedInstallments ?? []).toEqual([]);
+      }
+    }
+  }],
   ['AC-S8A-27 the same date gives the same feed every time', async () => {
     expect(await h.port.getFeed(ASOF)).toEqual(await h.port.getFeed(ASOF));
   }],
