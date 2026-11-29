@@ -1,4 +1,9 @@
 import type {
+  DocumentContentDto,
+  DocumentType,
+  DocumentVersionDto,
+  DocumentsViewDto,
+  ReviewDecision,
   ApplicantDto,
   ApplicationDto,
   BookingFailedRowDto,
@@ -44,6 +49,18 @@ export interface NewRecommendation {
   tenorMonths?: number;
   reasonCode: string;
   rationale: string;
+}
+
+export interface NewDocument {
+  documentType: DocumentType;
+  fileName: string;
+  /** The file as base64 text; the staff proxy forwards text only. */
+  contentBase64: string;
+}
+
+export interface NewDocumentReview {
+  decision: ReviewDecision;
+  reason?: string;
 }
 
 export interface NewDecline {
@@ -96,6 +113,12 @@ export const resources = {
   tenantConfig: () => api<TenantSettingsDto>('/tenant-config'),
   closeCase: (id: string, kind: CloseKind, reason: string) =>
     api<ApplicationDto>(`/applications/${id}/${kind}`, { method: 'POST', body: JSON.stringify({ reason }) }),
+  documents: (id: string) => api<DocumentsViewDto>(`/applications/${id}/documents`),
+  uploadDocument: (id: string, body: NewDocument) =>
+    api<DocumentVersionDto>(`/applications/${id}/documents`, { method: 'POST', body: JSON.stringify(body) }),
+  documentContent: (id: string, versionId: string) => api<DocumentContentDto>(`/applications/${id}/documents/${versionId}/content`),
+  reviewDocument: (id: string, versionId: string, body: NewDocumentReview) =>
+    api<DocumentVersionDto>(`/applications/${id}/documents/${versionId}/review`, { method: 'POST', body: JSON.stringify(body) }),
   caseAction: (id: string, path: CaseActionPath, idempotencyKey?: string) =>
     api<unknown>(`/applications/${id}/${path}`, { method: 'POST', idempotencyKey }),
 };

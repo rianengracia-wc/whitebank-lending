@@ -1,4 +1,4 @@
-import type { HistoryEntryDto } from '@whitebank/core/shared';
+import { DOCUMENT_TYPE_LABELS, type DocumentType, type HistoryEntryDto } from '@whitebank/core/shared';
 
 /** What one history entry says, as pure functions: tested without rendering. Money is formatted by the caller's `money`. */
 
@@ -63,6 +63,27 @@ function attemptsSentence(n: Record<string, unknown>): string {
   return `Approved the booking; the core did not confirm it${which}`;
 }
 
+/** A document action (S5a): the status does not move, so the sentence names the document and version only; no file name is ever in a note. */
+function documentSentence(action: string, n: Record<string, unknown>): string | null {
+  const label = DOCUMENT_TYPE_LABELS[n.documentType as DocumentType] ?? 'a document';
+  const version = typeof n.version === 'number' ? `, version ${n.version}` : '';
+  const why = str(n.reason);
+  switch (action) {
+    case 'document_uploaded':
+      return `Uploaded ${label}${version}`;
+    case 'document_upload_refused':
+      return `Upload of ${label} refused: the simulated virus scan found a threat`;
+    case 'document_upload_failed':
+      return `Upload of ${label} not completed: the simulated virus scan could not be reached`;
+    case 'document_verified':
+      return `Verified ${label}${version}`;
+    case 'document_rejected':
+      return `Rejected ${label}${version}${why ? `: ${why}` : ''}`;
+    default:
+      return null;
+  }
+}
+
 export function historyView(h: HistoryEntryDto, money: (v: string) => string): HistoryView {
   const n = h.note ?? {};
   const code = str(n.reasonCode);
@@ -93,6 +114,6 @@ export function historyView(h: HistoryEntryDto, money: (v: string) => string): H
     case 'Offer expired':
       return { ...base, sentence: 'The offer expired without being accepted' };
     default:
-      return { ...base, sentence: plain(h) };
+      return { ...base, sentence: documentSentence(h.action, n) ?? plain(h) };
   }
 }
