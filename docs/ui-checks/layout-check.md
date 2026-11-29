@@ -13,6 +13,8 @@ Rules it enforces (see `DESIGN.md` Layout):
 - Exactly one `h1`.
 - Everything clickable (links, buttons, summaries, selects, checkboxes, and the labels around checkboxes) shows `cursor: pointer`; disabled controls show `not-allowed`.
 
+An empty queue shows a short empty-state line and no list, so the "content stops short" check reports it as a false failure; seed at least one row before running the check on a queue.
+
 It measures sections, lists, forms and definition lists, not tables: a wide table scrolls inside its own container and would overstate the content's width.
 
 ```js

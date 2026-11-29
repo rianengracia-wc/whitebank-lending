@@ -45,7 +45,9 @@ export function ApprovalQueue() {
                     </span>
                     <span className="sm:text-right">
                       <span className="num block text-lg font-semibold">{fmt.money(t.amount)} over {t.tenorMonths} months</span>
-                      <span className="num block text-sm text-foreground/70">requested {fmt.money(r.amount)}</span>
+                      {(t.amount !== r.amount || t.tenorMonths !== r.tenorMonths) && (
+                        <span className="num block text-sm text-foreground/70">requested {fmt.money(r.amount)} over {r.tenorMonths} months</span>
+                      )}
                       <span className="num block text-sm text-foreground/70">
                         {above ? <strong className="text-danger">Above your limit</strong> : r.headroom !== null && <>{fmt.money(r.headroom)} of headroom</>}
                       </span>
