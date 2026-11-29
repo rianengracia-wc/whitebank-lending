@@ -54,5 +54,5 @@ Owner: main session, after 2 to 4.
 
 - [x] 5.1 `docs/STATUS.md`: S10a rows (reports, related-party referral). `docs/ROADMAP.md`: LND-RPT-001 to 003 and LND-CMP-006, LND-DEC-006 marked Partial with the cuts. `docs/assumptions.md`: A46 to A49 from design.md. `docs/architecture.md`: the reports module and the new action.
 - [x] 5.2 AI evidence lines for the slice in `docs/ai-evidence.md`.
-- [ ] 5.3 Run lint, typecheck and tests for the touched packages; confirm the F1, F2 and F6 acceptance suites pass unchanged; run `/spec-review`, a manual run of the three reports as the supervisor, and `/code-review`.
-- [ ] 5.4 Do not push or merge; agents never approve.
+- [x] 5.3 Run lint, typecheck and tests for the touched packages; confirm the F1, F2 and F6 acceptance suites pass unchanged; run `/spec-review`, a manual run of the three reports as the supervisor, and `/code-review`.
+- [x] 5.4 Do not push or merge; agents never approve.
