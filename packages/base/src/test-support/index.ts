@@ -23,6 +23,7 @@ export function itWithDb(name: string, fn: jest.ProvidesCallback, timeout?: numb
   it.skip(name, fn);
 }
 
+// seeders is emptied with the tables it describes, or the reseed below would be skipped.
 const TABLES = [
   'collection_case_history',
   'collection_promises',
@@ -30,6 +31,7 @@ const TABLES = [
   'collection_cases',
   'collections_config',
   'sim_delinquent_loans',
+  'seeders',
   'compliance_escalations',
   'approvals',
   'recommendations',

@@ -34,6 +34,8 @@ export async function resetCollections(ctx: S8aCtx): Promise<void> {
   await ctx.ds.query(`TRUNCATE collection_case_history, collection_promises, collection_contacts, collection_cases RESTART IDENTITY CASCADE`);
   await ctx.ds.query(`DELETE FROM sim_delinquent_loans`);
   await ctx.ds.query(`DELETE FROM collections_config WHERE version <> 'v1'`);
+  // Seeders run once per database (s4b): forget mine so it puts the four loans back.
+  await ctx.ds.query(`DELETE FROM seeders WHERE name = 'collections-demo'`);
   await seed(ctx.ds);
   await resetSwitches(ctx.app);
   ctx.clock.set(MONDAY_10);
