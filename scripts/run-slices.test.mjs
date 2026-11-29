@@ -16,5 +16,5 @@ test('missing file and missing fields do not throw', () => {
   assert.equal(statusLine('s4', 'Status: running'), 's4 | running | wave - | open: - | last: -');
 });
 test('sessionCommand starts ship-change in the worktree', () => {
-  assert.equal(sessionCommand('s3', 'C:\wbc\s3'), 'cd "C:\wbc\s3" && claude "/ship-change s3"');
+  assert.equal(sessionCommand('s3', 'C:/wbc/s3'), 'cd "C:/wbc/s3" && claude "/ship-change s3"');
 });
