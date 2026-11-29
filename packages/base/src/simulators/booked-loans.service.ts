@@ -41,6 +41,8 @@ export class BookedLoansService {
 
   async markMissed(accountNumber: string, body: MarkMissedInstallmentBody | undefined, user: AuthUser): Promise<MarkedInstallmentDto> {
     return this.dataSource.transaction(async (m) => {
+      // The same lock as the feed load, so a mark cannot slip in between a load reading the feed and creating the case.
+      await m.query(`SELECT pg_advisory_xact_lock(hashtext('collections_feed_load'))`);
       const [account]: { id: string; tenor_months: number }[] = await m.query(
         `SELECT id, tenor_months FROM sim_loan_accounts WHERE tenant_id = $1 AND account_number = $2`,
         [TENANT_ID, accountNumber],
@@ -52,6 +54,7 @@ export class BookedLoansService {
       const today = tenantDate(this.clock.now(), zoneRow?.time_zone ?? DEFAULT_TENANT_SETTINGS.timeZone);
       // The amount is the core's own instalment; lending code computes nothing.
       const [row] = await m.query(`SELECT instalment FROM sim_schedule_rows WHERE account_id = $1 AND number = $2`, [account.id, installment]);
+      if (!row) throw new NotFoundException('The core has no schedule row for that installment.');
       const inserted: { due: string }[] = await m.query(
         `INSERT INTO sim_missed_installments (account_number, installment, due_date, amount) VALUES ($1,$2,$3::date - $4::int,$5)
          ON CONFLICT DO NOTHING RETURNING to_char(due_date, 'YYYY-MM-DD') AS due`,

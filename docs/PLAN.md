@@ -26,7 +26,7 @@ apps/web, apps/admin, borrower apps, collateral, e-sign, AI model (cold-start sc
 | S9b Decision test harness | Rule sets against historical applications (LND-DEC-004). Planned, starts after S9a merges. | P2 extra | S9a |
 | S5b OCR and mismatch | OCR with mismatch flags (LND-DOC-002). Planned, starts after S5a merges. | P2 extra | S5a |
 | S2b Withdrawal, expiry, cancellation | Staff withdraw or cancel an open case with a reason, offers expire, terminal statuses (LND-WF-012). | P2 extra | S3 |
-| S8b Booked loans into collections | The feed reads loans booked through the simulated core, with a demo missed-installment switch, so F1 reaches collections. Planned, starts after S8a merges. | P2 extra | S8a |
+| S8b Booked loans into collections | The feed reads loans booked through the simulated core, with a demo missed-installment switch, so F1 reaches collections. Built; criteria in `docs/acceptance/s8b-booked-loans-collections.md`. | P2 extra | S8a |
 | S9c Holiday calendars | Seeded holiday calendar, business-day SLA (LND-PLT-005). Stretch. | P2 stretch | S3 |
 | S10c Portfolio and collections reports | LND-RPT-004 and 005, GET only. Stretch, starts after S8a merges. | P2 stretch | S8a |
 

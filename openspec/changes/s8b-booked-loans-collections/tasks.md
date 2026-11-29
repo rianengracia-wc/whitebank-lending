@@ -3,7 +3,7 @@
 - [x] 1.1 Read before code: the borrower-name path (`applications` to `applicants` to `sim_customers`), `collections.service.ts` load and detail, `DevController`, and run the tests that list routes, tables, seeds, adapters or the demo operator's reach (`apps/api/src/openapi.spec.ts`, `schema.spec`, `seed.spec`, `adapters.spec`, S8a acceptance); note which assert exact lists; apply design D8. Create the database `whitebank_test_s8b` and use it for every test run.
 - [x] 1.2 `packages/contracts`: `DelinquentLoan` gains optional `applicationId` and `missedInstallments` (`{number, dueDate, amount}`); conformance case for a booked loan in the feed port suite (AC-S8B-01).
 - [x] 1.3 `packages/core`: DTOs (case, queue row, booked loan list item, mark request and result), problem code `INSTALLMENT_ALREADY_MISSED`, field names for the mark; mark input validation as a pure function (AC-S8B-12).
-- [x] 1.4 Write the failing API acceptance tests in `apps/api/src/acceptance/s8b/` for AC-S8B-01 to 15, 17, 18 and the unit tests for the mark validation and the figures function (tasks 3.x and 4.x make them pass; the tests are written first and seen failing).
+- [x] 1.4 Write the failing API acceptance tests in `apps/api/src/acceptance/s8b-independent/` for AC-S8B-01 to 15, 17, 18 and the unit tests for the mark validation and the figures function (tasks 3.x and 4.x make them pass; the tests are written first and seen failing).
 
 ## 2. Data
 
@@ -18,7 +18,7 @@
 - [x] 3.4 `CollectionsService`: load writes `application_id` and `missed_installments`, `opened` history detail gains source, application and installments; queue and detail return source, application id and missed installments (AC-S8B-01, 04, 05, 07, 08, 09).
 - [x] 3.5 New `BookedLoansController` in `DevModule` (`GET /dev/booked-loans`, `POST /dev/booked-loans/{accountNumber}/missed-installments`), each with `@Roles('demo_operator')` and the demo-mode check as in `DevController`; wiring only in `apps/api` (AC-S8B-11).
 
-## 4. API acceptance tests (apps/api/src/acceptance/s8b/, each named with its AC id)
+## 4. API acceptance tests (apps/api/src/acceptance/s8b-independent/, each named with its AC id)
 
 - [x] 4.1 AC-S8B-01, 02, 04: Maria booked through the F1 helper and marked missed; two missed installments with float-breaking amounts; seeded loans unchanged and listed together; an unmarked booked loan has no case.
 - [x] 4.2 AC-S8B-03, 05, 06: ageing across 30/31, 60/61, 90/91 with the clock pinned and contacts kept; double and concurrent loads, a second mark refreshing the same case; outage and malformed switch change nothing and the next load works.

@@ -133,6 +133,17 @@ describe('S8b acceptance: booked loans reach collections', () => {
     expect(b3160.overdueTotal).toBe(fmt(cents('8400.50') + cents(expected(maria.loan, [1]).overdue)));
   });
 
+  itDb('AC-S8B-05 two loads at once on a fresh booked mark open exactly one case and one opened history entry', async () => {
+    const maria = await bookMaria(ctx);
+    await markOk(maria.accountNumber, 1, 35);
+    await Promise.all([loadFeed(ctx), loadFeed(ctx)]);
+    const [{ n }] = await ctx.ds.query(`SELECT count(*)::int AS n FROM collection_cases WHERE account_number = $1`, [maria.accountNumber]);
+    expect(n).toBe(1);
+    const c = (await caseByAccount(ctx, maria.accountNumber)) as Row;
+    const opened = ((await detail(ctx, c.id)).history as { kind: string }[]).filter((h) => h.kind === 'opened');
+    expect(opened).toHaveLength(1);
+  });
+
   itDb('AC-S8B-05 loading twice, or twice at once, leaves one case per booked loan; a second missed installment refreshes it and adds no case', async () => {
     const maria = await bookMaria(ctx);
     await markOk(maria.accountNumber, 1, 35);
