@@ -138,6 +138,7 @@ Simulated output is labelled in the UI, the decision record and history.
 - Staff console: `/reports` (supervisor navigation entry), `lib/reports-model.ts` for the pure display logic, three report queries behind the BFF allow-list (GET only).
 
 ## Built in S2b (withdrawal, cancellation, expiry)
+Decision record: [ADR-007](adr/007-closure-and-lazy-offer-expiry.md).
 - `packages/core`: statuses Withdrawn, Cancelled, Expired (`TERMINAL_STATUSES`, part of `CLOSED_STATUSES`, so the duplicate check frees them), `WITHDRAWABLE_STATUSES`, action `close_case` (loan officer), `offerValidityDays` and `offerExpiry` in the rule-set config (default 7 days).
 - `packages/base/src/closure`: `ClosureService` (withdraw and cancel in one transaction with a row lock and a history entry), `ExpiryService` (one SQL statement moves every unaccepted offer past `offer_expires_at` to Expired and writes one system history entry each; called at the start of case reads, queue reads and the offer and booking actions, no scheduler), and a `CLOCK` provider so tests can set the time. One migration adds `offer_expires_at`, `closed_reason`, `closed_by`, `closed_at` to `applications`.
 - Staff console: `case-closure.tsx` (Withdraw and Cancel behind a confirmation that asks for the reason, the closure notice), the offer expiry on the offer card, `lib/closure-form.ts` for the reason rule.
