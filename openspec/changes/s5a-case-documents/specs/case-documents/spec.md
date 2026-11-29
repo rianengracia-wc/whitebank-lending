@@ -115,9 +115,9 @@ The system SHALL hold a seeded retention rule per document type (valid ID, proof
 - **THEN** the valid ID shows `retain_until` five years after upload and the other document three years
 
 #### Scenario: AC-S5A-23 nothing removes a version
-- **GIVEN** a version whose `retain_until` has passed in the test clock
-- **WHEN** a client tries to delete it
-- **THEN** the request is refused and the version is still listed
+- **GIVEN** a stored version with its `retain_until`
+- **WHEN** a client tries to delete it through the API, or a direct DELETE is attempted on the database
+- **THEN** both are refused and the version is still listed (nothing removes a version, before or after its retention date; there is no purge)
 
 ### Requirement: Document actions are recorded in the case history
 The system SHALL append one case-history entry for each upload, each upload refused by the simulated virus scan, each upload not completed because the scan service was unreachable, each Verified and each Rejected, with the actor, time, document type and version (and the reason for a rejection); the status before and after SHALL be equal. An entry SHALL NOT hold a file name or file content.

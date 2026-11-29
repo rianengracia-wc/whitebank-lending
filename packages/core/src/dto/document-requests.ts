@@ -1,4 +1,4 @@
-import { IsIn, IsNotEmpty, IsOptional, IsString, MaxLength, MinLength, ValidateIf } from 'class-validator';
+import { IsIn, IsNotEmpty, IsString, MaxLength, MinLength, ValidateIf } from 'class-validator';
 import {
   DOCUMENT_TYPES,
   MAX_DOCUMENT_BASE64_LENGTH,
@@ -19,5 +19,4 @@ export class ReviewDocumentRequest {
   @IsIn(REVIEW_DECISIONS as readonly string[]) decision!: ReviewDecision;
   /** Required, at least 10 characters, for a rejection (AC-S5A-14). */
   @ValidateIf((o: ReviewDocumentRequest) => o.decision === 'rejected') @IsString() @MinLength(MIN_REJECT_REASON_LENGTH) @MaxLength(500) reason?: string;
-  @IsOptional() @IsString() @MaxLength(500) note?: string;
 }

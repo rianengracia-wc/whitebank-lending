@@ -194,7 +194,9 @@ export class DocumentsService {
         .select('MAX(v.version)', 'max')
         .where('v.applicationId = :a AND v.documentType = :t', { a: app.id, t: body.documentType })
         .getRawOne<{ max: number | null }>();
-      const years = (await m.query(`SELECT years FROM document_retention_rules WHERE document_type = $1`, [body.documentType]))[0]?.years ?? 5;
+      const years = (await m.query(`SELECT years FROM document_retention_rules WHERE document_type = $1`, [body.documentType]))[0]?.years as number | undefined;
+      // No silent default: a missing retention rule is a configuration fault and must be visible (LND-DOC-006).
+      if (!years) throw new Error(`No retention rule is seeded for document type ${body.documentType}`);
       const stored = await this.storage.put({ tenantId: app.tenantId, applicationId: app.id, content: bytes }, m);
       const now = new Date();
       const version = await m.save(

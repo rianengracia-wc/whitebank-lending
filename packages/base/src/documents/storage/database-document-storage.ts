@@ -19,7 +19,7 @@ export class DatabaseDocumentStorage implements DocumentStoragePort {
     const content = Buffer.from(request.content);
     const storageKey = `${request.tenantId}/${request.applicationId}/${randomUUID()}`;
     const sha256 = createHash('sha256').update(content).digest('hex');
-    // Raw SQL: DocumentBlobEntity is not in ALL_ENTITIES yet, and the table is append-only anyway.
+    // Raw SQL on the caller's manager: one insert into an append-only table needs no entity.
     await this.manager(context).query(
       `INSERT INTO document_blobs (storage_key, tenant_id, content, size_bytes, sha256) VALUES ($1,$2,$3,$4,$5)`,
       [storageKey, request.tenantId, content, content.length, sha256],

@@ -100,7 +100,8 @@ export function DocumentsPanel({ applicationId, applicantName }: { applicationId
       link.href = url;
       link.download = file.fileName;
       link.click();
-      URL.revokeObjectURL(url);
+      // Revoked after the click has been handled, so Safari does not cancel the download.
+      setTimeout(() => URL.revokeObjectURL(url), 0);
     } catch (e) {
       setRowError(version.id, errorMessage(e));
     }
@@ -242,7 +243,7 @@ interface RowProps {
 function DocumentRow({ group, role, busy, downloadingId, errors, onDownload, onVerify, onReject }: RowProps & { group: DocumentGroupDto }) {
   const latest = latestVersion(group);
   const reviewable = latest !== null && group.status === 'received' && canReviewVersion(role, group, latest);
-  const name = `${group.label}`;
+  const name = group.label;
   return (
     <div role="group" aria-label={name} className="rounded-md border border-border bg-surface p-3">
       <div className="flex flex-wrap items-center gap-2">
