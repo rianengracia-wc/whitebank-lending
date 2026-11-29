@@ -2,9 +2,7 @@
 
 ## Purpose
 Defines how the lending system reaches the credit bureau, KYC/AML, core banking and disbursement systems: only through ports with deterministic simulated adapters, always labelled simulated. This is a new capability.
-
 ## Requirements
-
 ### Requirement: External systems are reached only through ports
 Feature modules SHALL reach the credit bureau, KYC/AML, core banking and disbursement systems only through their ports: bureau pull, KYC/AML screen, core customer lookup and loan account creation, and disbursement (LND-IH-001).
 
@@ -84,3 +82,11 @@ The raw simulated response of each bureau and KYC/AML check SHALL be stored with
 - **GIVEN** a stored check result
 - **WHEN** the decision is replayed
 - **THEN** the stored raw response is unchanged
+
+### Requirement: A thin-file persona is available for the referral flow
+The simulated bureau SHALL return a thin file for Joel Reyes, deterministically, with a clean KYC and AML result, so the referral flow is repeatable. The result SHALL be labelled simulated and its raw response stored with the check result like any other (LND-IH-007).
+
+#### Scenario: AC-F2-01 Joel's bureau answer is thin and repeatable
+- **WHEN** the simulated bureau is asked about Joel twice
+- **THEN** both answers have a thin file and identical content, labelled simulated, and the stored check result holds the raw response
+

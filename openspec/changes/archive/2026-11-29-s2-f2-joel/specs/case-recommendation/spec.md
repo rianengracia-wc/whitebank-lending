@@ -38,6 +38,13 @@ Every recommendation on a referred case departs from the automated outcome (refe
 - **WHEN** the officer recommends with reason code OV_MITIGATING_FACTORS and a rationale
 - **THEN** both are stored with the recommendation and returned when the case is read
 
+### Requirement: The reasons are served to the roles that choose one
+The override reasons SHALL be readable by the loan officer, who picks one to recommend, and by the approver, who picks one to decline. Loan ops, the supervisor and anonymous callers SHALL be refused.
+
+#### Scenario: AC-F2-10 the approver can read the override reasons
+- **WHEN** the officer, the approver, loan ops, the supervisor and an anonymous caller each ask for the override reasons
+- **THEN** the officer and the approver receive the five codes, loan ops and the supervisor get 403 and the anonymous caller gets 401
+
 ### Requirement: Only a loan officer can recommend
 Recommending SHALL be allowed only for the loan officer role. An approver, loan ops and the supervisor SHALL be refused with 403 and nothing SHALL change (LND-WF-005).
 

@@ -2,9 +2,7 @@
 
 ## Purpose
 Lets seeded staff sign in with demo credentials, keeps every route closed unless it is explicitly open, and allows each action only to the roles that may perform it, enforced on the server and never by the screen.
-
 ## Requirements
-
 ### Requirement: Staff sign in with demo credentials
 The API SHALL let a seeded user sign in with a username and password and answer with a signed token that expires, and the user's role. Passwords are stored hashed and SHALL NOT appear in any response or log line (LND-PLT-001, Partial: no single sign-on or multi-factor).
 
@@ -65,7 +63,7 @@ The API SHALL check the caller's role on every action and answer 403, changing n
 - **THEN** the answer is 403 and no application is created
 
 ### Requirement: Case visibility follows the role
-Loan officers and approvers SHALL see every application. Loan ops and the supervisor SHALL see only applications that have reached Offer accepted or later, and opening any other application SHALL answer 403 (LND-WF-002, Partial: role queues only; S2 extends this).
+Loan officers SHALL see every application. Approvers SHALL see only applications that have a recommendation. Loan ops and the supervisor SHALL see only applications that have reached Offer accepted or later. Opening any other application SHALL answer 403 (LND-WF-002, Partial: role queues only; no assignment rules).
 
 #### Scenario: role visibility, loan officer sees every application
 - **GIVEN** applications in several statuses
@@ -80,3 +78,17 @@ Loan officers and approvers SHALL see every application. Loan ops and the superv
 #### Scenario: role visibility, loan ops cannot open a case that has not been accepted
 - **WHEN** loan ops opens an application that is still Auto-approved
 - **THEN** the answer is 403
+
+#### Scenario: AC-F2-07 the approver sees only cases that have a recommendation
+- **GIVEN** one Referred application without a recommendation and one Recommended application
+- **WHEN** an approver lists applications
+- **THEN** only the Recommended one is returned
+
+#### Scenario: AC-F2-07 the approver cannot open a referred case without a recommendation
+- **WHEN** an approver opens an application that is Referred or Auto-approved
+- **THEN** the answer is 403 and its decision and history are not returned
+
+#### Scenario: AC-F2-07 loan ops cannot open a referred or recommended case
+- **WHEN** a loan ops user opens an application that is Referred, Recommended, Approved or Escalated
+- **THEN** the answer is 403
+
