@@ -1,11 +1,14 @@
 import {
   CONTACT_CHANNELS,
+  CASE_ROLES,
   CONTACT_OUTCOMES,
   NOTE_MAX,
   compareMoney,
   isMoneyString,
   type CaseHistoryDto,
   type LogContactBody,
+  type MissedInstallmentDto,
+  type Role,
 } from '@whitebank/core/shared';
 import { ApiError } from './api';
 
@@ -81,7 +84,24 @@ const HISTORY_WORDS: Record<string, string> = {
   cured: 'Case cured: the loan left the feed',
 };
 
-export const historyWords = (h: Pick<CaseHistoryDto, 'kind'>): string => HISTORY_WORDS[h.kind] ?? h.kind;
+export function historyWords(h: Pick<CaseHistoryDto, 'kind'> & Partial<Pick<CaseHistoryDto, 'detail'>>): string {
+  const detail = (h.detail ?? {}) as { source?: string; installment?: number };
+  if (h.kind === 'opened' && detail.source === 'booked') return 'Case opened from the feed (booked loan)';
+  if (h.kind === 'installment_missed') return `Installment${typeof detail.installment === 'number' ? ` ${detail.installment}` : ''} marked missed by the demo operator`;
+  return HISTORY_WORDS[h.kind] ?? h.kind;
+}
+
+export const sourceLabel = (source: string): string => (source === 'booked' ? 'Booked loan' : 'Simulated seed');
+
+/** The booked application: a link for roles that may open applications; Collections cannot (AC-S8A-19), so it gets text only. */
+export function applicationReference(role: Role, applicationId: string): { text: string; href: string | null } {
+  const short = applicationId.slice(0, 8);
+  return CASE_ROLES.includes(role)
+    ? { text: `Application ${short}`, href: `/applications/${applicationId}` }
+    : { text: `Application reference ${short} (Collections cannot open applications)`, href: null };
+}
+
+export const missedInstallmentLine = (m: MissedInstallmentDto, money: (value: string) => string): string => `Installment ${m.number}, due ${m.dueDate}, ${money(m.amount)}`;
 
 const PROMISE_WORDS = { open: 'Open', kept: 'Kept', broken: 'Broken' } as const;
 export const promiseStatusWords = (status: keyof typeof PROMISE_WORDS): string => PROMISE_WORDS[status];
