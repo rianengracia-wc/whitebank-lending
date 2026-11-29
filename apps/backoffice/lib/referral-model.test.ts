@@ -107,3 +107,11 @@ describe('outage triggers in words (AC-S3-01, AC-S3-09)', () => {
     expect(sentence).toBe('Referred because the credit bureau could not be reached, so there is no score and the amount is above the automatic limit');
   });
 });
+
+describe('AC-S5B-17 income mismatch trigger', () => {
+  it('is named in the queue and in the sentence', () => {
+    const referral = { primaryTrigger: 'RF_INCOME_MISMATCH', referredAt: null, triggers: [{ code: 'RF_INCOME_MISMATCH', staffText: 'x', borrowerText: 'y' }] };
+    expect(triggerWords('RF_INCOME_MISMATCH')).toBe('Income does not match the payslip');
+    expect(triggerSentence(referral)).toBe('Referred because the income does not match the payslip');
+  });
+});
