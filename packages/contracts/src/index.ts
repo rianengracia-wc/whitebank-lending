@@ -134,6 +134,25 @@ export interface VirusScanPort {
   scan(content: Uint8Array): Promise<VirusScanResult>;
 }
 
+/**
+ * S5b: the OCR is SIMULATED. It reads the stated monthly income of a proof of income; `null` means the file held no
+ * readable figure. A real provider returns `simulated: false` through a new contract revision.
+ */
+export interface OcrResult extends Simulated {
+  documentType: 'proof_of_income';
+  /** Two decimals, no thousands separator; null when nothing readable was found. */
+  statedMonthlyIncome: string | null;
+}
+
+export interface OcrRequest {
+  documentType: 'proof_of_income';
+  mediaType: string;
+}
+
+export interface OcrPort {
+  extract(content: Uint8Array, request: OcrRequest): Promise<OcrResult>;
+}
+
 export interface PutObjectRequest {
   tenantId: string;
   applicationId: string;
@@ -164,6 +183,7 @@ export const DISBURSEMENT_PORT = Symbol('DISBURSEMENT_PORT');
 export const DELINQUENCY_FEED_PORT = Symbol('DELINQUENCY_FEED_PORT');
 export const VIRUS_SCAN_PORT = Symbol('VIRUS_SCAN_PORT');
 export const DOCUMENT_STORAGE_PORT = Symbol('DOCUMENT_STORAGE_PORT');
+export const OCR_PORT = Symbol('OCR_PORT');
 
 export * from './errors';
 export * from './validators';

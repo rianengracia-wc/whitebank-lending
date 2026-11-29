@@ -23,5 +23,6 @@ export * from './reports';
 export * from './closure';
 export * from './consents';
 export * from './documents';
+export * from './income-verification';
 export * from './rulesets';
 export * from './collections';
