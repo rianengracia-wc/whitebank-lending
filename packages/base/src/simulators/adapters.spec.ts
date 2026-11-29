@@ -4,12 +4,14 @@ import { createDataSource } from '../data-source';
 import { SEED_IDS } from '../seed-data';
 import { itWithDb, resetAndSeed } from '../test-support';
 import { SimulatedBureau, SimulatedCore, SimulatedDisbursement, SimulatedKycAml } from './adapters';
+import { SimulatorSwitches } from './switches';
 import { ALL_PERSONAS, TEST_PERSONAS, insertTestPersonas } from './personas';
 import { decide } from '../decisioning/rules';
 import { RULESET_V1 } from '../seed-data';
 
-const bureau = new SimulatedBureau();
-const kyc = new SimulatedKycAml();
+const switches = new SimulatorSwitches();
+const bureau = new SimulatedBureau(switches);
+const kyc = new SimulatedKycAml(switches);
 
 describe('simulated bureau and KYC/AML (no database)', () => {
   it('AC-F1-12 Maria bureau result carries the decision inputs and the raw response', async () => {
@@ -61,7 +63,7 @@ describe('simulated core and disbursement', () => {
     await ds.initialize();
     await resetAndSeed(ds);
     await insertTestPersonas(ds);
-    core = new SimulatedCore(ds);
+    core = new SimulatedCore(ds, switches);
     disb = new SimulatedDisbursement(ds);
   });
   afterAll(async () => {

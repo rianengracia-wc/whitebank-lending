@@ -1,13 +1,15 @@
-import { Body, Controller, Get, Inject, NotImplementedException, Param, Put } from '@nestjs/common';
+import { Body, Controller, ForbiddenException, Get, Inject, Logger, Param, Put } from '@nestjs/common';
 import { Roles, SetSimulatorRequest } from '@whitebank/core';
 import type { SimulatorState, SimulatorStateDto } from '@whitebank/core';
 import { SimulatorSwitches } from '../simulators/switches';
 
 export const DEMO_MODE = Symbol('DEMO_MODE');
 
-/** Frozen route shape (design D4); the behavior arrives in task 2.3. Demo operator only, and only in demo mode. */
+/** The simulator switches (design D4). Demo operator only, and only in demo mode. */
 @Controller('dev/simulators')
 export class DevController {
+  private readonly logger = new Logger(DevController.name);
+
   constructor(
     private readonly switches: SimulatorSwitches,
     @Inject(DEMO_MODE) private readonly demoMode: boolean,
@@ -16,14 +18,20 @@ export class DevController {
   @Roles('demo_operator')
   @Get()
   state(): SimulatorStateDto {
-    void this.switches;
-    void this.demoMode;
-    throw new NotImplementedException('Task 2.3');
+    this.requireDemoMode();
+    return this.switches.snapshot();
   }
 
   @Roles('demo_operator')
   @Put(':name')
-  set(@Param('name') _name: string, @Body() _body: SetSimulatorRequest): SimulatorState {
-    throw new NotImplementedException('Task 2.3');
+  set(@Param('name') name: string, @Body() body: SetSimulatorRequest): SimulatorState {
+    this.requireDemoMode();
+    const next = this.switches.set(name, body.mode, body.times);
+    this.logger.log(`Simulator switch changed: ${name} -> ${next.mode}`);
+    return next;
+  }
+
+  private requireDemoMode(): void {
+    if (!this.demoMode) throw new ForbiddenException('Demo mode is off: the simulator switches cannot be changed.');
   }
 }

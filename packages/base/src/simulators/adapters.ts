@@ -16,9 +16,23 @@ import type {
   ScheduleRow,
 } from '@whitebank/contracts';
 import { TENANT_ID } from '../seed-data';
+import type { SimulatorName } from '@whitebank/core';
 import { personaFor } from './personas';
 import { buildSchedule } from './schedule';
+import { SimulatorSwitches } from './switches';
 
+/** Applies this call's switch mode: outage throws, timeout never answers; returns the mode the adapter itself must act on. */
+async function misbehave(switches: SimulatorSwitches, name: SimulatorName): Promise<'malformed' | 'failure_after_commit' | undefined> {
+  const mode = switches.take(name);
+  if (mode === 'outage') throw new Error(`The simulated ${name} is down (outage switch).`);
+  if (mode === 'timeout') {
+    // Never answers; the unref'd timer lets Jest and the process exit.
+    await new Promise<never>(() => setTimeout(() => undefined, 2 ** 30).unref());
+  }
+  return mode === 'malformed' || mode === 'failure_after_commit' ? mode : undefined;
+}
+
+const AFTER_COMMIT_MESSAGE = 'The simulated core failed after it committed the account (failure after commit switch).';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Unknown customers: no bureau file, nothing owed, clean screening. */
@@ -32,7 +46,10 @@ const NO_FILE = {
 
 @Injectable()
 export class SimulatedBureau implements BureauPort {
+  constructor(@Inject(SimulatorSwitches) private readonly switches: SimulatorSwitches) {}
+
   async pull(customerId: string): Promise<BureauResult> {
+    if ((await misbehave(this.switches, 'bureau')) === 'malformed') return 'not a bureau file' as unknown as BureauResult;
     const bureau = personaFor(customerId)?.bureau ?? NO_FILE;
     return { ...bureau, simulated: true, raw: { source: 'simulated-bureau', customerId, ...bureau } };
   }
@@ -40,7 +57,10 @@ export class SimulatedBureau implements BureauPort {
 
 @Injectable()
 export class SimulatedKycAml implements KycAmlPort {
+  constructor(@Inject(SimulatorSwitches) private readonly switches: SimulatorSwitches) {}
+
   async screen(customerId: string): Promise<KycAmlResult> {
+    if ((await misbehave(this.switches, 'kyc_aml')) === 'malformed') return 'not a screening result' as unknown as KycAmlResult;
     const kyc = personaFor(customerId)?.kyc ?? { kyc: 'pass', sanctionsHit: false, fraud: 'low' as const };
     return { ...kyc, simulated: true, raw: { source: 'simulated-kyc-aml', customerId, ...kyc } };
   }
@@ -48,7 +68,10 @@ export class SimulatedKycAml implements KycAmlPort {
 
 @Injectable()
 export class SimulatedCore implements CorePort {
-  constructor(@Inject(DataSource) private readonly dataSource: DataSource) {}
+  constructor(
+    @Inject(DataSource) private readonly dataSource: DataSource,
+    @Inject(SimulatorSwitches) private readonly switches: SimulatorSwitches,
+  ) {}
 
   async getCustomer(customerId: string): Promise<CustomerRecord | null> {
     if (!UUID.test(customerId)) return null;
@@ -63,7 +86,11 @@ export class SimulatedCore implements CorePort {
   }
 
   async createLoanAccount(request: CreateLoanAccountRequest, context?: unknown): Promise<LoanAccountResult> {
-    const db = context instanceof EntityManager ? context : this.dataSource;
+    const fault = await misbehave(this.switches, 'core');
+    if (fault === 'malformed') return { simulated: true, created: true } as unknown as LoanAccountResult;
+    // After commit: write on the core's own connection so it commits at once, whatever the caller's transaction does.
+    // The sim_* rows must have no foreign key to the caller's rows, or this write would wait on an uncommitted parent.
+    const db = fault === 'failure_after_commit' ? this.dataSource : context instanceof EntityManager ? context : this.dataSource;
     const built = buildSchedule(request.principal, request.annualRate, request.tenorMonths);
     // Idempotent on (tenant, key): a concurrent twin waits on the unique index, then sees DO NOTHING.
     const inserted: { id: string }[] = await db.query(
@@ -81,7 +108,10 @@ export class SimulatedCore implements CorePort {
         built.totalPaid,
       ],
     );
-    if (inserted.length === 0) return this.existingAccount(db, request.idempotencyKey, false, request.applicationId);
+    if (inserted.length === 0) {
+      if (fault) throw new Error(AFTER_COMMIT_MESSAGE);
+      return this.existingAccount(db, request.idempotencyKey, false, request.applicationId);
+    }
 
     const id = inserted[0].id;
     for (const r of built.rows) {
@@ -90,6 +120,7 @@ export class SimulatedCore implements CorePort {
         [id, r.number, r.instalment, r.interest, r.principal, r.balance],
       );
     }
+    if (fault) throw new Error(AFTER_COMMIT_MESSAGE);
     return this.existingAccount(db, request.idempotencyKey, true);
   }
 
