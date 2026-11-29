@@ -2,9 +2,16 @@
 import { useRef, useState } from 'react';
 import { Button } from '@whitebank/ui';
 import { errorMessage } from '../lib/api';
-import { useDecisionMixReport, useFunnelReport, useTurnaroundReport } from '../lib/queries';
+import { useCollectionsPerformanceReport, useDecisionMixReport, useFunnelReport, useTurnaroundReport } from '../lib/queries';
 import {
   buildRange,
+  COLLECTIONS_EMPTY_TEXT,
+  COLLECTIONS_NOTE,
+  collectionsFigures,
+  collectionsIsEmpty,
+  collectionsRows,
+  lowVolumeText,
+  NO_RATE_TEXT,
   decisionMixIsEmpty,
   decisionMixView,
   EMPTY_TEXT,
@@ -25,19 +32,24 @@ const th = 'px-3 py-2 text-left text-sm font-semibold';
 const td = 'num px-3 py-2 text-sm';
 
 /** One report: its own heading, loading, error and empty states, so one failing report never hides the others. */
-function ReportSection<T>({ title, q, isEmpty, children }: {
+function ReportSection<T>({ title, q, isEmpty, emptyText = EMPTY_TEXT, tag, children }: {
   title: string;
   q: { data?: T; error: unknown; refetch: () => unknown };
   isEmpty: (d: T) => boolean;
+  emptyText?: string;
+  tag?: string;
   children: (d: T) => React.ReactNode;
 }) {
   const { data, error } = q;
   return (
     <section className="rounded-lg border border-border bg-surface p-4 sm:p-5">
-      <h2 className="mb-3 text-lg font-semibold tracking-tight">{title}</h2>
+      <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+        <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
+        {tag && <span className="rounded-full border border-border px-2 py-0.5 text-xs font-medium text-foreground/70">{tag}</span>}
+      </div>
       {error ? <Alert onRetry={() => q.refetch()}>{errorMessage(error)}</Alert> : null}
       {!data && !error && <Loading label={`Loading ${title.toLowerCase()}`} rows={2} />}
-      {data && (isEmpty(data) ? <p className="text-sm text-foreground/70">{EMPTY_TEXT}</p> : children(data))}
+      {data && (isEmpty(data) ? <p className="text-sm text-foreground/70">{emptyText}</p> : children(data))}
     </section>
   );
 }
@@ -67,6 +79,7 @@ export function ReportsScreen() {
   const funnel = useFunnelReport(range);
   const turnaround = useTurnaroundReport(range);
   const mix = useDecisionMixReport(range);
+  const collections = useCollectionsPerformanceReport(range);
 
   function apply(f: string, t: string) {
     const r = buildRange(f, t);
@@ -285,6 +298,58 @@ export function ReportsScreen() {
                   </>
                 )}
                 <p className="mt-3 text-sm text-foreground/70">{MIX_NOTE}</p>
+              </>
+            );
+          }}
+        </ReportSection>
+
+        <ReportSection title="Collections performance" tag="Simulated" q={collections} isEmpty={collectionsIsEmpty} emptyText={COLLECTIONS_EMPTY_TEXT}>
+          {(d) => {
+            const rows = collectionsRows(d);
+            return (
+              <>
+                {d.lowVolume && <p className="mb-3 text-sm font-medium">{lowVolumeText(d.totals.cases)}</p>}
+                <dl className="grid grid-cols-1 gap-x-4 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
+                  {collectionsFigures(d.totals).map((f) => (
+                    <div key={f.label}>
+                      <dt className="text-foreground/70">{f.label}</dt>
+                      <dd className={`num text-base font-semibold${f.value === NO_RATE_TEXT ? ' font-normal text-foreground/60' : ''}`}>{f.value}</dd>
+                      <dd className="text-foreground/70">{f.detail}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <div className="mt-5 max-sm:hidden overflow-x-auto">
+                  <table className="w-full border-collapse">
+                    <caption className="sr-only">Collections by bucket</caption>
+                    <thead>
+                      <tr className="border-b border-border">
+                        <th scope="col" className={th}>Bucket</th>
+                        {rows[0].figures.map((c) => (
+                          <th key={c.label} scope="col" className={`${th} text-right`}>{c.label}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border">
+                      {rows.map((r, i) => (
+                        <tr key={r.name} className={i === rows.length - 1 ? 'font-semibold' : undefined}>
+                          <th scope="row" className={`${th} font-medium`}>{r.name}</th>
+                          {r.figures.map((f) => (
+                            <td key={f.label} className={`${td} text-right`}>{f.value}</td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <ul className="mt-5 space-y-3 sm:hidden">
+                  {rows.map((r) => (
+                    <li key={r.name} className="rounded-md border border-border p-3">
+                      <h3 className="mb-2 font-semibold">{r.name}</h3>
+                      <Figures items={r.figures} narrow />
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-3 text-sm text-foreground/70">{COLLECTIONS_NOTE}</p>
               </>
             );
           }}
