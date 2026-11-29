@@ -42,11 +42,11 @@ Folder: `packages/base/src/reports` and `apps/api` tests. Depends on 1.2.
 Folder: `apps/backoffice` (load the `web-conventions` skill first). Depends on 3.1 for the DTOs.
 
 - [x] 4.0 Shape the Reports screen (`/impeccable shape`, with the user) and write `screens.md` before 4.1: one page, a date range card, one table per report, the three states.
-- [ ] 4.1 `lib/reports-model.ts`: pure functions for display (stage labels, durations as hours and minutes, percentages, empty detection) with Vitest tests; no `fetch` in components.
-- [ ] 4.2 `lib/queries.ts` and `lib/resources.ts`: the three report queries with the date range.
-- [ ] 4.3 One page `app/reports/page.tsx`: date range, a table per report, loading, empty and error states; responsive at phone and desktop widths; BFF route if the other pages use one.
-- [ ] 4.4 Navigation: a Reports entry in `lib/nav.ts` for the supervisor only; update `nav.test.ts` (AC-RPT-11, entry by role).
-- [ ] 4.5 Tests: screen tests for the three states and for the entry by role, and the layout check at two widths as for the S3 screens (AC-RPT-11).
+- [x] 4.1 `lib/reports-model.ts`: pure functions for display (stage labels, durations as hours and minutes, percentages, empty detection) with Vitest tests; no `fetch` in components.
+- [x] 4.2 `lib/queries.ts` and `lib/resources.ts`: the three report queries with the date range.
+- [x] 4.3 One page `app/reports/page.tsx`: date range, a table per report, loading, empty and error states; responsive at phone and desktop widths; BFF route if the other pages use one.
+- [x] 4.4 Navigation: a Reports entry in `lib/nav.ts` for the supervisor only; update `nav.test.ts` (AC-RPT-11, entry by role).
+- [x] 4.5 Tests: screen tests for the three states and for the entry by role, and the layout check at two widths as for the S3 screens (AC-RPT-11).
 
 ## 5. Docs and checks
 
