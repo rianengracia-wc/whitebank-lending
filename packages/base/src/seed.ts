@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import { DataSource, EntityManager } from 'typeorm';
-import { COLLECTIONS_CONFIG_V1, DEMO_PASSWORD, DOCUMENT_CHECKLIST_V1, DOCUMENT_RETENTION_YEARS, MARIA, OVERRIDE_REASONS, PRODUCT, RULESET_V1, RULESET_V2, SEED_IDS, SEED_USERS, SIM_DELINQUENT_LOANS, TENANT_ID, WHITEBANK_TENANT_SETTINGS } from './seed-data';
+import { COLLECTIONS_CONFIG_V1, CONSENT_TEXTS, CONSENT_TEXT_VERSION, DEMO_PASSWORD, DOCUMENT_CHECKLIST_V1, DOCUMENT_RETENTION_YEARS, MARIA, OVERRIDE_REASONS, PRODUCT, RULESET_V1, RULESET_V2, SEED_IDS, SEED_USERS, SIM_DELINQUENT_LOANS, TENANT_ID, WHITEBANK_TENANT_SETTINGS } from './seed-data';
 import { TEST_PERSONAS } from './simulators/personas';
 
 /** One named unit of seed data. It runs at most once per database, recorded in the seeders table; it must be insert-only. */
@@ -99,6 +99,19 @@ const demoApplicants: Seeder = {
   },
 };
 
+/** S10b: the simulated consent texts (v3.2). Its own seeder, so a database seeded before the consent tables existed still gets them. */
+const consentTexts: Seeder = {
+  name: 'consent-texts',
+  async run(m) {
+    for (const c of CONSENT_TEXTS) {
+      await m.query(
+        `INSERT INTO consent_texts (tenant_id, type, version, text, simulated) VALUES ($1,$2,$3,$4,true) ON CONFLICT (tenant_id, type, version) DO NOTHING`,
+        [TENANT_ID, c.type, CONSENT_TEXT_VERSION, c.text],
+      );
+    }
+  },
+};
+
 /**
  * S8a collections core: the collector Jun Ramos, the versioned collections configuration v1 and four SIMULATED delinquent
  * loans in the simulated core's feed. A separate seeder, so a database that ran the earlier ones (a deployed one) still gets
@@ -130,7 +143,7 @@ const collectionsDemo: Seeder = {
 };
 
 /** In the order they run: later ones refer to rows of earlier ones. Append a new seeder; never edit one that has shipped. */
-export const SEEDERS: Seeder[] = [referenceData, demoUsers, demoApplicants, documentReferenceData, collectionsDemo];
+export const SEEDERS: Seeder[] = [referenceData, demoUsers, demoApplicants, documentReferenceData, consentTexts, collectionsDemo];
 
 /**
  * Runs every seeder not yet recorded in the seeders table, in order, in one transaction with its record, and returns

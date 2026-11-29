@@ -31,6 +31,8 @@ const TABLES = [
   'collection_cases',
   'collections_config',
   'sim_delinquent_loans',
+  'consent_events',
+  'consent_texts',
   'seeders',
   'compliance_escalations',
   'approvals',
