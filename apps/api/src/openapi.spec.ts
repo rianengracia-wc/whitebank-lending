@@ -53,6 +53,7 @@ const ROUTES = [
   'POST /rulesets/{id}/approve',
   'POST /rulesets/{id}/reject',
   'POST /rulesets/{id}/rollback',
+  'POST /rulesets/{id}/test-run',
 ];
 
 const S3_ROUTES: [string, string][] = [

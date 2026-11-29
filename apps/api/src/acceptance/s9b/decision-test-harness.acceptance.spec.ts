@@ -137,7 +137,7 @@ describe('S9b acceptance: decision test harness over historical applications', (
     const d = (await draft(743)).body as RuleSetVersionDto;
     const spies = [BUREAU_PORT, KYC_AML_PORT, CORE_PORT, DISBURSEMENT_PORT].flatMap((token) => {
       const port = ctx.app.get(token, { strict: false }) as Record<string, (...a: unknown[]) => unknown>;
-      return Object.keys(Object.getPrototypeOf(port)).filter((k) => typeof port[k] === 'function' && k !== 'constructor').map((k) => jest.spyOn(port, k));
+      return Object.getOwnPropertyNames(Object.getPrototypeOf(port)).filter((k) => typeof port[k] === 'function' && k !== 'constructor').map((k) => jest.spyOn(port, k));
     });
     expect(spies.length).toBeGreaterThanOrEqual(5);
     const before = await dump();
@@ -236,7 +236,7 @@ describe('S9b acceptance: decision test harness over historical applications', (
   itDb('AC-S9B-08 the route is 401 without a token and 403 for the six other roles, and nothing is logged', async () => {
     await decided();
     const d = (await draft()).body as RuleSetVersionDto;
-    expect((await run(d.id, undefined)).status).toBe(401);
+    expect((await call(ctx, 'post', `/rulesets/${d.id}/test-run`)).status).toBe(401); // no token (run() would default to Celia's)
     for (const [user, token] of Object.entries(others)) expect([user, (await run(d.id, token)).status]).toEqual([user, 403]);
     expect(await logRuns()).toHaveLength(0);
   });
