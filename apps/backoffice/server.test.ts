@@ -170,12 +170,13 @@ describe('/api/bff proxy', () => {
     vi.stubGlobal('fetch', fetchMock);
     const put = (path: string[]) => bffPost(new Request(`http://localhost:3000/api/bff/${path.join('/')}`, { method: 'PUT' }), { params: Promise.resolve({ path }) });
     for (const path of [['rulesets'], ['rulesets', 'r1'], ['rulesets', 'change-log'], ['rulesets', 'approvers']]) expect((await call('GET', path)).status).toBe(200);
-    for (const verb of ['submit', 'approve', 'reject', 'rollback']) expect((await call('POST', ['rulesets', 'r1', verb])).status).toBe(200);
+    for (const verb of ['submit', 'approve', 'reject', 'rollback', 'test-run']) expect((await call('POST', ['rulesets', 'r1', verb])).status).toBe(200);
     expect((await call('POST', ['rulesets'])).status).toBe(200);
     expect((await put(['rulesets', 'r1'])).status).toBe(200);
     fetchMock.mockClear();
     for (const path of [['rulesets', 'r1', 'x'], ['rulesets', 'r1', 'approve']]) expect((await call('GET', path)).status).toBe(404);
     expect((await call('POST', ['rulesets', 'r1', 'delete'])).status).toBe(404);
+    expect((await call('GET', ['rulesets', 'r1', 'test-run'])).status).toBe(404);
     expect((await put(['rulesets'])).status).toBe(404);
     expect(fetchMock).not.toHaveBeenCalled();
   });

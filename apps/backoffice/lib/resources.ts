@@ -25,6 +25,7 @@ import type {
   ApproverDto,
   RuleSetChangeLogDto,
   RuleSetDetailDto,
+  RuleSetTestRunDto,
   RuleSetVersionDto,
 } from '@whitebank/core/shared';
 import { api } from './api';
@@ -80,6 +81,7 @@ export const resources = {
   ruleSetChangeLog: () => api<RuleSetChangeLogDto[]>('/rulesets/change-log'),
   createRuleSetDraft: () => api<RuleSetVersionDto>('/rulesets', { method: 'POST', body: '{}' }),
   editRuleSet: (id: string, body: unknown) => api<RuleSetVersionDto>(`/rulesets/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
+  runRuleSetTest: (id: string) => api<RuleSetTestRunDto>(`/rulesets/${id}/test-run`, { method: 'POST' }),
   ruleSetAction: (id: string, verb: RuleSetVerb, body?: unknown) =>
     api<RuleSetVersionDto>(`/rulesets/${id}/${verb}`, { method: 'POST', body: body === undefined ? undefined : JSON.stringify(body) }),
   applicants: () => api<ApplicantDto[]>('/applicants'),

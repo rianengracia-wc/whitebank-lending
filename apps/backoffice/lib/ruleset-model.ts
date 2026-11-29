@@ -74,6 +74,7 @@ const LOG_VERBS: Record<RuleSetChangeLogDto['action'], string> = {
   reject: 'rejected',
   publish: 'approved',
   rollback: 'started a rollback as',
+  test_run: 'ran a test of',
 };
 
 export function changeLogLine(e: Pick<RuleSetChangeLogDto, 'actorName' | 'action' | 'version'>): string {
