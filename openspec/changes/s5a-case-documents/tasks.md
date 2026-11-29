@@ -40,8 +40,8 @@
 ## 5. Staff screen (apps/backoffice; load the `web-conventions` skill first)
 
 - [ ] 5.1 `lib/documents-model.ts` (status words, size text, row actions per role, base64 helpers) with unit tests; `lib/resources.ts` and `lib/queries.ts` entries; the four routes in the proxy allow-list and in `server.test.ts` (it enumerates the allow-list).
-- [ ] 5.2 `components/documents-panel.tsx` mounted in `case-view.tsx` as a disclosure that fetches only when opened; the "Simulated" label on the scan result and the retain-until date on each version.
-- [ ] 5.3 AC-S5A-22, 25: tests for officer upload and verify, the Additional documents list, read-only for loan ops, a readable 422 message, and the layout check at 375 px and 1280 px.
+- [ ] 5.2 `components/documents-panel.tsx` mounted in `case-view.tsx` as a disclosure that fetches only when opened; the "Simulated" label on the scan result and the retain-until date on each version. Build notes from the main session: the data hook is disabled (not only hidden) for Compliance and the demo operator (`enabled` is false unless the role can view documents and the panel is open); use the shared `Disclosure` component and `useFormat()` for sizes and dates.
+- [ ] 5.3 AC-S5A-22, 25: tests for officer upload and verify, the Additional documents list, read-only for loan ops, a readable 422 message, and the layout check at 375 px and 1280 px. Walkthrough (step 5 of ship-change): download a file with the real API as the loan officer, and show the refusal as another role.
 
 ## 6. Docs (same PR)
 
