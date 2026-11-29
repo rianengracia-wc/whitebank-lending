@@ -15,7 +15,7 @@ export interface Persona {
     delinquencies12m: number;
     creditHistoryYears: number;
   };
-  kyc: { kyc: 'pass' | 'fail'; sanctionsHit: boolean; fraud: 'low' | 'medium' | 'high' };
+  kyc: { kyc: 'pass' | 'fail'; sanctionsHit: boolean; fraud: 'low' | 'medium' | 'high'; relatedParty?: boolean };
 }
 
 const CLEAN_BUREAU: Persona['bureau'] = {
@@ -80,6 +80,8 @@ export const TEST_PERSONAS = {
     monthlyIncome: '55000.00',
     kyc: { kyc: 'pass', sanctionsHit: true, fraud: 'low' },
   }),
+  /** S10a: clean KYC but a related party; Maria's values, so score 742 (approve band) and a referral only because of the flag. */
+  relatedParty: make(10, 'Test Related Party', { kyc: { kyc: 'pass', sanctionsHit: false, fraud: 'low', relatedParty: true } }),
 } satisfies Record<string, Persona>;
 
 export const ALL_PERSONAS: Persona[] = [MARIA_PERSONA, ...Object.values(TEST_PERSONAS)];

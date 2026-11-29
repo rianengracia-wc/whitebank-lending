@@ -22,6 +22,8 @@ runKycAmlConformance(() => {
     port: new SimulatedKycAml(switches),
     customerId: SEED_IDS.mariaCustomer,
     sanctionedCustomerId: TEST_PERSONAS.sanctionsHit.customerId,
+    relatedPartyCustomerId: TEST_PERSONAS.relatedParty.customerId,
+    otherCustomerIds: [TEST_PERSONAS.joel.customerId, TEST_PERSONAS.ramon.customerId],
     setMode: (m, t) => void switches.set('kyc_aml', m, t),
   };
 });

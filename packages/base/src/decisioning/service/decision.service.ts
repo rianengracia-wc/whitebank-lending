@@ -197,7 +197,7 @@ export class DecisionService {
             creditHistoryYears: bureau.reply.creditHistoryYears,
           }
         : null,
-      kyc: kyc.reply ? { sanctionsHit: kyc.reply.sanctionsHit } : null,
+      kyc: kyc.reply ? { sanctionsHit: kyc.reply.sanctionsHit, ...(kyc.reply.relatedParty ? { relatedParty: true } : {}) } : null,
       asOf: await tenantToday(m),
     };
     const result = decide(inputs, config);

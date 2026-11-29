@@ -221,3 +221,37 @@ describe('decide referral triggers (rule set v2)', () => {
     expect(codes(r)).toEqual([]);
   });
 });
+
+describe('decide related party (S10a)', () => {
+  const rp = TEST_PERSONAS.relatedParty;
+  const rpRun = (p: Persona, amount: string, rs: RuleSetConfig) =>
+    decide(inputsFor(p, amount, { kyc: { sanctionsHit: p.kyc.sanctionsHit, relatedParty: p.kyc.relatedParty } }), rs);
+  const v2Base790: RuleSetConfig = { ...RULESET_V2, scorecard: { ...RULESET_V2.scorecard, base: 790 } };
+
+  it('AC-CMP-01 a related party in the approve band refers with RF_RELATED_PARTY as the primary trigger', () => {
+    for (const rs of [RULESET_V1, RULESET_V2]) {
+      const r = rpRun(rp, '100000.00', rs);
+      expect([r.score, r.outcome, r.band]).toEqual([742, 'refer', 'refer']);
+      expect(codes(r)).toEqual(['RF_RELATED_PARTY']);
+    }
+    // without the flag, or with it false, the same person auto-approves
+    expect(run(MARIA_PERSONA, '100000.00').outcome).toBe('auto_approve');
+    expect(decide(inputsFor(rp, '100000.00', { kyc: { sanctionsHit: false, relatedParty: false } }), RULESET_V1).outcome).toBe('auto_approve');
+  });
+
+  it('AC-CMP-02 a knockout still declines and a score under 600 declines with SC_LOW_SCORE', () => {
+    const young = rpRun({ ...rp, dateOfBirth: TEST_PERSONAS.age19.dateOfBirth }, '100000.00', RULESET_V1);
+    expect([young.outcome, codes(young)]).toEqual(['decline', ['KO_AGE']]);
+    const low = rpRun(rp, '100000.00', withBase(430));
+    expect([low.score, low.outcome, codes(low)]).toEqual([592, 'decline', ['SC_LOW_SCORE']]);
+  });
+
+  it('AC-CMP-03 RF_RELATED_PARTY is listed ahead of RF_THIN_FILE and RF_AMOUNT_ABOVE_LIMIT, with safe borrower text', () => {
+    const thin: Persona = { ...rp, bureau: { ...rp.bureau, file: 'thin' } };
+    const r = rpRun(thin, '200000.00', v2Base790);
+    expect(codes(r)).toEqual(['RF_RELATED_PARTY', 'RF_THIN_FILE', 'RF_AMOUNT_ABOVE_LIMIT']);
+    const [first] = r.reasonCodes;
+    expect(first.staffText.length).toBeGreaterThan(0);
+    expect(first.borrowerText).not.toMatch(/related|insider|relationship|score|threshold|rule/i);
+  });
+});

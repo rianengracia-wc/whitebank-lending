@@ -149,5 +149,9 @@ export const decide: DecideFn = (inputs: DecisionInputs, ruleSet: RuleSetConfig)
     // KYC/AML down: keep the score, but a person must look at it (a decline band still declines).
     return { outcome: 'refer', score, grade, band: 'refer', ruleResults, factorPoints, reasonCodes: [systemReason('RF_KYC_UNAVAILABLE'), ...reasonCodes] };
   }
+  if (kyc?.relatedParty && outcome !== 'decline') {
+    // Related party (code-owned, not in a rule set): a person must look, ahead of the policy triggers.
+    return { outcome: 'refer', score, grade, band: 'refer', ruleResults, factorPoints, reasonCodes: [systemReason('RF_RELATED_PARTY'), ...reasonCodes] };
+  }
   return { outcome, score, grade, band, ruleResults, factorPoints, reasonCodes };
 };
