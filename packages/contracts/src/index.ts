@@ -102,10 +102,32 @@ export interface DisbursementPort {
   disburse(request: DisburseRequest, context?: unknown): Promise<DisbursementResult>;
 }
 
+/** One delinquent loan in the daily feed. `source` names where the loan came from (S8a: `seed`), so a second source can be added later. */
+export interface DelinquentLoan extends Simulated {
+  accountNumber: string;
+  borrowerName: string;
+  daysPastDue: number;
+  overdueAmount: string;
+  outstandingBalance: string;
+  source: string;
+}
+
+export interface DelinquencyFeedResult extends Simulated {
+  /** ISO date the feed is as of. */
+  asOf: string;
+  loans: DelinquentLoan[];
+}
+
+/** The daily delinquency feed from the core (LND-CLX-001). Simulated in the MVP. */
+export interface DelinquencyFeedPort {
+  getFeed(asOf: string): Promise<DelinquencyFeedResult>;
+}
+
 export const BUREAU_PORT = Symbol('BUREAU_PORT');
 export const KYC_AML_PORT = Symbol('KYC_AML_PORT');
 export const CORE_PORT = Symbol('CORE_PORT');
 export const DISBURSEMENT_PORT = Symbol('DISBURSEMENT_PORT');
+export const DELINQUENCY_FEED_PORT = Symbol('DELINQUENCY_FEED_PORT');
 
 export * from './errors';
 export * from './validators';

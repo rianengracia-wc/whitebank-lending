@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import { DataSource } from 'typeorm';
-import { DEMO_PASSWORD, MARIA, OVERRIDE_REASONS, PRODUCT, RULESET_V1, RULESET_V2, SEED_IDS, SEED_USERS, TENANT_ID, WHITEBANK_TENANT_SETTINGS } from './seed-data';
+import { COLLECTIONS_CONFIG_V1, DEMO_PASSWORD, MARIA, SIM_DELINQUENT_LOANS, OVERRIDE_REASONS, PRODUCT, RULESET_V1, RULESET_V2, SEED_IDS, SEED_USERS, TENANT_ID, WHITEBANK_TENANT_SETTINGS } from './seed-data';
 import { TEST_PERSONAS } from './simulators/personas';
 
 /**
@@ -54,6 +54,18 @@ export async function seed(dataSource: DataSource): Promise<void> {
       `INSERT INTO applicants (id, tenant_id, name, customer_id) VALUES ($1,$2,$3,$4) ON CONFLICT (id) DO NOTHING`,
       [SEED_IDS.mariaApplicant, TENANT_ID, MARIA.name, SEED_IDS.mariaCustomer],
     );
+    // S8a: the collections configuration and the simulated delinquent loans (feed of the simulated core).
+    await m.query(
+      `INSERT INTO collections_config (tenant_id, version, config) VALUES ($1,$2,$3) ON CONFLICT (tenant_id, version) DO NOTHING`,
+      [TENANT_ID, COLLECTIONS_CONFIG_V1.version, JSON.stringify(COLLECTIONS_CONFIG_V1)],
+    );
+    for (const l of SIM_DELINQUENT_LOANS) {
+      await m.query(
+        `INSERT INTO sim_delinquent_loans (id, tenant_id, account_number, borrower_name, days_past_due, overdue_amount, outstanding_balance)
+         VALUES ($1,$2,$3,$4,$5,$6,$7) ON CONFLICT (id) DO NOTHING`,
+        [l.id, TENANT_ID, l.accountNumber, l.borrowerName, l.daysPastDue, l.overdueAmount, l.outstandingBalance],
+      );
+    }
     // Joel Reyes (F2, a thin file) and Ramon Cruz (F6, a sanctions hit): personas in simulators/personas.ts.
     for (const [applicantId, persona] of [
       [SEED_IDS.joelApplicant, TEST_PERSONAS.joel],

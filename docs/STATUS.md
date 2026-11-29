@@ -40,11 +40,13 @@ Spec column is filled when an OpenSpec change exists; Tests column when tests ex
 | S4 | e2e Playwright F1, F2 (if time) | Not started | - | - | - |
 | S10a | Origination funnel, turnaround and SLA, decision mix (supervisor, GET only) | Done | [S10a RPT-01 to 10](acceptance/s10a-reports.md) | [s10a-reports](../openspec/changes/archive/2026-11-29-s10a-reports/) | [waves.md](../openspec/changes/archive/2026-11-29-s10a-reports/waves.md) |
 | S10a | Reports screen in the staff console | Done | S10a RPT-11 | [s10a-reports](../openspec/changes/archive/2026-11-29-s10a-reports/) | [waves.md](../openspec/changes/archive/2026-11-29-s10a-reports/waves.md) |
+| S8a | Delinquency feed, buckets, collector queue and case (LND-CLX-001), simulated | In test | [S8A 01-08, 23-25, 27](acceptance/s8a-collections-core.md) | [s8a-collections-core](../openspec/changes/s8a-collections-core/) | api acceptance specs `acceptance/s8a`, base unit tests |
+| S8a | Contact log, promise to pay, case history (LND-CLX-004) | In test | S8A 09-13, 25-26 | [s8a-collections-core](../openspec/changes/s8a-collections-core/) | api acceptance specs `acceptance/s8a` |
+| S8a | Contact rules: hours and frequency (LND-CLX-007), Collections role and screens | In test | S8A 14-22 | [s8a-collections-core](../openspec/changes/s8a-collections-core/) | api acceptance specs, backoffice `collections-screens.test.tsx` |
 | S10a | Related-party referral trigger (RF_RELATED_PARTY) | Done | S10a CMP-01 to 06 | [s10a-reports](../openspec/changes/archive/2026-11-29-s10a-reports/) | [waves.md](../openspec/changes/archive/2026-11-29-s10a-reports/waves.md) |
 | S9a | Rule-set versions: draft, review, publish, rollback under maker-checker with effective dates, change log and approver limits on the screen (LND-DEC-003; LND-PC-005 deferred whole) | In test | [S9a 01-28](acceptance/s9a-ruleset-publish.md) | [s9a-ruleset-publish](../openspec/changes/archive/2026-11-29-s9a-ruleset-publish/), [s9a-effective-dates](../openspec/changes/archive/2026-11-29-s9a-effective-dates/) | API: `apps/api/src/acceptance/s9a/`; core and base unit tests; console: `rulesets-screens.test.tsx`, `lib/ruleset-model.test.ts` |
 | S10b | Versioned, revocable consent management (LND-CMP-001) | In progress | S10b (docs/acceptance/s10b-consent-management.md when written) | `s10b-consent-management` (in progress) | - |
 | S5a | Case documents: checklist, validated upload, simulated virus scan, tracking, versioned storage | In progress | S5a (docs/acceptance/s5a-case-documents.md when written) | `s5a-case-documents` (in progress) | - |
-| S8a | Collections core: delinquency buckets, collector queue, contact log, promise to pay, contact rules | In progress | S8a (docs/acceptance/s8a-collections-core.md when written) | `s8a-collections-core` (in progress) | - |
 | S4b | Deployment to the dev environment (Vercel console, Render API and PostgreSQL), runbook, smoke test | In progress | n/a | `s4b-deployment` (in progress) | - |
 | Held | Video walkthrough | Not started | - | - | - |
 
@@ -59,4 +61,5 @@ Must = required by the Mechanics doc; Should = cut first if time runs short.
 | plt-theming.md | 6 | 3 | 9 |
 | s10a-reports.md | 13 | 4 | 17 |
 | s9a-ruleset-publish.md | 23 | 5 | 28 |
-| Total | 93 | 50 | 143 |
+| s8a-collections-core.md | 18 | 9 | 27 |
+| Total | 111 | 59 | 170 |

@@ -12,7 +12,7 @@ What the MVP does not build, and why. Everything below is a whole requirement le
 | OCR with mismatch flags (LND-DOC-002) | S5a | Planned as S5b, starts after S5a merges |
 | Rule-set test harness (LND-DEC-004) | S9a | Planned as S9b, starts after S9a merges |
 | Versioning of all configuration: products, workflows, templates (LND-PC-005) | S9a, S9 | Those configuration types have no editor in the MVP, so there is nothing to version; the draft, review, publish and rollback pattern is built for rule sets under LND-DEC-003 |
-| Reminders (LND-CLX-003), restructuring (LND-CLX-005, LND-SS-007), write-off (LND-CLX-008), fair collection and complaint logging (LND-CMP-009), collection strategies (LND-CLX-002) | S8a | Reminders need notifications; the rest are further collections requirements |
+| Reminders (LND-CLX-003), restructuring (LND-CLX-005, LND-SS-007), write-off (LND-CLX-008), fair collection and complaint logging (LND-CMP-009), collection strategies (LND-CLX-002), agency assignment (LND-CLX-006, P2) | S8a | Reminders need notifications; the rest are further collections requirements. Booked loans into collections is planned as S8b and collections reports as S10c |
 
 ## Not started (phases or groups)
 

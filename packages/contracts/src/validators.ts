@@ -1,10 +1,10 @@
 import { PortMalformedError } from './errors';
-import type { BureauResult, KycAmlResult, LoanAccountResult } from './index';
+import type { BureauResult, DelinquencyFeedResult, KycAmlResult, LoanAccountResult } from './index';
 
 const DECIMAL = /^\d+(\.\d{1,2})?$/;
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
-function must(ok: boolean, port: 'bureau' | 'kyc_aml' | 'core', raw: unknown, problem: string): void {
+function must(ok: boolean, port: 'bureau' | 'kyc_aml' | 'core' | 'delinquency_feed', raw: unknown, problem: string): void {
   if (!ok) throw new PortMalformedError(port, raw, problem);
 }
 
@@ -44,4 +44,28 @@ export function parseLoanAccountResult(raw: unknown): LoanAccountResult {
   must(typeof r.created === 'boolean', 'core', raw, 'created');
   must(r.simulated === true, 'core', raw, 'simulated');
   return raw as LoanAccountResult;
+}
+
+/** Checks a delinquency feed reply against the contract; throws PortMalformedError otherwise (S8a). */
+export function parseDelinquencyFeed(raw: unknown): DelinquencyFeedResult {
+  must(isObject(raw), 'delinquency_feed', raw, 'not an object');
+  const r = raw as Record<string, unknown>;
+  must(r.simulated === true, 'delinquency_feed', raw, 'simulated');
+  must(typeof r.asOf === 'string', 'delinquency_feed', raw, 'asOf');
+  must(Array.isArray(r.loans), 'delinquency_feed', raw, 'loans');
+  const seen = new Set<string>();
+  for (const l of r.loans as unknown[]) {
+    must(isObject(l), 'delinquency_feed', raw, 'loan');
+    const x = l as Record<string, unknown>;
+    must(typeof x.accountNumber === 'string' && x.accountNumber.length > 0, 'delinquency_feed', raw, 'accountNumber');
+    must(!seen.has(x.accountNumber as string), 'delinquency_feed', raw, 'duplicate accountNumber');
+    seen.add(x.accountNumber as string);
+    must(typeof x.borrowerName === 'string', 'delinquency_feed', raw, 'borrowerName');
+    must(Number.isInteger(x.daysPastDue) && (x.daysPastDue as number) > 0, 'delinquency_feed', raw, 'daysPastDue');
+    must(typeof x.overdueAmount === 'string' && DECIMAL.test(x.overdueAmount), 'delinquency_feed', raw, 'overdueAmount');
+    must(typeof x.outstandingBalance === 'string' && DECIMAL.test(x.outstandingBalance), 'delinquency_feed', raw, 'outstandingBalance');
+    must(typeof x.source === 'string', 'delinquency_feed', raw, 'source');
+    must(x.simulated === true, 'delinquency_feed', raw, 'simulated');
+  }
+  return raw as DelinquencyFeedResult;
 }

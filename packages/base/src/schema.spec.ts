@@ -39,10 +39,10 @@ describe('schema, seed and append-only triggers (contracts freeze)', () => {
     expect(row.amount).toBe('20000.10');
   });
 
-  itWithDb('the seed is idempotent and holds Maria, Joel, Ramon, rule sets v1 and v2 and the nine users', async () => {
+  itWithDb('the seed is idempotent and holds Maria, Joel, Ramon, rule sets v1 and v2 and the seeded users', async () => {
     await seed(ds);
     await seed(ds);
-    expect(await count(ds, 'users')).toBe(9);
+    expect(await count(ds, 'users')).toBe(10);
     expect(await count(ds, 'products')).toBe(1);
     expect(await count(ds, 'ruleset_versions')).toBe(2);
     expect(await count(ds, 'applicants')).toBe(3);
@@ -62,6 +62,7 @@ describe('schema, seed and append-only triggers (contracts freeze)', () => {
       { username: 'demo', role: 'demo_operator' },
       { username: 'diane', role: 'compliance' },
       { username: 'ella', role: 'loan_ops_supervisor' },
+      { username: 'jun', role: 'collections' },
       { username: 'leo', role: 'tenant_admin' },
       { username: 'marco', role: 'loan_ops' },
       { username: 'paolo', role: 'loan_officer' },
@@ -88,6 +89,25 @@ describe('schema, seed and append-only triggers (contracts freeze)', () => {
     await expect(ds.query(`UPDATE ruleset_change_log SET note = 'x'`)).rejects.toThrow(/append-only/);
     await expect(ds.query(`DELETE FROM ruleset_change_log`)).rejects.toThrow(/append-only/);
     await resetAndSeed(ds);
+  });
+
+  itWithDb('AC-S8A-20 the seed holds the configuration v1, Jun and four simulated delinquent loans, one per bucket, and links none to an application', async () => {
+    await seed(ds);
+    await seed(ds);
+    expect(await count(ds, 'collections_config')).toBe(1);
+    const loans = (await ds.query(`SELECT account_number, borrower_name, days_past_due FROM sim_delinquent_loans ORDER BY days_past_due`)) as { account_number: string; borrower_name: string; days_past_due: number }[];
+    expect(loans.map((l) => [l.borrower_name, l.days_past_due])).toEqual([['Gabriel Cruz', 12], ['Teresa Villanueva', 34], ['Lorna Dizon', 75], ['Benedict Ocampo', 120]]);
+    expect(await count(ds, 'collection_cases')).toBe(0);
+    expect(await count(ds, 'users')).toBe(10);
+    expect(((await ds.query(`SELECT 1 FROM users WHERE username = 'jun' AND role = 'collections'`)) as unknown[]).length).toBe(1);
+    // None of them is a booked loan: no account, schedule or disbursement carries their account numbers.
+    const linked = await ds.query(
+      `SELECT 1 FROM sim_delinquent_loans d
+       WHERE EXISTS (SELECT 1 FROM sim_loan_accounts a WHERE a.account_number = d.account_number)
+          OR EXISTS (SELECT 1 FROM sim_disbursements s WHERE s.account_number = d.account_number)
+          OR EXISTS (SELECT 1 FROM sim_schedule_rows r JOIN sim_loan_accounts a ON a.id = r.account_id WHERE a.account_number = d.account_number)`,
+    );
+    expect(linked).toHaveLength(0);
   });
 
   itWithDb('the core holds one loan account and one disbursement per application', async () => {
@@ -139,8 +159,8 @@ describe('schema, seed and append-only triggers (contracts freeze)', () => {
   });
 
   itWithDb('revert drops the schema and the migration applies again', async () => {
-    // Every migration is undone, newest first: S9a's two, S3's one, S2's two, then S1's two.
-    for (let i = 0; i < 7; i++) await ds.undoLastMigration();
+    // Every migration is undone, newest first (all of them, so a new migration needs no change here).
+    for (let i = 0; i < ds.migrations.length; i++) await ds.undoLastMigration();
     const gone = await ds.query(`SELECT to_regclass('public.case_history') AS t`);
     expect(gone[0].t).toBeNull();
     await ds.runMigrations();

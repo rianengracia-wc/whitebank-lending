@@ -24,6 +24,12 @@ export function itWithDb(name: string, fn: jest.ProvidesCallback, timeout?: numb
 }
 
 const TABLES = [
+  'collection_case_history',
+  'collection_promises',
+  'collection_contacts',
+  'collection_cases',
+  'collections_config',
+  'sim_delinquent_loans',
   'compliance_escalations',
   'approvals',
   'recommendations',
