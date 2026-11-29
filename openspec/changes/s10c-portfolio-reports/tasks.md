@@ -19,11 +19,11 @@ Owner: main session, serial. Folders: `packages/core`, `apps/backoffice` (shared
 
 Folder: `packages/base/src/reports` and `apps/api` acceptance tests. Depends on 1.1.
 
-- [ ] 2.1 Write the failing tests first: API acceptance `apps/api/src/acceptance/s10c/collections-performance.acceptance.spec.ts` for AC-RPT5-01 to 09 (seed cases, contacts and promises by SQL, boundaries at 9 and 10 cases, 2026-11-15 range, exact money 11650.50, no personal data in the body), AC-RPT5-10 (every other role 403, collections included, no token 401), AC-RPT5-11 (POST, PUT, PATCH, DELETE refused, row counts unchanged), AC-RPT5-06 invalid ranges (400).
-- [ ] 2.2 `reports.service.ts`: extract `parseRange(r)` from `range()` (D6); `range()` keeps its behaviour.
-- [ ] 2.3 `collectionsPerformance(range)`: the two grouped queries over the cohort (D2), decimal.js ratios and sums, `null` for a zero denominator, totals from the rows, `lowVolume`, `simulated: true`, bucket order by the configured bounds; `shortcut:` comment (D2).
-- [ ] 2.4 `reports.controller.ts`: `@Roles('loan_ops_supervisor') @Get('collections-performance')`; no write handler.
-- [ ] 2.5 Unit test of the ratio and total helpers if they are exported (zero denominator, 4 digits, exact sums).
+- [x] 2.1 Write the failing tests first: API acceptance `apps/api/src/acceptance/s10c/collections-performance.acceptance.spec.ts` for AC-RPT5-01 to 09 (seed cases, contacts and promises by SQL, boundaries at 9 and 10 cases, 2026-11-15 range, exact money 11650.50, no personal data in the body), AC-RPT5-10 (every other role 403, collections included, no token 401), AC-RPT5-11 (POST, PUT, PATCH, DELETE refused, row counts unchanged), AC-RPT5-06 invalid ranges (400).
+- [x] 2.2 `reports.service.ts`: extract `parseRange(r)` from `range()` (D6); `range()` keeps its behaviour.
+- [x] 2.3 `collectionsPerformance(range)`: the two grouped queries over the cohort (D2), decimal.js ratios and sums, `null` for a zero denominator, totals from the rows, `lowVolume`, `simulated: true`, bucket order by the configured bounds; `shortcut:` comment (D2).
+- [x] 2.4 `reports.controller.ts`: `@Roles('loan_ops_supervisor') @Get('collections-performance')`; no write handler.
+- [x] 2.5 Unit test of the ratio and total helpers if they are exported (zero denominator, 4 digits, exact sums).
 
 ## 3. Reports screen (AC-RPT5-12)
 
