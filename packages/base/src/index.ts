@@ -22,4 +22,5 @@ export * from './compliance';
 export * from './reports';
 export * from './consents';
 export * from './documents';
+export * from './income-verification';
 export * from './rulesets';

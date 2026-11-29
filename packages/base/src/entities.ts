@@ -389,6 +389,22 @@ export class DocumentReviewEntity {
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' }) createdAt!: Date;
 }
 
+/** Append-only: the SIMULATED OCR's reading of one proof of income version (S5b). The raised trigger is derived from these rows. */
+@Entity('income_checks')
+export class IncomeCheckEntity {
+  @PrimaryGeneratedColumn('uuid') id!: string;
+  @Column({ name: 'tenant_id' }) tenantId!: string;
+  @Column({ name: 'application_id', type: 'uuid' }) applicationId!: string;
+  @Column({ name: 'version_id', type: 'uuid' }) versionId!: string;
+  @Column() outcome!: string;
+  @Column({ name: 'stated_monthly_income', type: 'numeric', precision: 18, scale: 2, nullable: true }) statedMonthlyIncome!: string | null;
+  @Column({ name: 'declared_monthly_income', type: 'numeric', precision: 18, scale: 2 }) declaredMonthlyIncome!: string;
+  @Column({ type: 'numeric', precision: 18, scale: 2, nullable: true }) difference!: string | null;
+  @Column({ name: 'tolerance_percent', type: 'smallint' }) tolerancePercent!: number;
+  @Column({ type: 'boolean' }) simulated!: boolean;
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' }) createdAt!: Date;
+}
+
 export const ALL_ENTITIES = [
   UserEntity,
   ProductEntity,
@@ -418,4 +434,5 @@ export const ALL_ENTITIES = [
   DocumentBlobEntity,
   DocumentVersionEntity,
   DocumentReviewEntity,
+  IncomeCheckEntity,
 ];

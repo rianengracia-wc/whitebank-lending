@@ -70,4 +70,9 @@ export const SYSTEM_REASON_CODES = {
     staffText: 'The applicant is a related party or insider, so the application is referred for review',
     borrowerText: 'Your application needs a further review by our team.',
   },
+  /** Raised after the decision by an income check of a proof of income (S5b); never written into a decision record. */
+  RF_INCOME_MISMATCH: {
+    staffText: 'The income stated on the payslip differs from the declared income by more than 10%, so the application is referred',
+    borrowerText: 'Your application needs a further review by our team.',
+  },
 } as const satisfies Record<string, { staffText: string; borrowerText: string }>;

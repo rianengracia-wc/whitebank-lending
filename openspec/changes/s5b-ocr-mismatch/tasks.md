@@ -1,20 +1,20 @@
 ## 1. Contracts and shared types (first, serial)
 
-- [ ] 1.1 `packages/contracts`: add `OcrResult` (extends `Simulated`, `documentType: 'proof_of_income'`, `statedMonthlyIncome: string | null`), `OcrPort`, `OCR_PORT`, `parseOcrResult` (rejects a malformed reply) in `index.ts`/`validators.ts`; add `ocr` to `PortName` in `errors.ts`; extend `validators.spec.ts`.
-- [ ] 1.2 `packages/core/src/shared`: add `ocr` to `SIMULATOR_NAMES` and `MODES_FOR` (off, outage, timeout, malformed); add `RF_INCOME_MISMATCH` (staff and borrower text) to `SYSTEM_REASON_CODES`; add `IncomeCheckDto` and the outcome list, optional `incomeCheck` on `DocumentVersionDto`, optional `raisedTriggers` on `DecisionDto`.
+- [x] 1.1 `packages/contracts`: add `OcrResult` (extends `Simulated`, `documentType: 'proof_of_income'`, `statedMonthlyIncome: string | null`), `OcrPort`, `OCR_PORT`, `parseOcrResult` (rejects a malformed reply) in `index.ts`/`validators.ts`; add `ocr` to `PortName` in `errors.ts`; extend `validators.spec.ts`.
+- [x] 1.2 `packages/core/src/shared`: add `ocr` to `SIMULATOR_NAMES` and `MODES_FOR` (off, outage, timeout, malformed); add `RF_INCOME_MISMATCH` (staff and borrower text) to `SYSTEM_REASON_CODES`; add `IncomeCheckDto` and the outcome list, optional `incomeCheck` on `DocumentVersionDto`, optional `raisedTriggers` on `DecisionDto`.
 - [ ] 1.3 Pure rules with unit tests in `packages/base/src/income-verification/rules/`: `parseIncomeLine(text)` (comma, 0/1/2 decimals, first line wins, `abc` and missing give null) and `compareIncome(stated, declared)` with decimal arithmetic (10% boundary both sides, declared 0).
 
 ## 2. Data
 
-- [ ] 2.1 `packages/base/src/migrations/1764009000000_income_checks.ts` (own range 1764009000000-1764009999999 only): table `income_checks` (unique `version_id`), `forbid_change()` trigger, `down` drops it; register it where the other migrations are listed.
-- [ ] 2.2 `IncomeCheckEntity` in `entities.ts`. No seed data and no seeder (design 12).
+- [x] 2.1 `packages/base/src/migrations/1764009000000_income_checks.ts` (own range 1764009000000-1764009999999 only): table `income_checks` (unique `version_id`), `forbid_change()` trigger, `down` drops it; register it where the other migrations are listed.
+- [x] 2.2 `IncomeCheckEntity` in `entities.ts`. No seed data and no seeder (design 12).
 
 ## 3. API implementation
 
 - [ ] 3.1 Simulated adapter `simulators/ocr.adapter.ts` (reads the `ocr` switch through `misbehave`; the marker line; never logs bytes or figures); provide `OCR_PORT` in the simulators module.
 - [ ] 3.2 `packages/base/src/income-verification/` module: handler registered on `DocumentStoredHooks` in `onModuleInit` (proof of income only; storage read, OCR through `IntegrationService.call` outside a transaction, `PortUnavailableError` becomes `unavailable`; then one transaction with the application row lock, `ON CONFLICT (version_id) DO NOTHING` insert, history entry, conditional `Auto-approved` to `Referred` update on a mismatch); export `raisedTriggersFor(manager, applicationIds)`; wire the module in `apps/api/src/app.module.ts`.
 - [ ] 3.3 Read side: `DocumentsService.view` adds `incomeCheck` to proof of income versions (one query); `DecisionService.getDto` adds `raisedTriggers` only when non-empty; `ReferralService.rows` falls back to `RF_INCOME_MISMATCH` for `primaryTrigger`. Nothing logs a figure or content.
-- [ ] 3.4 Widen `setSwitch` and `resetSwitches` in `apps/api/src/test-utils.ts` to `ocr`.
+- [x] 3.4 Widen `setSwitch` and `resetSwitches` in `apps/api/src/test-utils.ts` to `ocr`.
 
 ## 4. Tests (each Scenario of the delta specs)
 
