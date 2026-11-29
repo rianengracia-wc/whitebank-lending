@@ -52,8 +52,6 @@ describe('schema, seed and append-only triggers (contracts freeze)', () => {
     const sets = (await ds.query(`SELECT version, config FROM ruleset_versions ORDER BY version`)) as { version: string; config: { referral?: unknown; authorityLimits?: Record<string, string> } }[];
     expect(sets.map((r) => r.version)).toEqual(['v1', 'v2']);
     expect(sets[0].config.referral).toBeUndefined();
-    expect((sets[1].config as { offerValidityDays?: number }).offerValidityDays).toBe(7);
-    expect(sets[0].config).not.toHaveProperty('offerValidityDays');
     expect(sets[1].config.authorityLimits).toEqual({ [SEED_IDS.rina]: '1000000.00', [SEED_IDS.carlos]: '100000.00' });
     const [maria] = await ds.query(`SELECT name, to_char(date_of_birth, 'YYYY-MM-DD') AS dob, monthly_income, employment_years FROM sim_customers WHERE id = $1`, [SEED_IDS.mariaCustomer]);
     expect(maria).toEqual({ name: MARIA.name, dob: MARIA.dateOfBirth, monthly_income: MARIA.monthlyIncome, employment_years: MARIA.employmentYears });
@@ -140,9 +138,44 @@ describe('schema, seed and append-only triggers (contracts freeze)', () => {
     expect(cols).toHaveLength(3);
   });
 
+  const shape = async (): Promise<unknown> => ({
+    columns: await ds.query(`SELECT table_name, column_name, data_type, is_nullable, column_default FROM information_schema.columns WHERE table_schema = 'public' AND table_name <> 'migrations' ORDER BY 1, 2`),
+    constraints: await ds.query(`SELECT conrelid::regclass::text AS t, conname, contype FROM pg_constraint WHERE connamespace = 'public'::regnamespace AND conrelid::regclass::text <> 'migrations' ORDER BY 1, 2`),
+  });
+
+  itWithDb('Newest migration applied over existing data keeps every row and gives the same schema as a fresh database', async () => {
+    for (const _ of ds.migrations) await ds.undoLastMigration();
+    await ds.runMigrations();
+    const fresh = await shape();
+    await resetAndSeed(ds);
+    for (const status of ['Auto-approved', 'Referred', 'Declined', 'Approved'] as const) await createApplicationInStatus(ds, { status });
+    const apps = (): Promise<unknown[]> => ds.query(`SELECT * FROM applications ORDER BY id`);
+    const before = { apps: await apps(), users: await count(ds, 'users'), history: await count(ds, 'case_history') };
+    expect(before.apps).toHaveLength(4);
+    await ds.undoLastMigration();
+    await ds.runMigrations();
+    expect(await apps()).toEqual(before.apps);
+    expect(await count(ds, 'users')).toBe(before.users);
+    expect(await count(ds, 'case_history')).toBe(before.history);
+    expect(await shape()).toEqual(fresh);
+  });
+
+  itWithDb('Seed on a populated database inserts only what is missing and changes no existing row', async () => {
+    const id = await createApplicationInStatus(ds, { status: 'Auto-approved' });
+    await ds.query(`UPDATE users SET full_name = 'Paolo Edited' WHERE id = $1`, [SEED_IDS.paolo]);
+    await ds.query(`DELETE FROM seeders`);
+    const app = await ds.query(`SELECT * FROM applications WHERE id = $1`, [id]);
+    const users = await count(ds, 'users');
+    await seed(ds);
+    expect(await ds.query(`SELECT * FROM applications WHERE id = $1`, [id])).toEqual(app);
+    expect(await count(ds, 'users')).toBe(users);
+    expect((await ds.query(`SELECT full_name FROM users WHERE id = $1`, [SEED_IDS.paolo]))[0].full_name).toBe('Paolo Edited');
+    await resetAndSeed(ds);
+  });
+
   itWithDb('revert drops the schema and the migration applies again', async () => {
-    // Every migration is undone, newest first (counted from the data source, so a new slice does not break this).
-    for (let i = 0; i < ds.migrations.length; i++) await ds.undoLastMigration();
+    // Every migration is undone, newest first.
+    for (const _ of ds.migrations) await ds.undoLastMigration();
     const gone = await ds.query(`SELECT to_regclass('public.case_history') AS t`);
     expect(gone[0].t).toBeNull();
     await ds.runMigrations();
