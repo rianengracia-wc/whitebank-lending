@@ -92,6 +92,7 @@ describe('simulated core and disbursement', () => {
       score700: [],
       joel: [],
       ramon: ['sanctions'],
+      relatedParty: [],
     };
     for (const [name, p] of Object.entries(TEST_PERSONAS)) {
       const c = (await core.getCustomer(p.customerId))!;

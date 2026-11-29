@@ -69,7 +69,7 @@ describe('staff shell', () => {
     expect(within(screen.getByTestId('inline-nav')).getAllByRole('link').map((a) => a.textContent)).toEqual(['Approvals', 'Applications']);
     unmount();
     render(withQueries(<StaffShell user={USERS.loan_ops_supervisor}>x</StaffShell>));
-    expect(within(screen.getByTestId('inline-nav')).getAllByRole('link').map((a) => a.textContent)).toEqual(['Booking queue', 'Booking failed']);
+    expect(within(screen.getByTestId('inline-nav')).getAllByRole('link').map((a) => a.textContent)).toEqual(['Booking queue', 'Booking failed', 'Reports']);
   });
 
   it('marks the entry of the current screen as active', () => {

@@ -1,4 +1,4 @@
-export const ROLES = ['loan_officer', 'approver', 'loan_ops', 'loan_ops_supervisor', 'compliance', 'demo_operator'] as const;
+export const ROLES = ['loan_officer', 'approver', 'loan_ops', 'loan_ops_supervisor', 'compliance', 'demo_operator', 'credit_risk_manager', 'tenant_admin'] as const;
 export type Role = (typeof ROLES)[number];
 
 export const ROLE_LABELS: Record<Role, string> = {
@@ -8,10 +8,12 @@ export const ROLE_LABELS: Record<Role, string> = {
   loan_ops_supervisor: 'Loan operations supervisor',
   compliance: 'Compliance',
   demo_operator: 'Demo operator',
+  credit_risk_manager: 'Credit risk manager',
+  tenant_admin: 'Tenant administrator',
 };
 
 /** Roles that may read cases (Compliance only the escalated ones, decided in the service). The demo operator has no case access (A40). */
-export const CASE_ROLES: readonly Role[] = ROLES.filter((r) => r !== 'demo_operator');
+export const CASE_ROLES: readonly Role[] = ROLES.filter((r) => r !== 'demo_operator' && r !== 'credit_risk_manager' && r !== 'tenant_admin');
 
 export const ACTIONS = [
   'create_application',
@@ -30,6 +32,8 @@ export const ACTIONS = [
   'view_compliance_queue',
   'view_compliance_detail',
   'control_simulators',
+  'view_reports',
+  'manage_rulesets',
 ] as const;
 export type Action = (typeof ACTIONS)[number];
 
@@ -43,10 +47,13 @@ export const ROLE_ACTIONS: Record<Role, readonly Action[]> = {
   approver: ['view_recommended_applications', 'decide_referral', 'view_approval_queue'],
   // Only loan ops retries a failed booking; the supervisor may read the exception queue (A41).
   loan_ops: ['prepare_booking', 'view_accepted_applications', 'retry_booking', 'view_booking_failed_queue'],
-  loan_ops_supervisor: ['prepare_booking', 'approve_booking', 'view_accepted_applications', 'view_booking_failed_queue'],
+  loan_ops_supervisor: ['prepare_booking', 'approve_booking', 'view_accepted_applications', 'view_booking_failed_queue', 'view_reports'],
   // Read-only; sees only cases escalated to Compliance (A20).
   compliance: ['view_compliance_queue', 'view_compliance_detail'],
   demo_operator: ['control_simulators'],
+  // Rule-set owners draft, review and publish; no case access (A-S9a-1).
+  credit_risk_manager: ['manage_rulesets'],
+  tenant_admin: ['manage_rulesets'],
 };
 
 export function can(role: Role, action: Action): boolean {

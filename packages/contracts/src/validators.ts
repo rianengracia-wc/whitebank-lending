@@ -26,6 +26,7 @@ export function parseKycAmlResult(raw: unknown): KycAmlResult {
   const r = raw as Record<string, unknown>;
   must(r.kyc === 'pass' || r.kyc === 'fail', 'kyc_aml', raw, 'kyc');
   must(typeof r.sanctionsHit === 'boolean', 'kyc_aml', raw, 'sanctionsHit');
+  must(r.relatedParty === undefined || typeof r.relatedParty === 'boolean', 'kyc_aml', raw, 'relatedParty');
   must(r.fraud === 'low' || r.fraud === 'medium' || r.fraud === 'high', 'kyc_aml', raw, 'fraud');
   must(r.simulated === true, 'kyc_aml', raw, 'simulated');
   return raw as KycAmlResult;

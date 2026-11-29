@@ -63,6 +63,8 @@ erDiagram
   APPLICATION ||--o{ CASE_HISTORY : logs
   USER }o--|| ROLE : has
 ```
+Rule sets (S9a): `ruleset_versions` holds one row per version with a state (draft, in_review, published, archived), its maker and checker; approval records an effective date and archives nothing: the version in force is the Published row with the latest date not after now (a later one is scheduled), intake pins that row, and a unique index allows one version per effective date. A draft changes only the bands and approver limits; the maker submits, a different credit risk manager or tenant administrator publishes (checked in the service, inside the transaction, under a product-row lock), and every step is appended to `ruleset_change_log` (insert-only). Rollback creates a new Draft from an earlier version; no version is edited or deleted, so a decision record's version always loads and replays.
+
 Every table except `sim_schedule_rows` (reached through its account) carries tenant_id (A14). Money is NUMERIC(18,2). LOAN_ACCOUNT, SCHEDULE_ROW, DISBURSEMENT belong to the SIMULATED core (own tables); lending stores only the account reference. DECISION_RECORD holds inputs snapshot, ruleset version, scorecard version, rule results, score, band, reason codes, outcome, mode=simulated.
 
 ## 4. Security boundaries
@@ -92,7 +94,7 @@ flowchart TB
 ## Money and idempotency
 - decimal.js in code, NUMERIC(18,2) in the database, decimal strings in JSON; no floats (ADR-001 R1).
 - Schedule: reducing balance, monthly rate annual/12, level payment rounded half-up to centavo, last instalment absorbs residual so the total equals principal plus interest (A5). Computed only inside the SIMULATED core adapter (see PLAN flag on ADR-001 R2).
-- Booking: client sends an idempotency key; the table has a unique constraint on (tenant, key) and on application id. In one transaction: lock the application row, check status, create account, schedule, disbursement, history. A replay with the same key and same fingerprint returns the stored result; a different key for a booked application is refused. A core failure after commit is recovered by retrying with the same key; the core adapter is itself idempotent on key.
+- Booking: client sends an idempotency key; the table has a unique constraint on (tenant, key) and on application id. In one transaction: lock the application row, check status, create account, schedule, disbursement, history. A replay with the same key for the same application returns the stored result; a different key for a booked application is refused. A core failure after commit is recovered by retrying with the same key; the core adapter is itself idempotent on key.
 
 ## Simulated vs real
 | Item | Status |
@@ -123,6 +125,11 @@ Simulated output is labelled in the UI, the decision record and history.
 - Booking failure: a core failure leaves the application Booking failed with the approval and the idempotency key kept, after the bounded attempts; `GET /queues/booking-failed` lists it for loan ops and the supervisor; `POST /applications/{id}/booking/retry` (loan ops) reuses the stored key and books once, also when the core had already committed (the simulated core writes a failure-after-commit account on its own connection, and its create is idempotent on the key).
 - Sanctions decline (F6): KO_SANCTIONS declines before any score and, in the same transaction, writes an append-only `compliance_escalations` row; the case is read-only (`ApplicationDto.readOnly`, `ComplianceService.assertWritable` in every action). Compliance (Diane) reads the queue and the detail; every other role sees the decision as a generic borrower-safe decline and the history without notes (`redactForRole`, applied to the case, decision, replay and history reads).
 - Tests: contracts 7, core 68, base 136, api 480 and more, backoffice 18 files or more at the end of wave 3b; one conformance suite per port, local timing assertions (`apps/api/src/acceptance/s3/timing.acceptance.spec.ts`, no load test).
+## Built in S10a (reports and related party)
+- `packages/base/src/reports`: `ReportsService` runs four on-request SQL aggregates over `case_history`, `decision_records`, `recommendations` and `compliance_escalations` (no table, no migration); `ReportsController` has three GET routes under `/reports` (funnel, turnaround, decision-mix), each `@Roles('loan_ops_supervisor')`, with an optional `from` and `to` (UTC days, 400 on a bad range). Escalated sanctions declines count as `DECLINED_RESTRICTED`. Limit: no index or read model (`shortcut:` in the service).
+- Related party: `KycAmlResult.relatedParty` (optional, simulated) is stored in the decision inputs when true; `decide` adds the code-owned `RF_RELATED_PARTY` after the knockouts (before thin file; after the unavailable codes on an outage referral). A knockout or a score under 600 still declines. No rule-set version change.
+- Staff console: `/reports` (supervisor navigation entry), `lib/reports-model.ts` for the pure display logic, three report queries behind the BFF allow-list (GET only).
+
 ## Known technical limitations
 - The per-call timeout does not cancel work already running: a slow-but-alive core call keeps writing on the booking transaction while a retry reads, so a real core adapter must be idempotent and atomic on its side. A booking approval can hold its transaction and the application row lock for up to the bounded attempts (about 6.6 s with the defaults).
 - The simulator switches live in one API process and reset on restart; no persistence, no circuit breaker, no reconciliation job or report (LND-BKG-005 rest: S10).

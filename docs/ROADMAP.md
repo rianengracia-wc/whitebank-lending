@@ -1,6 +1,6 @@
 # Roadmap
 
-Every PRD requirement (139) sits in exactly one phase. MVP phases S0 to S4 are built for the challenge (deadline Tue 1 Dec 2026, 12:00 noon). S5 to S11 are documented, not built now. Slice detail, parallelism and definition of done for S0 to S4: [PLAN.md](PLAN.md). Acceptance: [f1](acceptance/f1-auto-approve.md), [f2](acceptance/f2-referral.md), [f3](acceptance/s3-hardening.md). Assumptions: [assumptions.md](assumptions.md).
+Every PRD requirement (139) sits in exactly one phase. MVP phases S0 to S4 are built for the challenge (deadline Tue 1 Dec 2026, 12:00 noon). S5 to S11 are documented; slices built early are listed under "Built early as MVP slices" below. Slice detail, parallelism and definition of done for S0 to S4: [PLAN.md](PLAN.md). Acceptance: [f1](acceptance/f1-auto-approve.md), [f2](acceptance/f2-referral.md), [f3](acceptance/s3-hardening.md). Assumptions: [assumptions.md](assumptions.md).
 
 Status legend. MVP phases: **In** = built as written; **Partial** = built with the cut named in the note ("rest: Sn" says where the remainder is planned). Post-MVP phases: every row is **Deferred** (not built in the MVP); the note says whether it is planned in that phase or P2 / out of scope. A phase is done when its flow works end to end with tests, CI, docs and decisions finished. All external services stay SIMULATED (LND-IH-007) in every phase until a live provider is chosen.
 
@@ -34,6 +34,20 @@ Status legend. MVP phases: **In** = built as written; **Partial** = built with t
 Check: 7 + 12 = 19; 18 + 9 = 27; 22 + 10 + 10 = 42; 19 + 27 + 42 = 88; MVP 51 + 88 = 139 (LND-PLT-003 moved from S11 to S2 on 2026-11-29 by the product owner). Verified by counting requirement rows (139) and checking no ID repeats.
 
 Dependencies: S0 then S1 then S2 then S3; S4 alongside. Post-MVP: S5 and S6 need S2 (S6 also S5 documents); S7 needs S2; S8 needs S7 (notifications, restructuring request); S9 needs S2 and can run parallel to S5 to S8; S10 needs S1 to S3 data and is best after S8; S11 last.
+
+## Built early as MVP slices (decision of 2026-11-29)
+
+The product owner decided that later-phase requirements we build before the deadline count as MVP scope. Each extra slice is a cut of one phase, whole requirements only. The phase tables below keep their original status until the slice merges; the slice then moves its rows to In and records the change in [STATUS.md](STATUS.md).
+
+| Slice | Phase | Requirements built | Planned next, not started |
+|---|---|---|---|
+| S10a | S10 | LND-RPT-001, 002, 003, LND-CMP-006 (merged) | |
+| S9a | S9 | LND-DEC-003 | S9b: LND-DEC-004; LND-PC-005 deferred whole |
+| S10b | S10 | LND-CMP-001 | |
+| S5a | S5 | LND-PC-004, LND-DOC-001, 003, 006 | S5b: LND-DOC-002 |
+| S8a | S8 | LND-CLX-001, 004, 007 | |
+
+What is not built, and why: [deferrals.md](deferrals.md).
 
 ## Per-module counts
 
@@ -114,7 +128,7 @@ Module totals match the PRD: PC 9, INT 9, WF 12, DOC 7, COL 6, BKG 6, SS 8, CLX 
 | LND-WF-004 | WF | Approval matrix, delegated authority | Partial | Per-approver amount limit from seeded config (Rina PHP 1,000,000); no risk grade or exception dimensions. Rest: S9. |
 | LND-WF-006 | WF | Unified case view | Partial | Applicant, rules, score, reasons, trigger, bureau summary; no documents. Rest: S5. |
 | LND-WF-009 | WF | Counter-offer accepted or rejected in-app | Partial | Staff-marked simulated acceptance (A9). Rest: S7. |
-| LND-DEC-006 | DEC | Configurable referral triggers | Partial | Thin file, no bureau hit, amount above limit, grey zone. Income mismatch S5, related party S10. |
+| LND-DEC-006 | DEC | Configurable referral triggers | Partial | Thin file, no bureau hit, amount above limit, grey zone, related party (S10a, code-owned, not configurable). Income mismatch S5. |
 | LND-AIS-011 | AIS | Override capture feeding monitoring | Partial | Reason code and rationale stored; no monitoring feed. Rest: S9. |
 | LND-PLT-003 | PLT | Tenant branding and localisation | Partial | One tenant from versioned configuration: name, logo, theme colours, locale, currency, date format, time zone; served by `GET /tenant-config`, applied by the UI with a safe fallback. No translated UI text, no settings editor (no admin console in the MVP), no per-tenant fonts. Rest: S9 (editor) and S11 (multi-tenancy). Criteria: `docs/acceptance/plt-theming.md`. |
 
@@ -211,9 +225,9 @@ Design notes (4 to 6 pages), AI evidence, e2e F1 and F2 if time allows. Mechanic
 | ID | Module | Requirement | Status | Note |
 |---|---|---|---|---|
 | LND-PC-003 | PC | Form fields per product and channel | Deferred | Planned. |
-| LND-PC-005 | PC | Versioning: draft, review, publish, rollback | Deferred | Planned; MVP pins a seeded version only. |
+| LND-PC-005 | PC | Versioning: draft, review, publish, rollback | Deferred | Deferred as a whole requirement (docs/deferrals.md): products, workflows and templates have no editor in the MVP, so there is nothing to version. The same pattern is built for rule sets under LND-DEC-003. |
 | LND-PC-007 | PC | Config export and import between environments | Deferred | Planned. |
-| LND-DEC-003 | DEC | Rule sets versioned, published under maker-checker | Deferred | Planned. |
+| LND-DEC-003 | DEC | Rule sets versioned, published under maker-checker | In | S9a: versioned, published under maker-checker with effective dates, rollback, change log; in-flight applications keep their version. Criteria: `docs/acceptance/s9a-ruleset-publish.md`. |
 | LND-DEC-004 | DEC | Test harness against historical applications | Deferred | Planned. |
 | LND-DEC-008 | DEC | External decision engine option | Deferred | Planned. |
 | LND-AIS-005 | AIS | Tenant-specific models | Deferred | Planned. |
@@ -222,7 +236,7 @@ Design notes (4 to 6 pages), AI evidence, e2e F1 and F2 if time allows. Mechanic
 | LND-AIS-009 | AIS | Production monitoring and drift alerts | Deferred | Planned. |
 | LND-AIS-010 | AIS | Fairness testing | Deferred | Planned. |
 | LND-AIS-012 | AIS | Prohibited features list | Deferred | Planned. |
-| LND-RPT-003 | RPT | Decision mix and reason codes | Deferred | Planned; decisioning dashboard for rollout and kill switch. |
+| LND-RPT-003 | RPT | Decision mix and reason codes | Partial | S10a: outcomes, reason codes and overrides for the supervisor; no rollout or kill-switch dashboard, no charts. |
 | LND-PLT-005 | PLT | Holiday calendars, business-day rules | Deferred | Planned; MVP SLA ignores holidays. |
 | LND-PLT-006 | PLT | Feature flags per module | Deferred | Planned. |
 | LND-IH-002 | IH | Per-tenant provider selection, vault credentials | Deferred | Planned. |
@@ -236,8 +250,8 @@ Design notes (4 to 6 pages), AI evidence, e2e F1 and F2 if time allows. Mechanic
 
 | ID | Module | Requirement | Status | Note |
 |---|---|---|---|---|
-| LND-RPT-001 | RPT | Origination funnel | Deferred | Planned. |
-| LND-RPT-002 | RPT | Turnaround and SLA compliance | Deferred | Planned. |
+| LND-RPT-001 | RPT | Origination funnel | Partial | S10a: by product, from the case history; no channel split (one channel), started equals submitted. |
+| LND-RPT-002 | RPT | Turnaround and SLA compliance | Partial | S10a: by stage and user, SLA for the referral stage only (24 h); no team split, no other SLA targets. |
 | LND-RPT-004 | RPT | Portfolio quality | Deferred | Planned; needs S8 data. |
 | LND-RPT-005 | RPT | Collections performance | Deferred | Planned; needs S8. |
 | LND-RPT-006 | RPT | Scheduled exports and data feed | Deferred | Planned. |
@@ -245,7 +259,7 @@ Design notes (4 to 6 pages), AI evidence, e2e F1 and F2 if time allows. Mechanic
 | LND-CMP-001 | CMP | Consent management, versioned, revocable | Deferred | Planned. |
 | LND-CMP-003 | CMP | Bureau data submission files | Deferred | Planned; generated and validated, not submitted. |
 | LND-CMP-004 | CMP | Data privacy, access requests, retention | Deferred | Planned. |
-| LND-CMP-006 | CMP | Related-party and insider controls | Deferred | Planned; adds referral trigger. |
+| LND-CMP-006 | CMP | Related-party and insider controls | Partial | S10a: flag from the simulated KYC/AML, mandatory referral through the S2 flow, counted in the decision mix. No register, no special approval workflow. |
 
 ### S11 Phase 2 and production readiness (post-MVP, 10)
 

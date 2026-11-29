@@ -38,6 +38,21 @@ const ROUTES = [
   'GET /applications/{id}/compliance',
   'GET /dev/simulators',
   'PUT /dev/simulators/{name}',
+  // S10a
+  'GET /reports/funnel',
+  'GET /reports/turnaround',
+  'GET /reports/decision-mix',
+  // S9a
+  'GET /rulesets',
+  'GET /rulesets/change-log',
+  'GET /rulesets/approvers',
+  'GET /rulesets/{id}',
+  'POST /rulesets',
+  'PUT /rulesets/{id}',
+  'POST /rulesets/{id}/submit',
+  'POST /rulesets/{id}/approve',
+  'POST /rulesets/{id}/reject',
+  'POST /rulesets/{id}/rollback',
 ];
 
 const S3_ROUTES: [string, string][] = [
@@ -47,6 +62,9 @@ const S3_ROUTES: [string, string][] = [
   ['get', '/applications/1b000000-0000-4000-8000-000000000001/compliance'],
   ['get', '/dev/simulators'],
   ['put', '/dev/simulators/bureau'],
+  ['get', '/reports/funnel'],
+  ['get', '/reports/turnaround'],
+  ['get', '/reports/decision-mix'],
 ];
 
 describe('OpenAPI document', () => {
@@ -62,7 +80,7 @@ describe('OpenAPI document', () => {
     await app.close();
   });
 
-  it('is built from the controllers and lists exactly the routes of S1, S2 and S3, so no route is open by accident', () => {
+  it('is built from the controllers and lists exactly the routes of S1, S2, S3 and S9a, so no route is open by accident', () => {
     expect(routeList(buildOpenApi(app))).toEqual([...ROUTES].sort());
   });
 

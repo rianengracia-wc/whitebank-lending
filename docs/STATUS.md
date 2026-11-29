@@ -26,6 +26,7 @@ Spec column is filled when an OpenSpec change exists; Tests column when tests ex
 | S2 | Case review view | Done | F2 06-07 | [s2-f2-joel](../openspec/changes/archive/2026-11-29-s2-f2-joel/) | [waves.md](../openspec/changes/archive/2026-11-29-s2-f2-joel/waves.md) |
 | S2 | Recommendation and override reason | Done | F2 08-11 | [s2-f2-joel](../openspec/changes/archive/2026-11-29-s2-f2-joel/) | [waves.md](../openspec/changes/archive/2026-11-29-s2-f2-joel/waves.md) |
 | S2 | Authority limits, escalation | Done | F2 12-14 | [s2-f2-joel](../openspec/changes/archive/2026-11-29-s2-f2-joel/) | [waves.md](../openspec/changes/archive/2026-11-29-s2-f2-joel/waves.md) |
+| S3b | Demonstrable escalation: seeded approver with a PHP 100,000 limit, replay terms test | Done | S3B 01-04 | [s3b-escalation-demo](../openspec/changes/s3b-escalation-demo/) | api acceptance specs (api 486 and base 137 tests pass against Postgres) |
 | S2 | Approval maker-checker | Done | F2 15-17 | [s2-f2-joel](../openspec/changes/archive/2026-11-29-s2-f2-joel/) | [waves.md](../openspec/changes/archive/2026-11-29-s2-f2-joel/waves.md) |
 | S2 | Counter-offer through booking | Done | F2 18-21 | [s2-f2-joel](../openspec/changes/archive/2026-11-29-s2-f2-joel/) | [waves.md](../openspec/changes/archive/2026-11-29-s2-f2-joel/waves.md) |
 | S2 | Tenant branding and localisation (LND-PLT-003) | Done | [PLT 01-09](acceptance/plt-theming.md) | [s2-f2-joel](../openspec/changes/archive/2026-11-29-s2-f2-joel/) | [waves.md](../openspec/changes/archive/2026-11-29-s2-f2-joel/waves.md) |
@@ -37,8 +38,15 @@ Spec column is filled when an OpenSpec change exists; Tests column when tests ex
 | S4 | Design notes (4-6 pages) | Done | n/a | [submission-deliverables](../openspec/specs/submission-deliverables/spec.md) | [design-notes.md](submission/design-notes.md), `scripts/check-deliverables.test.mjs` |
 | S4 | AI evidence log | Done | n/a | [submission-deliverables](../openspec/specs/submission-deliverables/spec.md) | [ai-evidence.md](submission/ai-evidence.md), `scripts/check-deliverables.test.mjs` |
 | S4 | e2e Playwright F1, F2 (if time) | Not started | - | - | - |
+| S10a | Origination funnel, turnaround and SLA, decision mix (supervisor, GET only) | Done | [S10a RPT-01 to 10](acceptance/s10a-reports.md) | [s10a-reports](../openspec/changes/archive/2026-11-29-s10a-reports/) | [waves.md](../openspec/changes/archive/2026-11-29-s10a-reports/waves.md) |
+| S10a | Reports screen in the staff console | Done | S10a RPT-11 | [s10a-reports](../openspec/changes/archive/2026-11-29-s10a-reports/) | [waves.md](../openspec/changes/archive/2026-11-29-s10a-reports/waves.md) |
+| S10a | Related-party referral trigger (RF_RELATED_PARTY) | Done | S10a CMP-01 to 06 | [s10a-reports](../openspec/changes/archive/2026-11-29-s10a-reports/) | [waves.md](../openspec/changes/archive/2026-11-29-s10a-reports/waves.md) |
+| S9a | Rule-set versions: draft, review, publish, rollback under maker-checker with effective dates, change log and approver limits on the screen (LND-DEC-003; LND-PC-005 deferred whole) | In test | [S9a 01-28](acceptance/s9a-ruleset-publish.md) | [s9a-ruleset-publish](../openspec/changes/archive/2026-11-29-s9a-ruleset-publish/), [s9a-effective-dates](../openspec/changes/archive/2026-11-29-s9a-effective-dates/) | API: `apps/api/src/acceptance/s9a/`; core and base unit tests; console: `rulesets-screens.test.tsx`, `lib/ruleset-model.test.ts` |
+| S10b | Versioned, revocable consent management (LND-CMP-001) | In progress | S10b (docs/acceptance/s10b-consent-management.md when written) | `s10b-consent-management` (in progress) | - |
+| S5a | Case documents: checklist, validated upload, simulated virus scan, tracking, versioned storage | In progress | S5a (docs/acceptance/s5a-case-documents.md when written) | `s5a-case-documents` (in progress) | - |
+| S8a | Collections core: delinquency buckets, collector queue, contact log, promise to pay, contact rules | In progress | S8a (docs/acceptance/s8a-collections-core.md when written) | `s8a-collections-core` (in progress) | - |
+| S4b | Deployment to the dev environment (Vercel console, Render API and PostgreSQL), runbook, smoke test | In progress | n/a | `s4b-deployment` (in progress) | - |
 | Held | Video walkthrough | Not started | - | - | - |
-| Held | Deployment to dev environment | Not started | - | - | - |
 
 ## Priority counts
 Must = required by the Mechanics doc; Should = cut first if time runs short.
@@ -49,4 +57,6 @@ Must = required by the Mechanics doc; Should = cut first if time runs short.
 | f2-referral.md | 16 | 8 | 24 |
 | s3-hardening.md | 11 | 22 | 33 |
 | plt-theming.md | 6 | 3 | 9 |
-| Total | 57 | 41 | 98 |
+| s10a-reports.md | 13 | 4 | 17 |
+| s9a-ruleset-publish.md | 23 | 5 | 28 |
+| Total | 93 | 50 | 143 |

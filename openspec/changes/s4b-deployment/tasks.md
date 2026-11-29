@@ -40,6 +40,7 @@
 - [x] 5.1 `scripts/check-deploy-config.test.mjs`: all settings declared passes; a setting only in `.env.example` fails and is named; a setting covered by the runbook table only passes; `sync: false` on `JWT_SECRET` fails; a credentialed URL in `render.yaml` fails; the real `.env.example`, `render.yaml` and `docs/deployment.md` pass together.
 - [x] 5.2 `scripts/smoke.test.mjs`: `readTargets` without `WEB_URL` throws naming it, with both returns them without a trailing slash; `parseCookie` extracts `wb_session`; a failed check sets exit code 1 and skips the rest of its flow; wake-up polling gives up after its bound and succeeds when a fake `fetch` answers on the third try (injected `fetch` and `sleep`); an unexpected status prints step, status and `detail`.
 - [x] 5.3 A test that `render.yaml` and the runbook contain no credentialed connection string, that `render.yaml` has `healthCheckPath: /health`, `ipAllowList: []` and the `scripts/render-start.sh` start command, and that the start script runs migrate, then seed, then main in that order.
+- [ ] 5.3a Static assertions in the task 5.3 test: the README has the migration and seeder rules heading (Scenario: Rule is written down); `docs/deployment.md` has a free-tier section naming the cold start, the database expiry and the recovery (Scenario: Operator reads limits); `render-start.sh` runs no step by hand for a new migration or seeder (Scenario: A merged slice adds a migration, with 3.8 and 3.9).
 - [x] 5.4 Run `node --test "scripts/*.test.mjs"` (the CI step) and confirm every test passes.
 
 ## 6. Smoke script
@@ -53,7 +54,7 @@
 - [x] 7.2 Start it again: "No seeders to run." and the `ran_at` values are unchanged. Run it with an unreachable database: it exits 1 after five attempts and the API does not listen. Run it with `ALLOW_DEMO_SEED` unset and `NODE_ENV=production`: it refuses.
 - [x] 7.3 Check the database seeded by hand before this change (a copy of an existing local dev database): the first tracked run changes no row and records the names.
 - [x] 7.4 Start the console with `API_BASE_URL=http://localhost:3001`, build and start, run `WEB_URL=http://localhost:3000 API_URL=http://localhost:3001 node scripts/smoke.mjs`: every check passes, exit 0; run it a second time and it passes again; stop the API and it fails with exit 1.
-- [ ] 7.5 `curl -i -H "Origin: https://example.com" localhost:3001/health` returns no `Access-Control-Allow-Origin` (done: no `Access-Control` header at all); one signed-in browser session shows no request leaving the console's origin (NOT done: no browser was used; the smoke test only uses the console's origin).
+- [ ] 7.5 `curl -i -H "Origin: https://example.com" localhost:3001/health` returns no `Access-Control-Allow-Origin` (done: no `Access-Control` header at all); one signed-in browser session shows no request leaving the console's origin (NOT done yet: do it in the real-API walkthrough on the deployed URLs, wave 4, with the browser network tab).
 - [x] 7.6 Run `pnpm lint`, `pnpm typecheck`, `pnpm build` and `pnpm test` for the touched packages and confirm green.
 
 ## 8. Runbook
@@ -76,6 +77,7 @@ Written into `docs/deployment.md` and listed in the final message of the apply w
 ## 10. After the user confirms the deployment
 
 - [ ] 10.1 Update `docs/STATUS.md`: the "Deployment to dev environment" row to Done with links to the runbook and this change; keep video and e2e as they are.
+- [ ] 10.1a Update `docs/submission/design-notes.md` part 7 so deployment is no longer listed as held (it states the dev environment on Vercel and Render and links `docs/deployment.md`), and add a MODIFIED delta for the `submission-deliverables` requirement that names deployment as a held item, then run `node scripts/check-deliverables.mjs`.
 - [ ] 10.2 Add one link to `docs/deployment.md` in `README.md`.
 - [ ] 10.3 Record the deployed URLs in the PR description only if the user wants them public; never in a committed file.
 - [ ] 10.4 `/spec-review`, then `/code-review`; archive the change.

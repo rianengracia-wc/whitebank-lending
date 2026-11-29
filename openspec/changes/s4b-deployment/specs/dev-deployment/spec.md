@@ -57,7 +57,7 @@ The database SHALL have a `seeders` table recording the name and run time of eve
 #### Scenario: First seed
 - **GIVEN** a migrated database whose `seeders` table is empty
 - **WHEN** the seed runs
-- **THEN** every seeder runs in order, one `seeders` row exists per seeder, and the six demo users, the product, the rule sets and the three personas exist
+- **THEN** every seeder runs in order, one `seeders` row exists per seeder, and the demo users, the product, the rule sets and the three personas exist
 
 #### Scenario: Second seed is a no-op
 - **GIVEN** a database where every seeder is recorded
@@ -156,7 +156,7 @@ Apart from the seeders table and the seed runner, the change SHALL NOT alter any
 
 #### Scenario: Only the seed changes
 - **WHEN** the change's diff against `develop` is listed
-- **THEN** the only paths under `apps/` and `packages/` are the new migration, `packages/base/src/seed.ts` and its specs, `packages/base/src/test-support/index.ts`, `apps/api/src/seed.ts` and `apps/api/README.md`, and the existing test suites pass
+- **THEN** the only paths under `apps/` and `packages/` are the new migration, `packages/base/src/seed.ts`, `packages/base/src/seed.spec.ts`, `packages/base/src/schema.spec.ts`, `packages/base/src/test-support/index.ts`, `apps/api/src/seed.ts` and `apps/api/README.md`, and the existing test suites pass
 
 ### Requirement: Redeploy after later slices merge is documented and guarded
 The runbook SHALL describe a redeploy after a merge into the deploy branch (automatic and manual), including what to check when a merged slice adds a migration, a seed row, a setting or a console route, and the smoke test SHALL assert only fields and statuses that are part of the F1, F2 and F6 acceptance criteria.
