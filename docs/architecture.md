@@ -63,7 +63,7 @@ erDiagram
   APPLICATION ||--o{ CASE_HISTORY : logs
   USER }o--|| ROLE : has
 ```
-Every table carries tenant_id (A14). Money is NUMERIC(18,2). LOAN_ACCOUNT, SCHEDULE_ROW, DISBURSEMENT belong to the SIMULATED core (own tables); lending stores only the account reference. DECISION_RECORD holds inputs snapshot, ruleset version, scorecard version, rule results, score, band, reason codes, outcome, mode=simulated.
+Every table except `sim_schedule_rows` (reached through its account) carries tenant_id (A14). Money is NUMERIC(18,2). LOAN_ACCOUNT, SCHEDULE_ROW, DISBURSEMENT belong to the SIMULATED core (own tables); lending stores only the account reference. DECISION_RECORD holds inputs snapshot, ruleset version, scorecard version, rule results, score, band, reason codes, outcome, mode=simulated.
 
 ## 4. Security boundaries
 ```mermaid
