@@ -69,3 +69,23 @@ describe('AC-S5A-24 document history wording', () => {
     );
   });
 });
+
+describe('AC-S5B-13 income check history', () => {
+  const check = (action: string, over: Partial<HistoryEntryDto> = {}) =>
+    historyView(entry({ action, actorType: 'system', actorName: 'System', fromStatus: 'Auto-approved', toStatus: 'Auto-approved', simulated: true, note: { documentType: 'proof_of_income', version: 2 }, ...over }), money);
+
+  it('words the four checks and says when the case was referred', () => {
+    expect(check('income_check_matched').sentence).toBe('The simulated OCR read the proof of income, version 2: it matches the declared income');
+    expect(check('income_check_mismatch').sentence).toBe('The simulated OCR read the proof of income, version 2: it does not match the declared income');
+    expect(check('income_check_mismatch', { toStatus: 'Referred' }).sentence).toBe(
+      'The simulated OCR read the proof of income, version 2: it does not match the declared income, so the case was referred',
+    );
+    expect(check('income_check_mismatch', { fromStatus: 'Referred', toStatus: 'Referred' }).sentence).not.toContain('so the case was referred');
+    expect(check('income_check_not_read').sentence).toBe('The simulated OCR read the proof of income, version 2: it could not be read');
+    expect(check('income_check_unavailable').sentence).toBe('The simulated OCR was unavailable for the proof of income, version 2');
+  });
+
+  it('AC-S5B-14 names the system actor as simulated', () => {
+    expect(check('income_check_matched').actor).toBe('System (simulated)');
+  });
+});
