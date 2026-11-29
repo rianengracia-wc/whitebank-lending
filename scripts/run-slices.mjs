@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const ROOT = process.env.WBC_ROOT ?? 'C:\wbc';
+const ROOT = process.env.WBC_ROOT ?? 'C:/wbc';
 
 export function parseState(md) {
   const s = {};
