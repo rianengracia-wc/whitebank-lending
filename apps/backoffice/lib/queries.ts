@@ -1,6 +1,6 @@
 'use client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { resources, type RuleSetVerb, type CaseActionPath, type NewApplication, type NewDecline, type NewRecommendation } from './resources';
+import { resources, type RuleSetVerb, type CaseActionPath, type NewApplication, type NewDecline, type NewDocument, type NewDocumentReview, type NewRecommendation } from './resources';
 
 /** Cache keys. A case lives under its application, so invalidating `applications` refreshes the list and every open case. */
 export const keys = {
@@ -15,6 +15,7 @@ export const keys = {
   decisionMixReport: (range: string) => ['reports', 'decision-mix', range] as const,
   overrideReasons: ['override-reasons'] as const,
   case: (id: string) => ['applications', id, 'case'] as const,
+  documents: (id: string) => ['applications', id, 'documents'] as const,
   formLists: ['form-lists'] as const,
   ruleSets: ['rulesets'] as const,
   ruleSet: (id: string) => ['rulesets', id] as const,
@@ -134,6 +135,33 @@ export function useDecide() {
     mutationFn: (v: { id: string; decline?: NewDecline }) => (v.decline ? resources.decline(v.id, v.decline) : resources.approve(v.id)),
     onSettled: refresh,
   });
+}
+
+/** The checklist and versions of one case; fetched only while the Documents panel is open (`enabled`). */
+export function useDocuments(id: string, enabled: boolean) {
+  return useQuery({ queryKey: keys.documents(id), queryFn: () => resources.documents(id), enabled });
+}
+
+/** An upload or a review changes the documents and writes a history entry, so the case refreshes too. */
+export function useUploadDocument(id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: NewDocument) => resources.uploadDocument(id, body),
+    onSettled: () => Promise.all([client.invalidateQueries({ queryKey: keys.documents(id) }), client.invalidateQueries({ queryKey: keys.case(id) })]),
+  });
+}
+
+export function useReviewDocument(id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { versionId: string; body: NewDocumentReview }) => resources.reviewDocument(id, v.versionId, v.body),
+    onSettled: () => Promise.all([client.invalidateQueries({ queryKey: keys.documents(id) }), client.invalidateQueries({ queryKey: keys.case(id) })]),
+  });
+}
+
+/** A download is a one-off read, not cached state. */
+export function useDocumentContent(id: string) {
+  return useMutation({ mutationFn: (versionId: string) => resources.documentContent(id, versionId) });
 }
 
 export function useRuleSets() {

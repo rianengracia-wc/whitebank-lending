@@ -9,6 +9,11 @@ const STATUS_TONE: Record<string, Tone> = {
   Booked: 'success',
   'Booking failed': 'danger',
   Declined: 'danger',
+  // S5a document rows (a different set of words from the case statuses; no word is shared).
+  Missing: 'warning',
+  Received: 'info',
+  Verified: 'success',
+  Rejected: 'danger',
   // Rule-set versions (S9a)
   Draft: 'neutral',
   'In review': 'warning',

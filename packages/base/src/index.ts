@@ -20,4 +20,5 @@ export * from './integration';
 export * from './dev';
 export * from './compliance';
 export * from './reports';
+export * from './documents';
 export * from './rulesets';
