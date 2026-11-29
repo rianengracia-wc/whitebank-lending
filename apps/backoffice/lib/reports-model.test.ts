@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest';
+import { RESTRICTED_DECLINE_CODE } from '@whitebank/core/shared';
+import { buildRange, decisionMixIsEmpty, decisionMixView, durationText, funnelRows, slaSentence, stageViews } from './reports-model';
+
+describe('reports model', () => {
+  it('AC-RPT-11 builds the range, empty for all time, and rejects a bad one before the API', () => {
+    expect(buildRange('', '')).toEqual({ query: '' });
+    expect(buildRange('2026-11-01', '2026-11-30')).toEqual({ query: '?from=2026-11-01&to=2026-11-30' });
+    expect(buildRange('2026-11-01', '')).toEqual({ query: '?from=2026-11-01' });
+    expect(buildRange('2026-11-30', '2026-11-01').error).toMatch(/To is before From/);
+    expect(buildRange('2026-02-31', '').error).toMatch(/From is not a valid date/);
+    expect(buildRange('', 'nope').error).toMatch(/To is not a valid date/);
+  });
+
+  it('AC-RPT-02 shows durations as seconds, minutes, hours', () => {
+    expect(durationText(45)).toBe('45 s');
+    expect(durationText(720)).toBe('12 min');
+    expect(durationText(4800)).toBe('1 h 20 min');
+    expect(durationText(7200)).toBe('2 h');
+  });
+
+  it('AC-RPT-03 words the SLA with integers', () => {
+    expect(slaSentence({ targetSeconds: 86400, withinTarget: 8, ended: 10, openPastTarget: 2 })).toBe('8 of 10 referrals within 1 day, 2 open past target');
+    expect(slaSentence({ targetSeconds: 86400, withinTarget: 1, ended: 1, openPastTarget: 0 })).toBe('1 of 1 referral within 1 day, 0 open past target');
+  });
+
+  it('AC-RPT-01 funnel rows end with Totals', () => {
+    const c = { submitted: 3, referred: 1, approved: 1, declined: 1, booked: 0 };
+    const rows = funnelRows({ from: null, to: null, rows: [{ productCode: 'P', productName: 'Personal', ...c }], totals: c });
+    expect(rows.map((r) => r.name)).toEqual(['Personal', 'Totals']);
+    expect(rows[1].figures[0]).toEqual({ label: 'Submitted', value: '3' });
+  });
+
+  it('AC-RPT-02 stages without data read None yet', () => {
+    const [s] = stageViews({ from: null, to: null, stages: [{ stage: 'referral', label: 'Referred to Recommended', count: 0, medianSeconds: 0, maxSeconds: 0, byUser: [] }] });
+    expect(s.median).toBe('None yet');
+    expect(s.sla).toBeNull();
+  });
+
+  it('AC-RPT-05 reason codes sort by count and the restricted bucket is named', () => {
+    const v = decisionMixView({
+      from: null, to: null, outcomes: { autoApproved: 1, declined: 2, referred: 0 }, overridden: 1,
+      reasonCodes: [{ code: 'A', staffText: 'Low income', count: 1 }, { code: RESTRICTED_DECLINE_CODE, staffText: 'x', count: 3 }],
+    });
+    expect(v.reasons.map((r) => r.text)).toEqual(['Declined (restricted)', 'Low income']);
+    expect(decisionMixIsEmpty({ from: null, to: null, outcomes: { autoApproved: 0, declined: 0, referred: 0 }, overridden: 0, reasonCodes: [] })).toBe(true);
+  });
+});

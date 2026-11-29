@@ -16,6 +16,12 @@ describe('navigation and landing for the S3 roles', () => {
     expect(homeFor('demo_operator')).toBe('/demo');
   });
 
+  it('AC-RPT-11 only the supervisor gets the Reports entry, and still lands on the booking queue', () => {
+    expect(navItemsFor('loan_ops_supervisor').map((i) => i.href)).toContain('/reports');
+    for (const role of ['loan_officer', 'approver', 'loan_ops', 'compliance', 'demo_operator'] as const) expect(navItemsFor(role).map((i) => i.href)).not.toContain('/reports');
+    expect(homeFor('loan_ops_supervisor')).toBe('/booking');
+  });
+
   it('Booking failed is shown in the danger tone, in words as well', () => {
     expect(statusTone('Booking failed')).toBe('danger');
   });

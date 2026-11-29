@@ -1,0 +1,128 @@
+import { RESTRICTED_DECLINE_CODE } from '@whitebank/core/shared';
+import type { DecisionMixReportDto, FunnelCounts, FunnelReportDto, TurnaroundReportDto } from '@whitebank/core/shared';
+
+/** What the Reports screen says and decides, as pure functions (screens.md section 1). Counts are integers; no percentages are shown. */
+
+const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+function validDate(s: string): boolean {
+  const m = DATE.exec(s);
+  if (!m) return false;
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3];
+}
+
+export type RangeResult = { query: string; error?: undefined } | { error: string; query?: undefined };
+
+/** The query string for the two date inputs; empty means all time. An error comes back before any API call. ISO dates compare as text. */
+export function buildRange(from: string, to: string): RangeResult {
+  const f = from.trim();
+  const t = to.trim();
+  if (f !== '' && !validDate(f)) return { error: 'From is not a valid date. Use the date picker or YYYY-MM-DD.' };
+  if (t !== '' && !validDate(t)) return { error: 'To is not a valid date. Use the date picker or YYYY-MM-DD.' };
+  if (f !== '' && t !== '' && t < f) return { error: 'To is before From. Pick an end date on or after the start date.' };
+  const parts = [f && `from=${f}`, t && `to=${t}`].filter(Boolean);
+  return { query: parts.length ? `?${parts.join('&')}` : '' };
+}
+
+/** Whole seconds as "45 s", "12 min" or "1 h 20 min". */
+export function durationText(seconds: number): string {
+  const s = Math.max(0, Math.floor(seconds));
+  if (s < 60) return `${s} s`;
+  const minutes = Math.floor(s / 60);
+  if (minutes < 60) return `${minutes} min`;
+  const rest = minutes % 60;
+  return rest === 0 ? `${Math.floor(minutes / 60)} h` : `${Math.floor(minutes / 60)} h ${rest} min`;
+}
+
+/** The SLA target in words: whole days read "1 day", anything else as a duration. */
+function targetText(seconds: number): string {
+  const days = seconds / 86400;
+  return Number.isInteger(days) && days >= 1 ? `${days} ${days === 1 ? 'day' : 'days'}` : durationText(seconds);
+}
+
+/** "8 of 10 referrals within 1 day, 2 open past target". */
+export function slaSentence(sla: { targetSeconds: number; withinTarget: number; ended: number; openPastTarget: number }): string {
+  return `${sla.withinTarget} of ${sla.ended} ${sla.ended === 1 ? 'referral' : 'referrals'} within ${targetText(sla.targetSeconds)}, ${sla.openPastTarget} open past target`;
+}
+
+export const FUNNEL_COLUMNS: { key: keyof FunnelCounts; label: string }[] = [
+  { key: 'submitted', label: 'Submitted' },
+  { key: 'referred', label: 'Referred' },
+  { key: 'approved', label: 'Approved' },
+  { key: 'declined', label: 'Declined' },
+  { key: 'booked', label: 'Booked' },
+];
+
+export interface FunnelRowView {
+  name: string;
+  figures: { label: string; value: string }[];
+}
+
+function funnelRow(name: string, c: FunnelCounts): FunnelRowView {
+  return { name, figures: FUNNEL_COLUMNS.map((col) => ({ label: col.label, value: String(c[col.key]) })) };
+}
+
+/** Product rows, then the Totals row last. */
+export function funnelRows(r: FunnelReportDto): FunnelRowView[] {
+  return [...r.rows.map((p) => funnelRow(p.productName, p)), funnelRow('Totals', r.totals)];
+}
+
+export const funnelIsEmpty = (r: FunnelReportDto): boolean => r.totals.submitted === 0 && r.rows.length === 0;
+
+export interface TurnaroundFiguresView {
+  completed: string;
+  median: string;
+  longest: string;
+}
+
+function figures(f: { count: number; medianSeconds: number; maxSeconds: number }): TurnaroundFiguresView {
+  return f.count === 0
+    ? { completed: '0', median: 'None yet', longest: 'None yet' }
+    : { completed: String(f.count), median: durationText(f.medianSeconds), longest: durationText(f.maxSeconds) };
+}
+
+export interface StageView extends TurnaroundFiguresView {
+  stage: string;
+  label: string;
+  sla: string | null;
+  byUser: ({ userName: string } & TurnaroundFiguresView)[];
+}
+
+export function stageViews(r: TurnaroundReportDto): StageView[] {
+  return r.stages.map((s) => ({
+    stage: s.stage,
+    label: s.label,
+    ...figures(s),
+    sla: s.sla ? slaSentence(s.sla) : null,
+    byUser: s.byUser.map((u) => ({ userName: u.userName, ...figures(u) })),
+  }));
+}
+
+export const turnaroundIsEmpty = (r: TurnaroundReportDto): boolean => r.stages.every((s) => s.count === 0 && !s.sla?.openPastTarget);
+
+export interface DecisionMixView {
+  figures: { label: string; value: string }[];
+  reasons: { code: string; text: string; count: number }[];
+}
+
+/** Reason codes most frequent first (ties by text); the restricted bucket never shows a code or staff text. */
+export function decisionMixView(r: DecisionMixReportDto): DecisionMixView {
+  const reasons = r.reasonCodes
+    .map((c) => ({ code: c.code, text: c.code === RESTRICTED_DECLINE_CODE ? 'Declined (restricted)' : c.staffText, count: c.count }))
+    .sort((a, b) => b.count - a.count || a.text.localeCompare(b.text));
+  return {
+    figures: [
+      { label: 'Auto-approved', value: String(r.outcomes.autoApproved) },
+      { label: 'Declined', value: String(r.outcomes.declined) },
+      { label: 'Referred', value: String(r.outcomes.referred) },
+      { label: 'Overridden', value: String(r.overridden) },
+    ],
+    reasons,
+  };
+}
+
+export const decisionMixIsEmpty = (r: DecisionMixReportDto): boolean =>
+  r.outcomes.autoApproved + r.outcomes.declined + r.outcomes.referred + r.overridden === 0 && r.reasonCodes.length === 0;
+
+export const EMPTY_TEXT = 'No applications in this period.';
