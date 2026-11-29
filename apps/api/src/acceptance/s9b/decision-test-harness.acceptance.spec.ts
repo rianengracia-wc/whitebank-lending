@@ -251,4 +251,16 @@ describe('S9b acceptance: decision test harness over historical applications', (
     expect(dto(checker)).toMatchObject({ ruleSetVersion: 'v3', simulated: true });
     expect((await logRuns()).map((l) => l.actorName)).toEqual(['Celia Ortiz', 'Leo Santiago']);
   });
+  itDb('AC-S9B-10 seeded demo: a draft above the stored score of Maria moves her to refer, the other seeded decisions stay unless their score is in the moved range', async () => {
+    const { maria, joel, ramon } = await decided();
+    const mariaScore = (await storedScore(maria.id)) as number;
+    const d = (await draft(mariaScore + 1)).body as RuleSetVersionDto;
+    const body = dto(await run(d.id));
+    expect(rowOf(body, maria.id)).toMatchObject({ status: 'changed', changesVsLive: { outcome: { from: 'auto_approve', to: 'refer' } } });
+    for (const other of [joel, ramon]) {
+      const score = await storedScore(other.id);
+      const inRange = score !== null && score >= 700 && score <= mariaScore;
+      expect([other.id, rowOf(body, other.id).status === 'changed']).toEqual([other.id, inRange]);
+    }
+  });
 });
