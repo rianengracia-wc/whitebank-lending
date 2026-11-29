@@ -39,7 +39,7 @@ export function CollectionsScreen() {
       )}
       {!overview.data && !overview.error && <Loading label="Loading the bucket overview" rows={1} />}
       {overview.data && (
-        <ul aria-label="Delinquency buckets" className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <ul aria-label="Delinquency buckets" className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-4">
           {overview.data.buckets.map((b) => {
             const active = bucket === b.bucket;
             return (
