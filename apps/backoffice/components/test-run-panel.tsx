@@ -8,6 +8,7 @@ import { Alert, CaseRef, Loading, SimulatedLabel } from './ui';
 /** Re-decides past applications with a version and shows what would move (AC-S9B-09). Rendering only: wording and ordering live in lib/ruleset-test-model. */
 export function TestRunPanel({ version, result, running, error, onRun }: { version: string; result: RuleSetTestRunDto | undefined; running: boolean; error: unknown; onRun: () => void }) {
   const empty = result ? emptyText(result) : null;
+  const moves = result ? moveLines(result) : [];
   return (
     <section aria-label={`Test of ${version}`} className="rounded-md border border-border p-3">
       <h3 className="text-sm font-semibold">Test against past applications<SimulatedLabel /></h3>
@@ -19,9 +20,9 @@ export function TestRunPanel({ version, result, running, error, onRun }: { versi
         <div className="mt-3 space-y-3">
           <p role="status" className="text-sm font-medium">{empty && result.summary.tested === 0 ? empty : summarySentence(result)}</p>
           {empty && result.summary.tested > 0 && <p className="text-sm">{empty}</p>}
-          {moveLines(result).length > 0 && (
+          {moves.length > 0 && (
             <ul className="space-y-1 text-sm">
-              {moveLines(result).map((l) => <li key={l}>{l}</li>)}
+              {moves.map((l) => <li key={l}>{l}</li>)}
             </ul>
           )}
           {!empty && (

@@ -22,7 +22,7 @@ S9a gave rule-set versions a state, maker-checker publish and an append-only `ru
 
 **D6. Change log.** Migration `1764008000000_ruleset_test_run.ts` replaces the action CHECK on `ruleset_change_log` with one that also allows `test_run`. After the read-only transaction ends, a second small transaction inserts the log row (version, actor, note `tested 12, changed 2, not run 0`) through the existing log writer. If the insert fails the run returns an error rather than a result nobody logged. `RULESET_CHANGE_ACTIONS` gains `test_run`. The down migration restores the old check and is valid only while no `test_run` rows exist (the log is append-only); stated in the file.
 
-**D7. Screen.** `components/rulesets-screen` gets a `TestRunPanel` for the selected version. Pure functions in `lib/ruleset-test-model.ts` (summary sentence, outcome-change labels, row-to-display, differing rows first, empty state, whether the panel sits before approve and reject) carry the logic. One resource `runRuleSetTest(id)` and one mutation in `lib/queries.ts`; no fetch in components. Labelled "simulated". Stacks on phone, table on desktop.
+**D7. Screen.** `components/rulesets-screen` gets a `TestRunPanel` for the selected version. Pure functions in `lib/ruleset-test-model.ts` (summary sentence, outcome-change labels, row-to-display, differing rows first, empty state) carry the logic. Placement is structural, not a function: the panel renders in the version Details under the field diff, and the version row's Approve and Reject buttons are in the same row above it (screens.md). One resource `runRuleSetTest(id)` and one mutation in `lib/queries.ts`; no fetch in components. Labelled "simulated". Stacks on phone, table on desktop.
 
 ## Risks / Trade-offs
 

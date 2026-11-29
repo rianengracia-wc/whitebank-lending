@@ -69,7 +69,7 @@ The run route SHALL return 401 without a token and 403 for every role other than
 - **THEN** both succeed
 
 ### Requirement: The review screen shows the test result before approval
-The rule-set review screen SHALL offer a "Test against past applications (simulated)" action for the selected version and SHALL show the summary counts, a table of the differing applications with their outcome and reason-code changes, and an empty state when nothing differs. A checker SHALL see it on an In review version alongside the approve and reject actions. The screen SHALL only render: the run goes through the shared queries and resources, layout decisions are pure functions, the API refusal message is shown, and it SHALL work at phone and desktop widths (LND-DEC-004, PRD 7.9).
+The rule-set review screen SHALL offer a panel "Test against past applications", labelled simulated, with a Run test action for the selected version and SHALL show the summary counts, a table of the differing applications with their outcome and reason-code changes, and an empty state when nothing differs. A checker SHALL see it on an In review version alongside the approve and reject actions. The screen SHALL only render: the run goes through the shared queries and resources, layout decisions are pure functions, the API refusal message is shown, and it SHALL work at phone and desktop widths (LND-DEC-004, PRD 7.9).
 
 #### Scenario: AC-S9B-09 the checker sees differences before approving
 - **GIVEN** a version In review that changes two applications

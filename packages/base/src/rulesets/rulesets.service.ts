@@ -240,7 +240,8 @@ export class RuleSetsService {
   /**
    * LND-DEC-004: re-decides every stored decision input with this version and with the live one, and compares with the stored
    * decision. Reads inside one read-only transaction and writes nothing but a change-log row afterwards; no port is called.
-   * shortcut: all records are loaded in memory, fine at MVP volume; page them when the history grows.
+   * shortcut: all records are loaded in memory, each run decides twice and logs one row, with no rate limit; page the records and
+   * limit the runs when the history grows.
    */
   async testRun(user: AuthUser, id: string): Promise<RuleSetTestRunDto> {
     this.guard(user);
@@ -249,7 +250,7 @@ export class RuleSetsService {
     let dto: RuleSetTestRunDto;
     let versionId: string;
     try {
-      await qr.query('START TRANSACTION READ ONLY');
+      await qr.query('START TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY'); // one snapshot, so the live version and the records agree; takes no lock
       try {
         const m = qr.manager;
         const tested = await this.load(m, id);
@@ -288,7 +289,8 @@ export class RuleSetsService {
         });
         dto = { ruleSetVersion: tested.version, inForceVersion: live?.version ?? null, simulated: true, summary: summariseTestRun(rows), rows };
       } finally {
-        await qr.query('ROLLBACK');
+        // a failed rollback must not hide the error that got us here; release() ends the transaction anyway
+        await qr.query('ROLLBACK').catch(() => undefined);
       }
     } finally {
       await qr.release();

@@ -288,6 +288,7 @@ export function summariseTestRun(rows: TestRunRow[]): TestRunSummary {
   return {
     tested: rows.length,
     notRun,
+    // row counts: changed is a difference against either baseline, so it can exceed each of vsStored.changed and vsLive.changed
     unchanged: rows.filter((r) => r.status === 'unchanged').length,
     changed: rows.filter((r) => r.status === 'changed').length,
     vsStored: summariseComparison(rows.map((r) => r.changesVsStored)),

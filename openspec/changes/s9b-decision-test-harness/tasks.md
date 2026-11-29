@@ -22,11 +22,11 @@
 - [x] 4.5 AC-S9B-07: change-log entry with actor and counts; no update or delete statement on the log in the module (same approach as `rulesets.changelog.spec.ts`)
 - [x] 4.6 AC-S9B-08: 401 without a token, 403 for the six other roles, maker on a Draft and checker on In review succeed
 - [x] 4.7 AC-S9B-10: seeded demo, draft above Maria's stored score moves her to refer
-- [ ] 4.8 Run the F1, F2, F6 and S9a suites unedited and green
+- [x] 4.8 Run the F1, F2, F6 and S9a suites unedited and green
 
 ## 5. Staff screen (after the API contract and OpenAPI are fixed)
 
-- [x] 5.1 `lib/ruleset-test-model.ts` with unit tests: summary sentence, outcome-change labels, differing rows first, empty state, panel placement before approve and reject (AC-S9B-09)
+- [x] 5.1 `lib/ruleset-test-model.ts` with unit tests: summary sentence, outcome-change labels, differing rows first, empty state (AC-S9B-09)
 - [x] 5.2 `lib/resources.ts` entry and `lib/queries.ts` mutation for the run
 - [x] 5.3 `TestRunPanel` in `components/rulesets-screen`: action, summary, differing-rows table, empty state, API error message, "simulated" label; phone and desktop layout
 - [x] 5.4 Screen tests: panel shown to the checker on an In review version, API refusal message, empty state, layout check at phone and desktop widths

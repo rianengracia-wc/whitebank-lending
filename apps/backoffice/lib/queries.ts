@@ -167,12 +167,12 @@ export function useEditRuleSet() {
   });
 }
 
-/** Submit, approve, reject or roll back; every one changes the list and the diffs, so the whole rule-set cache refreshes. */
 /** A safe read through POST: nothing is stored, so nothing is invalidated. */
 export function useRunRuleSetTest() {
   return useMutation({ mutationFn: resources.runRuleSetTest });
 }
 
+/** Submit, approve, reject or roll back; every one changes the list and the diffs, so the whole rule-set cache refreshes. */
 export function useRuleSetAction() {
   const client = useQueryClient();
   return useMutation({
