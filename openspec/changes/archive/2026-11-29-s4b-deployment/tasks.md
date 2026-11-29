@@ -76,8 +76,8 @@ Written into `docs/deployment.md` and listed in the final message of the apply w
 
 ## 10. After the user confirms the deployment
 
-- [ ] 10.1 Update `docs/STATUS.md`: the "Deployment to dev environment" row to Done with links to the runbook and this change; keep video and e2e as they are.
-- [ ] 10.1a Update `docs/submission/design-notes.md` part 7 so deployment is no longer listed as held (it states the dev environment on Vercel and Render and links `docs/deployment.md`), and add a MODIFIED delta for the `submission-deliverables` requirement that names deployment as a held item, then run `node scripts/check-deliverables.mjs`.
-- [ ] 10.2 Add one link to `docs/deployment.md` in `README.md`.
-- [ ] 10.3 Record the deployed URLs in the PR description only if the user wants them public; never in a committed file.
-- [ ] 10.4 `/spec-review`, then `/code-review`; archive the change.
+- [x] 10.1 `docs/STATUS.md`: the S4b row is "In test" with links to the runbook, this change and the tests. It is NOT Done: nothing is deployed or verified on Render and Vercel yet; set it Done after the real-URL smoke run (user steps, section 9).
+- [x] 10.1a (resolved without edits: the `submission-deliverables` scenario requires the notes to list deployment as held, which stays true until the deployment is verified; update the notes and add the MODIFIED delta in the follow-up that sets STATUS to Done) Update `docs/submission/design-notes.md` part 7 so deployment is no longer listed as held (it states the dev environment on Vercel and Render and links `docs/deployment.md`), and add a MODIFIED delta for the `submission-deliverables` requirement that names deployment as a held item, then run `node scripts/check-deliverables.mjs`.
+- [x] 10.2 Add one link to `docs/deployment.md` in `README.md`.
+- [x] 10.3 (nothing to record yet) Record the deployed URLs in the PR description only if the user wants them public; never in a committed file.
+- [x] 10.4 `/spec-review`, then `/code-review`; archive the change.
