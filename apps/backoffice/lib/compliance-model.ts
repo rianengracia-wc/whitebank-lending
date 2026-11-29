@@ -21,6 +21,16 @@ export function caseSections(role: Role, app: Pick<ApplicationDto, 'readOnly'>):
   return { banner: readOnlyBanner(app), sanctionsDetail: app.readOnly && role === 'compliance', actions: !app.readOnly };
 }
 
+const KYC_WORDS: Record<string, string> = { pass: 'passed', fail: 'failed' };
+
+/** The simulated screening result in words; the raw response stays in its disclosure. An unknown shape is shown as it is. */
+export function screeningWords(result: unknown): string {
+  if (typeof result === 'string') return result;
+  const r = (result ?? {}) as { kyc?: string; sanctionsHit?: boolean; fraud?: string };
+  if (typeof r.sanctionsHit !== 'boolean') return JSON.stringify(result);
+  return `Sanctions hit: ${r.sanctionsHit ? 'yes' : 'no'}. Identity check: ${KYC_WORDS[r.kyc ?? ''] ?? 'unknown'}. Fraud risk: ${r.fraud ?? 'unknown'}.`;
+}
+
 export function complianceQueueHeading(count: number): string {
   return count === 0 ? 'No escalated cases' : `${count} escalated ${count === 1 ? 'case' : 'cases'}`;
 }

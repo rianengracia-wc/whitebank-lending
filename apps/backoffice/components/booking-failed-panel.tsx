@@ -46,11 +46,12 @@ export function BookingFailedPanel({ application }: { application: ApplicationDt
 
   return (
     <section className="rounded-lg border border-border bg-surface p-4">
-      <div role="alert" className="rounded-md bg-muted p-3 text-sm">
-        <p className="font-semibold">Booking failed: the core did not confirm this loan. Nothing was booked.</p>
+      <div role="alert" className="rounded-md border border-danger/40 bg-danger-soft p-3 text-sm">
+        <p className="font-semibold text-danger">Booking failed: the core did not confirm this loan. Nothing was booked.</p>
         <p className="mt-1">{failureReasonWords(failure.lastFailureReason)}</p>
         <p className="mt-1 text-foreground/70">{attemptsText(failure.attempts, failure.lastFailedAt, new Date())}</p>
         <p className="mt-1 text-xs text-foreground/70">Key {failure.idempotencyKeyRef}</p>
+        <p className="mt-2">The supervisor's approval still stands. If a retry fails again, the case stays here, in the Booking failed queue.</p>
       </div>
       <p className="mt-3 text-sm text-foreground/80">Retrying uses the same key, so the loan cannot be booked twice, even if the core had already created it.</p>
       <div ref={result} tabIndex={-1} className="mt-3 outline-none">
@@ -63,7 +64,7 @@ export function BookingFailedPanel({ application }: { application: ApplicationDt
           <ConfirmDialog
             open={open}
             onOpenChange={setOpen}
-            trigger={<Button className="min-h-11 w-full sm:w-auto">Retry booking</Button>}
+            trigger={<Button aria-label={`Retry booking for ${application.applicantName}`} className="min-h-11 w-full sm:w-auto">Retry booking</Button>}
             title={confirm.title}
             description={confirm.lines.join(' ')}
             confirmLabel={confirm.confirmLabel}

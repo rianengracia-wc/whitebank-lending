@@ -54,21 +54,21 @@ describe('failed booking panel', () => {
     renderAs('loan_ops', <BookingFailedPanel application={failed} />);
     expect(screen.getByRole('alert')).toHaveTextContent('Nothing was booked.');
     expect(screen.getByText('Core timed out')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Retry booking' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Retry booking for Maria Santos/ })).toBeInTheDocument();
   });
 
   it('AC-S3-33 shows the supervisor the facts and the note, without Retry', () => {
     mockApi({});
     renderAs('loan_ops_supervisor', <BookingFailedPanel application={failed} />);
     expect(screen.getByText('Only loan operations can retry a booking.')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Retry booking' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Retry booking/ })).not.toBeInTheDocument();
   });
 
   it('AC-S3-33 shows the problem detail when the core still refuses', async () => {
     const api = mockApi({ 'POST /applications/app-1/booking/retry': fail(503, problem(503, 'Core unavailable')) });
     renderAs('loan_ops', <BookingFailedPanel application={failed} />);
+    await userEvent.click(screen.getByRole('button', { name: /^Retry booking for/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Retry booking' }));
-    await userEvent.click(screen.getAllByRole('button', { name: 'Retry booking' }).at(-1)!);
     expect(await screen.findByText(/Core unavailable.*Your approval and the key are unchanged/)).toBeInTheDocument();
     expect(api.sent('POST /applications/app-1/booking/retry')).toHaveLength(1);
   });
@@ -76,8 +76,8 @@ describe('failed booking panel', () => {
   it('AC-S3-33 retries once and reports the account', async () => {
     const api = mockApi({ 'POST /applications/app-1/booking/retry': loan });
     renderAs('loan_ops', <BookingFailedPanel application={failed} />);
+    await userEvent.click(screen.getByRole('button', { name: /^Retry booking for/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Retry booking' }));
-    await userEvent.click(screen.getAllByRole('button', { name: 'Retry booking' }).at(-1)!);
     expect(await screen.findByText('Booked: account LN-0000001')).toBeInTheDocument();
     expect(api.sent('POST /applications/app-1/booking/retry')).toHaveLength(1);
   });

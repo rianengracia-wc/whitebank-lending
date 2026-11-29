@@ -1,7 +1,7 @@
 'use client';
 import type { ApplicationDto } from '@whitebank/core/shared';
 import { errorMessage } from '../lib/api';
-import { caseSections } from '../lib/compliance-model';
+import { caseSections, screeningWords } from '../lib/compliance-model';
 import { useComplianceDetail } from '../lib/queries';
 import { useFormat } from '../lib/tenant-context';
 import { useUser } from '../lib/user-context';
@@ -20,7 +20,7 @@ function SanctionsDetail({ id }: { id: string }) {
           <dl className="grid gap-3 sm:grid-cols-2">
             <Fact label="Knockout" value={data.reasonCode} />
             <Fact label="Reason" value={data.staffText} />
-            <Fact label="Screening result" value={typeof data.screening.result === 'string' ? data.screening.result : JSON.stringify(data.screening.result)} />
+            <Fact label="Screening result" value={screeningWords(data.screening.result)} />
             <Fact label="Escalated" value={fmt.dateTime(data.escalatedAt)} />
           </dl>
           <Disclosure summary="Raw screening response" className="mt-2">
