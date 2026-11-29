@@ -6,6 +6,7 @@ import { HistoryService } from '../../history/history.service';
 import type { AttemptFailure, IntegrationService } from '../../integration';
 import { SEED_IDS } from '../../seed-data';
 import { SimulatedBureau, SimulatedCore, SimulatedKycAml } from '../../simulators/adapters';
+import { SimulatorSwitches } from '../../simulators/switches';
 import * as testing from '../../test-support';
 import { DecisionService, toDecisionDto } from './decision.service';
 
@@ -34,9 +35,9 @@ describe('DecisionService gather and record', () => {
 
   const service = (over: { bureau?: BureauPort; kyc?: KycAmlPort; core?: CorePort } = {}) =>
     new DecisionService(
-      over.core ?? new SimulatedCore(ds),
-      over.bureau ?? new SimulatedBureau(),
-      over.kyc ?? new SimulatedKycAml(),
+      over.core ?? new SimulatedCore(ds, new SimulatorSwitches()),
+      over.bureau ?? new SimulatedBureau(new SimulatorSwitches()),
+      over.kyc ?? new SimulatedKycAml(new SimulatorSwitches()),
       history,
       ds,
       new FakeIntegration() as unknown as IntegrationService,
@@ -93,7 +94,7 @@ describe('DecisionService gather and record', () => {
 
   testing.itWithDb('AC-S3-02 a failed attempt that later succeeded gets one retry entry; the case is decided normally', async () => {
     let calls = 0;
-    const flaky: BureauPort = { pull: (c) => (++calls < 3 ? Promise.reject(new Error('blip')) : new SimulatedBureau().pull(c)) };
+    const flaky: BureauPort = { pull: (c) => (++calls < 3 ? Promise.reject(new Error('blip')) : new SimulatedBureau(new SimulatorSwitches()).pull(c)) };
     const id = await submitted();
     const { status } = await decideVia(service({ bureau: flaky }), id);
     expect(status).toBe('Auto-approved');
