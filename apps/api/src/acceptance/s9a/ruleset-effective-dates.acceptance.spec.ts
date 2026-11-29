@@ -7,7 +7,7 @@ const V1 = SEED_IDS.ruleSetV1;
 const V2 = SEED_IDS.ruleSetV2;
 const DAY = 24 * 3600 * 1000;
 const inFuture = (ms: number) => new Date(Date.now() + ms).toISOString();
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const HOUR = 3600 * 1000;
 
 describe('S9a acceptance: effective dates, change log and approvers', () => {
   let ctx: Ctx;
@@ -70,22 +70,24 @@ describe('S9a acceptance: effective dates, change log and approvers', () => {
   });
 
   itDb('AC-S9A-22 a scheduled version is not used until its date, nothing is archived at approval, and it is used from its date', async () => {
-    const { id, approval } = await publish({ ...LOW_AUTO, effectiveFrom: inFuture(3500) });
+    // The seeded v2 took effect when the database was seeded; move that back so v3's passed date lands after it.
+    await testing.shiftRulesetDates(ctx.ds, 'v2', -2 * DAY);
+    const { id, approval } = await publish({ ...LOW_AUTO, effectiveFrom: inFuture(HOUR) });
     expect(approval.status).toBe(200);
-    const at = new Date(approval.body.effectiveFrom as string).getTime();
     // Approved but scheduled: v2 is still in force and still reads Published.
     expect(await version('v3')).toMatchObject({ status: 'published', inForce: false });
     expect(await version('v2')).toMatchObject({ status: 'published', inForce: true });
     const before = await created(ctx, await newApplicant(ctx), { amount: '150000.00' });
     expect([before.ruleSetVersion, before.status]).toEqual(['v2', 'Auto-approved']);
-    await sleep(Math.max(0, at - Date.now()) + 250);
+    // The date passes: the stored dates move two hours back instead of waiting (the services read the database clock).
+    await testing.shiftRulesetDates(ctx.ds, 'v3', -2 * HOUR);
     const after = await created(ctx, await newApplicant(ctx), { amount: '150000.00' });
     expect([after.ruleSetVersion, after.status]).toEqual(['v3', 'Referred']);
     expect(await version('v3')).toMatchObject({ status: 'published', inForce: true });
     expect(await version('v2')).toMatchObject({ status: 'archived', inForce: false });
     expect(((await call(ctx, 'get', `/applications/${before.id}`, others.paolo)).body as { ruleSetVersion: string }).ruleSetVersion).toBe('v2');
     expect((await call(ctx, 'get', `/rulesets/${id}`, leo)).body.status).toBe('published');
-  }, 30000);
+  });
 
   itDb('AC-S9A-23 a date that does not follow the latest approved version is refused, and nothing changes', async () => {
     expect((await publish({ effectiveFrom: inFuture(7 * DAY) })).approval.status).toBe(200); // v3, scheduled next week
@@ -103,17 +105,58 @@ describe('S9a acceptance: effective dates, change log and approvers', () => {
   });
 
   itDb('AC-S9A-23 a requested date that has passed by approval becomes the approval time', async () => {
-    const requested = inFuture(1200);
-    const d = (await draft({ effectiveFrom: requested })).body as RuleSetVersionDto;
+    const d = (await draft({ effectiveFrom: inFuture(DAY) })).body as RuleSetVersionDto;
     await act(d.id, 'submit', celia);
-    await sleep(1500);
+    // The date passes while the version is In review (the guard allows a change there).
+    await ctx.ds.query(`UPDATE ruleset_versions SET effective_from = now() - interval '1 minute' WHERE id = $1`, [d.id]);
+    const past = new Date((await ctx.ds.query(`SELECT effective_from AS f FROM ruleset_versions WHERE id = $1`, [d.id]))[0].f).getTime();
     const res = await act(d.id, 'approve', leo);
     expect(res.status).toBe(200);
-    expect(Date.parse(res.body.effectiveFrom)).toBeGreaterThan(Date.parse(requested));
+    expect(Date.parse(res.body.effectiveFrom)).toBeGreaterThan(past);
     expect(Date.parse(res.body.effectiveFrom)).toBeLessThanOrEqual(Date.now());
     expect(res.body.inForce).toBe(true);
     const log = (await call(ctx, 'get', '/rulesets/change-log', leo)).body as RuleSetChangeLogDto[];
     expect(log.at(-1)).toMatchObject({ action: 'publish', note: expect.stringMatching(/requested date had passed/) });
+  });
+
+  itDb('AC-S9A-23 a date equal to the latest approved date is refused, and nothing changes', async () => {
+    const v3 = await publish({ effectiveFrom: inFuture(7 * DAY) });
+    expect(v3.approval.status).toBe(200);
+    const same = (await draft({ effectiveFrom: v3.approval.body.effectiveFrom })).body as RuleSetVersionDto; // exactly the date of v3
+    expect(same.basedOnVersion).toBe('v3');
+    await act(same.id, 'submit', celia);
+    const refused = await act(same.id, 'approve', leo);
+    expect(refused.status).toBe(409);
+    expect(refused.body.detail).toMatch(/at or before v3/);
+    expect(await version('v4')).toMatchObject({ status: 'in_review' });
+    expect(await version('v3')).toMatchObject({ status: 'published', inForce: false });
+  });
+
+  itDb('AC-S9A-21 a draft with no date takes effect when approved and is in force', async () => {
+    const t0 = Date.now();
+    const { approval } = await publish();
+    expect(approval.status).toBe(200);
+    expect(Math.abs(Date.parse(approval.body.effectiveFrom) - t0)).toBeLessThan(10000);
+    expect(Date.parse(approval.body.effectiveFrom)).toBeLessThanOrEqual(Date.now());
+    expect(approval.body.inForce).toBe(true);
+    expect(await version('v3')).toMatchObject({ status: 'published', inForce: true });
+    expect(await version('v2')).toMatchObject({ status: 'archived', inForce: false });
+  });
+
+  itDb('AC-S9A-31 a draft whose date has passed can be edited when the same date is sent back; a changed past date is 422', async () => {
+    const d = (await draft({ effectiveFrom: inFuture(DAY) })).body as RuleSetVersionDto;
+    await ctx.ds.query(`UPDATE ruleset_versions SET effective_from = date_trunc('milliseconds', now() - interval '1 hour') WHERE id = $1`, [d.id]);
+    const stored = (await call(ctx, 'get', `/rulesets/${d.id}`, celia)).body.effectiveFrom as string;
+    expect(Date.parse(stored)).toBeLessThan(Date.now());
+    const ok = await call(ctx, 'put', `/rulesets/${d.id}`, celia, { ...LOW_AUTO, effectiveFrom: stored });
+    expect(ok.status).toBe(200);
+    expect(ok.body).toMatchObject({ effectiveFrom: stored, bands: { maxAutoAmount: '100000.00' } });
+    const changed = { bands: { approveMin: 700, referMin: 600, maxAutoAmount: '120000.00' }, effectiveFrom: new Date(Date.parse(stored) - 60000).toISOString() };
+    const bad = await call(ctx, 'put', `/rulesets/${d.id}`, celia, changed);
+    expect(bad.status).toBe(422);
+    expect(bad.body.errors.map((e: { field: string }) => e.field)).toEqual(['effectiveFrom']);
+    const after = (await call(ctx, 'get', `/rulesets/${d.id}`, celia)).body as RuleSetVersionDto;
+    expect([after.effectiveFrom, after.bands.maxAutoAmount]).toEqual([stored, '100000.00']);
   });
 
   itDb('AC-S9A-24 a version is read with its date and state, and rollback to the in-force or a scheduled version is 409', async () => {
@@ -127,9 +170,8 @@ describe('S9a acceptance: effective dates, change log and approvers', () => {
     expect(byVersion.v1).toMatchObject({ status: 'archived', inForce: false });
     expect((await act(V2, 'rollback', celia)).status).toBe(409); // in force
     expect((await act(byVersion.v3.id, 'rollback', celia)).status).toBe(409); // scheduled
-    const ok = await act(V1, 'rollback', celia);
-    expect(ok.status).toBe(201);
-    expect(ok.body).toMatchObject({ status: 'draft', basedOnVersion: 'v3' }); // a draft follows the latest approved version
+    const v1 = await act(V1, 'rollback', celia);
+    expect(v1.status).toBe(422); // v1 has no authority limits, so a draft of it would be invalid (AC-S9A-29)
   });
 
   itDb('AC-S9A-26 the change log is read in order with actor, version, time and note', async () => {
