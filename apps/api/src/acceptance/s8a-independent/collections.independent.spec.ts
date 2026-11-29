@@ -417,8 +417,11 @@ describeDb('S8a independent: collections core', () => {
 
   // ---------------- Seed ----------------
   it('AC-S8A-20 the seed adds Jun and four loans across the buckets, idempotently, unlinked to any booking', async () => {
+    // Seeders are tracked and run once (s4b): the collections seeder is `collections-demo`; forget it to run it again, twice.
     await ds.query('DELETE FROM sim_delinquent_loans');
+    await ds.query(`DELETE FROM seeders WHERE name = 'collections-demo'`);
     await seed(ds);
+    await ds.query(`DELETE FROM seeders WHERE name = 'collections-demo'`);
     await seed(ds);
     expect(await count('sim_delinquent_loans')).toBe(4);
     expect((await ds.query(`SELECT count(*)::int AS n FROM users WHERE username='jun'`))[0].n).toBe(1);

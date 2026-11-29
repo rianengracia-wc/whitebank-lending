@@ -80,7 +80,7 @@ Exact values, so a test never guesses (taken from the specs and design D7, D8):
 ## Seed and non-regression
 | ID | Criterion | PRD | Challenge | Tests | Priority |
 |---|---|---|---|---|---|
-| AC-S8A-20 | The seed adds Jun Ramos (Collections) and four simulated delinquent loans across the four buckets, including Teresa Villanueva at 34 days past due; seeding twice leaves one of each. They are not linked to any F1, F2 or F6 application. | F7 | n/a | S | Must |
+| AC-S8A-20 | The seed (the tracked seeder `collections-demo`, appended after the existing ones so a deployed database gets it too) adds Jun Ramos (Collections), the collections configuration v1 and four simulated delinquent loans across the four buckets, including Teresa Villanueva at 34 days past due; running it twice leaves one of each. They are not linked to any F1, F2 or F6 application. | F7 | n/a | S | Must |
 | AC-S8A-21 | The F1, F2, F6 (S3) and S3b acceptance suites pass unedited. | n/a | n/a | S | Must |
 
 ## Responsive UI
