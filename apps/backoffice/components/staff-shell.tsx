@@ -1,15 +1,17 @@
 'use client';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { ROLE_LABELS, type UserDto } from '@whitebank/core/shared';
 import { AppShell } from '@whitebank/ui';
+import { navPath } from '../lib/case-model';
 import { navItemsFor } from '../lib/nav';
 import { useTenant } from '../lib/tenant-context';
 import { UserProvider } from '../lib/user-context';
 
 export function StaffShell({ user, children }: { user: UserDto; children: React.ReactNode }) {
   const pathname = usePathname();
+  const from = useSearchParams().get('from');
   const router = useRouter();
   const queries = useQueryClient();
   const tenant = useTenant();
@@ -25,7 +27,7 @@ export function StaffShell({ user, children }: { user: UserDto; children: React.
     <UserProvider user={user}>
       <AppShell
         items={navItemsFor(user.role)}
-        activePath={pathname}
+        activePath={navPath(pathname, from, user.role)}
         linkComponent={Link}
         user={{ name: user.fullName, roleLabel: ROLE_LABELS[user.role] }}
         productName={tenant.productName}

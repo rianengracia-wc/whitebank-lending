@@ -27,7 +27,7 @@ export function ReferralQueue() {
             return (
               <li key={r.applicationId}>
                 <Link
-                  href={`/applications/${r.applicationId}`}
+                  href={`/applications/${r.applicationId}?from=referrals`}
                   aria-label={`${r.applicantName}, ${trigger ? `${trigger}, ` : ''}${fmt.money(r.amount)} over ${r.tenorMonths} months`}
                   className="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
                 >

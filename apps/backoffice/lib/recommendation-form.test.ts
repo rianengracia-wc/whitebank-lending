@@ -41,3 +41,10 @@ describe('request bodies and API errors', () => {
     expect(placeDeclineError(new ApiError(422, 'Invalid', { rationale: 'Too short' })).fields).toEqual([['rationale', 'Too short']]);
   });
 });
+describe('declineHint', () => {
+  it('names what is still missing', async () => {
+    const { declineHint } = await import('./recommendation-form');
+    expect(declineHint('', 'short')).toBe('To decline, choose a reason and write a rationale of at least 10 characters.');
+    expect(declineHint('X', 'long enough text')).toBeNull();
+  });
+});

@@ -3,8 +3,9 @@ import { requireUser } from '../../../lib/session';
 
 export const metadata = { title: 'Case' };
 
-export default async function CasePage({ params }: { params: Promise<{ id: string }> }) {
+export default async function CasePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ from?: string }> }) {
   await requireUser();
   const { id } = await params;
-  return <CaseView id={id} />;
+  const { from } = await searchParams;
+  return <CaseView id={id} from={from} />;
 }

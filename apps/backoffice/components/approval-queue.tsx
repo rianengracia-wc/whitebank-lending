@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { errorMessage } from '../lib/api';
-import { isAboveLimitHeadroom, recommendedTerms } from '../lib/approval-model';
+import { isAboveLimitHeadroom, limitWords, recommendedTerms } from '../lib/approval-model';
 import { useApprovalQueue } from '../lib/queries';
 import { useFormat } from '../lib/tenant-context';
 import { Alert, CaseRef, Initials, Loading, PageHeader, StatusBadge } from './ui';
@@ -30,7 +30,7 @@ export function ApprovalQueue() {
               return (
                 <li key={r.applicationId}>
                   <Link
-                    href={`/applications/${r.applicationId}`}
+                    href={`/applications/${r.applicationId}?from=approvals`}
                     className="grid items-center gap-x-4 gap-y-1 px-4 py-3 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring sm:grid-cols-[minmax(0,1fr)_auto_auto]"
                   >
                     <span className="flex min-w-0 items-center gap-3">
@@ -48,8 +48,8 @@ export function ApprovalQueue() {
                       {(t.amount !== r.amount || t.tenorMonths !== r.tenorMonths) && (
                         <span className="num block text-sm text-foreground/70">requested {fmt.money(r.amount)} over {r.tenorMonths} months</span>
                       )}
-                      <span className="num block text-sm text-foreground/70">
-                        {above ? <strong className="text-danger">Above your limit</strong> : r.headroom !== null && <>{fmt.money(r.headroom)} of headroom</>}
+                      <span className={above ? 'num block text-sm' : 'num hidden text-sm text-foreground/70 sm:block'}>
+                        {above ? <strong className="text-danger">Above your limit</strong> : limitWords(r.headroom)}
                       </span>
                     </span>
                     <span className="flex flex-wrap items-center gap-2 sm:w-52 sm:justify-end">

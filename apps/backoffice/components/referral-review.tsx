@@ -16,9 +16,10 @@ import {
   type RecommendationField,
   type RecommendationValues,
 } from '../lib/recommendation-form';
-import { BUREAU_FILE_WORDS, ruleWords, slaInfo, triggerSentence, yearsText } from '../lib/referral-model';
+import { BUREAU_FILE_WORDS, slaInfo, triggerSentence, yearsText } from '../lib/referral-model';
 import { useFormat } from '../lib/tenant-context';
 import { useUser } from '../lib/user-context';
+import { RulesEvidence } from './case-evidence';
 import { Alert, Fact, Section, Select, inputClass } from './ui';
 
 function FieldMessage({ id, message }: { id: string; message?: string }) {
@@ -32,7 +33,7 @@ function FieldMessage({ id, message }: { id: string; message?: string }) {
 function Evidence({ application: a, decision }: { application: ApplicationDto; decision: DecisionDto }) {
   const fmt = useFormat();
   const sla = slaInfo(a.referral?.referredAt ?? null, new Date());
-  const { inputs, ruleResults } = decision;
+  const { inputs } = decision;
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm">
@@ -48,28 +49,7 @@ function Evidence({ application: a, decision }: { application: ApplicationDto; d
         </dl>
       </Section>
       <Section title="Rules and score" simulated={decision.simulated}>
-        <ul className="space-y-1 text-sm">
-          {ruleResults.map((r) => (
-            <li key={r.rule}>
-              <span className="font-medium">{r.passed ? 'Pass' : 'Fail'}</span>: {ruleWords(r.rule)}
-              {r.detail ? <span className="text-foreground/70">, {r.detail}</span> : null}
-            </li>
-          ))}
-        </ul>
-        {decision.score !== null && (
-          <p className="num mt-3 text-sm">
-            Score {decision.score}
-            {decision.grade ? `, grade ${decision.grade}` : ''}
-          </p>
-        )}
-        <ul className="mt-3 space-y-1 text-sm">
-          {decision.reasonCodes.map((r) => (
-            <li key={r.code}>
-              <code className="mr-2 text-xs">{r.code}</code>
-              {r.staffText}
-            </li>
-          ))}
-        </ul>
+        <RulesEvidence decision={decision} />
       </Section>
       <Section title="Bureau summary" simulated>
         <dl className="grid grid-cols-2 gap-2">
@@ -219,7 +199,7 @@ function RecommendationCard({ application: a }: { application: ApplicationDto })
 
         <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" disabled={recommend.isPending}>Send recommendation</Button>
-          <Button type="button" variant="outline" onClick={() => { reset(EMPTY_RECOMMENDATION); setFormError(null); }}>Cancel</Button>
+          <Button type="button" variant="ghost" onClick={() => { reset(EMPTY_RECOMMENDATION); setFormError(null); }}>Clear form</Button>
         </div>
       </form>
 

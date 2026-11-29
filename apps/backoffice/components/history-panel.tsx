@@ -32,7 +32,7 @@ export function HistoryPanel({ history, onRetry }: { history: HistoryEntryDto[] 
           const v = historyView(h, fmt.money);
           return (
             <li key={h.id} className="flex flex-col sm:flex-row sm:gap-3">
-              <time className="num shrink-0 text-foreground/70 sm:w-40" dateTime={h.createdAt}>{fmt.dateTime(h.createdAt)}</time>
+              <time className="num shrink-0 text-foreground/70 sm:w-48" dateTime={h.createdAt}>{fmt.dateTimeSeconds(h.createdAt)}</time>
               <div className="min-w-0">
                 <p>
                   <span className="font-medium">{v.actor}</span>: {v.sentence}

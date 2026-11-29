@@ -20,7 +20,7 @@ import { TenantProvider } from './lib/tenant-context';
 
 vi.mock('next/navigation', async () => {
   const t = await import('./test-support');
-  return { useRouter: () => t.router, usePathname: () => t.nav.pathname };
+  return { useRouter: () => t.router, usePathname: () => t.nav.pathname, useSearchParams: () => new URLSearchParams() };
 });
 
 const GREEN: TenantSettingsDto = {
@@ -123,7 +123,7 @@ describe('tenant theming in the console', () => {
       'GET /applications/app-1/decision': approvedDecision,
     });
     renderAs('approver', <CaseView id="app-1" />, GREEN);
-    expect(await screen.findByText('EUR 150.000,00')).toBeInTheDocument();
+    expect(await screen.findByText(/EUR 150.000,00/)).toBeInTheDocument();
     expect(screen.queryByText(/PHP/)).toBeNull();
   });
 });
