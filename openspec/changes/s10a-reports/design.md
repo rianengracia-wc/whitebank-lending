@@ -31,7 +31,7 @@ The funnel counts distinct applications with a history entry whose `to_status` i
 Stages: Referred to Recommended, Recommended to Approved (or Declined or Escalated), Offer accepted to Booked. Each is the time between the first entry into the start status and the first entry into the end status for the same application; an application that has not reached the end is excluded from turnaround. Per user is the actor of the ending entry. Median and maximum come from SQL (`percentile_cont`). The referral SLA counts a referral within target when it ended in 24 hours or less (A35, weekends not modelled) and counts still-open referrals older than 24 hours as breached; the boundary is tested at 24 h and 24 h + 1 s. Alternative: business-day arithmetic (rejected: A35 and LND-PLT-005 deferred).
 
 ### D4. Decision mix reads the decision record and the recommendation
-Outcome counts are over `decision_records.outcome`; reason codes are counted from its `reasonCodes` JSON. An override is a recommendation that carries an override reason (AC-F2-10), counted once per application. An escalated sanctions decline is counted under one generic bucket labelled "Declined (restricted)", found through `compliance_escalations`, so KO_SANCTIONS never appears (AC-RPT-08, A44). This applies the same meaning as `redactForRole` rather than a second rule.
+Outcome counts are over `decision_records.outcome`; reason codes are counted from its `reasonCodes` JSON. An override is a case with a recommendation (every recommendation is made on a referral and carries an override reason, AC-F2-10), counted once per application. An escalated sanctions decline is counted under one generic bucket labelled "Declined (restricted)", found through `compliance_escalations`, so KO_SANCTIONS never appears (AC-RPT-08, A44). This applies the same meaning as `redactForRole` rather than a second rule.
 
 ### D5. One action, supervisor only, GET only
 `view_reports` is added to `ROLE_ACTIONS` for `loan_ops_supervisor` only, and each route has `@Roles('loan_ops_supervisor')`. Only `@Get` handlers exist, so other methods are refused by the framework; a test asserts nothing changes. ADR-003 holds: the UI hides, the API enforces.
@@ -45,6 +45,7 @@ Outcome counts are over `decision_records.outcome`; reason codes are counted fro
 ## Risks / Trade-offs
 
 - Aggregates over history are fine for demo volume; at scale they need an index on `case_history(to_status, created_at)` and a read model (`shortcut:` comment, not built).
+- Known limits of the turnaround query: a referral that ends Declined or Escalated without a Recommended entry counts as still open past target, and only the first end entry per application is used (no re-referral flow exists today); the history scans are tenant-wide and need `case_history(tenant_id, to_status, created_at)` at volume.
 - "Per user" turnaround shows staff names in a report; it is visible to the supervisor only, who already sees history.
 - The related-party flag comes from a simulated KYC/AML port, not a real register (ADR-002).
 

@@ -36,7 +36,7 @@ Every Declined or Referred decision SHALL carry at least one reason code with st
 ## ADDED Requirements
 
 ### Requirement: A related-party applicant is always referred
-When the KYC/AML result marks the applicant as a related party or insider, the decision SHALL add the system code RF_RELATED_PARTY after the knockouts and the score, so that an application that would otherwise auto-approve is Referred, and SHALL list it after the unavailable codes when the bureau could not be consulted. It SHALL NOT turn a knockout failure or a score under the decline threshold into a referral. The code is part of the code, not of the rule set: no rule-set version is added and every pinned version behaves the same for every applicant who is not a related party (LND-CMP-006, LND-DEC-006, Partial: not configurable).
+When the KYC/AML result marks the applicant as a related party or insider, the decision SHALL add the system code RF_RELATED_PARTY after the knockouts and the score, so an application that would auto-approve is Referred; with the bureau unavailable it is listed after the unavailable codes. A knockout failure or a score under the decline threshold SHALL still decline. No rule-set version is added (LND-CMP-006, LND-DEC-006, Partial: not configurable).
 
 #### Scenario: AC-CMP-01 a related party in the approve band is referred
 - **GIVEN** a related-party applicant with a score of 742 and an amount of PHP 100,000.00

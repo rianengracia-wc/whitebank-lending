@@ -18,7 +18,7 @@ The funnel report SHALL count, by product and for an optional date range on the 
 - **THEN** the answer is 200 with every count 0
 
 ### Requirement: Turnaround and the referral SLA come from case history
-The turnaround report SHALL give the median and the maximum time, in whole seconds, for the stages Referred to Recommended, Recommended to an Approved, Declined or Escalated outcome, and Offer accepted to Booked, per stage and per user (the actor of the step that ends the stage), counting only applications that reached the end of the stage. It SHALL report SLA compliance for the referral stage only: the share of referrals ended within 24 hours (one business day, assumption A35) and the number still open past 24 hours. Stages without a target SHALL show no SLA figure (LND-RPT-002, LND-WF-003).
+The turnaround report SHALL give the median and maximum time in whole seconds for the stages Referred to Recommended, Recommended to an Approved, Declined or Escalated outcome, and Offer accepted to Booked, per stage and per user (the actor who ends the stage), counting only applications that reached its end. SLA compliance SHALL be reported for the referral stage only: the share ended within 24 hours (A35) and the number still open past 24 hours (LND-RPT-002, LND-WF-003).
 
 #### Scenario: AC-RPT-04 the median and maximum are per stage and per user
 - **GIVEN** three referrals recommended by one officer after 1, 2 and 9 hours
@@ -35,7 +35,7 @@ The turnaround report SHALL give the median and the maximum time, in whole secon
 - **THEN** the stages other than the referral stage carry turnaround figures and no SLA share
 
 ### Requirement: The decision mix counts outcomes, reason codes and overrides
-The decision-mix report SHALL count decision records by outcome (auto-approved, declined, referred), SHALL count reason codes by code for declines and referrals, and SHALL count overridden cases once each (a recommendation that carries an override reason). A case escalated to Compliance SHALL count as a decline under a single generic code and SHALL NOT expose KO_SANCTIONS or any screening detail (LND-RPT-003, LND-CMP-005, LND-CMP-006).
+The decision-mix report SHALL count decision records by outcome (auto-approved, declined, referred), reason codes by code for declines and referrals, and overridden cases once each (every recommendation is made on a referral and carries an override reason, AC-F2-10). An escalated sanctions decline SHALL count under one generic code and SHALL NOT expose KO_SANCTIONS or screening detail (LND-RPT-003, LND-CMP-005, LND-CMP-006).
 
 #### Scenario: AC-RPT-06 outcomes and overrides are counted
 - **GIVEN** one auto-approved, one declined and two referred applications, one of which was recommended against the automated outcome with an override reason

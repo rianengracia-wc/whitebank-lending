@@ -37,6 +37,9 @@ Spec column is filled when an OpenSpec change exists; Tests column when tests ex
 | S4 | Design notes (4-6 pages) | Done | n/a | [submission-deliverables](../openspec/specs/submission-deliverables/spec.md) | [design-notes.md](submission/design-notes.md), `scripts/check-deliverables.test.mjs` |
 | S4 | AI evidence log | Done | n/a | [submission-deliverables](../openspec/specs/submission-deliverables/spec.md) | [ai-evidence.md](submission/ai-evidence.md), `scripts/check-deliverables.test.mjs` |
 | S4 | e2e Playwright F1, F2 (if time) | Not started | - | - | - |
+| S10a | Origination funnel, turnaround and SLA, decision mix (supervisor, GET only) | In test | [S10a RPT-01 to 10](acceptance/s10a-reports.md) | [s10a-reports](../openspec/changes/s10a-reports/) | [waves.md](../openspec/changes/s10a-reports/waves.md) |
+| S10a | Reports screen in the staff console | In test | S10a RPT-11 | [s10a-reports](../openspec/changes/s10a-reports/) | [waves.md](../openspec/changes/s10a-reports/waves.md) |
+| S10a | Related-party referral trigger (RF_RELATED_PARTY) | In test | S10a CMP-01 to 06 | [s10a-reports](../openspec/changes/s10a-reports/) | [waves.md](../openspec/changes/s10a-reports/waves.md) |
 | Held | Video walkthrough | Not started | - | - | - |
 | Held | Deployment to dev environment | Not started | - | - | - |
 
@@ -49,4 +52,5 @@ Must = required by the Mechanics doc; Should = cut first if time runs short.
 | f2-referral.md | 16 | 8 | 24 |
 | s3-hardening.md | 11 | 22 | 33 |
 | plt-theming.md | 6 | 3 | 9 |
-| Total | 57 | 41 | 98 |
+| s10a-reports.md | 13 | 4 | 17 |
+| Total | 70 | 45 | 115 |

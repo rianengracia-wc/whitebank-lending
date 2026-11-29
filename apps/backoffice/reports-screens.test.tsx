@@ -47,7 +47,7 @@ describe('reports screen', () => {
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Origination funnel', 'Turnaround', 'Decision mix']);
   });
 
-  it('AC-RPT-02 AC-RPT-03 shows turnaround durations, the SLA sentence and the by-user rows', async () => {
+  it('AC-RPT-04 AC-RPT-05 shows turnaround durations, the SLA sentence and the by-user rows', async () => {
     mockApi(ok);
     renderAs('loan_ops_supervisor', <ReportsScreen />);
     const table = await screen.findByRole('table', { name: 'Time taken by stage' });
@@ -58,7 +58,7 @@ describe('reports screen', () => {
     expect(screen.getByText('Lia Cruz')).toBeInTheDocument();
   });
 
-  it('AC-RPT-05 AC-RPT-08 shows the decision figures and reasons, the restricted bucket by name', async () => {
+  it('AC-RPT-06 AC-RPT-07 AC-RPT-08 shows the decision figures and reasons, the restricted bucket by name', async () => {
     mockApi(ok);
     renderAs('loan_ops_supervisor', <ReportsScreen />);
     expect(await screen.findByText('Overridden')).toBeInTheDocument();
@@ -67,7 +67,7 @@ describe('reports screen', () => {
     expect(screen.queryByText('hidden')).not.toBeInTheDocument();
   });
 
-  it('AC-RPT-07 says so when the period is empty', async () => {
+  it('AC-RPT-03 says so when the period is empty', async () => {
     const zero = { submitted: 0, referred: 0, approved: 0, declined: 0, booked: 0 };
     mockApi({
       'GET /reports/funnel': { from: null, to: null, rows: [], totals: zero },
