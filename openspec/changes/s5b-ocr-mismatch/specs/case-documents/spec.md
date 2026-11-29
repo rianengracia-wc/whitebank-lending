@@ -8,8 +8,8 @@ The system SHALL let the loan officer upload a file of type PDF, JPEG or PNG wit
 - **WHEN** the loan officer uploads a PDF as valid ID
 - **THEN** the answer is 201 with version 1, the uploader, size and SHA-256, and the valid ID row is Received
 
-#### Scenario: AC-S5A-18 the version record holds no extracted value
-- **GIVEN** a stored version, including one of a proof of income that was read by the OCR
+#### Scenario: AC-S5A-18 nothing is extracted from the content
+- **GIVEN** a stored version, including one of a proof of income that was read by the simulated OCR
 - **WHEN** its record is read
 - **THEN** it holds only the type, name, media type, size, hash, scan result, uploader and time, with no extracted value; the extracted figure appears only in the income check beside it
 
