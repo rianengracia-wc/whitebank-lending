@@ -7,9 +7,9 @@
 
 **Chosen scope.** Two staff-facing apps: `apps/api` and `apps/backoffice`. Four journeys: F1 Maria (auto-approved, booked), F2 Joel (referred, recommended, approved within limit, counter-offer, booked), F6 Ramon (sanctions decline) and the failure cases (bureau outage routes to referral; a failed booking is retried safely). Tenant branding and localisation is included. Plan: [PLAN.md](../PLAN.md); phase list: [ROADMAP.md](../ROADMAP.md).
 
-**Success criteria.** 98 acceptance criteria in [docs/acceptance](../acceptance/f2-referral.md), 57 of them Must (named by the Mechanics document), each tested by id for success, invalid input and unauthorized use. Among them: a decision replays to the same outcome; booking twice is impossible, also under concurrent requests; a bureau outage never declines or auto-approves.
+**Success criteria.** 98 acceptance criteria in [docs/acceptance](../acceptance/f2-referral.md), 57 of them Must (named by the Mechanics document), each tested by id for the success, invalid-input or unauthorized case it names. Among them: a decision replays to the same outcome; booking twice is impossible, also under concurrent requests; a bureau outage never declines or auto-approves.
 
-**Key assumptions** (full list A1 to A32 in [assumptions.md](../assumptions.md)):
+**Key assumptions** (full list in [assumptions.md](../assumptions.md)):
 
 | ID | Assumption |
 |---|---|
@@ -66,13 +66,15 @@ stateDiagram-v2
   Recommended --> Approved: approver within limit
   Recommended --> Declined: approver declines
   Recommended --> Escalated: above authority limit
-  AutoApproved --> PendingBooking: simulated acceptance, loan ops prepares
-  Approved --> PendingBooking: simulated acceptance, loan ops prepares
+  AutoApproved --> OfferAccepted: simulated acceptance
+  Approved --> OfferAccepted: simulated acceptance
+  OfferAccepted --> PendingBooking: loan ops prepares
   PendingBooking --> Booked: supervisor approves (different user)
   PendingBooking --> BookingFailed: core did not confirm
   BookingFailed --> Booked: retry, same stored key
   Booked --> [*]
   Declined --> [*]
+  Escalated --> [*]
 ```
 Each transition appends a case history row. The **decision record** is created at submission and never changes: inputs snapshot, rule-set and scorecard versions, rule results, score, band, reason codes, outcome and the simulated label. Human steps (recommendation, approval) are separate rows that reference it. The **loan account**, schedule and disbursement are created by the simulated core inside the booking transaction; lending tables keep only the account reference. The rule-set version in force is pinned to the application at creation, so a later version never changes an application in flight. Tables carry a tenant id (schedule rows reach it through their loan account); money is NUMERIC(18,2), decimal.js in code and decimal strings in JSON, never floats.
 

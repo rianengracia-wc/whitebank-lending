@@ -108,8 +108,25 @@ test('submission-deliverables: two decisions fail, exactly three required', () =
   assert.deepEqual(problems, ['docs/submission/design-notes.md: 2 decisions under "technical decisions", exactly 3 required']);
 });
 
+test('submission-deliverables: four decisions fail, exactly three required', () => {
+  const problems = run(evidence(480), notes(2000, { decisionCount: 4 }));
+  assert.deepEqual(problems, ['docs/submission/design-notes.md: 4 decisions under "technical decisions", exactly 3 required']);
+});
+
 test('submission-deliverables: component and lifecycle diagrams present pass', () => {
-  assert.deepEqual(run(evidence(480), notes(2000)), []);
+  const both = notes(2000);
+  assert.equal((both.text.match(/```mermaid/g) ?? []).length, 2);
+  assert.deepEqual(run(evidence(480), both), []);
+});
+
+test('submission-deliverables: system part without a mermaid block fails naming part 3', () => {
+  const problems = run(evidence(480), notes(2000, { system: 'x' }));
+  assert.deepEqual(problems, ['docs/submission/design-notes.md: no mermaid diagram under "system view"']);
+});
+
+test('submission-deliverables: the exact limits pass (500 evidence words, 1,500 and 3,000 notes words)', () => {
+  assert.deepEqual(run(evidence(500), notes(1500)), []);
+  assert.deepEqual(run(evidence(500), notes(3000)), []);
 });
 
 test('submission-deliverables: lifecycle part without a mermaid block fails naming part 4', () => {
