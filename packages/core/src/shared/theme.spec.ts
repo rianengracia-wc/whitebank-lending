@@ -44,4 +44,12 @@ describe('tenant settings validation', () => {
     expect(JSON.stringify(res)).not.toMatch(/secretcolour|QQQ|xx-secret/);
     expect(res).toEqual({ ok: false, failed: ['colours', 'currency', 'locale'] });
   });
+
+  it('AC-PLT-03: a logo must be https or a same-origin path', () => {
+    const logo = (logoUrl: string) => validateTenantSettings({ ...DEFAULT_TENANT_SETTINGS, logoUrl });
+    expect(logo('https://cdn.example.com/logo.svg')).toEqual({ ok: true });
+    expect(logo('/logo.svg')).toEqual({ ok: true });
+    expect(logo('http://cdn.example.com/logo.svg')).toEqual({ ok: false, failed: ['logo-url'] });
+    expect(logo('//cdn.example.com/logo.svg')).toEqual({ ok: false, failed: ['logo-url'] });
+  });
 });

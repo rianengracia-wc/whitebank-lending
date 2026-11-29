@@ -51,6 +51,8 @@ export function validateTenantSettings(s: TenantSettingsDto): TenantSettingsChec
   const coloursOk = colours.every((k) => typeof t[k] === 'string' && HEX.test(t[k] as string));
   if (!coloursOk) failed.push('colours');
   if (typeof s?.currency !== 'string' || !knownCurrency(s.currency)) failed.push('currency');
+  // The logo is loaded into the page: only https or a same-origin path, never plain http.
+  if (s?.logoUrl != null && !/^(https:\/\/|\/(?!\/))/.test(s.logoUrl)) failed.push('logo-url');
   if (typeof s?.locale !== 'string' || !knownLocale(s.locale)) failed.push('locale');
   try {
     new Intl.DateTimeFormat('en', { timeZone: s.timeZone });

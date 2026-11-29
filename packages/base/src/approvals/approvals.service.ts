@@ -1,6 +1,6 @@
 import { ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
-import { DEFAULT_TENANT_SETTINGS, GENERIC_DECLINE_TEXT, Money, ValidationFailedException, can, formatMoney } from '@whitebank/core';
+import { GENERIC_DECLINE_TEXT, Money, ValidationFailedException, can, formatMoney } from '@whitebank/core';
 import type { ApplicationDto, AuthUser, DeclineRequest, RuleSetConfig } from '@whitebank/core';
 import { ApplicationsService } from '../applications';
 import {
@@ -13,6 +13,7 @@ import {
   UserEntity,
 } from '../entities';
 import { HISTORY_SERVICE, type IHistoryService } from '../history';
+import { TenantSettingsService } from '../tenant-settings/tenant-settings.service';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -27,6 +28,7 @@ export class ApprovalsService {
     @Inject(DataSource) private readonly dataSource: DataSource,
     @Inject(HISTORY_SERVICE) private readonly history: IHistoryService,
     private readonly applications: ApplicationsService,
+    private readonly tenant: TenantSettingsService,
   ) {}
 
   async approve(id: string, user: AuthUser): Promise<ApplicationDto> {
@@ -65,7 +67,8 @@ export class ApprovalsService {
       return null;
     });
     if (escalation) {
-      const fmt = (v: string) => formatMoney(v, DEFAULT_TENANT_SETTINGS);
+      const settings = await this.tenant.current();
+      const fmt = (v: string) => formatMoney(v, settings);
       throw new ForbiddenException(
         `The amount ${fmt(escalation.amount)} is above your approval limit of ${fmt(escalation.limit)}. The case has been escalated.`,
       );

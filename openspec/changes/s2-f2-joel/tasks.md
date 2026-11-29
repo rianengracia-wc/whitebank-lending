@@ -83,7 +83,7 @@ Owner: parallel agents F (officer screens) and G (approver screens), disjoint fo
 
 Owner: the `test-engineer` agent, working from `docs/acceptance/f2-referral.md`, `docs/acceptance/plt-theming.md`, the specs and the frozen contracts from group 1, never from the implementation. Folders: `apps/api/src/acceptance/f2` only.
 
-- [ ] 7.1 Write the API acceptance tests for every Must criterion (AC-F2-01, 03, 06, 07, 08 to 16, 18 to 20 and AC-PLT-01, 02, 04, 05, 07, 08), one test per criterion named with its AC id, covering success, invalid input and unauthorized; verify they fail for the right reason before the implementation exists (missing route) and pass against the merged build, with any test mistake corrected and recorded in `waves.md`.
+- [x] 7.1 Write the API acceptance tests for every Must criterion (AC-F2-01, 03, 06, 07, 08 to 16, 18 to 20 and AC-PLT-01, 02, 04, 05, 07, 08), one test per criterion named with its AC id, covering success, invalid input and unauthorized; verify they fail for the right reason before the implementation exists (missing route) and pass against the merged build, with any test mistake corrected and recorded in `waves.md`.
 
 ## 8. Integration, reviews and delivery
 

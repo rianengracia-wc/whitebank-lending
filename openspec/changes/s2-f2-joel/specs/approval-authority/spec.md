@@ -49,6 +49,11 @@ An approver SHALL NOT approve an application that has no recommendation, and SHA
 - **WHEN** Rina approves it
 - **THEN** the answer is 409 and the application stays Referred
 
+#### Scenario: AC-F2-15 a recommendation to decline cannot be approved
+- **GIVEN** a Recommended application whose recommendation is to decline
+- **WHEN** Rina approves it
+- **THEN** the answer is 409 and the application stays Recommended (she declines it instead)
+
 #### Scenario: AC-F2-15 an approver cannot approve her own recommendation
 - **GIVEN** a Recommended application whose recommendation was authored by Rina
 - **WHEN** Rina approves it

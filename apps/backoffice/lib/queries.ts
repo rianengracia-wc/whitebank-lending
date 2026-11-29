@@ -56,7 +56,7 @@ export function useCaseAction() {
   return useMutation({
     mutationFn: (v: { id: string; path: CaseActionPath; idempotencyKey?: string }) =>
       resources.caseAction(v.id, v.path, v.idempotencyKey),
-    onSuccess: () => client.invalidateQueries({ queryKey: keys.applications }),
+    onSuccess: () => Promise.all([client.invalidateQueries({ queryKey: keys.applications }), client.invalidateQueries({ queryKey: ['queues'] })]),
   });
 }
 export function useReferralQueue() {

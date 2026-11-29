@@ -5,6 +5,7 @@ import type { CorePort, DisbursementPort } from '@whitebank/contracts';
 import { ACCEPTED_OR_LATER, ValidationFailedException, can } from '@whitebank/core';
 import type { ApplicationDto, ApplicationStatus, AuthUser, LoanDto } from '@whitebank/core';
 import { DataSource, EntityManager } from 'typeorm';
+import { ApplicationsService } from '../applications';
 import { ApplicationEntity, BookingRequestEntity, ProductEntity, RecommendationEntity, UserEntity } from '../entities';
 import { HISTORY_SERVICE } from '../history';
 import type { IHistoryService } from '../history';
@@ -20,6 +21,7 @@ export class BookingService {
     @Inject(CORE_PORT) private readonly core: CorePort,
     @Inject(DISBURSEMENT_PORT) private readonly disbursement: DisbursementPort,
     @Inject(HISTORY_SERVICE) private readonly history: IHistoryService,
+    private readonly applications: ApplicationsService,
   ) {}
 
   /** Locks the application row for the rest of the transaction (SELECT ... FOR UPDATE). */
@@ -42,7 +44,7 @@ export class BookingService {
   }
 
   async acceptOffer(id: string, user: AuthUser): Promise<ApplicationDto> {
-    return this.dataSource.transaction(async (m) => {
+    await this.dataSource.transaction(async (m) => {
       const app = await this.lock(m, id);
       if (app.status !== 'Auto-approved' && app.status !== 'Approved') {
         throw new ConflictException('Cannot accept the offer: the application is not in a state that allows it.');
@@ -59,12 +61,12 @@ export class BookingService {
         note: { signature: 'simulated e-signature' },
         simulated: true,
       });
-      return this.applicationDto(m, id);
     });
+    return this.applications.get(user, id);
   }
 
   async prepare(id: string, user: AuthUser): Promise<ApplicationDto> {
-    return this.dataSource.transaction(async (m) => {
+    await this.dataSource.transaction(async (m) => {
       const app = await this.lock(m, id);
       this.mustBe(app, 'Offer accepted', 'prepare the booking');
       await m.insert(BookingRequestEntity, { tenantId: app.tenantId, applicationId: id, status: 'pending', preparedBy: user.id });
@@ -77,8 +79,8 @@ export class BookingService {
         fromStatus: 'Offer accepted',
         toStatus: 'Pending booking approval',
       });
-      return this.applicationDto(m, id);
     });
+    return this.applications.get(user, id);
   }
 
   async approve(id: string, user: AuthUser, key: string | undefined): Promise<LoanDto> {
@@ -164,49 +166,6 @@ export class BookingService {
       totalPaid: a.total_paid,
       schedule: rows,
       disbursement: { id: d.id, amount: d.amount, status: d.status, simulated: true },
-      simulated: true,
-    };
-  }
-
-  private async applicationDto(m: EntityManager, id: string): Promise<ApplicationDto> {
-    const [r] = await m.query(
-      `SELECT a.*, ap.name AS applicant_name, p.annual_rate, rv.version AS rs_version
-       FROM applications a JOIN applicants ap ON ap.id = a.applicant_id JOIN products p ON p.id = a.product_id
-       JOIN ruleset_versions rv ON rv.id = a.ruleset_version_id WHERE a.id = $1`,
-      [id],
-    );
-    const consents = await m.query(
-      `SELECT type, granted_at, terms_version, channel FROM application_consents WHERE application_id = $1 ORDER BY type`,
-      [id],
-    );
-    return {
-      id: r.id,
-      applicantId: r.applicant_id,
-      applicantName: r.applicant_name,
-      productId: r.product_id,
-      amount: r.amount,
-      tenorMonths: r.tenor_months,
-      annualRate: r.annual_rate,
-      status: r.status,
-      ruleSetVersion: r.rs_version,
-      consents: consents.map((c: { type: never; granted_at: Date; terms_version: string; channel: string }) => ({
-        type: c.type,
-        grantedAt: c.granted_at.toISOString(),
-        termsVersion: c.terms_version,
-        channel: c.channel,
-      })),
-      createdAt: r.created_at.toISOString(),
-      createdBy: r.created_by,
-      offerAcceptedAt: r.offer_accepted_at ? r.offer_accepted_at.toISOString() : null,
-      offerAcceptedBy: r.offer_accepted_by,
-      offer:
-        r.offered_amount !== null && r.offered_tenor_months !== null
-          ? { amount: r.offered_amount, tenorMonths: r.offered_tenor_months, annualRate: r.annual_rate }
-          : null,
-      referral: null,
-      recommendation: null,
-      approval: null,
-      authorityLimit: null,
       simulated: true,
     };
   }
