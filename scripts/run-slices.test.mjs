@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseState, statusLine, sessionCommand, nextStep, stepCommand } from './run-slices.mjs';
+import { parseState, statusLine, sessionCommand, nextStep, stepCommand, slicePlan, planLine } from './run-slices.mjs';
 
 const md = `# Ship state: s3\nStatus: waiting-human\nWave: 2 of 5\nOpen decisions: UI check gate\nLast result: wave 2 merged abc1234, scoped gate green\n`;
 
@@ -30,4 +30,15 @@ test('stepCommand gives the slash command for each step and carries the scope in
   assert.equal(stepCommand('propose', 's3'), '/openspec-propose s3');
   assert.equal(stepCommand('plan', 's3'), '/plan-change s3');
   assert.equal(stepCommand('ship', 's3'), '/ship-change s3');
+});
+
+test('slicePlan: merged, running, ready and blocked follow dependsOn and what exists', () => {
+  const slices = [{ id: 's2' }, { id: 's3', dependsOn: ['s2'] }, { id: 's4', dependsOn: ['s3'] }, { id: 's5', dependsOn: ['s2'] }];
+  const rows = slicePlan(slices, { merged: new Set(['s2']), started: new Set(['s3']) });
+  assert.deepEqual(rows.map((r) => [r.id, r.state]), [['s2', 'merged'], ['s3', 'running'], ['s4', 'blocked'], ['s5', 'ready']]);
+  assert.deepEqual(rows[2].waitingOn, ['s3']);
+});
+test('planLine names what a blocked slice waits for', () => {
+  assert.equal(planLine({ id: 's4', state: 'blocked', waitingOn: ['s3'] }), 's4 | blocked | waiting for s3');
+  assert.equal(planLine({ id: 's5', state: 'ready', waitingOn: [] }), 's5 | ready');
 });

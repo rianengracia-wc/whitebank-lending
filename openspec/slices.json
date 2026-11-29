@@ -1,0 +1,14 @@
+{
+  "slices": [
+    { "id": "s0-skeleton", "dependsOn": [] },
+    { "id": "s1-f1-maria", "dependsOn": ["s0-skeleton"] },
+    { "id": "s2-f2-joel", "dependsOn": ["s1-f1-maria"] },
+    {
+      "id": "s3-hardening",
+      "dependsOn": ["s2-f2-joel"],
+      "migrations": "1764001000000-1764001999999",
+      "scope": "slice S3 of docs/PLAN.md: bureau and KYC outage routes to referral, safe booking retry, F6 Ramon sanctions decline, failure switches, conformance suites, unauthorized and invalid-input cases (docs/acceptance/s3-hardening.md)"
+    },
+    { "id": "s4-deliverables", "dependsOn": ["s3-hardening"], "scope": "slice S4 of docs/PLAN.md: design notes (at most 6 pages) and AI evidence (at most 500 words) from the project docs" }
+  ]
+}
