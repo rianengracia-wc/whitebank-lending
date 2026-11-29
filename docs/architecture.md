@@ -40,6 +40,13 @@ stateDiagram-v2
   PendingBooking --> Booked: supervisor approves (different user)
   PendingBooking --> BookingFailed: core did not confirm after bounded attempts
   BookingFailed --> Booked: loan ops retries, same stored key
+  AutoApproved --> Expired: offer validity elapsed (system)
+  Approved --> Expired: offer validity elapsed (system)
+  AutoApproved --> Withdrawn: loan officer, with a reason (also Cancelled)
+  Referred --> Withdrawn: same, from Referred, Recommended, Approved, Escalated, Offer accepted, Pending booking approval
+  Withdrawn --> [*]
+  Cancelled --> [*]
+  Expired --> [*]
   Booked --> [*]
   Declined --> [*]
 ```
@@ -134,6 +141,12 @@ Simulated output is labelled in the UI, the decision record and history.
 - Related party: `KycAmlResult.relatedParty` (optional, simulated) is stored in the decision inputs when true; `decide` adds the code-owned `RF_RELATED_PARTY` after the knockouts (before thin file; after the unavailable codes on an outage referral). A knockout or a score under 600 still declines. No rule-set version change.
 - Staff console: `/reports` (supervisor navigation entry), `lib/reports-model.ts` for the pure display logic, three report queries behind the BFF allow-list (GET only).
 
+## Built in S2b (withdrawal, cancellation, expiry)
+Decision record: [ADR-007](adr/007-closure-and-lazy-offer-expiry.md).
+- `packages/core`: statuses Withdrawn, Cancelled, Expired (`TERMINAL_STATUSES`, part of `CLOSED_STATUSES`, so the duplicate check frees them), `WITHDRAWABLE_STATUSES`, action `close_case` (loan officer), `offerValidityDays` and `offerExpiry` in the rule-set config (default 7 days).
+- `packages/base/src/closure`: `ClosureService` (withdraw and cancel in one transaction with a row lock and a history entry), `ExpiryService` (one SQL statement moves every unaccepted offer past `offer_expires_at` to Expired and writes one system history entry each; called at the start of case reads, queue reads and the offer and booking actions, no scheduler), and a `CLOCK` provider so tests can set the time. One migration adds `offer_expires_at`, `closed_reason`, `closed_by`, `closed_at` to `applications`.
+- Staff console: `case-closure.tsx` (Withdraw and Cancel behind a confirmation that asks for the reason, the closure notice), the offer expiry on the offer card, `lib/closure-form.ts` for the reason rule.
+
 ## Built in S5a (case documents)
 - `packages/base/src/documents`: `DocumentsService` and `DocumentsController` (four routes under `applications/{id}/documents`: read the checklist and versions, upload, download a version, review a version). Case visibility is `ApplicationsService.canSee`; only the loan officer uploads and reviews (A53, A56).
 - Ports in `packages/contracts`: `VirusScanPort` (SIMULATED adapter, `simulated: true`, a `virus_scan` switch behind `/dev/simulators`) and `DocumentStoragePort` (`put` and `get`, the Postgres adapter writes inside the caller's transaction; an object-store adapter can replace it). A scan call goes through `IntegrationService` before the transaction; an infected file or an unreachable scan stores nothing.
@@ -151,6 +164,7 @@ Simulated output is labelled in the UI, the decision record and history.
 - History immutability is by API design and a DB trigger, not tamper-evident.
 - No rate limiting beyond a basic throttler; no MFA; no field-level encryption.
 - No deployment yet (held).
+- Expiry is applied by a sweep on reads and actions, so a GET writes and a report computed from SQL alone can count an expired offer until the next read; a scheduler would remove both (S2b).
 - The duplicate-open-application check is application-level, so two simultaneous submits could both pass; a partial unique index needs a migration and was left out in S1.
 - PUT, PATCH and DELETE on the decision resource answer 404 problem+json, not 405.
 - The booking approval calls the simulated core inside the transaction (ADR-004 R3); recovery from a partial failure is the safe retry above.

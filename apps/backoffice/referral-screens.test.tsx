@@ -178,7 +178,7 @@ describe('offer card', () => {
 
   it('AC-F2-18 a counter-offer shows the offered terms beside the request with changes marked', () => {
     mockApi({});
-    renderAs('loan_officer', <OfferCard application={application({ status: 'Approved', amount: '200000.00', tenorMonths: 36, offer: { amount: '120000.00', tenorMonths: 36, annualRate: '12.00' } })} history={null} />);
+    renderAs('loan_officer', <OfferCard application={application({ status: 'Approved', amount: '200000.00', tenorMonths: 36, offer: { amount: '120000.00', tenorMonths: 36, annualRate: '12.00', expiresAt: null } })} history={null} />);
     expect(screen.getByText('Offered')).toBeInTheDocument();
     expect(screen.getByText('Requested')).toBeInTheDocument();
     expect(screen.getAllByText('changed')).toHaveLength(1);

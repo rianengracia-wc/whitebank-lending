@@ -47,6 +47,9 @@ const ROUTES = [
   'GET /reports/funnel',
   'GET /reports/turnaround',
   'GET /reports/decision-mix',
+  // S2b
+  'POST /applications/{id}/withdraw',
+  'POST /applications/{id}/cancel',
   // S10b
   'GET /applications/{id}/consents',
   'POST /applications/{id}/consents/{type}/grant',
@@ -76,6 +79,8 @@ const S3_ROUTES: [string, string][] = [
   ['get', '/reports/funnel'],
   ['get', '/reports/turnaround'],
   ['get', '/reports/decision-mix'],
+  ['post', '/applications/1b000000-0000-4000-8000-000000000001/withdraw'],
+  ['post', '/applications/1b000000-0000-4000-8000-000000000001/cancel'],
 ];
 
 describe('OpenAPI document', () => {

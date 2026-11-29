@@ -14,6 +14,8 @@ What the MVP does not build, and why. Everything below is a whole requirement le
 | Checklist configuration (clause of LND-PC-004, Partial) | S5a | Needs the admin console and maker-checker; the checklist is seeded and pinned per case |
 | Versioning of all configuration: products, workflows, templates (LND-PC-005) | S9a, S9 | Those configuration types have no editor in the MVP, so there is nothing to version; the draft, review, publish and rollback pattern is built for rule sets under LND-DEC-003 |
 | Reminders (LND-CLX-003), restructuring (LND-CLX-005, LND-SS-007), write-off (LND-CLX-008), fair collection and complaint logging (LND-CMP-009), collection strategies (LND-CLX-002) | S8a | Reminders need notifications; the rest are further collections requirements |
+| Borrower-initiated withdrawal and offer acceptance in a borrower app, expiry notifications, an editor for the offer validity setting, reminders before expiry, time limits on application stages (inactivity expiry) | S2b | Part of S7 (borrower app, login, notifications) and of the S9 configuration editor. S2b builds the staff side of LND-WF-012 whole: the loan officer records a withdrawal, the validity is a seeded, versioned rule-set value |
+
 
 ## Not started (phases or groups)
 

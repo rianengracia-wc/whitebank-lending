@@ -1,6 +1,6 @@
 'use client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { resources, type RuleSetVerb, type CaseActionPath, type NewApplication, type NewDecline, type NewDocument, type NewDocumentReview, type NewRecommendation } from './resources';
+import { resources, type CaseActionPath, type CloseKind, type NewApplication, type NewDecline, type NewDocument, type NewDocumentReview, type NewRecommendation, type RuleSetVerb } from './resources';
 
 /** Cache keys. A case lives under its application, so invalidating `applications` refreshes the list and every open case. */
 export const keys = {
@@ -70,6 +70,16 @@ export function useCaseAction() {
     mutationFn: (v: { id: string; path: CaseActionPath; idempotencyKey?: string }) =>
       resources.caseAction(v.id, v.path, v.idempotencyKey),
     onSuccess: () => Promise.all([client.invalidateQueries({ queryKey: keys.applications }), client.invalidateQueries({ queryKey: ['queues'] })]),
+  });
+}
+/** Withdraw or cancel a case; the list, the queues and the case all refresh afterwards. */
+export function useCaseClosure() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { id: string; kind: CloseKind; reason: string }) => resources.closeCase(v.id, v.kind, v.reason),
+    onSuccess: () => Promise.all([client.invalidateQueries({ queryKey: keys.applications }), client.invalidateQueries({ queryKey: ['queues'] })]),
+    // A refusal (the case was closed by someone else) must show the true status behind the message.
+    onError: () => client.invalidateQueries({ queryKey: keys.applications }),
   });
 }
 export function useReferralQueue() {

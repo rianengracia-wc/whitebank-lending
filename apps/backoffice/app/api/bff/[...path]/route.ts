@@ -10,7 +10,7 @@ const ALLOWED: Record<string, RegExp> = {
   ),
   PUT: new RegExp(`^rulesets/${ID}$`),
   POST: new RegExp(
-    `^(applications|applications/${ID}/(decision/replay|accept-offer|booking|booking/approve|booking/retry|recommendation|approval|decline|documents|consents/[a-z_]{1,32}/(grant|revoke))|applications/${ID}/documents/${ID}/review|rulesets|rulesets/${ID}/(submit|approve|reject|rollback|test-run))$`,
+    `^(applications|applications/${ID}/(decision/replay|accept-offer|booking|booking/approve|booking/retry|recommendation|approval|decline|documents|withdraw|cancel|consents/[a-z_]{1,32}/(grant|revoke))|applications/${ID}/documents/${ID}/review|rulesets|rulesets/${ID}/(submit|approve|reject|rollback|test-run))$`,
   ),
 };
 

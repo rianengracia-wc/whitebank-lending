@@ -65,7 +65,18 @@ export interface ApplicationDto {
   readOnly: boolean;
   /** Present while the application is Booking failed. */
   bookingFailure: BookingFailureDto | null;
+  /** Why and by whom a case was withdrawn, cancelled or expired; null while it is open. */
+  closure: ClosureDto | null;
   simulated: boolean;
+}
+
+export interface ClosureDto {
+  /** Withdrawn, Cancelled or Expired (the case status). */
+  kind: 'Withdrawn' | 'Cancelled' | 'Expired';
+  reason: string;
+  /** The loan officer's name; null when the system expired the offer. */
+  byName: string | null;
+  at: string;
 }
 
 export interface BookingFailureDto {
@@ -80,6 +91,8 @@ export interface OfferDto {
   amount: string;
   tenorMonths: number;
   annualRate: string;
+  /** When the offer stops being open for acceptance; null on cases made before offers expired (A55). */
+  expiresAt: string | null;
 }
 
 export interface ReferralDto {

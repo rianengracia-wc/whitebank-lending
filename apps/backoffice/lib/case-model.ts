@@ -1,4 +1,4 @@
-import { can, type Role, type ApplicationDto, type ConsentDto, type DecisionOutcome, type HistoryEntryDto } from '@whitebank/core/shared';import type { CaseActionPath } from './resources';
+import { can, isWithdrawable, type Role, type ApplicationDto, type ConsentDto, type DecisionOutcome, type HistoryEntryDto } from '@whitebank/core/shared';import type { CaseActionPath, CloseKind } from './resources';
 
 /** What a case screen says, decided here so components only render it. Pure functions: tested without rendering. */
 
@@ -119,4 +119,31 @@ export function nextAction(app: ApplicationDto, can_: (a: Parameters<typeof can>
       idempotent: true,
     };
   return null;
+}
+
+/** Withdraw and cancel: only a loan officer, only on a withdrawable case that is not under Compliance review (the API decides again). */
+export const CLOSURE_ACTIONS: { kind: CloseKind; label: string; title: string; description: string }[] = [
+  { kind: 'withdraw', label: 'Withdraw case', title: 'Withdraw this case?', description: 'Use this when the borrower asked to stop. The case closes and cannot be reopened; a new application is needed.' },
+  { kind: 'cancel', label: 'Cancel case', title: 'Cancel this case?', description: 'Use this when the bank stops the case. The case closes and cannot be reopened; a new application is needed.' },
+];
+
+export function closureActions(app: ApplicationDto, allowed: (a: 'close_case') => boolean): typeof CLOSURE_ACTIONS {
+  return allowed('close_case') && isWithdrawable(app.status) && !app.readOnly ? CLOSURE_ACTIONS : [];
+}
+
+/** The offer is open for acceptance only while it is Auto-approved or Approved; then its expiry is worth showing. `lapsed` is an expiry time that has passed but not yet been swept (the case becomes Expired when it is next read). */
+export function openOfferExpiry(app: ApplicationDto, now: Date = new Date()): { at: string; lapsed: boolean } | null {
+  if ((app.status !== 'Auto-approved' && app.status !== 'Approved') || !app.offer?.expiresAt) return null;
+  return { at: app.offer.expiresAt, lapsed: new Date(app.offer.expiresAt).getTime() <= now.getTime() };
+}
+
+/** Cases that already have an accepted offer: closing one stops the booking that may have been prepared. */
+export const stopsBooking = (app: ApplicationDto): boolean => app.status === 'Offer accepted' || app.status === 'Pending booking approval';
+
+/** The sentence under the header of a closed case, the date already formatted by the caller. */
+export function closureLine(app: ApplicationDto, when: (iso: string) => string): string | null {
+  const c = app.closure;
+  if (!c) return null;
+  if (c.kind === 'Expired') return `The offer expired on ${when(c.at)} without being accepted.`;
+  return `${c.kind} by ${c.byName ?? 'a loan officer'} on ${when(c.at)}.\nReason: ${c.reason}`;
 }
