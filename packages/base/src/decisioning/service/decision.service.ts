@@ -34,6 +34,7 @@ import {
 import { IntegrationService, type AttemptFailure } from '../../integration';
 import { ComplianceService } from '../../compliance';
 import { HISTORY_SERVICE, type IHistoryService } from '../../history';
+import { raisedTriggersFor } from '../../income-verification/raised-triggers';
 import { ageInYears, decide } from '../rules/decide';
 import { tenantToday } from './dates';
 
@@ -266,7 +267,10 @@ export class DecisionService {
   /** The stored decision as a staff DTO, with the applicant's name; null when there is no decision yet. */
   async getDto(applicationId: string): Promise<DecisionDto | null> {
     const record = await this.getRecord(applicationId);
-    return record ? toDecisionDto(record, await this.applicantName(applicationId)) : null;
+    if (!record) return null;
+    const dto = toDecisionDto(record, await this.applicantName(applicationId));
+    const raised = (await raisedTriggersFor(this.dataSource.manager, [applicationId])).get(applicationId);
+    return raised?.length ? { ...dto, raisedTriggers: raised } : dto;
   }
 
   private async applicantName(applicationId: string): Promise<string> {
