@@ -88,6 +88,12 @@ export class RuleSetsService {
     return new Set(rows.map((r) => r.id));
   }
 
+  /** A version must hold valid bands and limits at every step forward (rollback, submit, approve), not only when drafted. */
+  private async assertValid(m: EntityManager, groups: EditableRuleSet): Promise<void> {
+    const checked = validateDraftChanges({ bands: groups.bands, authorityLimits: groups.authorityLimits }, groups, await this.approverIds(m), await this.clock(m));
+    if (!checked.ok) throw new ValidationFailedException(checked.errors);
+  }
+
   private async nextVersion(m: EntityManager, productId: string): Promise<string> {
     const [row]: { n: number | null }[] = await m.query(
       `SELECT max(substring(version from 2)::int) AS n FROM ruleset_versions WHERE product_id = $1 AND version ~ '^v[0-9]+$'`,
@@ -145,7 +151,14 @@ export class RuleSetsService {
       const row = await this.load(m, id);
       if (row.draftedBy !== user.id) throw new ForbiddenException('Only the maker can edit this draft.');
       if (row.status !== 'draft') throw new ConflictException('Only a Draft can be edited.');
-      const checked = validateDraftChanges(body, editable(row.config as RuleSetConfig), await this.approverIds(m), await this.clock(m));
+      // An unchanged date (same instant, any ISO format) is not a new request, so it is not checked as future.
+      let input = body;
+      const sent = (body as { effectiveFrom?: unknown } | null)?.effectiveFrom;
+      if (typeof sent === 'string' && row.effectiveFrom && Date.parse(sent) === row.effectiveFrom.getTime()) {
+        const { effectiveFrom: _unchanged, ...rest } = body as Record<string, unknown>;
+        input = rest;
+      }
+      const checked = validateDraftChanges(input, editable(row.config as RuleSetConfig), await this.approverIds(m), await this.clock(m));
       if (!checked.ok) throw new ValidationFailedException(checked.errors);
       row.config = { ...(row.config as RuleSetConfig), bands: checked.value.bands, authorityLimits: checked.value.authorityLimits };
       if (checked.value.effectiveFrom !== undefined) row.effectiveFrom = checked.value.effectiveFrom ? new Date(checked.value.effectiveFrom) : null;
@@ -162,6 +175,7 @@ export class RuleSetsService {
       const row = await this.load(m, id);
       if (row.draftedBy !== user.id) throw new ForbiddenException('Only the maker can submit this draft for review.');
       if (row.status !== 'draft') throw new ConflictException('Only a Draft can be submitted for review.');
+      await this.assertValid(m, editable(row.config as RuleSetConfig));
       row.status = 'in_review';
       row.rejectionReason = null;
       await m.save(row);
@@ -196,6 +210,7 @@ export class RuleSetsService {
       const row = await this.load(m, id);
       if (row.status !== 'in_review') throw new ConflictException('Only a version In review can be approved and published.');
       if (row.draftedBy === user.id) throw new ForbiddenException('The maker cannot approve their own version. Ask a second user.');
+      await this.assertValid(m, editable(row.config as RuleSetConfig));
       const now = await this.clock(m);
       // A draft copies the newest approved version of its day; publishing it after another version would silently undo that one.
       const latest = await this.latestApproved(m, productId);
@@ -230,6 +245,7 @@ export class RuleSetsService {
         if ((await this.inForce(m, productId, now))?.id === target.id) throw new ConflictException('That version is already the Published one, in force now.');
         if (target.effectiveFrom && target.effectiveFrom.getTime() > now.getTime()) throw new ConflictException('That version is scheduled and not in force yet, so it cannot be rolled back to.');
       } else if (target.status !== 'archived') throw new ConflictException('Only an Archived version can be rolled back to.');
+      await this.assertValid(m, editable(target.config as RuleSetConfig));
       const base = await this.latestApproved(m, productId);
       const draft = await this.insertDraft(m, productId, base, editable(target.config as RuleSetConfig), user);
       await this.log(m, draft.id, 'rollback', user, `Rolled back to ${target.version}`);
