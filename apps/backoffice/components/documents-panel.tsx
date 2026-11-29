@@ -301,7 +301,8 @@ function DocumentRow({ group, role, busy, downloadingId, errors, onDownload, onV
                   Version {v.version}
                   {v.id === latest?.id && <span className="ml-2 rounded bg-accent-soft px-1.5 py-0.5 text-xs font-medium text-accent-ink">Latest</span>}
                 </p>
-                <VersionFacts version={v} current={v.id === latest?.id} />
+                {/* The latest version's income check is shown in the row above; the list adds the checks of earlier versions. */}
+                <VersionFacts version={v} current={false} incomeCheck={v.id !== latest?.id} />
                 <Button variant="outline" className="mt-3 min-h-11 w-full sm:w-auto" disabled={downloadingId === v.id} onClick={() => onDownload(v)} aria-label={`Download ${group.label} version ${v.version}`}>
                   {downloadingId === v.id ? 'Downloading…' : 'Download'}
                 </Button>
@@ -364,14 +365,14 @@ function IncomeCheckBlock({ check, current }: { check: IncomeCheckDto; current: 
   );
 }
 
-function VersionFacts({ version: v, current = false }: { version: DocumentVersionDto; current?: boolean }) {
+function VersionFacts({ version: v, current = false, incomeCheck = true }: { version: DocumentVersionDto; current?: boolean; incomeCheck?: boolean }) {
   const fmt = useFormat();
   return (
     <div className="mt-2 space-y-0.5 text-sm">
       <p className="[overflow-wrap:anywhere]">
         {v.fileName} <span className="num text-foreground/70">{formatBytes(v.sizeBytes)}</span>
       </p>
-      {v.incomeCheck && <IncomeCheckBlock check={v.incomeCheck} current={current} />}
+      {incomeCheck && v.incomeCheck && <IncomeCheckBlock check={v.incomeCheck} current={current} />}
       {v.review && <p className="font-medium [overflow-wrap:anywhere]">{reviewLine(v.review)}, {fmt.dateTime(v.review.createdAt)}</p>}
       <p className="text-foreground/70">Uploaded by {v.uploadedByName}, {fmt.dateTime(v.createdAt)}</p>
       <p className="text-xs text-foreground/70">

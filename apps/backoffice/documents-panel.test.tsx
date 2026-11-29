@@ -240,6 +240,14 @@ describe('documents panel', () => {
       expect(api.sent(`GET ${DOCS}`)).toHaveLength(1);
     });
 
+    it('AC-S5B-17 shows the check of the latest version once, in the row, and earlier checks in the Versions list', async () => {
+      await open(poi([pv({ id: 'p1', version: 1, incomeCheck: check({ outcome: 'matches', statedMonthlyIncome: '90000.00', difference: '0.00' }) }), pv({ id: 'p2', version: 2, incomeCheck: check() })]));
+      const r = row('Proof of income');
+      expect(r.getAllByText('Income mismatch')).toHaveLength(1);
+      expect(r.getAllByText('Matches')).toHaveLength(1);
+      expect(r.getAllByText('Current')).toHaveLength(1);
+    });
+
     it('AC-S5B-17 says Could not be read and OCR unavailable with their help lines', async () => {
       await open(poi([pv({ id: 'p1', version: 1, incomeCheck: check({ outcome: 'not_read', statedMonthlyIncome: null, difference: null }) })]));
       expect(row('Proof of income').getAllByText('Could not be read').length).toBeGreaterThan(0);

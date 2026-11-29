@@ -1,12 +1,5 @@
 Status: waiting-human
-Wave: 4 of 5
-Gates: proposal APPROVE; waves.md approved; wave 1 narrow gate; waves 2-4 narrow gate: eslint clean, typecheck, S5b acceptance 63, S5a acceptance 86 unedited, F2/S3/decisioning/intake/booking/auth/s9b + openapi canary 349, base related 96 (schema canary included), core 91, contracts 13, backoffice related 126 + screen tests 4 (own db whitebank_test_s5b_ocr_mismatch); reviews round 1: code-review no blockers, rules-auditor PASS, spec-review one blocker (a renamed scenario inside a MODIFIED block) fixed in 3 lines, no code touched
-Open decisions: UI check (step 5) waits for the heavy lock, held by another session since before this step (a background wait is armed; port 3000 is also held by a process this session did not start, so the walkthrough will use its own ports); then the UI gate, the drift check (clean: every changed folder is in AGENTS.md "Where to edit"), archive, PR draft
-Last result: implementation, docs and reviews done; screens.md still to be confirmed by the product owner at the UI gate
-
-Retro proposals (for the user to approve or reject; nothing was edited in AGENTS.md, docs/adr, skills or agent files):
-1. The design cited `ApplicantEntity.monthlyIncome` and the verifier confirmed it; the field is on `SimCustomerEntity` (found only in apply). Rule: a proposal or design that names an entity field must name the entity class opened for it, and the verifier checklist opens the class (extends "read it and name it" in AGENTS.md working process step 2).
-2. The design missed a third reader of the decision's reason codes (`ApplicationsService.load` building the case's referral) until apply. Rule: when a change adds data next to an immutable record, `design.md` lists every reader of that record found by grep (`reasonCodes`, `RF_`), one line each.
-3. A loose `sed` for module wiring put `IncomeVerificationModule` into `app.module.ts` twice. Rule: wiring edits in shared files use the Edit tool with an exact match, not `sed`.
-4. A MODIFIED block that renames an existing scenario passes `openspec validate --strict` but would be refused at archive. Rule: `/openspec-propose` and the verifier check that every MODIFIED block keeps each existing scenario name verbatim (add scenarios, do not rename).
-5. Agent worktrees live under `.claude/worktrees` of the other checkout, so vitest cannot start there and every UI agent reports "tests not run". Rule: UI agents are told up front to write tests and run lint and typecheck only (already in ship-change), and the plan lists the main-session vitest run as its own wave step (done here).
+Wave: 5 of 5
+Gates: proposal APPROVE; waves.md approved; waves 1-4 narrow gates green (see git log); reviews round 1: code-review no blockers, rules-auditor PASS, spec-review one blocker fixed; UI check done: critique 25/40 (A) and clean detector, contrast, targets, focus (B), P1 fixed and verified live, layout check at 5 widths no failure from this slice, real-API walkthrough passed
+Open decisions: UI gate (confirm screens.md, accept the open P2/P3 critique items as follow-ups or ask for them now); then archive, drift check already clean, PR draft
+Last result: UI check complete, servers stopped, own database dropped, heavy lock released
