@@ -96,7 +96,7 @@ describe('reports model', () => {
       { label: 'Contact rate', value: '75%', detail: '3 of 4 contacts reached the borrower' },
       { label: 'Promise-kept rate', value: '50%', detail: '1 kept, 1 broken, 1 open' },
       { label: 'Cure rate', value: '25%', detail: '1 of 4 cases cured' },
-      { label: 'Recovery', value: '35%', detail: 'PHP 11,650.50 of PHP 32,950.50 overdue cleared' },
+      { label: 'Overdue cleared', value: '35%', detail: 'PHP 11,650.50 of PHP 32,950.50 overdue cleared' },
     ]);
   });
 

@@ -45,7 +45,7 @@ function ReportSection<T>({ title, q, isEmpty, emptyText = EMPTY_TEXT, tag, chil
     <section className="rounded-lg border border-border bg-surface p-4 sm:p-5">
       <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
         <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
-        {tag && <span className="rounded-full border border-border px-2 py-0.5 text-xs font-medium text-foreground/70">{tag}</span>}
+        {tag && <span className="rounded-full border border-border px-2 py-0.5 text-xs font-medium text-foreground/80">{tag}</span>}
       </div>
       {error ? <Alert onRetry={() => q.refetch()}>{errorMessage(error)}</Alert> : null}
       {!data && !error && <Loading label={`Loading ${title.toLowerCase()}`} rows={2} />}
@@ -61,7 +61,7 @@ function Figures({ items, narrow }: { items: { label: string; value: string }[];
     <dl className={`grid gap-x-4 gap-y-2 text-sm sm:grid-cols-5 ${narrow ? 'grid-cols-2' : 'grid-cols-3'}`}>
       {items.map((f) => (
         <div key={f.label}>
-          <dt className="text-foreground/70">{f.label}</dt>
+          <dt className="text-foreground/80">{f.label}</dt>
           <dd className="num text-base font-semibold">{f.value}</dd>
         </div>
       ))}
@@ -308,13 +308,13 @@ export function ReportsScreen() {
             const rows = collectionsRows(d);
             return (
               <>
-                {d.lowVolume && <p className="mb-3 text-sm font-medium">{lowVolumeText(d.totals.cases)}</p>}
+                {d.lowVolume && <p className="mb-3 rounded-md bg-info-soft px-3 py-2 text-sm font-medium text-info">{lowVolumeText(d.totals.cases)}</p>}
                 <dl className="grid grid-cols-1 gap-x-4 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
                   {collectionsFigures(d.totals).map((f) => (
                     <div key={f.label}>
-                      <dt className="text-foreground/70">{f.label}</dt>
-                      <dd className={`num text-base font-semibold${f.value === NO_RATE_TEXT ? ' font-normal text-foreground/60' : ''}`}>{f.value}</dd>
-                      <dd className="text-foreground/70">{f.detail}</dd>
+                      <dt className="text-foreground/80">{f.label}</dt>
+                      <dd className={`num text-base font-semibold${f.value === NO_RATE_TEXT ? ' font-normal text-foreground/80' : ''}`}>{f.value}</dd>
+                      <dd className="text-foreground/80">{f.detail}</dd>
                     </div>
                   ))}
                 </dl>
@@ -349,7 +349,7 @@ export function ReportsScreen() {
                     </li>
                   ))}
                 </ul>
-                <p className="mt-3 text-sm text-foreground/70">{COLLECTIONS_NOTE}</p>
+                <p className="mt-3 text-sm text-foreground/80">{COLLECTIONS_NOTE}</p>
               </>
             );
           }}

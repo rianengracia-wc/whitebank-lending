@@ -146,6 +146,16 @@ describe('reports screen', () => {
     expect(within(section).getByText('75%')).toBeInTheDocument();
     expect(within(section).getByText(/recovery is the overdue amount that cleared, not cash received/)).toBeInTheDocument();
     expect(within(section).queryByText(/indicative only/)).toBeNull();
+    expect(within(section).getByText('Overdue cleared')).toBeInTheDocument();
+  });
+
+  it('AC-RPT5-12 no text in the Collections performance section is set at 60 or 70 percent ink (contrast under 4.5:1)', async () => {
+    mockApi({ ...ok, 'GET /reports/collections-performance': { ...collections, lowVolume: true, totals: cf({ cases: 4, contacts: 0, reached: 0, contactRate: null }) } });
+    renderAs('loan_ops_supervisor', <ReportsScreen />);
+    const table = await screen.findByRole('table', { name: 'Collections by bucket' });
+    const section = table.closest('section') as HTMLElement;
+    expect(section.querySelectorAll('[class*="text-foreground/60"], [class*="text-foreground/70"]')).toHaveLength(0);
+    expect(within(section).getByText(/indicative only/).className).toMatch(/bg-info-soft/);
   });
 
   it('AC-RPT5-12 shows the low-volume note and No data yet for a null rate', async () => {

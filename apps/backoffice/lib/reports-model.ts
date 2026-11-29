@@ -181,7 +181,7 @@ export function collectionsFigures(t: CollectionsPerformanceFigures): Collection
     { label: 'Contact rate', value: percentText(t.contactRate), detail: `${t.reached} of ${t.contacts} contacts reached the borrower` },
     { label: 'Promise-kept rate', value: percentText(t.promiseKeptRate), detail: `${t.kept} kept, ${t.broken} broken, ${t.open} open` },
     { label: 'Cure rate', value: percentText(t.cureRate), detail: `${t.cured} of ${t.cases} ${t.cases === 1 ? 'case' : 'cases'} cured` },
-    { label: 'Recovery', value: percentText(t.recoveryRate), detail: `${formatPeso(t.recovered)} of ${formatPeso(t.overdue)} overdue cleared` },
+    { label: 'Overdue cleared', value: percentText(t.recoveryRate), detail: `${formatPeso(t.recovered)} of ${formatPeso(t.overdue)} overdue cleared` },
   ];
 }
 
