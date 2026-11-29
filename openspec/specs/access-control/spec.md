@@ -63,7 +63,7 @@ The API SHALL check the caller's role on every action and answer 403, changing n
 - **THEN** the answer is 403 and no application is created
 
 ### Requirement: Case visibility follows the role
-Loan officers SHALL see every application. Approvers SHALL see only applications that have a recommendation. Loan ops and the supervisor SHALL see only applications that have reached Offer accepted or later. Compliance SHALL see only applications escalated to Compliance, and the demo operator SHALL see none. Opening any other application SHALL answer 403 (LND-WF-002, Partial: role queues only; no assignment rules).
+Loan officers SHALL see every application. Approvers SHALL see only applications that have a recommendation. Loan ops and the supervisor SHALL see only applications that have reached Offer accepted or later and are not Withdrawn, Cancelled or Expired. Compliance SHALL see only applications escalated to Compliance, and the demo operator SHALL see none. The approver SHALL keep read access to a Withdrawn, Cancelled or Expired case that has a recommendation. Opening any other application SHALL answer 403 (LND-WF-002, Partial: role queues only; no assignment rules).
 
 #### Scenario: role visibility, loan officer sees every application
 - **GIVEN** applications in several statuses
@@ -100,6 +100,11 @@ Loan officers SHALL see every application. Approvers SHALL see only applications
 #### Scenario: AC-S3-24 the demo operator sees no case
 - **WHEN** the demo operator lists or opens an application
 - **THEN** the answer is 403
+
+#### Scenario: AC-S2B-10 loan ops lose sight of a closed case
+- **GIVEN** an Offer accepted application that a loan officer then withdraws
+- **WHEN** loan ops lists applications and opens that one
+- **THEN** it is not listed and opening it answers 403, while the loan officer still finds it and an approver who recommended it can still read it
 
 ### Requirement: The Compliance and demo operator roles exist and are narrow
 The system SHALL have two more seeded roles. Compliance (Diane Yu, A20) is read-only and sees only cases escalated to Compliance. The demo operator (A23) has no case access at all and may only read and change the simulator switches. Every route not listed for them, except sign-in and `GET /auth/me`, SHALL answer 403 for both roles (Compliance reads escalated cases through the general case read routes), changing nothing (LND-PLT-001, LND-CMP-011, ADR-003 R1).

@@ -38,4 +38,4 @@
 ## 6. Docs (same PR)
 
 - [x] 6.1 `docs/assumptions.md` A52 to A58 (already drafted at proposal time; adjust if the build changes them), `docs/architecture.md` (statuses, the lazy sweep, the new columns), `docs/STATUS.md` (S2b rows), `docs/ROADMAP.md` (LND-WF-012 to In), `docs/PLAN.md` (S2b row), `docs/ai-evidence.md` line, `docs/deferrals.md` check.
-- [ ] 6.2 Run `/spec-review`, a manual test on the real API and staff console (withdraw, cancel, an expired offer), `/code-review`; rebase on `develop` before the PR; do not push.
+- [x] 6.2 Run `/spec-review`, a manual test on the real API and staff console (withdraw, cancel, an expired offer), `/code-review`; rebase on `develop` before the PR; do not push.
