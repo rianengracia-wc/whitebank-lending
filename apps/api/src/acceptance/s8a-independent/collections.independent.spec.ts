@@ -10,8 +10,17 @@ import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { createTestApp, resetSwitches, setSwitch, signIn } from '../../test-utils';
 
+// Response bodies are read loosely: the contract types are checked by the API's own typecheck.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Json = Record<string, any>;
+
 const URL_ = process.env.DATABASE_URL;
-const describeDb = URL_ ? describe : describe.skip;
+// A skipped database suite must never read as a pass in CI (ES-7).
+const describeDb = (name: string, fn: () => void): void => {
+  if (URL_) return void describe(name, fn);
+  if (process.env.CI === 'true') return void describe(name, () => it('needs DATABASE_URL', () => { throw new Error('DATABASE_URL is required when CI is true'); }));
+  describe.skip(name, fn);
+};
 const OTHER_USERS = ['paolo', 'rina', 'carlos', 'marco', 'ella', 'diane', 'demo', 'celia', 'leo'] as const;
 
 // 12:00 Manila on 2026-12-01
@@ -33,10 +42,10 @@ describeDb('S8a independent: collections core', () => {
     return token ? r.set('Authorization', `Bearer ${token}`) : r;
   };
   const load = (token = jun) => api('post', '/collections/feed/load', token).send({});
-  const queue = async (q = '') => (await api('get', `/collections/queue${q}`, jun)).body.items as Array<Record<string, any>>;
+  const queue = async (q = '') => (await api('get', `/collections/queue${q}`, jun)).body.items as Json[];
   const caseId = async (acct: string) => (await queue()).find((c) => c.accountNumber === acct)!.id as string;
-  const detail = async (id: string) => (await api('get', `/collections/cases/${id}`, jun)).body as Record<string, any>;
-  const contact = (id: string, body: Record<string, unknown>, token = jun) => api('post', `/collections/cases/${id}/contacts`, token).send(body);
+  const detail = async (id: string) => (await api('get', `/collections/cases/${id}`, jun)).body as Json;
+  const contact = (id: string, body: Json, token = jun) => api('post', `/collections/cases/${id}/contacts`, token).send(body);
   const count = async (table: string) => Number((await ds.query(`SELECT count(*)::int AS n FROM ${table}`))[0].n);
   const ok = (status: number) => expect([200, 201]).toContain(status);
   const problem = (res: request.Response, status: number, code?: string) => {
@@ -118,7 +127,7 @@ describeDb('S8a independent: collections core', () => {
     ok((await load()).status);
     const res = await api('get', '/collections/overview', jun);
     expect(res.status).toBe(200);
-    const b = Object.fromEntries((res.body.buckets as any[]).map((x) => [x.bucket, x]));
+    const b = Object.fromEntries((res.body.buckets as Array<{ bucket: string }>).map((x) => [x.bucket, x]));
     expect(b['1-30']).toMatchObject({ cases: 2, overdueTotal: '0.30' });
     expect(b['31-60']).toMatchObject({ cases: 2, overdueTotal: '1234567890123.46' });
     expect(b['90+']).toMatchObject({ cases: 1, overdueTotal: '99.99' });
@@ -149,7 +158,7 @@ describeDb('S8a independent: collections core', () => {
     expect(f.map((c) => c.accountNumber)).toEqual(['SIM-D-0002']);
     const nine = await api('get', '/collections/queue').query({ bucket: '90+' }).set('Authorization', `Bearer ${jun}`);
     expect(nine.status).toBe(200);
-    expect(nine.body.items.map((c: any) => c.accountNumber)).toEqual(['SIM-D-0004']);
+    expect((nine.body.items as Array<{ accountNumber: string }>).map((c) => c.accountNumber)).toEqual(['SIM-D-0004']);
     const bad = await api('get', '/collections/queue?bucket=45-50', jun);
     fieldError(bad, 'bucket');
     expect(bad.body.items).toBeUndefined();
@@ -201,7 +210,7 @@ describeDb('S8a independent: collections core', () => {
     ok((await load()).status);
     const id = await caseId('SIM-D-0002'); // balance 48000.00
     const base = { channel: 'call', outcome: 'promise_to_pay', note: 'n', promiseAmount: '5000.00', promiseDate: addDays(TODAY, 3) };
-    const bad: Array<[Record<string, unknown>, string]> = [
+    const bad: Array<[Json, string]> = [
       [{ ...base, promiseAmount: undefined }, 'promiseAmount'],
       [{ ...base, promiseDate: undefined }, 'promiseDate'],
       [{ ...base, promiseAmount: '0.00' }, 'promiseAmount'],
@@ -301,8 +310,8 @@ describeDb('S8a independent: collections core', () => {
     clock().set(manila(TODAY, '22:30')); // refused under v1, allowed under v2 hours (06:00 to 23:00)
     ok((await contact(await caseId('SIM-D-0001'), { channel: 'call', outcome: 'reached', note: 'v2 contact' })).status);
     const rows = await ds.query('SELECT * FROM collection_contacts ORDER BY occurred_at');
-    expect(rows.map((r: any) => r.config_version).sort()).toEqual(['v1', 'v2']);
-    const after = rows.find((r: any) => r.id === before.id);
+    expect(rows.map((r: { config_version: string }) => r.config_version).sort()).toEqual(['v1', 'v2']);
+    const after = rows.find((r: { id: string }) => r.id === before.id);
     expect(after).toEqual(before);
   });
 
@@ -313,7 +322,7 @@ describeDb('S8a independent: collections core', () => {
     ok((await contact(id, { channel: 'call', outcome: 'promise_to_pay', note: 'secret note text', promiseAmount: '5000.00', promiseDate: addDays(TODAY, 2) })).status);
     clock().set(manila(addDays(TODAY, 3), '09:00')); // after the promised date, loan still in the feed
     ok((await load()).status);
-    const h = (await detail(id)).history as Array<Record<string, any>>;
+    const h = (await detail(id)).history as Json[];
     expect(h.map((e) => e.kind)).toEqual(['opened', 'contact', 'promise_recorded', 'promise_broken']);
     for (const e of h) {
       expect(e.simulated).toBe(true);
@@ -415,7 +424,7 @@ describeDb('S8a independent: collections core', () => {
     expect((await ds.query(`SELECT count(*)::int AS n FROM users WHERE username='jun'`))[0].n).toBe(1);
     expect((await ds.query(`SELECT role, full_name FROM users WHERE username='jun'`))[0]).toMatchObject({ role: 'collections', full_name: 'Jun Ramos' });
     const rows = await ds.query('SELECT account_number, borrower_name, days_past_due FROM sim_delinquent_loans ORDER BY days_past_due');
-    expect(rows.map((r: any) => r.days_past_due)).toEqual([12, 34, 75, 120]);
+    expect(rows.map((r: { days_past_due: number }) => r.days_past_due)).toEqual([12, 34, 75, 120]);
     expect(rows[1]).toMatchObject({ borrower_name: 'Teresa Villanueva', days_past_due: 34 });
     ok((await load()).status);
     expect((await queue()).map((c) => c.bucket).sort()).toEqual(['1-30', '31-60', '61-90', '90+']);
