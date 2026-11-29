@@ -1,6 +1,6 @@
 'use client';
 import * as React from 'react';
-import { DOCUMENT_TYPES, DOCUMENT_TYPE_LABELS, type DocumentGroupDto, type DocumentType, type DocumentVersionDto, type ReviewDecision, type Role } from '@whitebank/core/shared';
+import { DOCUMENT_TYPES, DOCUMENT_TYPE_LABELS, type DocumentGroupDto, type DocumentType, type DocumentVersionDto, type IncomeCheckDto, type IncomeCheckOutcome, type ReviewDecision, type Role } from '@whitebank/core/shared';
 import { Button, ConfirmDialog } from '@whitebank/ui';
 import { errorMessage } from '../lib/api';
 import {
@@ -11,12 +11,14 @@ import {
   canViewDocuments,
   checkFileBeforeUpload,
   formatBytes,
+  incomeCheckView,
   latestVersion,
   rejectReasonError,
   reviewLine,
   statusWords,
   summaryText,
 } from '../lib/documents-model';
+import type { Tone } from '../lib/status';
 import { useDocumentContent, useDocuments, useReviewDocument, useUploadDocument } from '../lib/queries';
 import { useFormat } from '../lib/tenant-context';
 import { useUser } from '../lib/user-context';
@@ -267,7 +269,7 @@ function DocumentRow({ group, role, busy, downloadingId, errors, onDownload, onV
         <h4 className="text-sm font-semibold">{group.label}</h4>
         <StatusBadge status={statusWords(group.status)} />
       </div>
-      {latest ? <VersionFacts version={latest} /> : <p className="mt-2 text-sm text-foreground/70">Nothing uploaded yet.</p>}
+      {latest ? <VersionFacts version={latest} current /> : <p className="mt-2 text-sm text-foreground/70">Nothing uploaded yet.</p>}
       {(latest || (onStartUpload && (group.status === 'missing' || group.status === 'rejected'))) && (
         <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
           {latest && (
@@ -299,7 +301,7 @@ function DocumentRow({ group, role, busy, downloadingId, errors, onDownload, onV
                   Version {v.version}
                   {v.id === latest?.id && <span className="ml-2 rounded bg-accent-soft px-1.5 py-0.5 text-xs font-medium text-accent-ink">Latest</span>}
                 </p>
-                <VersionFacts version={v} />
+                <VersionFacts version={v} current={v.id === latest?.id} />
                 <Button variant="outline" className="mt-3 min-h-11 w-full sm:w-auto" disabled={downloadingId === v.id} onClick={() => onDownload(v)} aria-label={`Download ${group.label} version ${v.version}`}>
                   {downloadingId === v.id ? 'Downloading…' : 'Download'}
                 </Button>
@@ -313,13 +315,63 @@ function DocumentRow({ group, role, busy, downloadingId, errors, onDownload, onV
   );
 }
 
-function VersionFacts({ version: v }: { version: DocumentVersionDto }) {
+const CHECK_TONES: Record<Tone, string> = {
+  neutral: 'bg-muted text-foreground',
+  info: 'bg-info-soft text-info',
+  success: 'bg-success-soft text-success',
+  warning: 'bg-warning-soft text-warning',
+  danger: 'bg-danger-soft text-danger',
+};
+
+const CHECK_HELP: Partial<Record<IncomeCheckOutcome, string>> = {
+  not_read: 'No monthly income line was found. Check the document by eye.',
+  unavailable: 'The simulated OCR did not answer. The file is stored; upload again to retry.',
+};
+
+/** The payslip income check of a proof of income version (S5b screens.md section 1). */
+function IncomeCheckBlock({ check, current }: { check: IncomeCheckDto; current: boolean }) {
+  const fmt = useFormat();
+  const v = incomeCheckView(check, { current, money: fmt.money });
+  const figures = check.statedMonthlyIncome !== null;
+  return (
+    <div className="mt-2" role="group" aria-label="Income check">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-sm font-medium ${CHECK_TONES[v.tone]}`}>
+          <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+          {v.label}
+        </span>
+        {v.currentLabel && <span className="rounded bg-accent-soft px-1.5 py-0.5 text-xs font-medium text-accent-ink">{v.currentLabel}</span>}
+        {!figures && <SimulatedLabel />}
+      </div>
+      {figures && (
+        <dl className="mt-2 grid grid-cols-1 gap-x-4 gap-y-2 text-sm sm:grid-cols-2">
+          <div>
+            <dt className="text-foreground/70">Stated on the payslip</dt>
+            <dd className="num font-medium">{v.statedText}<SimulatedLabel /></dd>
+          </div>
+          <div>
+            <dt className="text-foreground/70">Declared by the applicant</dt>
+            <dd className="num font-medium">{v.declaredText}</dd>
+          </div>
+          <div>
+            <dt className="text-foreground/70">Difference</dt>
+            <dd className="num font-medium">{v.differenceText}</dd>
+          </div>
+        </dl>
+      )}
+      {CHECK_HELP[check.outcome] && <p className="mt-2 text-xs text-foreground/70">{CHECK_HELP[check.outcome]}</p>}
+    </div>
+  );
+}
+
+function VersionFacts({ version: v, current = false }: { version: DocumentVersionDto; current?: boolean }) {
   const fmt = useFormat();
   return (
     <div className="mt-2 space-y-0.5 text-sm">
       <p className="[overflow-wrap:anywhere]">
         {v.fileName} <span className="num text-foreground/70">{formatBytes(v.sizeBytes)}</span>
       </p>
+      {v.incomeCheck && <IncomeCheckBlock check={v.incomeCheck} current={current} />}
       {v.review && <p className="font-medium [overflow-wrap:anywhere]">{reviewLine(v.review)}, {fmt.dateTime(v.review.createdAt)}</p>}
       <p className="text-foreground/70">Uploaded by {v.uploadedByName}, {fmt.dateTime(v.createdAt)}</p>
       <p className="text-xs text-foreground/70">

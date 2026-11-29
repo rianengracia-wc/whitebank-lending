@@ -211,4 +211,78 @@ describe('documents panel', () => {
     expect(row('Other').getByText('Received')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Verify Other version 1' })).toBeInTheDocument();
   });
+
+  describe('income check (S5b)', () => {
+    const check = (over: Partial<NonNullable<DocumentVersionDto['incomeCheck']>> = {}): NonNullable<DocumentVersionDto['incomeCheck']> => ({
+      outcome: 'mismatch', statedMonthlyIncome: '120000.00', declaredMonthlyIncome: '90000.00', difference: '30000.00', tolerancePercent: 10, simulated: true, checkedAt: '2026-11-28T01:30:00.000Z', ...over,
+    });
+    const poi = (versions: DocumentVersionDto[]) => view({ required: [group('proof_of_income', 'Proof of income', 'received', versions)], total: 1 });
+    const pv = (over: Partial<DocumentVersionDto> = {}) => version({ id: 'p1', documentType: 'proof_of_income', fileName: 'payslip.pdf', ...over });
+    const open = async (v: DocumentsViewDto, role: Role = 'loan_officer') => {
+      const api = mockApi({ [`GET ${DOCS}`]: v });
+      renderAs(role, <DocumentsPanel applicationId="app-1" applicantName="Maria Santos" />);
+      await openPanel();
+      await screen.findByText('0 of 1 verified');
+      return api;
+    };
+
+    it('AC-S5B-17 shows a mismatch in words with the figures, Simulated and Current', async () => {
+      const api = await open(poi([pv({ incomeCheck: check() })]));
+      const r = row('Proof of income');
+      expect(r.getAllByText('Income mismatch').length).toBeGreaterThan(0);
+      expect(r.getAllByText('Stated on the payslip').length).toBeGreaterThan(0);
+      expect(r.getAllByText('Declared by the applicant').length).toBeGreaterThan(0);
+      expect(r.getAllByText('Difference').length).toBeGreaterThan(0);
+      expect(r.getAllByText(/\+.*30,000\.00/).length).toBeGreaterThan(0);
+      expect(r.getAllByText(/120,000\.00/).length).toBeGreaterThan(0);
+      expect(r.getAllByText('Current').length).toBeGreaterThan(0);
+      expect(r.getAllByText('Simulated').length).toBeGreaterThan(0);
+      expect(api.sent(`GET ${DOCS}`)).toHaveLength(1);
+    });
+
+    it('AC-S5B-17 says Could not be read and OCR unavailable with their help lines', async () => {
+      await open(poi([pv({ id: 'p1', version: 1, incomeCheck: check({ outcome: 'not_read', statedMonthlyIncome: null, difference: null }) })]));
+      expect(row('Proof of income').getAllByText('Could not be read').length).toBeGreaterThan(0);
+      expect(row('Proof of income').getAllByText('No monthly income line was found. Check the document by eye.').length).toBeGreaterThan(0);
+      expect(row('Proof of income').queryByText('Stated on the payslip')).not.toBeInTheDocument();
+    });
+
+    it('AC-S5B-17 says OCR unavailable with its help line', async () => {
+      await open(poi([pv({ incomeCheck: check({ outcome: 'unavailable', statedMonthlyIncome: null, difference: null }) })]));
+      expect(row('Proof of income').getAllByText('OCR unavailable').length).toBeGreaterThan(0);
+      expect(row('Proof of income').getAllByText('The simulated OCR did not answer. The file is stored; upload again to retry.').length).toBeGreaterThan(0);
+    });
+
+    it('AC-S5B-17 shows Matches with a zero difference and no sign', async () => {
+      await open(poi([pv({ incomeCheck: check({ outcome: 'matches', statedMonthlyIncome: '90000.00', difference: '0.00' }) })]));
+      expect(row('Proof of income').getAllByText('Matches').length).toBeGreaterThan(0);
+      expect(row('Proof of income').queryByText(/^\+/)).not.toBeInTheDocument();
+    });
+
+    it('AC-S5B-14 marks only the latest version as Current', async () => {
+      await open(poi([
+        pv({ id: 'p1', version: 1, incomeCheck: check({ outcome: 'matches', statedMonthlyIncome: '90000.00', difference: '0.00' }) }),
+        pv({ id: 'p2', version: 2, incomeCheck: check() }),
+      ]));
+      const blocks = row('Proof of income').getAllByRole('group', { name: 'Income check' });
+      const old = blocks.find((b) => within(b).queryByText('Matches'))!;
+      expect(within(old).queryByText('Current')).not.toBeInTheDocument();
+      const latest = blocks.filter((b) => within(b).queryByText('Income mismatch'));
+      expect(latest.length).toBeGreaterThan(0);
+      latest.forEach((b) => expect(within(b).getByText('Current')).toBeInTheDocument());
+    });
+
+    it('AC-S5B-17 renders a version without a check as before, and keeps Verify and Reject for the officer', async () => {
+      await open(poi([pv()]));
+      expect(screen.queryByRole('group', { name: 'Income check' })).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Verify Proof of income version 1' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Reject Proof of income version 1' })).toBeInTheDocument();
+    });
+
+    it('AC-S5B-17 keeps Verify and Reject beside a mismatch', async () => {
+      await open(poi([pv({ incomeCheck: check() })]));
+      expect(screen.getByRole('button', { name: 'Verify Proof of income version 1' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Reject Proof of income version 1' })).toBeInTheDocument();
+    });
+  });
 });
