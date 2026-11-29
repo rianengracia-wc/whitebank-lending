@@ -269,10 +269,8 @@ describeDb('S8a independent: collections core', () => {
 
   // ---------------- Daily trigger ----------------
   it('AC-S8A-23 the daily trigger loads once per Manila day and records system history', async () => {
-    // The acceptance file names no exported provider for the trigger; find it among the exports of @whitebank/base.
-    const name = Object.keys(base).find((k) => /(Daily|Trigger)/i.test(k) && !/Module$/.test(k));
-    if (!name) throw new Error('UNCLEAR: no daily trigger provider is exported from @whitebank/base and the acceptance file does not name one');
-    const trigger = app.get((base as any)[name], { strict: false }) as { tick: (now: Date) => Promise<unknown> };
+    // The acceptance file names the entry point: CollectionsService.tick(now), exported from @whitebank/base.
+    const trigger = app.get(base.CollectionsService, { strict: false });
     await trigger.tick(new Date(manila(TODAY, '09:00')));
     expect(await count('collection_cases')).toBe(4);
     const sys = await ds.query(`SELECT count(*)::int AS n FROM collection_case_history WHERE kind='opened' AND actor_type='system'`);

@@ -1,5 +1,5 @@
 Status: running
-Wave: 1 of 5
-Gates: proposal APPROVE; screens.md confirmed; wave 1 scoped gate passed (core, contracts, base, backoffice; api timing test AC-S3-31 flaked under machine load and passed on its own, 301 ms worst p95) @ 479e21d
+Wave: 4 of 5
+Gates: proposal APPROVE; screens.md confirmed; wave 1 scoped gate passed @ 479e21d; wave 1b adopt @ 0cbac25; independent test-engineer tests (21) pass against the code @ 224e031 plus the AC-23 entry point named in the acceptance file
 Open decisions: none
-Last result: wave 1 (contracts freeze) committed; wave 1b (adopt existing backend and screens) committing; next the independent test-engineer
+Last result: waves 2 to 4 done (test-engineer independent tests merged and green); next the full cache-bypassed gate, criteria check, fresh-clone check, reviews
