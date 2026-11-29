@@ -30,8 +30,8 @@
 
 ## 6. Gates (run by /ship-change, not by hand)
 
-- [ ] 6.1 Narrow gate: eslint on changed files, typecheck of `packages/base`, `packages/core`, `apps/backoffice` and `apps/api`, changed and related tests only; schema canary because a migration is added; one test command at a time on `whitebank_test_s9a_fixes`.
-- [ ] 6.2 F1, F2 and F6 suites unedited and green.
-- [ ] 6.3 Independent test-engineer, spec-review, code-review in fresh agents; rules-auditor on the backend change.
-- [ ] 6.4 Under the heavy lock: UI critique, layout check at five widths, real-API walkthrough as Celia (maker) and Leo (checker): draft, edit, submit, approve with a date, a scheduled version, roll back to v1 refused. Release the lock afterwards.
-- [ ] 6.5 Drift check, retro (propose-only), merge develop into the branch, archive on the branch, PR draft. Do not push.
+- [x] 6.1 Narrow gate: eslint on changed files, typecheck of `packages/base`, `packages/core`, `apps/backoffice` and `apps/api`, changed and related tests only; schema canary because a migration is added; one test command at a time on `whitebank_test_s9a_fixes`.
+- [x] 6.2 F1, F2 and F6 suites unedited and green.
+- [x] 6.3 Independent test-engineer, spec-review, code-review in fresh agents; rules-auditor on the backend change.
+- [x] 6.4 Under the heavy lock: UI critique, layout check at five widths, real-API walkthrough as Celia (maker) and Leo (checker): draft, edit, submit, approve with a date, a scheduled version, roll back to v1 refused. Release the lock afterwards.
+- [x] 6.5 Drift check, retro (propose-only), merge develop into the branch, archive on the branch, PR draft. Do not push.
