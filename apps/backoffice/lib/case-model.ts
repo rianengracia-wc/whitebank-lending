@@ -40,6 +40,7 @@ export function headline(app: ApplicationDto): { label: string; amount: string; 
 export function backTarget(from: string | undefined, role: Role): { href: string; label: string; nav: string } {
   if (from === 'approvals' && can(role, 'view_approval_queue')) return { href: '/approvals', label: 'Back to Approvals', nav: '/approvals' };
   if (from === 'referrals' && can(role, 'view_referral_queue')) return { href: '/referrals', label: 'Back to Referrals', nav: '/referrals' };
+  if (from === 'booking-failed' && can(role, 'view_booking_failed_queue')) return { href: '/booking-failed', label: 'Back to Booking failed', nav: '/booking-failed' };
   return { href: '/applications', label: 'All applications', nav: '/applications' };
 }
 
