@@ -25,16 +25,16 @@
 - [x] 4.3 AC-S8B-07, 08, 09: link, source and installments on queue and case; Jun gets 403 on the application; history entries in order and append-only.
 - [x] 4.4 AC-S8B-10, 11, 12, 13, 14, 15: mark, every other role 403 and no token 401, demo mode off 403, every invalid input and the duplicate, concurrent double mark, no edit or delete route and the database refuses both, F1 rows unchanged (compare before and after), simulated label.
 - [x] 4.5 AC-S8B-17, 18: log capture without borrower name; role action lists equal the baseline; add the two routes to `ROUTES` and `S3_ROUTES` in `apps/api/src/openapi.spec.ts` with the reason (design D8); AC-S8B-19 through `seed.spec`.
-- [ ] 4.6 Run the F1, F2, S3, S3b and S8a acceptance suites and confirm none is edited, and that `openapi.spec.ts` shows only the two route entries (`git diff`).
+- [x] 4.6 Run the F1, F2, S3, S3b and S8a acceptance suites and confirm none is edited, and that `openapi.spec.ts` shows only the two route entries (`git diff`).
 
 ## 5. Backoffice (load the `web-conventions` skill first)
 
 - [x] 5.1 `lib/demo-model.ts` (mark form validation, error wording by problem code, result display) and additions to `lib/collections-model.ts` (source label, application link shown by role, missed installments display), with Vitest tests (AC-S8B-16).
 - [x] 5.2 `lib/queries.ts` and `lib/resources.ts`: booked loans list and mark; server route allow-list for the two paths if the backoffice proxy has one (check `lib/server.ts` and `server.test.ts`).
 - [x] 5.3 Demo operator page (list and form, Simulated tag, "not allowed" for other roles), the Booked loan tag, application link (inert for Collections) and missed installments on the queue and case pages; component tests for the states: empty list, success, field error, 403, 409.
-- [ ] 5.4 Layout check at 375, 768, 1280, 1920 and 2560 px against the real API under the heavy lock (`mkdir C:/wbc/.heavy.lock`, release after); record in `docs/ui-checks/`.
+- [x] 5.4 Layout check at 375, 768, 1280, 1920 and 2560 px against the real API under the heavy lock (`mkdir C:/wbc/.heavy.lock`, release after); record in `docs/ui-checks/`.
 
 ## 6. Documentation
 
-- [ ] 6.1 `docs/assumptions.md` A-S8b-1 to 3; `docs/STATUS.md` rows and the acceptance totals; `docs/ROADMAP.md` CLX-001 row (booked loans linked); `docs/deferrals.md` the repayment simulation and the application-screen link, and the S8b mention in the S8a row; `docs/PLAN.md` status; a short demo script (book Maria, mark, sign in as Jun, load, open the case); `docs/acceptance/s8b-booked-loans-collections.md` totals.
-- [ ] 6.2 Retro lines for anything that should become a rule (proposed as lines only; AGENTS.md, ADRs, config and skills are not edited).
+- [x] 6.1 `docs/assumptions.md` A-S8b-1 to 3; `docs/STATUS.md` rows and the acceptance totals; `docs/ROADMAP.md` CLX-001 row (booked loans linked); `docs/deferrals.md` the repayment simulation and the application-screen link, and the S8b mention in the S8a row; `docs/PLAN.md` status; a short demo script (book Maria, mark, sign in as Jun, load, open the case); `docs/acceptance/s8b-booked-loans-collections.md` totals.
+- [x] 6.2 Retro lines for anything that should become a rule (proposed as lines only; AGENTS.md, ADRs, config and skills are not edited).
