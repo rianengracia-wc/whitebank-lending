@@ -14,6 +14,9 @@ export interface ConformanceHarness<P> extends Partial<ModeController> {
   customerId: string;
   /** An id that is sanctioned (KYC suite). */
   sanctionedCustomerId?: string;
+  relatedPartyCustomerId?: string;
+  /** Customers that must not be flagged as related parties (Maria, Joel, Ramon). */
+  otherCustomerIds?: string[];
   teardown?: () => Promise<void> | void;
 }
 
