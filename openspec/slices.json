@@ -60,6 +60,30 @@
         "s3-hardening"
       ],
       "scope": "deploy the MVP to the dev environment: staff console (apps/backoffice) on Vercel, API (apps/api) and PostgreSQL on Render. Prepare everything as code and a runbook: render.yaml blueprint (API web service, Postgres, health check on GET /health, build and start commands, migrations run on deploy), vercel settings for the monorepo (root directory apps/backoffice, build filter, install command), the full env var list for each side with no secrets committed (JWT secret, DATABASE_URL, API base URL for the BFF, NODE_ENV, ALLOW_DEMO_SEED=true because the seeded demo users are synthetic), how to seed once, CORS or same-origin handling through the BFF, and a post-deploy smoke test script that logs in as each role and walks F1, F2 and F6 against the deployed URLs. The account steps (creating Render and Vercel projects, pasting secrets) are the user's: list them as numbered steps and stop for the user. Redeploy must be possible after s3b, s10a and s9a merge. Free-tier limits: note cold starts and the Render free Postgres expiry.  Do NOT push. Do not edit AGENTS.md, docs/adr, openspec/config.yaml or agent files. Read the briefing material by absolute path C:/Users/User/Desktop/work/whitecloak/project-challenge. Must not change application behaviour."
+    },
+    {
+      "id": "s10b-consent-management",
+      "dependsOn": [
+        "s3-hardening"
+      ],
+      "migrations": "1764004000000-1764004999999",
+      "scope": "versioned, revocable consent management (LND-CMP-001) on top of the three consents F1 already records: consent text versions, a staff view of a case's consents, revoke with who, when and why, history entry, and what a revoked consent blocks (state which actions). Backend rules first; minimal staff screen. Planning artifacts first; do NOT push. Do not edit AGENTS.md, docs/adr, openspec/config.yaml or agent files. Read the briefing material by absolute path C:/Users/User/Desktop/work/whitecloak/project-challenge (references/). Write the acceptance criteria file under docs/acceptance/ first, from the PRD. Keep the slice small and say what is cut. Everything simulated is labelled simulated. Must not change F1, F2 or F6 behaviour; their acceptance suites stay green and unedited. No new top-level app or borrower login."
+    },
+    {
+      "id": "s5a-case-documents",
+      "dependsOn": [
+        "s3-hardening"
+      ],
+      "migrations": "1764005000000-1764005999999",
+      "scope": "case documents for staff: per-product document checklist (LND-PC-004), upload with type, size and format validation and a SIMULATED virus scan (LND-DOC-001), checklist tracking on the case (LND-DOC-003), versioned immutable storage (LND-DOC-006, store on local disk or database behind a port, new version never overwrites). No OCR (that is a later slice). Backend rules first; minimal staff screen on the case. Planning artifacts first; do NOT push. Do not edit AGENTS.md, docs/adr, openspec/config.yaml or agent files. Read the briefing material by absolute path C:/Users/User/Desktop/work/whitecloak/project-challenge (references/). Write the acceptance criteria file under docs/acceptance/ first, from the PRD. Keep the slice small and say what is cut. Everything simulated is labelled simulated. Must not change F1, F2 or F6 behaviour; their acceptance suites stay green and unedited. No new top-level app or borrower login."
+    },
+    {
+      "id": "s8a-collections-core",
+      "dependsOn": [
+        "s3-hardening"
+      ],
+      "migrations": "1764006000000-1764006999999",
+      "scope": "collections core, staff only (flow F7): daily delinquency feed and buckets over booked loans from the simulated core (LND-CLX-001), a collector queue with contact log and promise to pay (LND-CLX-004), contact rules for hours and frequency (LND-CLX-007). Seed a few delinquent loans, labelled simulated. No reminders, no restructuring, no write-off, no notifications. Backend rules first; minimal staff screens. Planning artifacts first; do NOT push. Do not edit AGENTS.md, docs/adr, openspec/config.yaml or agent files. Read the briefing material by absolute path C:/Users/User/Desktop/work/whitecloak/project-challenge (references/). Write the acceptance criteria file under docs/acceptance/ first, from the PRD. Keep the slice small and say what is cut. Everything simulated is labelled simulated. Must not change F1, F2 or F6 behaviour; their acceptance suites stay green and unedited. No new top-level app or borrower login."
     }
   ]
 }
