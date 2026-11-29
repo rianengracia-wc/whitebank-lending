@@ -1,11 +1,11 @@
 # Plan
 
-Deadline: Tuesday 1 Dec 2026, 12:00 noon. Today: Saturday 28 Nov. Scope: the MVP builds only `apps/api` and `apps/backoffice` (plus packages). Specs: acceptance in docs/acceptance/, assumptions in docs/assumptions.md.
+Deadline: Tuesday 1 Dec 2026, 12:00 noon. Updated Sunday 29 Nov. Scope: the MVP builds only `apps/api` and `apps/backoffice` (plus packages). Specs: acceptance in docs/acceptance/, assumptions in docs/assumptions.md.
 
-Full phase plan covering all 139 PRD requirements (S0 to S4 are the MVP slices below; S5 onward are post-MVP): [ROADMAP.md](ROADMAP.md).
+Full phase plan covering all 139 PRD requirements: [ROADMAP.md](ROADMAP.md). S0 to S4 are the core MVP slices below. On 2026-11-29 the product owner decided that any requirement from the later phases (S5 onward) that we build before the deadline counts as MVP scope; those are the extra slices below, each a cut of a roadmap phase (whole requirements only). What is not built is listed in [deferrals.md](deferrals.md).
 
 ## Out of MVP
-apps/web, apps/admin, collections, collateral, e-sign, borrower apps, AI model (cold-start scorecard instead), config editing UI (a versioned rule set is seeded and its version pinned to each application and decision). Video and deployment are held until the target is known.
+apps/web, apps/admin, borrower apps, collateral, e-sign, AI model (cold-start scorecard instead), and everything in [deferrals.md](deferrals.md). The slice plan is `openspec/slices.json` (read by `scripts/run-slices.mjs`). Deployment to the dev environment and the video are tracked below (S4b and the video); the deployment target is still to be confirmed against the participant guide.
 
 ## Slices
 | Slice | Content | Priority | Depends on |
@@ -15,6 +15,17 @@ apps/web, apps/admin, collections, collateral, e-sign, borrower apps, AI model (
 | S2 F2 Joel | Referral, case review, recommendation with override reason, authority limits (approver Rina PHP 1,000,000), maker-checker, counter-offer PHP 120,000 over 36 months, and tenant branding and localisation (LND-PLT-003, wave 1; moved into the MVP by the product owner on 2026-11-29). AC: f2-referral.md, plt-theming.md. | P0 | S1 |
 | S3 Hardening | Bureau outage routes to referral, safe retry of booking, F6 Ramon sanctions decline, remaining invalid-input and role tests. AC: s3-hardening.md. The bureau-outage-to-referral case and its test are mandatory (Mechanics 6.1). | P1 | S2 |
 | S4 Deliverables | Design notes (4 to 6 pages), AI evidence, e2e Playwright for F1 and F2 only if time allows. Held until the target is known: dev environment deployment and the video walkthrough (both required deliverables; they join S4 as soon as the target is known). | P2 (notes and evidence are needed for submission, so write them alongside; only e2e and polish are P2) | S2 (notes alongside all slices) |
+| S3b Escalation demo | A seeded approver with a low authority limit (PHP 100,000) so escalation can be shown, and the replay test over offered terms. Done. | P1 | S3 |
+| S4b Deployment | Deploy the staff console to Vercel and the API with PostgreSQL to Render, as code plus a runbook and a post-deploy smoke test. The target is still to be confirmed against the participant guide. | P0 for submission | S3 |
+| S10a Reports | Origination funnel, turnaround and SLA, decision mix (LND-RPT-001 to 003) and the related-party referral trigger (LND-CMP-006). Done. | P2 extra | S3 |
+| S9a Rule-set publish | Rule sets versioned and published under maker-checker (LND-DEC-003), draft, review, publish and rollback (LND-PC-005). | P2 extra | S3 |
+| S10b Consent management | Versioned, revocable consent (LND-CMP-001): four consent types, six blocked actions, an append-only event log. | P2 extra | S3 |
+| S5a Case documents | Document checklist (LND-PC-004), upload validation with a simulated virus scan (LND-DOC-001), checklist tracking (LND-DOC-003), versioned immutable storage (LND-DOC-006). | P2 extra | S3 |
+| S8a Collections core | Delinquency feed and buckets (LND-CLX-001), collector queue with contact log and promise to pay (LND-CLX-004), contact rules (LND-CLX-007). Staff only, simulated delinquent loans. | P2 extra | S3 |
+| S9b Decision test harness | Rule sets against historical applications (LND-DEC-004). Planned, starts after S9a merges. | P2 extra | S9a |
+| S5b OCR and mismatch | OCR with mismatch flags (LND-DOC-002). Planned, starts after S5a merges. | P2 extra | S5a |
+
+**Scope rule for every slice.** Choose fewer requirements, never half of one. A requirement that is in a slice is implemented completely: backend rules, role guards, the screen where one is needed, case-history entries, and a test per acceptance criterion. A requirement that cannot be finished in the time is dropped whole and listed in [deferrals.md](deferrals.md); nothing is cut silently inside a requirement. Extra slices must leave the F1, F2 and F6 acceptance suites unedited and green. Anything not merged by Monday evening is dropped.
 
 Suggested time boxes (adjust): S0 Sat afternoon, S1 Sat evening to Sun midday, S2 Sun afternoon to evening, S3 Mon morning, S4 Mon afternoon, buffer and submission Tue morning. If S2 slips, cut in this order: e2e specs, S3 extras (F6 decline, extra invalid-input tests), polish. Never cut: the bureau-outage-to-referral case with its test and the safe-retry booking test (required by Mechanics), the design notes, and the AI evidence.
 

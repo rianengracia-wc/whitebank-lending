@@ -5,8 +5,8 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
  * step is appended to a log that cannot be changed (like `case_history`, ADR-005 R2). Rows that exist already keep
  * working: the newest is Published, the older ones Archived, which is what intake used to pick.
  */
-export class RulesetPublishing1764002000000 implements MigrationInterface {
-  name = 'RulesetPublishing1764002000000';
+export class RulesetPublishing1764003000000 implements MigrationInterface {
+  name = 'RulesetPublishing1764003000000';
 
   async up(q: QueryRunner): Promise<void> {
     await q.query(

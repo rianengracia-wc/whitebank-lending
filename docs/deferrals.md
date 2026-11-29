@@ -1,0 +1,32 @@
+# Deferrals
+
+What the MVP does not build, and why. Everything below is a whole requirement left out, never a half-built one (rule in [PLAN.md](PLAN.md)). Requirement IDs and phases: [ROADMAP.md](ROADMAP.md). Built slices and their status: [STATUS.md](STATUS.md). All external services stay simulated.
+
+## Left out of slices that were built (whole requirements)
+
+| Requirement | From slice or phase | Why not built |
+|---|---|---|
+| Consent text editor under maker-checker | S10b, S9 | Needs the configuration editor (S9 rest) |
+| Data subject requests, retention (LND-CMP-004) | S10b, S10 | A separate requirement; no time |
+| Consent report and regulatory extracts (LND-RPT-007) | S10b, S10 | Reports beyond S10a: no time |
+| OCR with mismatch flags (LND-DOC-002) | S5a | Planned as S5b, starts after S5a merges |
+| Rule-set test harness (LND-DEC-004) | S9a | Planned as S9b, starts after S9a merges |
+| Reminders (LND-CLX-003), restructuring (LND-CLX-005, LND-SS-007), write-off (LND-CLX-008), fair collection and complaint logging (LND-CMP-009), collection strategies (LND-CLX-002) | S8a | Reminders need notifications; the rest are further collections requirements |
+
+## Not started (phases or groups)
+
+| Group | Requirements | Why not built |
+|---|---|---|
+| Borrower channels (S7) | Borrower application journey, status tracker, offer acceptance, dashboard, repayment, statements, notifications, save and resume, lead capture | Needs a borrower app (`apps/web` stays empty), borrower login and a borrower role. The staff console covers the scored flows. Offer acceptance stays simulated (A9) |
+| Notifications (LND-NTF-001 to 003) | Borrower and staff notifications, delivery log | Part of S7. A simulated, in-app version is possible later |
+| Assisted and file intake (S5 rest) | F3, F4: branch-assisted application, email and file bundle intake, loan calculator | Not needed for F1, F2 or F6 |
+| Secured home loan (S6) | F5: collateral, LTV, credit committee, e-sign, staged third-party disbursement | A whole new flow, and it needs documents first |
+| Configuration and models (S9 rest) | Rule editor UI, shadow mode, model registry, drift, fairness testing, kill switch, tenant models, feature flags, provider selection | Too large; the cold-start scorecard stays |
+| Reports and compliance (S10 rest) | Portfolio and collections reports, scheduled exports, bureau submission files, privacy and retention | Needs collections data or has no demo value in the time |
+| Phase 2 and production (S11) | Multi-tenancy, availability, security hardening, containers (LND-NFR-015) | Production work, out of scope for the MVP |
+| e2e Playwright for F1 and F2 | Optional (P2) | The real-API walkthroughs and the acceptance suites cover the same ground |
+
+## How to read this
+
+- A row here is a decision, not an omission: the design notes cite this file for "explicit deferrals" and must match it.
+- A deferral moves out of this file when its slice merges.
