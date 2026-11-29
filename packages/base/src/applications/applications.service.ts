@@ -11,6 +11,7 @@ import {
   type ApplicationDto,
   type ApplicationStatus,
   type ApprovalDto,
+  GENERIC_DECLINE_TEXT,
   type ApprovalOutcome,
   type AuthUser,
   type ConsentType,
@@ -242,6 +243,10 @@ export class ApplicationsService {
             limit: appr.limitAmount,
             reasonCode: appr.reasonCode,
             rationale: appr.rationale,
+            borrowerText:
+              appr.outcome === 'declined'
+                ? ((ruleSets.get(a.ruleSetVersionId)?.config as RuleSetConfig | undefined)?.reasonCodes?.[appr.reasonCode ?? '']?.borrowerText ?? GENERIC_DECLINE_TEXT)
+                : null,
             createdAt: appr.createdAt.toISOString(),
           }
         : null;

@@ -1,6 +1,6 @@
 import { ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
-import { DEFAULT_TENANT_SETTINGS, Money, ValidationFailedException, can, formatMoney } from '@whitebank/core';
+import { DEFAULT_TENANT_SETTINGS, GENERIC_DECLINE_TEXT, Money, ValidationFailedException, can, formatMoney } from '@whitebank/core';
 import type { ApplicationDto, AuthUser, DeclineRequest, RuleSetConfig } from '@whitebank/core';
 import { ApplicationsService } from '../applications';
 import {
@@ -15,7 +15,6 @@ import {
 import { HISTORY_SERVICE, type IHistoryService } from '../history';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const GENERIC_DECLINE_TEXT = 'We are unable to approve your application at this time.';
 
 /**
  * An approver's decision on a recommended case within her limit (LND-WF-004, ADR-003 R2 and R3). The limit comes from

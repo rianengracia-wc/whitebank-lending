@@ -2,7 +2,7 @@ import { testing } from '@whitebank/base';
 import type { TenantSettingsDto } from '@whitebank/core';
 import { Ctx, PROBLEM, boot, call, itDb, shutdown } from './f2-support';
 
-const FIELDS = ['dateStyle', 'currency', 'locale', 'logoUrl', 'productName', 'theme', 'timeZone', 'version'];
+const FIELDS = ['currency', 'dateStyle', 'locale', 'logoUrl', 'productName', 'theme', 'timeZone', 'version'];
 const THEME_KEYS = ['accent', 'accentInk', 'primary', 'ring', 'sidebar'];
 
 describe('F2 acceptance: tenant theming', () => {

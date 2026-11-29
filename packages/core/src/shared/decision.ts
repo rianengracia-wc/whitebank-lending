@@ -29,6 +29,9 @@ export interface FactorPoints {
   points: number;
 }
 
+/** What a borrower is told when the reason code has no text of its own (an approver's decline with an override reason). */
+export const GENERIC_DECLINE_TEXT = 'We are unable to approve your application at this time.';
+
 export interface ReasonCodeEntry {
   code: string;
   staffText: string;

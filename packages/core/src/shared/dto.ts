@@ -110,6 +110,8 @@ export interface ApprovalDto {
   limit: string;
   reasonCode: string | null;
   rationale: string | null;
+  /** The borrower-safe wording of a decline; null for an approval or an escalation. */
+  borrowerText: string | null;
   createdAt: string;
 }
 

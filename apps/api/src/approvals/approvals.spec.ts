@@ -90,6 +90,9 @@ describe('approvals, escalation and decline over HTTP (task 4.2, 4.3)', () => {
     const res = await decline(id, { reasonCode: 'OV_POLICY_EXCEPTION', rationale: 'Outside the policy exception we can grant.' });
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ status: 'Declined', approval: { outcome: 'declined', reasonCode: 'OV_POLICY_EXCEPTION' } });
+    // The application carries the borrower-safe wording too, so a screen can show it without reading the history.
+    expect(res.body.approval.borrowerText).toEqual(expect.any(String));
+    expect(res.body.approval.borrowerText).not.toMatch(/OV_|rationale|policy exception/i);
     const h = (await history(id)).pop()!;
     expect(h).toMatchObject({ action: 'decline', toStatus: 'Declined', actorName: 'Rina Aquino' });
     expect(h.note.borrowerText).toEqual(expect.any(String));

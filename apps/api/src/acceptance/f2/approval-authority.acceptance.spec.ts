@@ -12,6 +12,13 @@ describe('F2 acceptance: approval and authority', () => {
   });
   afterAll(() => shutdown(ctx));
 
+  // The AC-F2-14 tests add a newer rule set with another limit, and a new application pins the newest one. After every test a
+  // version with Rina's normal limit becomes the newest again, so a later test never inherits an earlier test's limit.
+  let restores = 0;
+  afterEach(async () => {
+    if (ctx) await testing.createRuleSetVersion(ctx.ds, `v9-restore-${++restores}`, { [SEED_IDS.rina]: '1000000.00' });
+  });
+
   const readApp = async (id: string, user: 'paolo' | 'rina' = 'paolo') => (await call(ctx, 'get', `/applications/${id}`, ctx.tokens[user])).body as ApplicationDto;
   const historyOf = async (id: string) => (await call(ctx, 'get', `/applications/${id}/history`, ctx.tokens.paolo)).body as HistoryEntryDto[];
   const nApprovals = (id: string) => countRows(ctx, 'approvals', id);
