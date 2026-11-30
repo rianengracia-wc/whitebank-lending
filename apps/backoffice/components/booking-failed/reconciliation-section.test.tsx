@@ -18,13 +18,25 @@ const report = (over: Partial<BookingReconciliationDto> = {}): BookingReconcilia
   simulated: true, basis: BASIS, generatedAt: '2026-11-30T00:00:00.000Z', checked: 5, consistent: 4,
   mismatches: [{
     applicationId: 'abcd1234-0000', status: 'Booked',
-    findings: [{ code: 'DISBURSEMENT_MISMATCH', message: 'm', expected: '150000.00', found: '149999.99' }],
+    findings: [{ code: 'DISBURSEMENT_MISMATCH', message: 'The disbursed amount differs from the loan amount.', expected: '150000.00', found: '149999.99' }],
   }],
   failed: { total: 0, stillFailed: 0, bookedAfterRetry: 0, rows: [] },
   ...over,
 });
 
 describe('reconciliation section', () => {
+  it('AC-S6C-16 AC-S6C-09 a case with the same code twice shows both findings and no duplicate key warning', async () => {
+    const err = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    mockApi({ 'GET /queues/booking-reconciliation': report({ mismatches: [{ applicationId: 'abcd1234-0000', status: 'Booked', findings: [
+      { code: 'TERMS_MISMATCH', message: 'm', expected: '150000.00', found: '149999.99' },
+      { code: 'TERMS_MISMATCH', message: 'm', expected: '24', found: '12' },
+    ] }] }) });
+    renderAs('loan_ops', <ReconciliationSection />);
+    expect(await screen.findByRole('link', { name: 'Case abcd1234, 2 differences' })).toBeInTheDocument();
+    expect(err.mock.calls.flat().join(' ')).not.toMatch(/same key/);
+    err.mockRestore();
+  });
+
   it('AC-S6C-16 shows the Simulated label, the basis, the counts and the differences with a link', async () => {
     mockApi({ 'GET /queues/booking-reconciliation': report() });
     renderAs('loan_ops', <ReconciliationSection />);
@@ -33,7 +45,7 @@ describe('reconciliation section', () => {
     expect(screen.getByText(BASIS)).toBeInTheDocument();
     const link = screen.getByRole('link', { name: 'Case abcd1234, 1 difference' });
     expect(link).toHaveAttribute('href', '/applications/abcd1234-0000?from=booking-failed');
-    expect(within(link).getByText(/The disbursement does not match the booking: expected .*150,000\.00, found .*149,999\.99\./)).toBeInTheDocument();
+    expect(within(link).getByText(/The disbursed amount differs from the loan amount: expected .*150,000\.00, found .*149,999\.99\./)).toBeInTheDocument();
     expect(screen.queryByRole('button')).toBeNull();
   });
 

@@ -50,8 +50,8 @@ export function ReconciliationSection() {
                       <StatusBadge status={c.status} />
                     </span>
                     <span className="min-w-0 flex-1 basis-64 space-y-1 text-sm">
-                      {c.findings.map((f) => (
-                        <span key={f.code} className="block break-words">
+                      {c.findings.map((f, i) => (
+                        <span key={`${f.code}-${i}`} className="block break-words">
                           {findingSentence(f, fmt.money)}
                         </span>
                       ))}

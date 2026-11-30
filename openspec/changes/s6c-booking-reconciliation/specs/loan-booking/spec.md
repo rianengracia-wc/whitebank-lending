@@ -115,7 +115,7 @@ The report SHALL summarise the cases that have a "Booking failed" entry in the c
 - **THEN** the case is `still_failed` with more than 3 attempts, equal to the attempts stored on its booking request (a malformed reply is not retried, so the number added depends on the failure mode, A43), the summary counts it as still failed, and it is also in the Booking failed queue
 
 ### Requirement: The reconciliation report is read-only and for loan ops and the supervisor
-Only loan ops and the loan ops supervisor SHALL read `GET /queues/booking-reconciliation`, enforced by the backend with the `view_booking_failed_queue` action; the loan officer, approver, Compliance, Collections, demo operator, credit risk manager and tenant administrator SHALL get 403 and a request with no token 401. The route SHALL accept GET only. Reading it SHALL write nothing: no row, no `updated_at`, no case-history entry and no expiry sweep. No role SHALL gain or lose an action (LND-BKG-005, LND-CMP-011, ADR-003).
+Only loan ops and the loan ops supervisor SHALL read `GET /queues/booking-reconciliation`, enforced by the backend with the same two-role guard as the Booking failed queue (the roles that hold `view_booking_failed_queue`); the loan officer, approver, Compliance, Collections, demo operator, credit risk manager and tenant administrator SHALL get 403 and a request with no token 401. The route SHALL accept GET only. Reading it SHALL write nothing: no row, no `updated_at`, no case-history entry and no expiry sweep. No role SHALL gain or lose an action (LND-BKG-005, LND-CMP-011, ADR-003).
 
 #### Scenario: AC-S6C-14 loan ops and the supervisor can read it
 - **WHEN** Marco (loan ops) and Ella (the supervisor) read the report

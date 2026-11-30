@@ -17,7 +17,8 @@ const MONEY = /^-?\d+\.\d{2}$/;
 /** "The disbursement ...: expected PHP 1.00, found PHP 2.00." A value shaped like a money string goes through `money`; nothing is computed. */
 export function findingSentence(f: ReconciliationFindingDto, money: (v: string) => string): string {
   const show = (v: string) => (MONEY.test(v) ? money(v) : v);
-  const lead = FINDING_WORDS[f.code] ?? f.message;
+  // The API's own sentence says which part disagrees (two findings of one code differ); the fixed words are the fallback.
+  const lead = f.message.trim() ? f.message.trim().replace(/\.$/, '') : (FINDING_WORDS[f.code] ?? f.code);
   return `${lead}: expected ${show(f.expected)}, found ${show(f.found)}.`;
 }
 

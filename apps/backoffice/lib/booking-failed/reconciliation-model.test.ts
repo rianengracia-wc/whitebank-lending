@@ -14,9 +14,16 @@ import {
 const money = (v: string) => `PHP ${v}`;
 
 describe('reconciliation model', () => {
-  it('AC-S6C-16 words every check code and shows expected and found', () => {
+  it('AC-S6C-16 AC-S6C-09 the API sentence leads, so two findings of one code read differently', () => {
+    const a = findingSentence({ code: 'SCHEDULE_MISMATCH', message: 'The balance after the last instalment is not zero.', expected: '0.00', found: '5.00' }, money);
+    const b = findingSentence({ code: 'SCHEDULE_MISMATCH', message: 'The schedule has a different number of rows than the tenor.', expected: '24 rows', found: '23 rows' }, money);
+    expect(a).toBe('The balance after the last instalment is not zero: expected PHP 0.00, found PHP 5.00.');
+    expect(b).toBe('The schedule has a different number of rows than the tenor: expected 24 rows, found 23 rows.');
+  });
+
+  it('AC-S6C-16 words every check code when the API sends no sentence, and shows expected and found', () => {
     for (const code of RECONCILIATION_CHECKS) {
-      const s = findingSentence({ code, message: 'm', expected: 'a', found: 'b' }, money);
+      const s = findingSentence({ code, message: '', expected: 'a', found: 'b' }, money); // empty message: the fixed words by code
       expect(s).toMatch(/: expected a, found b\.$/);
       expect(s).not.toContain(code);
       expect(s.startsWith('m')).toBe(false);
