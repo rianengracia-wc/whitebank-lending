@@ -1,5 +1,5 @@
-import { ApprovalQueue } from '../../components/approval-queue';
-import { requireUser } from '../../lib/session';
+import { ApprovalQueue } from '../../components/approvals/approval-queue';
+import { requireUser } from '../../lib/shared/session';
 
 export const metadata = { title: 'Approvals' };
 

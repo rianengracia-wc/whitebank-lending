@@ -2,26 +2,26 @@ No requirement or scenario changes, so there is no Scenario to test (design, dec
 
 ## 1. Baseline
 
-- [ ] 1.1 Run `pnpm install` in this worktree (no `node_modules` yet); use an own database and own ports for anything that listens, and stop only processes you started
-- [ ] 1.2 In `apps/backoffice` run `vitest run --reporter=json` and `vitest list`; save the file count (expect 39), the sorted list of full test names and the pass count outside the repo
-- [ ] 1.3 Run `typecheck`, `lint` and `build`; save the `next build` route table
-- [ ] 1.4 Re-run the import-graph script on the clean tree: 0 aliases, 0 unresolved (matches design)
+- [x] 1.1 Run `pnpm install` in this worktree (no `node_modules` yet); use an own database and own ports for anything that listens, and stop only processes you started
+- [x] 1.2 In `apps/backoffice` run `vitest run --reporter=json` and `vitest list`; save the file count (expect 39), the sorted list of full test names and the pass count outside the repo
+- [x] 1.3 Run `typecheck`, `lint` and `build`; save the `next build` route table
+- [x] 1.4 Re-run the import-graph script on the clean tree: 0 aliases, 0 unresolved (matches design)
 
 ## 2. Move and rewrite
 
-- [ ] 2.1 Create the folders and `git mv` every file in the design's move list (89 moves), renaming `ui.tsx` to `shared/primitives.tsx`; leave `lib/api.ts`, `resources.ts`, `queries.ts`, `providers.tsx`, `server.ts`, `proxy.ts`, `server.test.ts`, `format-guard.test.ts`, `test-support.tsx`, `vitest.setup.ts` and all config in place
-- [ ] 2.2 Rewrite the import specifiers with a script driven by the old-to-new map (287 lines in 80 files), covering `from`, `import()` and `vi.mock`; do not hand-edit
-- [ ] 2.3 Fix the one path string in `lib/shared/focus-ring.test.ts` (`join(__dirname, '..', '..', 'app', 'globals.css')`); do not move or edit anything in `app/` beyond import lines
-- [ ] 2.4 Check the 15 `app/**/page.tsx`, `app/layout.tsx` and `test-support.tsx` changed in import lines only
+- [x] 2.1 Create the folders and `git mv` every file in the design's move list (89 moves), renaming `ui.tsx` to `shared/primitives.tsx`; leave `lib/api.ts`, `resources.ts`, `queries.ts`, `providers.tsx`, `server.ts`, `proxy.ts`, `server.test.ts`, `format-guard.test.ts`, `test-support.tsx`, `vitest.setup.ts` and all config in place
+- [x] 2.2 Rewrite the import specifiers with a script driven by the old-to-new map (287 lines in 80 files), covering `from`, `import()` and `vi.mock`; do not hand-edit
+- [x] 2.3 Fix the one path string in `lib/shared/focus-ring.test.ts` (`join(__dirname, '..', '..', 'app', 'globals.css')`); do not move or edit anything in `app/` beyond import lines
+- [x] 2.4 Check the 15 `app/**/page.tsx`, `app/layout.tsx` and `test-support.tsx` changed in import lines only
 
 ## 3. Verify no change
 
-- [ ] 3.1 Re-run the graph script: 0 unresolved, 0 aliases, no import from `components/shared` or `lib/shared` into a feature folder (test files excepted)
-- [ ] 3.2 Content check: for each moved file, text minus `import`/`from` lines equals the old text; only `focus-ring.test.ts` (one line) differs otherwise; `primitives.tsx` equals the old `ui.tsx` exactly
-- [ ] 3.3 `git diff --exit-code` on `proxy.ts`, `vercel.json`, `next.config.mjs`, `vitest.config.mts`, `app/api/**`, `server.test.ts`, `lib/server.ts`, `lib/queries.ts`, `lib/resources.ts`, `lib/api.ts`
-- [ ] 3.4 `vitest list` and `vitest run --reporter=json`: same 39 files, same sorted test names as 1.2, all passing (this also shows the default test glob finds the nested tests)
-- [ ] 3.5 `typecheck`, `lint`, `build` pass; the route table equals 1.3
-- [ ] 3.6 `git diff -M --stat` reads as renames plus the import edits; no file other than the listed ones changed
+- [x] 3.1 Re-run the graph script: 0 unresolved, 0 aliases, no import from `components/shared` or `lib/shared` into a feature folder (test files excepted)
+- [x] 3.2 Content check: for each moved file, text minus `import`/`from` lines equals the old text; only `focus-ring.test.ts` (one line) differs otherwise; `primitives.tsx` equals the old `ui.tsx` exactly
+- [x] 3.3 `git diff --exit-code` on `proxy.ts`, `vercel.json`, `next.config.mjs`, `vitest.config.mts`, `app/api/**`, `server.test.ts`, `lib/server.ts`, `lib/queries.ts`, `lib/resources.ts`, `lib/api.ts`
+- [x] 3.4 `vitest list` and `vitest run --reporter=json`: same 39 files, same sorted test names as 1.2, all passing (this also shows the default test glob finds the nested tests)
+- [x] 3.5 `typecheck`, `lint`, `build` pass; the route table equals 1.3
+- [x] 3.6 `git diff -M --stat` reads as renames plus the import edits; no file other than the listed ones changed
 
 ## 4. Walkthrough
 

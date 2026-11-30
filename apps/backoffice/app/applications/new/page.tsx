@@ -1,5 +1,5 @@
-import { ApplicationForm } from '../../../components/application-form';
-import { requireUser } from '../../../lib/session';
+import { ApplicationForm } from '../../../components/applications/application-form';
+import { requireUser } from '../../../lib/shared/session';
 
 export const metadata = { title: 'New application' };
 

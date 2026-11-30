@@ -1,5 +1,5 @@
-import { CollectionCase } from '../../../components/collection-case';
-import { requireUser } from '../../../lib/session';
+import { CollectionCase } from '../../../components/collections/collection-case';
+import { requireUser } from '../../../lib/shared/session';
 
 export const metadata = { title: 'Collection case' };
 

@@ -1,5 +1,5 @@
-import { ReferralQueue } from '../../components/referral-queue';
-import { requireUser } from '../../lib/session';
+import { ReferralQueue } from '../../components/referrals/referral-queue';
+import { requireUser } from '../../lib/shared/session';
 
 export const metadata = { title: 'Referrals' };
 

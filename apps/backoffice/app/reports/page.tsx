@@ -1,5 +1,5 @@
-import { ReportsScreen } from '../../components/reports-screen';
-import { requireUser } from '../../lib/session';
+import { ReportsScreen } from '../../components/reports/reports-screen';
+import { requireUser } from '../../lib/shared/session';
 
 export const metadata = { title: 'Reports' };
 
