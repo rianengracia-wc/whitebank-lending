@@ -18,7 +18,7 @@ Ticket: none (this project uses no ticket keys). Requirement: LND-BKG-005 (LND-I
 ## Capabilities
 
 ### Modified Capabilities
-- `loan-booking`: adds the booking reconciliation report, its checks, its access rule and its read-only guarantee (ADDED requirements). The existing exception-queue requirement is unchanged in wording.
+- `loan-booking`: adds the booking reconciliation report, its checks, its access rule and its read-only guarantee (ADDED requirements). The existing exception-queue requirement is restated as MODIFIED only to drop its "Partial: no reconciliation report" note; its behaviour and AC-S3-23 scenarios are unchanged. ADR-006 ("Reconsider if a reconciliation report is built") was reviewed and stands; see design D9.
 - `staff-workspace`: the Booking failed screen gains the Reconciliation section (ADDED requirement; the existing "Loan ops works Booking failed cases from a queue" requirement is unchanged in wording).
 
 ## Impact

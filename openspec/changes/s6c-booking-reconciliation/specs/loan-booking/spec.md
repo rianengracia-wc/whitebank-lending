@@ -1,3 +1,22 @@
+## MODIFIED Requirements
+
+### Requirement: The Booking failed exception queue is for loan ops and the supervisor
+`GET /queues/booking-failed` SHALL list Booking failed applications, oldest first, with the applicant, amount, tenor, time of the last failure, the number of attempts, the last failure reason and the idempotency key reference. Only loan ops and the supervisor SHALL read it; every other role SHALL get 403 (LND-BKG-005, LND-WF-002; the reconciliation report of LND-BKG-005 is the separate route below).
+
+#### Scenario: AC-S3-23 loan ops and the supervisor read the queue
+- **GIVEN** one application is Booking failed
+- **WHEN** loan ops and then the supervisor open the queue
+- **THEN** each sees the application with its attempts and last failure reason
+
+#### Scenario: AC-S3-23 other roles are refused
+- **WHEN** a loan officer, an approver or Compliance opens the queue
+- **THEN** each answers 403 and a call without a token answers 401
+
+#### Scenario: AC-S3-23 a booked application leaves the queue
+- **GIVEN** a Booking failed application that is then retried successfully
+- **WHEN** loan ops opens the queue
+- **THEN** it is no longer listed
+
 ## ADDED Requirements
 
 ### Requirement: The reconciliation report checks every booking case against our own records
