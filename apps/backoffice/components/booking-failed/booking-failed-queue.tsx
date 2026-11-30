@@ -5,6 +5,7 @@ import { failedRowView, queueHeading } from '../../lib/booking-failed/booking-fa
 import { useBookingFailedQueue } from '../../lib/queries';
 import { useFormat } from '../../lib/shared/tenant-context';
 import { Alert, CaseRef, Initials, Loading, PageHeader, StatusBadge } from '../shared/primitives';
+import { ReconciliationSection } from './reconciliation-section';
 
 /** Loan ops works the bookings the core did not confirm (screens.md section 1). The whole row opens the case. */
 export function BookingFailedQueue() {
@@ -51,6 +52,7 @@ export function BookingFailedQueue() {
           })}
         </ul>
       )}
+      <ReconciliationSection />
     </>
   );
 }
