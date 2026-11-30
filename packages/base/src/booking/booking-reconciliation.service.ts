@@ -35,7 +35,7 @@ export function checkCase(c: ReconciliationCaseInput): ReconciliationFindingDto[
   if (booked && !account) add('BOOKED_NO_ACCOUNT', 'The application is Booked but there is no loan account for it.', 'a loan account', 'none');
 
   if ((account || schedule || disbursement) && !booked) {
-    const held = [account && 'a loan account', schedule && 'a repayment schedule', disbursement && 'a disbursement'].filter(Boolean).join(', ');
+    const held = [account && 'a loan account', schedule && 'a repayment schedule', disbursement && 'a disbursement'].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' and $1');
     add('ACCOUNT_BEFORE_BOOKED', `The core holds ${held} but the application is not Booked.`, 'status Booked', `status ${c.status}`);
   }
 

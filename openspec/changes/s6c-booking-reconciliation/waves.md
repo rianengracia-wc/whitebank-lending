@@ -45,3 +45,16 @@ None is made wrong. Tests that enumerate and gain an entry or an unchanged-by-de
 - The failure-after-commit finding relies on the simulator committing on its own connection (`adapters.ts:97`); if that changes, AC-S6C-03 changes with it.
 - Time: cutoff is 6 PM today, so wave 2 runs three agents at once and wave 4 reviews run in fresh agents in one round.
 - The decision-record rules depend on how offered terms are set for referrals; task 1.0 reads it before wave 2 starts.
+
+## Reviews (ship-change step 4, one round)
+
+- spec-review: 1 blocking (docs of task 4.1 not yet written; written afterwards), 4 non-blocking (Swagger decorators absent, left as no neighbouring booking controller has any; duplicate React keys, fixed; findings read alike for one code, fixed by leading with the API sentence; spec wording on the guard, fixed).
+- rules-auditor: PASS (guards, GET only, read-only snapshot, decimal.js, no personal data, no change to booking or retry). Non-blocking: no tenant predicate, now in docs/deferrals.md and A-S6C-3.
+- code-review: 1 blocking (duplicate React keys for repeated finding codes; test written first and failed, then fixed), 3 non-blocking (money shape regex in the model, `?from=booking-failed` back link already used by the queue, focus ring token). Left: the money-shaped regex guesses from the value, the DTO has no money flag.
+
+## UI check result (ship-change step 5)
+
+- Real API walkthrough (own database `whitebank_test_s6c_ui`, migrated and seeded, API on 4310 and console on 4311 after a build of both; the servers were mine and are stopped, the heavy lock is released): five applicants booked through the API: one clean, one core timeout, one failure after commit, one clean then tampered by SQL (disbursement "149999.99", last balance "0.01"), one timeout then retried. Signed in as Marco (loan ops) and Ella (supervisor): `/booking-failed` showed the queue (2 failed) and the Reconciliation section with Simulated, the basis sentence, "5 checked, 3 consistent, 2 with differences", the failure-after-commit case (`ACCOUNT_BEFORE_BOOKED`), the tampered case with its two findings in words, and "3 cases had a failed booking: 1 booked after retry, 2 still failed" with attempts and reasons; every row links to its case; no button in the section; the nav has no new entry; console: 0 errors. The report from the API matched the screen.
+- Layout check (`docs/ui-checks/layout-check.md`) on `/booking-failed` at 375, 768, 1280, 1920 and 2560 px: 0 failures. Screenshot at 375 px reviewed: no sideways scroll, rows readable.
+- Fixed after the walkthrough: the sentence "a loan account, a repayment schedule but the application is not Booked" now joins the list with "and" (service unit and s6c tests rerun green).
+- Not run: `/impeccable critique` (two isolated assessments); open for the user's decision at this gate. Not exercised in the browser: the report's own error state (covered by the component tests) and roles that get 403 (covered by the API tests). Known nit: the section heading's accessible name reads "ReconciliationSimulated" because the tag sits inside the h2, the same pattern as the Reports sections.
