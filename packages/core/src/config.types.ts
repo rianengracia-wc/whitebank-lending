@@ -9,6 +9,8 @@ export interface AppConfig {
   portTimeoutMs: number;
   portMaxAttempts: number;
   portBackoffMs: number;
+  /** Which deployment this is; required in production mode, `develop` otherwise. */
+  appEnv: 'develop' | 'staging';
 }
 
 /** Scripts that only touch the database (migrations, seed) need no token secret. */

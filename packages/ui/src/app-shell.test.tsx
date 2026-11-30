@@ -104,6 +104,20 @@ describe('AppShell navigation', () => {
     expect(header).toHaveClass('lg:hidden');
   });
 
+  it('shows an optional badge under the name in the sidebar and in the phone header, never as a fixed overlay', () => {
+    const { container } = render(<AppShell items={officer} activePath="/applications" badge={<span data-testid="badge">develop</span>} />);
+    const badges = screen.getAllByTestId('badge');
+    expect(badges).toHaveLength(2);
+    expect(container.querySelector('aside')).toContainElement(badges[0]);
+    expect(container.querySelector('header')).toContainElement(badges[1]);
+    badges.forEach((b) => expect(b.closest('.fixed')).toBeNull());
+  });
+
+  it('renders no badge area when none is given', () => {
+    render(<AppShell items={officer} activePath="/applications" />);
+    expect(screen.queryByTestId('badge')).toBeNull();
+  });
+
   it('marks the sidebar as a dark surface, so the focus ring inside it is the one that is visible on dark', () => {
     render(<AppShell items={ops} activePath="/booking" />);
     expect(screen.getByRole('complementary')).toHaveAttribute('data-surface', 'dark');

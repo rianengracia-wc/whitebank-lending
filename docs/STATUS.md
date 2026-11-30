@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-11-29. Values: Not started / Specified / In progress / In test / Done.
+Updated 2026-11-30. Values: Not started / Specified / In progress / In test / Done.
 Spec column is filled when an OpenSpec change exists; Tests column when tests exist. Acceptance criteria exist now (docs/acceptance/).
 
 | Slice | Capability | Status | Acceptance | Spec | Tests |
@@ -61,6 +61,7 @@ Spec column is filled when an OpenSpec change exists; Tests column when tests ex
 | S9b | Decision test harness: a rule-set version run over stored decision inputs, compared with the stored decisions and the live version, on the review screen, logged (LND-DEC-004) | Done | [S9b 01-10](acceptance/s9b-decision-test-harness.md) | [s9b-decision-test-harness](../openspec/changes/archive/2026-11-29-s9b-decision-test-harness/) | API: `apps/api/src/acceptance/s9b/`; core `testrun.spec.ts`; console: `rulesets-test-run-screens.test.tsx`, `lib/ruleset-test-model.test.ts` |
 | S9a | Rule-set versions: draft, review, publish, rollback under maker-checker with effective dates, change log and approver limits on the screen (LND-DEC-003; LND-PC-005 deferred whole) | In test | [S9a 01-33](acceptance/s9a-ruleset-publish.md) | [s9a-ruleset-publish](../openspec/changes/archive/2026-11-29-s9a-ruleset-publish/), [s9a-effective-dates](../openspec/changes/archive/2026-11-29-s9a-effective-dates/), [s9a-fixes](../openspec/changes/archive/2026-11-29-s9a-fixes/) | API: `apps/api/src/acceptance/s9a/`; core and base unit tests; console: `rulesets-screens.test.tsx`, `lib/ruleset-model.test.ts` |
 | S4b | Deployment to the dev environment (Vercel console, Render API and PostgreSQL), runbook, smoke test, tracked seeders | In test: configured as code and tested locally; not yet deployed or verified on Render and Vercel | n/a | [s4b-deployment](../openspec/changes/archive/2026-11-29-s4b-deployment/), [runbook](deployment.md) | [seed.spec.ts](../packages/base/src/seed.spec.ts), [smoke.test.mjs](../scripts/smoke.test.mjs), [check-deploy-config.test.mjs](../scripts/check-deploy-config.test.mjs) |
+| app-env | Named environment: `APP_ENV` (develop or staging), per-environment `render.yaml`, console environment label and fail-fast error page, deploy check per environment | In test: tested locally and in a production build; the browser layout check of the label is not run yet | n/a | [app-env](../openspec/changes/archive/2026-11-30-app-env/) | config, console, shell, health guard and deploy-check tests |
 | Held | Video walkthrough | Not started | - | - | - |
 
 ## Priority counts

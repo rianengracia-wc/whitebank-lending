@@ -14,8 +14,13 @@ const schema = databaseSchema
     PORT_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(10).default(3),
     PORT_BACKOFF_MS: z.coerce.number().int().min(0).default(200),
     NODE_ENV: z.string().optional(),
+    // Names the deployment environment; NODE_ENV is "production" on every hosted one.
+    APP_ENV: z.enum(['develop', 'staging']).optional(),
   })
   .superRefine((env, ctx) => {
+    if (env.NODE_ENV === 'production' && env.APP_ENV === undefined) {
+      ctx.addIssue({ code: 'custom', path: ['APP_ENV'], message: 'required in production' });
+    }
     // The .env.example placeholder must never sign tokens in production.
     if (env.NODE_ENV === 'production' && /change-me/i.test(env.JWT_SECRET)) {
       ctx.addIssue({ code: 'custom', path: ['JWT_SECRET'], message: 'placeholder secret' });
@@ -41,6 +46,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     portTimeoutMs: data.PORT_TIMEOUT_MS,
     portMaxAttempts: data.PORT_MAX_ATTEMPTS,
     portBackoffMs: data.PORT_BACKOFF_MS,
+    appEnv: data.APP_ENV ?? 'develop',
   };
 }
 

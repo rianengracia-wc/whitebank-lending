@@ -2,8 +2,24 @@ import type { Role, UserDto } from '@whitebank/core/shared';
 
 export const SESSION_COOKIE = 'wb_session';
 
+const APP_ENVS = ['develop', 'staging'];
+
+/** The first missing or invalid setting name in production mode, else null. Names only, never values. */
+export function consoleEnvProblem(env: Record<string, string | undefined>): string | null {
+  if (env.NODE_ENV !== 'production') return null;
+  if (!env.APP_ENV || !APP_ENVS.includes(env.APP_ENV)) return 'APP_ENV';
+  return env.API_BASE_URL ? null : 'API_BASE_URL';
+}
+
+/** Server-only; develop outside production when unset. */
+export function appEnv(): string {
+  return process.env.APP_ENV || 'develop';
+}
+
 export function apiBaseUrl(): string {
-  return (process.env.API_BASE_URL ?? 'http://localhost:3001').replace(/\/$/, '');
+  const url = process.env.API_BASE_URL;
+  if (!url && process.env.NODE_ENV === 'production') throw new Error('API_BASE_URL is not set');
+  return (url || 'http://localhost:3001').replace(/\/$/, '');
 }
 
 /** Home screen by role (staff-workspace: each role lands on its home). */

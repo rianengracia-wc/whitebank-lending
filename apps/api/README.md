@@ -69,8 +69,9 @@ Read from the environment, or from `.env` in `apps/api` or the repo root (variab
 | `ALLOW_DEMO_SEED` | no | unset | Must be `true` to run the seed when `NODE_ENV=production` |
 | `ALLOW_MIGRATION_REVERT` | no | unset | Must be `true` for `migration:revert` |
 | `PORT` | no | 3001 | HTTP port |
+| `APP_ENV` | in production | `develop` | Names the deployment: `develop` or `staging`. Required when `NODE_ENV=production`; any other value stops the API |
 
-A missing `DATABASE_URL` or `JWT_SECRET` stops the API with an error naming it.
+A missing `DATABASE_URL` or `JWT_SECRET`, or a missing or unknown `APP_ENV` in production, stops the API with an error naming it.
 
 ## Migrations
 

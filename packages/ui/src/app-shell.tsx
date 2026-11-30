@@ -129,6 +129,8 @@ export interface AppShellProps {
   /** The tenant's product name and logo; the default name and the monogram when omitted. */
   productName?: string;
   logoUrl?: string | null;
+  /** A small marker shown under the name in the sidebar and at the right of the phone header, in the layout flow (the environment name). */
+  badge?: React.ReactNode;
   onSignOut?: () => void;
   children?: React.ReactNode;
 }
@@ -140,6 +142,7 @@ export function AppShell({
   user,
   productName = PRODUCT_NAME,
   logoUrl,
+  badge,
   onSignOut,
   children,
 }: AppShellProps) {
@@ -148,7 +151,10 @@ export function AppShell({
     <div className="flex min-h-dvh bg-background text-foreground">
       <SkipLink />
       <aside data-surface="dark" className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col bg-sidebar p-4 lg:flex">
-        <div className="mb-8 px-2 pt-1"><Wordmark dark name={productName} logoUrl={logoUrl} /></div>
+        <div className="mb-8 px-2 pt-1">
+          <Wordmark dark name={productName} logoUrl={logoUrl} />
+          {badge && <div className="mt-3">{badge}</div>}
+        </div>
         <nav aria-label="Main" data-testid="inline-nav" className="hidden lg:block">
           <NavList items={items} activePath={activePath} Link={linkComponent} dark />
         </nav>
@@ -178,6 +184,7 @@ export function AppShell({
             </SheetContent>
           </Sheet>
           <span className="min-w-0 lg:hidden"><Wordmark compact name={productName} logoUrl={logoUrl} /></span>
+          {badge && <span className="ml-auto shrink-0 lg:hidden">{badge}</span>}
         </header>
         <main
           id={MAIN_CONTENT_ID}
