@@ -1,17 +1,21 @@
 'use client';
 import Link from 'next/link';
 import { can } from '@whitebank/core/shared';
-import { Button } from '@whitebank/ui';
+import { Button, Pagination } from '@whitebank/ui';
 import { errorMessage } from '../../lib/api';
 import { useFormat } from '../../lib/shared/tenant-context';
-import { useApplications } from '../../lib/queries';
+import { useApplicationsPage } from '../../lib/queries';
+import { usePaging } from '../../lib/shared/use-paging';
 import { useUser } from '../../lib/shared/user-context';
 import { Alert, CaseRef, Initials, Loading, PageHeader, StatusBadge } from '../shared/primitives';
 
 export function ApplicationsList() {
   const fmt = useFormat();
   const user = useUser();
-  const { data, error, refetch } = useApplications();
+  // The first call gives the page asked for; the second knows the total and corrects a page past the last one.
+  const asked = usePaging();
+  const { data, error, refetch, isPlaceholderData } = useApplicationsPage({ page: asked.page, size: asked.size });
+  const { page, size, setPage, setSize } = usePaging(undefined, data?.total);
   const canCreate = can(user.role, 'create_application');
   return (
     <div>
@@ -24,7 +28,7 @@ export function ApplicationsList() {
       </PageHeader>
       {error && <Alert onRetry={() => refetch()}>{errorMessage(error)}</Alert>}
       {!data && !error && <Loading label="Loading applications" />}
-      {data && data.length === 0 && (
+      {data && data.total === 0 && (
         <div className="max-w-xl rounded-lg border border-dashed border-border p-6 text-sm">
           <p className="text-foreground/70">There are no applications yet.</p>
           {canCreate && (
@@ -34,11 +38,10 @@ export function ApplicationsList() {
           )}
         </div>
       )}
-      {data && data.length > 0 && (
+      {data && data.total > 0 && (
         <>
-          <p className="mb-2 text-sm text-foreground/70">{data.length} {data.length === 1 ? 'application' : 'applications'}</p>
-          <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
-            {data.map((a) => (
+          <ul aria-busy={isPlaceholderData} className={`divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface${isPlaceholderData ? ' opacity-60' : ''}`}>
+            {data.rows.map((a) => (
               <li key={a.id}>
                 <Link
                   href={`/applications/${a.id}`}
@@ -59,6 +62,7 @@ export function ApplicationsList() {
               </li>
             ))}
           </ul>
+          <Pagination label="Applications pages" total={data.total} page={page} size={size} onPageChange={setPage} onSizeChange={setSize} />
         </>
       )}
     </div>
