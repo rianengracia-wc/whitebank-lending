@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { can, type ApplicationDto, type DecisionDto, type RecommendationDto } from '@whitebank/core/shared';
 import { Button, ConfirmDialog } from '@whitebank/ui';
 import { ApiError } from '../../lib/api';
-import { useFormLists, useOverrideReasons, useRecommend } from '../../lib/queries';
+import { useFormLists, useHolidayCalendar, useOverrideReasons, useRecommend } from '../../lib/queries';
 import {
   DECISION_LABELS,
   EMPTY_RECOMMENDATION,
@@ -16,7 +16,7 @@ import {
   type RecommendationField,
   type RecommendationValues,
 } from '../../lib/case/recommendation-form';
-import { BUREAU_FILE_WORDS, slaInfo, triggerSentence, yearsText } from '../../lib/referrals/referral-model';
+import { BUREAU_FILE_WORDS, referredText, slaDetail, slaInfo, triggerSentence, yearsText } from '../../lib/referrals/referral-model';
 import { useFormat } from '../../lib/shared/tenant-context';
 import { useUser } from '../../lib/shared/user-context';
 import { RulesEvidence } from './case-evidence';
@@ -32,14 +32,23 @@ function FieldMessage({ id, message }: { id: string; message?: string }) {
 
 function Evidence({ application: a, decision }: { application: ApplicationDto; decision: DecisionDto }) {
   const fmt = useFormat();
-  const sla = slaInfo(a.referral?.referredAt ?? null, new Date());
+  const calendar = useHolidayCalendar();
+  const sla = slaInfo(a.referral?.referredAt ?? null, new Date(), calendar.data ?? null);
+  const slaLines = sla ? slaDetail(sla) : [];
   const { inputs } = decision;
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm">
         <span className="font-medium">{triggerSentence(a.referral)}.</span>
-        {sla && <span className="text-foreground/70"> {sla.target}; referred {sla.elapsed}.</span>}
+        {sla && <span className="text-foreground/70"> {sla.target}; {referredText(sla)}.</span>}
       </p>
+      {slaLines.length > 0 && (
+        <p className="-mt-2 text-sm text-foreground/70">
+          {slaLines.map((line) => (
+            <span key={line} className={line === sla?.due ? 'block font-medium text-foreground' : 'block'}>{line}</span>
+          ))}
+        </p>
+      )}
       <Section title="Applicant">
         <dl className="grid grid-cols-2 gap-2">
           <Fact label="Age" value={inputs.age} />

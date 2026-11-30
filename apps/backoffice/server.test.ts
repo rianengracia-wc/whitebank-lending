@@ -138,6 +138,16 @@ describe('/api/bff proxy', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('AC-HOL-04 forwards GET /holiday-calendar only; near misses and writes never reach the API', async () => {
+    const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    expect((await call('GET', ['holiday-calendar'])).status).toBe(200);
+    fetchMock.mockClear();
+    expect((await call('GET', ['holiday-calendar', 'x'])).status).toBe(404);
+    expect((await call('POST', ['holiday-calendar'])).status).toBe(404);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('AC-S2B-20 forwards the withdraw and cancel routes with POST only; near misses never reach the API', async () => {
     const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);

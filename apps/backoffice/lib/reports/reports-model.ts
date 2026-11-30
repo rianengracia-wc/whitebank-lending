@@ -57,10 +57,14 @@ export function durationText(seconds: number): string {
   return rest === 0 ? `${Math.floor(minutes / 60)} h` : `${Math.floor(minutes / 60)} h ${rest} min`;
 }
 
-/** The SLA target in words: whole days read "1 day", anything else as a duration. */
-function targetText(seconds: number): string {
+/** The business-time line under the turnaround table (D9): what the figures are and which calendar was used. */
+export const businessTimeNote = (t: Pick<TurnaroundReportDto, 'calendarVersion'>): string =>
+  `Business time: weekends and holidays are not counted (calendar v${t.calendarVersion}). Simulated calendar.`;
+
+/** The referral SLA target in words: whole business days read "1 business day" (the target is business time, LND-PLT-005), anything else as a duration. */
+export function targetText(seconds: number): string {
   const days = seconds / 86400;
-  return Number.isInteger(days) && days >= 1 ? `${days} ${days === 1 ? 'day' : 'days'}` : durationText(seconds);
+  return Number.isInteger(days) && days >= 1 ? `${days} business ${days === 1 ? 'day' : 'days'}` : durationText(seconds);
 }
 
 /** "8 of 10 referrals within 1 day, 2 open past target"; with none finished yet, "1 referral open past the 1 day target". */

@@ -36,6 +36,7 @@ const ROUTES = [
   'POST /applications/{id}/approval',
   'POST /applications/{id}/decline',
   'GET /tenant-config',
+  'GET /holiday-calendar',
   // S3
   'GET /queues/booking-failed',
   'POST /applications/{id}/booking/retry',
@@ -91,6 +92,7 @@ const S3_ROUTES: [string, string][] = [
   ['post', '/dev/booked-loans/SIM-0000000000/missed-installments'],
   ['get', '/reports/funnel'],
   ['get', '/reports/turnaround'],
+  ['get', '/holiday-calendar'],
   ['get', '/reports/decision-mix'],
   ['get', '/reports/collections-performance'],
   ['post', '/applications/1b000000-0000-4000-8000-000000000001/withdraw'],

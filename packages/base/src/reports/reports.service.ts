@@ -1,12 +1,20 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
-import { COLLECTIONS_REPORT_MIN_CASES, Money, RESTRICTED_DECLINE_CODE, TURNAROUND_STAGES } from '@whitebank/core';
+import { BUSINESS_DAY_SECONDS, COLLECTIONS_REPORT_MIN_CASES, Money, businessSeconds, RESTRICTED_DECLINE_CODE, TURNAROUND_STAGES } from '@whitebank/core';
 import type { CollectionsPerformanceDto, CollectionsPerformanceFigures, DecisionMixReportDto, FunnelCounts, FunnelReportDto, ReportRange, TurnaroundFigures, TurnaroundReportDto, TurnaroundStage } from '@whitebank/core';
+import { CLOCK, type Clock } from '../closure/clock';
+import { HolidaysService } from '../holidays';
 import { TENANT_ID } from '../seed-data';
 
-type Fig = { count: number; medianSeconds: number | null; maxSeconds: number | null };
-const SLA_TARGET_SECONDS = 86400; // one business day as 24 hours (A35)
+/** Count, median (the mean of the two middle values for an even count, rounded) and maximum of whole seconds; zeros for none. */
+export function turnaroundFigures(seconds: number[]): TurnaroundFigures {
+  if (seconds.length === 0) return { count: 0, medianSeconds: 0, maxSeconds: 0 };
+  const sorted = [...seconds].sort((x, y) => x - y);
+  const mid = sorted.length >> 1;
+  const median = sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+  return { count: sorted.length, medianSeconds: Math.round(median), maxSeconds: sorted[sorted.length - 1] };
+}
 const RESTRICTED_STAFF_TEXT = 'Declined and escalated to Compliance; details are restricted';
 
 const STAGES: Record<TurnaroundStage, { label: string; start: string[]; end: string[] }> = {
@@ -28,7 +36,11 @@ const toDate = (s: string): Date | null => {
  */
 @Injectable()
 export class ReportsService {
-  constructor(@InjectDataSource() private readonly ds: DataSource) {}
+  constructor(
+    @InjectDataSource() private readonly ds: DataSource,
+    private readonly holidays: HolidaysService,
+    @Inject(CLOCK) private readonly clock: Clock,
+  ) {}
 
   /** Validates the optional range (UTC days; `to` is inclusive) and returns the bounds as dates, with the day after `to` as the exclusive end. */
   private parseRange(r: ReportRange) {
@@ -75,49 +87,45 @@ export class ReportsService {
     return { from: q.from, to: q.to, rows, totals };
   }
 
+  /**
+   * Turnaround per stage and per user in business time (weekends and the tenant holidays not counted, LND-PLT-005), and the
+   * referral SLA. The pairs are read with the same CTEs and filters as before and measured in TypeScript with the shared rule.
+   * shortcut: the pairs are read into memory per request (on-request aggregates, as the other reports); add a limit or a read model when volume needs it.
+   */
   async turnaround(r: ReportRange): Promise<TurnaroundReportDto> {
     const q = this.range(r);
+    const calendar = await this.holidays.current();
+    const now = this.clock.now();
     const stages: TurnaroundReportDto['stages'] = [];
     for (const stage of TURNAROUND_STAGES) {
       const def = STAGES[stage];
-      const pairs = `${q.sub},
-        st AS (SELECT application_id, min(created_at) AS ts FROM case_history
-               WHERE tenant_id = $1 AND to_status = ANY($4) GROUP BY application_id),
-        en AS (SELECT DISTINCT ON (application_id) application_id, created_at AS ts, actor_name FROM case_history
-               WHERE tenant_id = $1 AND to_status = ANY($5) ORDER BY application_id, created_at, id),
-        pr AS (SELECT en.actor_name, extract(epoch FROM en.ts - st.ts) AS d FROM sub
-               JOIN st USING (application_id) JOIN en USING (application_id) WHERE en.ts >= st.ts)`;
-      const p = [...q.params, def.start, def.end];
-      const figs: (Fig & { overall: boolean; userName: string })[] = await this.ds.query(
-        `WITH ${pairs}
-         SELECT (GROUPING(actor_name) = 1) AS overall, actor_name AS "userName", count(*)::int AS count,
-           round(percentile_cont(0.5) WITHIN GROUP (ORDER BY d))::int AS "medianSeconds", round(max(d))::int AS "maxSeconds"
-         FROM pr GROUP BY GROUPING SETS ((), (actor_name)) ORDER BY actor_name`,
-        p,
-      );
-      const clean = (f: Fig): TurnaroundFigures => ({ count: f.count, medianSeconds: f.medianSeconds ?? 0, maxSeconds: f.maxSeconds ?? 0 });
-      const overall = figs.find((f) => f.overall) ?? { count: 0, medianSeconds: 0, maxSeconds: 0 };
-      const out: TurnaroundReportDto['stages'][number] = {
-        stage,
-        label: def.label,
-        ...clean(overall),
-        byUser: figs.filter((f) => !f.overall).map((f) => ({ userName: f.userName, ...clean(f) })),
-      };
+      const pairs: { start: Date; end: Date | null; actor: string | null }[] = (
+        await this.ds.query(
+          `WITH ${q.sub},
+          st AS (SELECT application_id, min(created_at) AS ts FROM case_history
+                 WHERE tenant_id = $1 AND to_status = ANY($4) GROUP BY application_id),
+          en AS (SELECT DISTINCT ON (application_id) application_id, created_at AS ts, actor_name FROM case_history
+                 WHERE tenant_id = $1 AND to_status = ANY($5) ORDER BY application_id, created_at, id)
+          SELECT st.ts AS start, en.ts AS "end", en.actor_name AS actor FROM sub
+          JOIN st USING (application_id) LEFT JOIN en USING (application_id)`,
+          [...q.params, def.start, def.end],
+        )
+      ).map((p: { start: Date; end: Date | null; actor: string | null }) => p);
+      // As before: a pair whose end is earlier than its start is neither ended nor open.
+      const ended = pairs.filter((p) => p.end && p.end.getTime() >= p.start.getTime()).map((p) => ({ actor: p.actor ?? '', seconds: businessSeconds(p.start, p.end!, calendar) }));
+      const byUser = [...new Set(ended.map((e) => e.actor))].sort().map((userName) => ({ userName, ...turnaroundFigures(ended.filter((e) => e.actor === userName).map((e) => e.seconds)) }));
+      const out: TurnaroundReportDto['stages'][number] = { stage, label: def.label, ...turnaroundFigures(ended.map((e) => e.seconds)), byUser };
       if (stage === 'referral') {
-        const [s] = await this.ds.query(
-          `WITH ${pairs}
-           SELECT (SELECT count(*) FROM pr)::int AS ended,
-                  (SELECT count(*) FROM pr WHERE d <= ${SLA_TARGET_SECONDS})::int AS "withinTarget",
-                  (SELECT count(*) FROM sub JOIN st USING (application_id)
-                    WHERE NOT EXISTS (SELECT 1 FROM en WHERE en.application_id = sub.application_id)
-                      AND extract(epoch FROM now() - st.ts) > ${SLA_TARGET_SECONDS})::int AS "openPastTarget"`,
-          p,
-        );
-        out.sla = { targetSeconds: SLA_TARGET_SECONDS, ...s };
+        out.sla = {
+          targetSeconds: BUSINESS_DAY_SECONDS,
+          ended: ended.length,
+          withinTarget: ended.filter((e) => e.seconds <= BUSINESS_DAY_SECONDS).length,
+          openPastTarget: pairs.filter((p) => !p.end && businessSeconds(p.start, now, calendar) > BUSINESS_DAY_SECONDS).length,
+        };
       }
       stages.push(out);
     }
-    return { from: q.from, to: q.to, stages };
+    return { from: q.from, to: q.to, businessDaysOnly: true, calendarVersion: calendar.version, stages };
   }
 
   async decisionMix(r: ReportRange): Promise<DecisionMixReportDto> {

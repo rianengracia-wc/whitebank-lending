@@ -106,5 +106,7 @@ export async function mkApp(ctx: S3Ctx, o: MkApp): Promise<string> {
   return id;
 }
 
-export const ago = (ms: number) => new Date(Date.now() - ms);
+/** A fixed Thursday noon in Manila: business time depends on the weekday, so the reports clock is pinned here (S9c, AC-HOL-18). */
+export const NOW = new Date('2026-11-26T12:00:00+08:00');
+export const ago = (ms: number) => new Date(NOW.getTime() - ms);
 export const at = (iso: string) => new Date(iso);

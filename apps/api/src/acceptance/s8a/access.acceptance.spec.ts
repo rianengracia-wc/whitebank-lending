@@ -69,9 +69,9 @@ describe('S8a acceptance: access control for collections', () => {
     }
   });
 
-  itDb('AC-S8A-19 every route not listed for the Collections role answers 403 (taken from the route list; sign-in, the profile and the branding read are open to any signed-in user)', async () => {
+  itDb('AC-S8A-19 every route not listed for the Collections role answers 403 (taken from the route list; sign-in, the profile and the branding and holiday calendar reads are open to any signed-in user)', async () => {
     const listed = routeList(buildOpenApi(ctx.app));
-    const open = /^(GET \/health|POST \/auth\/login|GET \/auth\/me|GET \/tenant-config|[A-Z]+ \/collections\/)/;
+    const open = /^(GET \/health|POST \/auth\/login|GET \/auth\/me|GET \/tenant-config|GET \/holiday-calendar|[A-Z]+ \/collections\/)/;
     const others = listed.filter((r) => !open.test(r));
     expect(others.length).toBeGreaterThan(15);
     const uuid = '1b000000-0000-4000-8000-000000000001';

@@ -21,6 +21,7 @@ What the MVP does not build, and why. Everything below is a whole requirement le
 | Portfolio quality report (LND-RPT-004): vintage curves, delinquency roll rates, non-performing loan ratio | S10c | Needs data the system does not hold: an origination month per loan, a bucket snapshot per feed load and the whole portfolio balance (the feed lists delinquent loans only; booked loans reach collections in S8b). Building it now would invent the figures |
 | Borrower-initiated withdrawal and offer acceptance in a borrower app, expiry notifications, an editor for the offer validity setting, reminders before expiry, time limits on application stages (inactivity expiry) | S2b | Part of S7 (borrower app, login, notifications) and of the S9 configuration editor. S2b builds the staff side of LND-WF-012 whole: the loan officer records a withdrawal, the validity is a seeded, versioned rule-set value |
 
+| Holiday calendar editor under maker-checker (a clause of LND-PLT-005, Partial); Islamic and local holidays; business hours inside a day; per-team or per-product calendars; SLA breach alerts and SLA targets for stages other than referral (LND-WF-003 stays Partial) | S9c | The calendar is seeded, versioned and append-only, and a new version is a migration, because the editor needs the S9 configuration editor. Islamic holidays are set by proclamation each year. A business day here is a whole calendar day. Installment due dates (the core, ADR-001) and the offer validity (calendar days, S2b) are not moved |
 
 ## Not started (phases or groups)
 

@@ -1,8 +1,8 @@
 'use client';
 import Link from 'next/link';
 import { errorMessage } from '../../lib/api';
-import { slaInfo, triggerWords } from '../../lib/referrals/referral-model';
-import { useReferralQueue } from '../../lib/queries';
+import { referredText, slaInfo, triggerWords } from '../../lib/referrals/referral-model';
+import { useHolidayCalendar, useReferralQueue } from '../../lib/queries';
 import { useFormat } from '../../lib/shared/tenant-context';
 import { Alert, CaseRef, Initials, Loading, PageHeader, StatusBadge } from '../shared/primitives';
 
@@ -10,6 +10,7 @@ import { Alert, CaseRef, Initials, Loading, PageHeader, StatusBadge } from '../s
 export function ReferralQueue() {
   const fmt = useFormat();
   const { data, error, refetch } = useReferralQueue();
+  const calendar = useHolidayCalendar();
   const now = new Date();
   return (
     <>
@@ -22,7 +23,7 @@ export function ReferralQueue() {
       {data && data.length > 0 && (
         <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
           {data.map((r) => {
-            const sla = slaInfo(r.referredAt, now);
+            const sla = slaInfo(r.referredAt, now, calendar.data ?? null);
             const trigger = triggerWords(r.primaryTrigger);
             return (
               <li key={r.applicationId}>
@@ -44,7 +45,8 @@ export function ReferralQueue() {
                   <StatusBadge status={r.status} />
                   {sla && (
                     <span className="basis-40 text-sm text-foreground/70">
-                      referred {sla.elapsed}
+                      {sla.due && <span className="block font-medium text-foreground">{sla.due}</span>}
+                      {referredText(sla)}
                       <br />
                       target 1 business day
                     </span>

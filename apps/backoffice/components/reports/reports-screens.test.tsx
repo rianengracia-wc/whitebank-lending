@@ -17,7 +17,7 @@ beforeEach(() => vi.clearAllMocks());
 const counts = { submitted: 10, referred: 4, approved: 5, declined: 3, booked: 2 };
 const funnel: FunnelReportDto = { from: null, to: null, rows: [{ productCode: 'PL', productName: 'Personal loan', ...counts }], totals: counts };
 const turnaround: TurnaroundReportDto = {
-  from: null, to: null,
+  from: null, to: null, businessDaysOnly: true, calendarVersion: 1,
   stages: [
     {
       stage: 'referral', label: 'Referred to Recommended', count: 10, medianSeconds: 4800, maxSeconds: 90000,
@@ -58,7 +58,7 @@ describe('reports screen', () => {
     const table = await screen.findByRole('table', { name: 'Time taken by stage' });
     expect(within(table).getAllByText('1 h 20 min').length).toBeGreaterThan(0);
     expect(within(table).getAllByText('None yet').length).toBeGreaterThan(0);
-    expect(screen.getByText(/Needs attention: 8 of 10 referrals within 1 day, 2 open past target/)).toBeInTheDocument();
+    expect(screen.getByText(/Needs attention: 8 of 10 referrals within 1 business day, 2 open past target/)).toBeInTheDocument();
     expect(screen.getByText(/the columns can add up to more than Submitted/)).toBeInTheDocument();
     expect(screen.getByText(/0 s means both happened in the same second/)).toBeInTheDocument();
     expect(screen.getByText(/Overridden: cases where an officer recommended/)).toBeInTheDocument();
@@ -75,11 +75,17 @@ describe('reports screen', () => {
     expect(screen.queryByText('hidden')).not.toBeInTheDocument();
   });
 
+  it('AC-HOL-16 the turnaround says it is business time, names the calendar version and shows Simulated calendar', async () => {
+    mockApi(ok);
+    renderAs('loan_ops_supervisor', <ReportsScreen />);
+    expect(await screen.findByText(/Business time: weekends and holidays are not counted \(calendar v1\)\. Simulated calendar\./)).toBeInTheDocument();
+  });
+
   it('AC-RPT-03 says so when the period is empty', async () => {
     const zero = { submitted: 0, referred: 0, approved: 0, declined: 0, booked: 0 };
     mockApi({
       'GET /reports/funnel': { from: null, to: null, rows: [], totals: zero },
-      'GET /reports/turnaround': { from: null, to: null, stages: [] },
+      'GET /reports/turnaround': { from: null, to: null, businessDaysOnly: true, calendarVersion: 1, stages: [] },
       'GET /reports/decision-mix': { from: null, to: null, outcomes: { autoApproved: 0, declined: 0, referred: 0 }, overridden: 0, reasonCodes: [] },
       'GET /reports/collections-performance': { ...collections, rows: [], totals: cf({ cases: 0 }) },
     });

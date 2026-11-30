@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import { DataSource, EntityManager } from 'typeorm';
-import { COLLECTIONS_CONFIG_V1, CONSENT_TEXTS, CONSENT_TEXT_VERSION, DEMO_PASSWORD, DOCUMENT_CHECKLIST_V1, DOCUMENT_RETENTION_YEARS, MARIA, OVERRIDE_REASONS, PRODUCT, RULESET_V1, RULESET_V2, SEED_IDS, SEED_USERS, SIM_DELINQUENT_LOANS, TENANT_ID, WHITEBANK_TENANT_SETTINGS } from './seed-data';
+import { COLLECTIONS_CONFIG_V1, CONSENT_TEXTS, CONSENT_TEXT_VERSION, DEMO_PASSWORD, DOCUMENT_CHECKLIST_V1, DOCUMENT_RETENTION_YEARS, HOLIDAYS_V1, HOLIDAY_CALENDAR_VERSION, MARIA, OVERRIDE_REASONS, PRODUCT, RULESET_V1, RULESET_V2, SEED_IDS, SEED_USERS, SIM_DELINQUENT_LOANS, TENANT_ID, WHITEBANK_TENANT_SETTINGS } from './seed-data';
 import { TEST_PERSONAS } from './simulators/personas';
 
 /** One named unit of seed data. It runs at most once per database, recorded in the seeders table; it must be insert-only. */
@@ -142,8 +142,22 @@ const collectionsDemo: Seeder = {
   },
 };
 
+/** S9c: the SIMULATED holiday calendar v1 (LND-PLT-005). Its own seeder, so a database seeded earlier still gets it; insert-only. */
+const holidayCalendar: Seeder = {
+  name: 'holiday-calendar',
+  async run(m) {
+    await m.query(`INSERT INTO holiday_calendars (tenant_id, version, active) VALUES ($1,$2,true) ON CONFLICT (tenant_id, version) DO NOTHING`, [TENANT_ID, HOLIDAY_CALENDAR_VERSION]);
+    for (const h of HOLIDAYS_V1) {
+      await m.query(
+        `INSERT INTO holidays (tenant_id, calendar_version, holiday_date, name, kind) VALUES ($1,$2,$3,$4,$5) ON CONFLICT (tenant_id, calendar_version, holiday_date) DO NOTHING`,
+        [TENANT_ID, HOLIDAY_CALENDAR_VERSION, h.date, h.name, h.kind],
+      );
+    }
+  },
+};
+
 /** In the order they run: later ones refer to rows of earlier ones. Append a new seeder; never edit one that has shipped. */
-export const SEEDERS: Seeder[] = [referenceData, demoUsers, demoApplicants, documentReferenceData, consentTexts, collectionsDemo];
+export const SEEDERS: Seeder[] = [referenceData, demoUsers, demoApplicants, documentReferenceData, consentTexts, collectionsDemo, holidayCalendar];
 
 /**
  * Runs every seeder not yet recorded in the seeders table, in order, in one transaction with its record, and returns

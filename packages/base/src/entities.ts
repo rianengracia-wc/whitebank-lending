@@ -292,6 +292,27 @@ export class TenantSettingsEntity {
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' }) createdAt!: Date;
 }
 
+/** A tenant holiday calendar version (LND-PLT-005). The highest active version is in force. */
+@Entity('holiday_calendars')
+export class HolidayCalendarEntity {
+  @PrimaryColumn({ name: 'tenant_id' }) tenantId!: string;
+  @PrimaryColumn({ type: 'int' }) version!: number;
+  @Column({ default: true }) active!: boolean;
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' }) createdAt!: Date;
+}
+
+/** One holiday of a calendar version, SIMULATED seed data. Append-only: the database refuses UPDATE and DELETE. */
+@Entity('holidays')
+export class HolidayEntity {
+  @PrimaryColumn({ name: 'tenant_id' }) tenantId!: string;
+  @PrimaryColumn({ name: 'calendar_version', type: 'int' }) calendarVersion!: number;
+  /** Read as text, YYYY-MM-DD, so the driver never turns it into a local Date. */
+  @PrimaryColumn({ name: 'holiday_date', type: 'date' }) holidayDate!: string;
+  @Column() name!: string;
+  @Column() kind!: string;
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' }) createdAt!: Date;
+}
+
 /** The text of a consent for one terms version (simulated sample text). Append-only. */
 @Entity('consent_texts')
 export class ConsentTextEntity {
@@ -441,4 +462,6 @@ export const ALL_ENTITIES = [
   DocumentVersionEntity,
   DocumentReviewEntity,
   IncomeCheckEntity,
+  HolidayCalendarEntity,
+  HolidayEntity,
 ];

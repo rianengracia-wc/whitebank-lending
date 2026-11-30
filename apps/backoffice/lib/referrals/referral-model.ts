@@ -1,4 +1,4 @@
-import { compareMoney, type ApplicationDto, type ReferralDto } from '@whitebank/core/shared';
+import { addBusinessSeconds, BUSINESS_DAY_SECONDS, businessSeconds, compareMoney, nonBusinessDays, type ApplicationDto, type HolidayCalendarDto, type ReferralDto } from '@whitebank/core/shared';
 
 /** What the referral screens say and decide, as pure functions: tested without rendering. The components format money and dates. */
 
@@ -49,14 +49,76 @@ export interface SlaInfo {
   elapsed: string;
   /** True once more than the one business day target has passed. Informational only: nothing is blocked or alerted (A35). */
   past: boolean;
+  /** Only with a calendar (business time): the sentence the case and the queue use, the due time, the days not counted, the label. */
+  referredText?: string;
+  due?: string;
+  pastText?: string;
+  notCounted?: string;
+  label?: string;
 }
 
-/** The referral SLA: a target of one business day (weekends and holidays are not modelled) beside the elapsed time. */
-export function slaInfo(referredAtIso: string | null, now: Date): SlaInfo | null {
-  if (!referredAtIso) return null;
-  const hours = (now.getTime() - new Date(referredAtIso).getTime()) / HOUR;
-  return { target: 'Target: 1 business day', elapsed: elapsedText(referredAtIso, now), past: hours > 24 };
+/** Business time as "under 1 h", "16 h" or "1 business day 3 h" (a business day is 24 h of business time, A-S9c-2). */
+export function businessElapsedText(seconds: number): string {
+  const hours = Math.floor(seconds / 3600);
+  if (hours < 1) return 'under 1 h';
+  if (hours < 24) return `${hours} h`;
+  const days = Math.floor(hours / 24);
+  const rest = hours % 24;
+  return `${days} business ${days === 1 ? 'day' : 'days'}${rest ? ` ${rest} h` : ''}`;
 }
+
+const dayText = (date: string, name: string | null): string => {
+  const d = new Date(`${date}T00:00:00Z`);
+  const text = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' }).format(d).replace(',', '');
+  return name ? `${text} (${name})` : text;
+};
+
+function dueText(due: Date, timeZone: string): string {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat('en-GB', { timeZone, weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+      .formatToParts(due).map((p) => [p.type, p.value]),
+  );
+  if (parts.hour === '00' && parts.minute === '00') {
+    // Midnight reads as the end of the day before, which is what a business day target means.
+    const before = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone, weekday: 'short', day: 'numeric', month: 'short' }).formatToParts(new Date(due.getTime() - 60_000)).map((p) => [p.type, p.value]));
+    return `Due end of ${before.weekday} ${before.day} ${before.month}`;
+  }
+  return `Due ${parts.weekday} ${parts.day} ${parts.month}, ${parts.hour}:${parts.minute}`;
+}
+
+/**
+ * The referral SLA: a target of one business day beside the elapsed time. Without a calendar it is the clock time as before
+ * (weekends and holidays are not modelled); with the tenant calendar it is business time with the due time and the days not counted (D7).
+ */
+export function slaInfo(referredAtIso: string | null, now: Date, calendar?: HolidayCalendarDto | null): SlaInfo | null {
+  if (!referredAtIso) return null;
+  const target = 'Target: 1 business day';
+  if (!calendar) {
+    const hours = (now.getTime() - new Date(referredAtIso).getTime()) / HOUR;
+    return { target, elapsed: elapsedText(referredAtIso, now), past: hours > 24 };
+  }
+  const start = new Date(referredAtIso);
+  const seconds = businessSeconds(start, now, calendar);
+  const elapsed = businessElapsedText(seconds);
+  const skipped = nonBusinessDays(start, now, calendar).map((d) => dayText(d.date, d.name));
+  const past = seconds > BUSINESS_DAY_SECONDS;
+  return {
+    target,
+    elapsed,
+    past,
+    referredText: `${elapsed} of business time since referral`,
+    due: dueText(addBusinessSeconds(start, BUSINESS_DAY_SECONDS, calendar), calendar.timeZone),
+    pastText: past ? 'The due time has passed.' : undefined,
+    notCounted: skipped.length ? `Not counted: ${skipped.join(', ')}` : undefined,
+    label: 'Simulated calendar',
+  };
+}
+
+/** "referred 3 h ago" without a calendar, "16 h of business time since referral" with one. */
+export const referredText = (sla: SlaInfo): string => sla.referredText ?? `referred ${sla.elapsed}`;
+
+/** The extra lines of the case timer (due time, past due, days not counted, label); none without a calendar. */
+export const slaDetail = (sla: SlaInfo): string[] => [sla.due, sla.pastText, sla.notCounted, sla.label].filter((l): l is string => Boolean(l));
 
 /** True when an amount is above a limit. Both are money strings, compared by digits, never as numbers. */
 export function isAboveLimit(amount: string, limit: string | null): boolean {

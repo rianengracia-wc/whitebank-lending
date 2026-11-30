@@ -30,6 +30,7 @@ import type {
   RecommendationDecision,
   RecommendationDto,
   TenantSettingsDto,
+  HolidayCalendarDto,
   HistoryEntryDto,
   LoanDto,
   ProductDto,
@@ -136,6 +137,7 @@ export const resources = {
   logCollectionContact: (id: string, body: LogContactBody) =>
     api<CollectionCaseDetailDto>(`/collections/cases/${id}/contacts`, { method: 'POST', body: JSON.stringify(body) }),
   tenantConfig: () => api<TenantSettingsDto>('/tenant-config'),
+  holidayCalendar: () => api<HolidayCalendarDto>('/holiday-calendar'),
   closeCase: (id: string, kind: CloseKind, reason: string) =>
     api<ApplicationDto>(`/applications/${id}/${kind}`, { method: 'POST', body: JSON.stringify({ reason }) }),
   consents: (id: string) => api<ConsentsDto>(`/applications/${id}/consents`),

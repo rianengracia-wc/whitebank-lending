@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { RESTRICTED_DECLINE_CODE } from '@whitebank/core/shared';
 import type { CollectionsPerformanceDto, CollectionsPerformanceFigures } from '@whitebank/core/shared';
-import { buildRange, COLLECTIONS_NOTE, collectionsFigures, collectionsIsEmpty, collectionsRows, lowVolumeText, percentText, decisionMixIsEmpty, decisionMixView, durationText, funnelRows, periodText, presetRange, slaSentence, stageViews } from './reports-model';
+import { businessTimeNote, buildRange, COLLECTIONS_NOTE, collectionsFigures, collectionsIsEmpty, collectionsRows, lowVolumeText, percentText, decisionMixIsEmpty, decisionMixView, durationText, funnelRows, periodText, presetRange, slaSentence, stageViews, targetText } from './reports-model';
 
 describe('reports model', () => {
   it('AC-RPT-11 builds the range, empty for all time, and rejects a bad one before the API', () => {
@@ -21,8 +21,8 @@ describe('reports model', () => {
   });
 
   it('AC-RPT-03 words the SLA with integers', () => {
-    expect(slaSentence({ targetSeconds: 86400, withinTarget: 8, ended: 10, openPastTarget: 2 })).toBe('8 of 10 referrals within 1 day, 2 open past target');
-    expect(slaSentence({ targetSeconds: 86400, withinTarget: 1, ended: 1, openPastTarget: 0 })).toBe('1 of 1 referral within 1 day, 0 open past target');
+    expect(slaSentence({ targetSeconds: 86400, withinTarget: 8, ended: 10, openPastTarget: 2 })).toBe('8 of 10 referrals within 1 business day, 2 open past target');
+    expect(slaSentence({ targetSeconds: 86400, withinTarget: 1, ended: 1, openPastTarget: 0 })).toBe('1 of 1 referral within 1 business day, 0 open past target');
   });
 
   it('AC-RPT-01 the period line says what the tables cover', () => {
@@ -40,13 +40,13 @@ describe('reports model', () => {
 
   it('AC-RPT-05 a stage view carries the referrals open past target', () => {
     const base = { stage: 'referral' as const, label: 'Referred to Recommended', count: 1, medianSeconds: 5, maxSeconds: 5, byUser: [] };
-    const [s] = stageViews({ from: null, to: null, stages: [{ ...base, sla: { targetSeconds: 86400, withinTarget: 1, ended: 1, openPastTarget: 3 } }] });
+    const [s] = stageViews({ from: null, to: null, businessDaysOnly: true, calendarVersion: 1, stages: [{ ...base, sla: { targetSeconds: 86400, withinTarget: 1, ended: 1, openPastTarget: 3 } }] });
     expect(s.slaOpen).toBe(3);
   });
 
   it('AC-RPT-05 with no referral finished the SLA line drops the 0 of 0', () => {
-    expect(slaSentence({ targetSeconds: 86400, withinTarget: 0, ended: 0, openPastTarget: 1 })).toBe('1 referral open past the 1 day target');
-    expect(slaSentence({ targetSeconds: 86400, withinTarget: 0, ended: 0, openPastTarget: 3 })).toBe('3 referrals open past the 1 day target');
+    expect(slaSentence({ targetSeconds: 86400, withinTarget: 0, ended: 0, openPastTarget: 1 })).toBe('1 referral open past the 1 business day target');
+    expect(slaSentence({ targetSeconds: 86400, withinTarget: 0, ended: 0, openPastTarget: 3 })).toBe('3 referrals open past the 1 business day target');
     expect(slaSentence({ targetSeconds: 86400, withinTarget: 0, ended: 0, openPastTarget: 0 })).toBe('No referrals finished yet');
   });
 
@@ -60,7 +60,7 @@ describe('reports model', () => {
   });
 
   it('AC-RPT-02 stages without data read None yet', () => {
-    const [s] = stageViews({ from: null, to: null, stages: [{ stage: 'referral', label: 'Referred to Recommended', count: 0, medianSeconds: 0, maxSeconds: 0, byUser: [] }] });
+    const [s] = stageViews({ from: null, to: null, businessDaysOnly: true, calendarVersion: 1, stages: [{ stage: 'referral', label: 'Referred to Recommended', count: 0, medianSeconds: 0, maxSeconds: 0, byUser: [] }] });
     expect(s.median).toBe('None yet');
     expect(s.sla).toBeNull();
   });
@@ -119,5 +119,18 @@ describe('reports model', () => {
       { label: 'Promises kept', value: '1' }, { label: 'Promises broken', value: '1' }, { label: 'Overdue', value: 'PHP 10.00' }, { label: 'Recovered', value: 'PHP 0.00' },
     ]);
     expect(COLLECTIONS_NOTE).toBe('Cure and recovery mean the loan left the daily feed. The feed has no payments, so recovery is the overdue amount that cleared, not cash received.');
+  });
+});
+
+describe('business time wording', () => {
+  it('AC-HOL-16 says the figures are business time, with the calendar version and the simulated label', () => {
+    expect(businessTimeNote({ calendarVersion: 1 })).toBe('Business time: weekends and holidays are not counted (calendar v1). Simulated calendar.');
+    expect(businessTimeNote({ calendarVersion: 3 })).toContain('calendar v3');
+  });
+
+  it('AC-HOL-16 reads 86 400 s of the referral SLA as 1 business day and other targets as durations', () => {
+    expect(targetText(86400)).toBe('1 business day');
+    expect(targetText(172800)).toBe('2 business days');
+    expect(targetText(7200)).toBe('2 h');
   });
 });

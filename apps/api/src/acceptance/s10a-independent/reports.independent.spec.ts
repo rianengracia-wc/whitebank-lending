@@ -4,10 +4,10 @@
  * Data is created through the real routes where the timing does not matter, and written straight to the tables
  * with explicit timestamps where it does (case history is append-only, so it is written once, with its time).
  */
-import { TENANT_ID } from '@whitebank/base';
+import { TENANT_ID, systemClock } from '@whitebank/base';
 import { RESTRICTED_DECLINE_CODE } from '@whitebank/core';
 import type { DecisionMixReportDto, FunnelReportDto, TurnaroundReportDto } from '@whitebank/core';
-import { REPORTS, S3Ctx, HOUR, Step, ago, at, boot3, call, created, itDb, joelReferred, mkApp, newApplicant, personaApplicant, recBody, recommend, report, reset, shutdown, approveCase, book, PROBLEM, acceptedMaria } from './s10a-support';
+import { REPORTS, S3Ctx, HOUR, NOW, Step, ago, at, boot3, call, created, itDb, joelReferred, mkApp, newApplicant, personaApplicant, recBody, recommend, report, reset, shutdown, approveCase, book, PROBLEM, acceptedMaria } from './s10a-support';
 
 const FUNNEL_ZERO = { submitted: 0, referred: 0, approved: 0, declined: 0, booked: 0 };
 
@@ -18,8 +18,10 @@ describe('S10a independent: supervisor reports', () => {
   });
   afterAll(() => shutdown(ctx));
   beforeEach(async () => {
+    jest.spyOn(systemClock, 'now').mockReturnValue(NOW);
     if (ctx) await reset(ctx);
   });
+  afterEach(() => jest.restoreAllMocks());
 
   const funnel = async (q = '') => {
     const res = await report(ctx, 'funnel', q);
@@ -173,7 +175,7 @@ describe('S10a independent: supervisor reports', () => {
 
   // ---------------- AC-RPT-05 ----------------
   itDb('AC-RPT-05 the referral SLA: 24 h and 23 h 59 m 59 s are within target, 24 h and 1 s is not, open past 24 h is counted', async () => {
-    const t0 = ago(5 * 24 * HOUR);
+    const t0 = ago(3 * 24 * HOUR);
     const ended = (seconds: number) =>
       mkApp(ctx, { steps: [{ to: 'Submitted', at: t0 }, { to: 'Referred', at: t0, by: null }, { to: 'Recommended', at: new Date(t0.getTime() + seconds * 1000), by: 'paolo' }] });
     await ended(24 * 3600 - 1); // just inside
@@ -188,7 +190,7 @@ describe('S10a independent: supervisor reports', () => {
   });
 
   itDb('AC-RPT-05 the three cases of the criterion: exactly 24 h counts, 24 h + 1 s and a referral open for 25 h do not', async () => {
-    const t0 = ago(5 * 24 * HOUR);
+    const t0 = ago(3 * 24 * HOUR);
     for (const s of [24 * 3600, 24 * 3600 + 1]) {
       await mkApp(ctx, { steps: [{ to: 'Submitted', at: t0 }, { to: 'Referred', at: t0, by: null }, { to: 'Recommended', at: new Date(t0.getTime() + s * 1000), by: 'paolo' }] });
     }
