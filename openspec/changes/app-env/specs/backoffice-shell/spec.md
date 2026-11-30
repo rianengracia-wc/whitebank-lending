@@ -1,12 +1,12 @@
 ## ADDED Requirements
 
 ### Requirement: The console shows which environment it is
-The staff console SHALL show a small label with the environment name (`dev` or `staging`) on every page, signed in or not, and SHALL be readable at phone and desktop widths with the label present.
+The staff console SHALL show a small label with the environment name (`develop` or `staging`) on every page, signed in or not, and SHALL be readable at phone and desktop widths with the label present.
 
 #### Scenario: Label on a signed-in page
-- **GIVEN** the console runs with `APP_ENV` `dev` and a staff user is signed in
+- **GIVEN** the console runs with `APP_ENV` `develop` and a staff user is signed in
 - **WHEN** the user opens any page
-- **THEN** the label "dev" is visible without changing what the page does
+- **THEN** the label "develop" is visible without changing what the page does
 
 #### Scenario: Label on the sign-in page
 - **GIVEN** the console runs with `APP_ENV` `staging` and nobody is signed in
@@ -14,7 +14,7 @@ The staff console SHALL show a small label with the environment name (`dev` or `
 - **THEN** the label "staging" is visible
 
 ### Requirement: The console refuses to run in production without its environment and API address
-In production mode the console SHALL require `APP_ENV` and `API_BASE_URL`, SHALL NOT fall back to a local address for the API, and SHALL stop with a message that names the missing setting and no value. Outside production mode `API_BASE_URL` SHALL default to the local API and `APP_ENV` to `dev`. Both settings SHALL be read on the server only and never sent to the browser as settings.
+In production mode the console SHALL require `APP_ENV` and `API_BASE_URL`, SHALL NOT fall back to a local address for the API, and SHALL stop with a message that names the missing setting and no value. Outside production mode `API_BASE_URL` SHALL default to the local API and `APP_ENV` to `develop`. Both settings SHALL be read on the server only and never sent to the browser as settings.
 
 #### Scenario: Production without the API address
 - **GIVEN** `NODE_ENV` is `production` and `API_BASE_URL` is not set
@@ -29,4 +29,4 @@ In production mode the console SHALL require `APP_ENV` and `API_BASE_URL`, SHALL
 #### Scenario: Local development needs no settings
 - **GIVEN** `NODE_ENV` is not `production` and neither setting is set
 - **WHEN** a developer opens the console
-- **THEN** it talks to the API on the local address and the label reads "dev"
+- **THEN** it talks to the API on the local address and the label reads "develop"

@@ -32,6 +32,32 @@ describe('loadConfig', () => {
       portTimeoutMs: 2000,
       portMaxAttempts: 3,
       portBackoffMs: 200,
+      appEnv: 'develop',
+    });
+  });
+
+  describe('APP_ENV', () => {
+    const base = { DATABASE_URL: 'postgres://x', JWT_SECRET: SECRET };
+
+    it('is required in production and named in the message', () => {
+      expect(() => loadConfig({ ...base, NODE_ENV: 'production' })).toThrow(/APP_ENV/);
+    });
+
+    it('refuses an unknown name in production without echoing it', () => {
+      const attempt = () => loadConfig({ ...base, NODE_ENV: 'production', APP_ENV: 'prod-secret-name' });
+      expect(attempt).toThrow(/APP_ENV/);
+      expect(attempt).not.toThrow(/prod-secret-name/);
+    });
+
+    it('reads develop and staging in production', () => {
+      expect(loadConfig({ ...base, NODE_ENV: 'production', APP_ENV: 'staging' }).appEnv).toBe('staging');
+      expect(loadConfig({ ...base, NODE_ENV: 'production', APP_ENV: 'develop' }).appEnv).toBe('develop');
+    });
+
+    it('defaults to develop outside production, and still refuses an unknown name', () => {
+      expect(loadConfig({ ...base, NODE_ENV: 'development' }).appEnv).toBe('develop');
+      expect(loadConfig(base).appEnv).toBe('develop');
+      expect(() => loadConfig({ ...base, APP_ENV: 'prod' })).toThrow(/APP_ENV/);
     });
   });
 

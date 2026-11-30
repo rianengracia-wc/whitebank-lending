@@ -8,9 +8,9 @@ Nothing in the code or the deploy files says which environment a deployment is. 
 
 ## What Changes
 
-- New setting `APP_ENV` (`dev` or `staging`) names the environment. The API requires it in production mode and fails fast naming the setting. `/health` is unchanged: ADR-003 R1 limits it to status fields, so the environment name is shown by the console label, not by the API.
+- New setting `APP_ENV` (`develop` or `staging`) names the environment. The API requires it in production mode and fails fast naming the setting. `/health` is unchanged: ADR-003 R1 limits it to status fields, so the environment name is shown by the console label, not by the API.
 - The staff console requires `APP_ENV` and `API_BASE_URL` in production mode (no localhost fallback there), checks them once in the root layout so a missing value shows an error instead of being swallowed by the callers, reads them on the server only, and shows a small environment label.
-- `render.yaml` is restructured into `projects > whitebank > environments > dev`: the existing database and API service move in unchanged and gain `APP_ENV=dev`, so a later staging environment is one appended block.
+- `render.yaml` is restructured into `projects > whitebank > environments > develop`: the existing database and API service move in unchanged and gain `APP_ENV=develop`, so a later staging environment is one appended block.
 - `scripts/check-deploy-config.mjs` understands the nested file and requires `APP_ENV` in every environment.
 - `apps/backoffice/vercel.json` builds `develop` and `staging` instead of only `develop`.
 - `docs/deployment.md` gets a per-environment table and an add-an-environment recipe, including the Vercel dashboard steps.

@@ -12,9 +12,9 @@ Apart from the seeders table and the seed runner, the change that introduced dep
 ### Requirement: The deploy configuration is organised per environment and every environment names itself
 `render.yaml` SHALL define each environment as its own block holding that environment's database, API service, branch and settings, so that adding an environment adds a block and moves nothing in the others. Every environment SHALL set `APP_ENV` to its own name. The static deploy check SHALL fail naming the environment when it does not, and the Vercel build filter SHALL build the branches of the defined environments (`develop` and `staging`) and skip every other branch. The runbook SHALL list each environment with its branch, API address, console address and database, and SHALL give the steps to add an environment, including the Vercel dashboard settings.
 
-#### Scenario: The dev environment is defined and names itself
+#### Scenario: The develop environment is defined and names itself
 - **WHEN** the static deploy check reads `render.yaml`
-- **THEN** it finds the environment `dev` with the existing database and API service, `APP_ENV` set to `dev`, and no problem
+- **THEN** it finds the environment `develop` with the existing database and API service, `APP_ENV` set to `develop`, and no problem
 
 #### Scenario: An environment without APP_ENV fails the check
 - **GIVEN** an environment block in `render.yaml` that does not set `APP_ENV`
@@ -22,7 +22,7 @@ Apart from the seeders table and the seed runner, the change that introduced dep
 - **THEN** it fails and names that environment
 
 #### Scenario: An environment naming another environment fails the check
-- **GIVEN** the `staging` block sets `APP_ENV` to `dev`
+- **GIVEN** the `staging` block sets `APP_ENV` to `develop`
 - **WHEN** the static deploy check runs
 - **THEN** it fails and names the environment and the mismatch
 

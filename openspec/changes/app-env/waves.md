@@ -21,7 +21,7 @@ Not a numbered slice: no row in `docs/PLAN.md`, no acceptance file, so there is 
 
 | Section | Folders it owns | Tests | after |
 |---|---|---|---|
-| 1.1 | `packages/core/src/config.ts`, `config.types.ts`, `config.spec.ts` | production without it and with `prod` fail naming `APP_ENV` and not the value; dev default | none |
+| 1.1 | `packages/core/src/config.ts`, `config.types.ts`, `config.spec.ts` | production without it and with `prod` fail naming `APP_ENV` and not the value; develop default | none |
 | 3b.1 | `render.yaml`, `.env.example` (root config, main session only) | covered by 3b.2 | 1.1 |
 | A (3.1, 3.2) | `apps/backoffice/lib/server.ts`, `lib/*.test.ts`, `app/layout.tsx`, `components/` (new label and `ConsoleEnvError`), `ui-theming.test.tsx`, `ui-session.test.tsx` | pure tests for `consoleEnvProblem`; layout renders the error text and the label on both branches; one test per caller of `apiBaseUrl` | wave 1 |
 | B (3b.2, 3b.3, 3b.4) | `scripts/check-deploy-config.mjs`, `scripts/check-deploy-config.test.mjs`, `apps/backoffice/vercel.json` only | env-block cases, vercel filter, runbook text | wave 1 |
@@ -32,7 +32,7 @@ A owns everything under `apps/backoffice/` except `vercel.json`; B owns only tha
 
 ## Existing tests and files this change affects
 
-- `packages/core/src/config.spec.ts`: "defaults PORT to 3001 and reads the settings" uses `toEqual` on the whole config; it gains `appEnv: 'dev'`. The production-placeholder test (`NODE_ENV: production`, no `APP_ENV`) still matches `/JWT_SECRET/` because `failNaming` lists every bad setting; it keeps passing but now also names `APP_ENV`.
+- `packages/core/src/config.spec.ts`: "defaults PORT to 3001 and reads the settings" uses `toEqual` on the whole config; it gains `appEnv: 'develop'`. The production-placeholder test (`NODE_ENV: production`, no `APP_ENV`) still matches `/JWT_SECRET/` because `failNaming` lists every bad setting; it keeps passing but now also names `APP_ENV`.
 - `scripts/check-deploy-config.test.mjs`: fixtures `RENDER` and `ENV` become nested with `APP_ENV`; "the real `.env.example`, `render.yaml` and runbook pass together" fails until `render.yaml` and `.env.example` both carry `APP_ENV` (wave 1); the pinned-shape test (two `region:` lines in one region, `healthCheckPath`, `ipAllowList: []`, start command, `key: ALLOW_DEMO_SEED` then `value: "true"`) must keep passing under nesting; the vercel test `/VERCEL_GIT_COMMIT_REF.*develop/` keeps passing and gains `staging`.
 - `apps/backoffice/ui-theming.test.tsx` (calls `RootLayout` directly) and `ui-session.test.tsx` (renders the shell): check they do not count elements, landmarks or text that the label adds; adjust only if they do.
 - Tests that enumerate what we extend: `.env.example` settings are enumerated by `settingNames` and `render.yaml` keys by regex `key:\s*NAME`; a new `APP_ENV` line in one without the other fails the check. `health.spec.ts` H1, H2, H5 are untouched on purpose.

@@ -1,6 +1,6 @@
 ## 1. Contracts and config
 
-- [ ] 1.1 `packages/core`: add `appEnv: 'dev' | 'staging'` to `AppConfig` and `APP_ENV` to the schema (enum, default `dev`, required when `NODE_ENV` is `production`); keep `loadDatabaseConfig` unchanged. Tests: production without it and with `prod` fail naming `APP_ENV` and not the value; development defaults to `dev` (spec: the API names its environment). Update the whole-config `toEqual` in `config.spec.ts`.
+- [x] 1.1 `packages/core`: add `appEnv: 'develop' | 'staging'` to `AppConfig` and `APP_ENV` to the schema (enum, default `develop`, required when `NODE_ENV` is `production`); keep `loadDatabaseConfig` unchanged. Tests: production without it and with `prod` fail naming `APP_ENV` and not the value; development defaults to `develop` (spec: the API names its environment). Update the whole-config `toEqual` in `config.spec.ts`.
 
 ## 2. API health stays as it is
 
@@ -13,8 +13,8 @@
 
 ## 3b. Deploy config
 
-- [ ] 3b.1 `render.yaml`: nest the current database and service unchanged under `projects > whitebank > environments > dev` and add `APP_ENV: dev`; `.env.example` gains `APP_ENV=dev` with a comment.
-- [ ] 3b.2 `scripts/check-deploy-config.mjs` and its test: read environments, require each to set `APP_ENV` to its own name, keep every existing check. Tests: dev passes; a block without `APP_ENV` fails naming the environment; a block naming the wrong environment fails; update the fixtures and the pinned-shape test only where nesting changes it.
+- [x] 3b.1 `render.yaml`: nest the current database and service unchanged under `projects > whitebank > environments > develop` and add `APP_ENV: develop`; `.env.example` gains `APP_ENV=develop` with a comment.
+- [ ] 3b.2 `scripts/check-deploy-config.mjs` and its test: read environments, require each to set `APP_ENV` to its own name, keep every existing check. Tests: develop passes; a block without `APP_ENV` fails naming the environment; a block naming the wrong environment fails; update the fixtures and the pinned-shape test only where nesting changes it.
 - [ ] 3b.3 `apps/backoffice/vercel.json`: build `develop` and `staging`; extend the test.
 - [ ] 3b.4 Extend `scripts/check-deploy-config.test.mjs` to assert the runbook has the environments table and the add-an-environment recipe naming the `render.yaml` block, `APP_ENV`, the Vercel branch and the variables `API_BASE_URL` and `APP_ENV` (scenario: the runbook explains how to add an environment). Write it before task 4.1.
 
