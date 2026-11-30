@@ -14,6 +14,7 @@ export const keys = {
   funnelReport: (range: string) => ['reports', 'funnel', range] as const,
   turnaroundReport: (range: string) => ['reports', 'turnaround', range] as const,
   decisionMixReport: (range: string) => ['reports', 'decision-mix', range] as const,
+  collectionsPerformanceReport: (range: string) => ['reports', 'collections-performance', range] as const,
   collections: ['collections'] as const,
   collectionsOverview: ['collections', 'overview'] as const,
   collectionsQueue: (bucket?: string) => ['collections', 'queue', bucket ?? 'all'] as const,
@@ -106,6 +107,10 @@ export function useTurnaroundReport(range: string) {
 
 export function useDecisionMixReport(range: string) {
   return useQuery({ queryKey: keys.decisionMixReport(range), queryFn: () => resources.decisionMixReport(range) });
+}
+
+export function useCollectionsPerformanceReport(range: string) {
+  return useQuery({ queryKey: keys.collectionsPerformanceReport(range), queryFn: () => resources.collectionsPerformanceReport(range) });
 }
 
 export function useComplianceQueue() {
