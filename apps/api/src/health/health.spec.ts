@@ -75,6 +75,37 @@ describe('GET /health', () => {
     expect(logSpy.mock.calls.flat().join('')).not.toMatch(/topsecretpw|postgres:/);
   });
 
+  describe('H12 /health keeps exactly status and database when APP_ENV is staging', () => {
+    const prev = process.env.APP_ENV;
+    beforeEach(() => {
+      process.env.APP_ENV = 'staging';
+    });
+    afterEach(() => {
+      if (prev === undefined) delete process.env.APP_ENV;
+      else process.env.APP_ENV = prev;
+    });
+
+    itWithDb('with the database up', async () => {
+      app = await createApp(process.env.DATABASE_URL as string);
+      let res = await request(app.getHttpServer()).get('/health');
+      for (let i = 0; i < 50 && res.status !== 200; i++) {
+        await new Promise((r) => setTimeout(r, 100));
+        res = await request(app.getHttpServer()).get('/health');
+      }
+      expect(res.status).toBe(200);
+      expect(Object.keys(res.body).sort()).toEqual(['database', 'status']);
+      expect(res.text).not.toContain('staging');
+    });
+
+    it('with the database unreachable', async () => {
+      app = await createApp(UNREACHABLE_URL);
+      const res = await request(app.getHttpServer()).get('/health');
+      expect(res.status).toBe(503);
+      expect(Object.keys(res.body).sort()).toEqual(['database', 'status']);
+      expect(res.text).not.toContain('staging');
+    });
+  });
+
   it('H6 sets X-Request-Id on the API response too', async () => {
     app = await createApp(UNREACHABLE_URL);
     const res = await request(app.getHttpServer()).get('/health').set('X-Request-Id', 'abc-1');
