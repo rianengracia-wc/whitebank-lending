@@ -55,6 +55,7 @@ Vercel, set in the project (step 4 and 5), none secret:
 - Migrations are tracked in the `migrations` table.
 - Seeders are tracked in the `seeders` table (`name`, `ran_at`). `SELECT name, ran_at FROM seeders` shows what ran. A seeder runs once; a redeploy logs `No seeders to run.` The seed rows are also insert-only, so a database seeded by hand before the table existed is recorded without changing a row.
 - To add data, append a new seeder in `packages/base/src/seed.ts`. A seeder that already ran is never rerun, so an edited value needs a new seeder.
+- CI dry-runs both on every pull request (step "Deploy dry run" in `.github/workflows/ci.yml`): the compiled `migrate.js` and `seed.js` in production mode on a throwaway database, then again, which must report `No migrations to apply.` and `No seeders to run.` It does not cover what is Render-specific (managed-database SSL, the wake delay, the retry loop); only `scripts/smoke.mjs` against the live service does. Reword either message and the step must change with it.
 - Rules for both, tested in `packages/base/src/schema.spec.ts` and `seed.spec.ts`: they must work on a fresh database and on one that already holds data. See `apps/api/README.md`.
 
 ## Same origin, no CORS
