@@ -6,9 +6,9 @@ const ID = '[A-Za-z0-9-]{1,64}';
 /** The only API routes the browser may reach through this proxy; sign-in goes through /api/session, never here. */
 const ALLOWED: Record<string, RegExp> = {
   GET: new RegExp(
-    `^(applicants|products|applications|applications/${ID}|applications/${ID}/(history|decision|loan|recommendation|compliance|consents|documents)|applications/${ID}/documents/${ID}/content|consent-records|queues/(referral|approval|booking-failed|booking-reconciliation|compliance)|reports/(funnel|turnaround|decision-mix|collections-performance)|collections/(overview|queue)|collections/cases/${ID}|override-reasons|tenant-config|holiday-calendar|rulesets|rulesets/${ID}|dev/booked-loans)$`,
+    `^(applicants|products|applications|applications/${ID}|applications/${ID}/(history|decision|loan|recommendation|compliance|consents|documents)|applications/${ID}/documents/${ID}/content|consent-records|queues/(referral|approval|booking-failed|booking-reconciliation|compliance)|reports/(funnel|turnaround|decision-mix|collections-performance)|collections/(overview|queue)|collections/cases/${ID}|override-reasons|tenant-config|holiday-calendar|rulesets|rulesets/${ID}|dev/booked-loans|dev/simulators)$`,
   ),
-  PUT: new RegExp(`^rulesets/${ID}$`),
+  PUT: new RegExp(`^(rulesets/${ID}|dev/simulators/(bureau|kyc_aml|core|delinquency_feed|virus_scan|ocr))$`),
   POST: new RegExp(
     `^(applications|applications/${ID}/(decision/replay|accept-offer|booking|booking/approve|booking/retry|recommendation|approval|decline|documents|withdraw|cancel|consents/[a-z_]{1,32}/(grant|revoke))|applications/${ID}/documents/${ID}/review|rulesets|rulesets/${ID}/(submit|approve|reject|rollback|test-run)|collections/feed/load|collections/cases/${ID}/contacts|dev/booked-loans/${ID}/missed-installments)$`,
   ),
@@ -28,9 +28,9 @@ async function forward(request: Request, { params }: { params: Promise<{ path: s
   const allowed = ALLOWED[request.method];
   if (!allowed) return problem(405, 'Method Not Allowed', 'This method is not available here.', instance);
   if (!allowed.test(path.join('/'))) return problem(404, 'Not Found', 'That route is not available here.', instance);
-  // A browser sends Origin on a cross-site POST; a different origin is never one of our own pages.
+  // A browser sends Origin on a cross-site change (POST or PUT); a different origin is never one of our own pages.
   const origin = request.headers.get('origin');
-  if (request.method === 'POST' && origin && origin !== new URL(request.url).origin)
+  if (request.method !== 'GET' && origin && origin !== new URL(request.url).origin)
     return problem(403, 'Forbidden', 'This request did not come from this site.', instance);
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   const url = new URL(request.url);
