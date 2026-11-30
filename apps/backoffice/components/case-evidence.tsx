@@ -52,6 +52,23 @@ export function RulesEvidence({ decision }: { decision: DecisionDto }) {
           </li>
         ))}
       </ul>
+      <RaisedTriggers decision={decision} />
     </>
+  );
+}
+
+/** Triggers raised after the decision by a document check (S5b); the decision's own reason codes stay as stored. */
+export function RaisedTriggers({ decision }: { decision: DecisionDto }) {
+  if (!decision.raisedTriggers || decision.raisedTriggers.length === 0) return null;
+  return (
+    <ul className="mt-2 space-y-1 text-sm" aria-label="Raised from a document check">
+      {decision.raisedTriggers.map((r) => (
+        <li key={r.code}>
+          <code className="mr-2 text-xs">{r.code}</code>
+          {r.staffText}
+          <span className="ml-2 text-xs text-foreground/70">Raised from a document check (simulated)</span>
+        </li>
+      ))}
+    </ul>
   );
 }

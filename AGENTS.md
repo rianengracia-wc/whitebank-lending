@@ -26,7 +26,7 @@ MVP scope: only apps/api and apps/backoffice (plus packages/) are built. apps/we
 
 ## Working process
 1. Read the spec and the module's code. For frontend work load the `web-conventions` skill first; for API work, `nestjs-conventions`.
-2. Propose (/openspec-propose). Before a proposal cites an existing test or file as a constraint, read it and name it; a claim not read is marked unverified. Verify with the proposal-verifier agent. Plan the waves with /plan-change, run them with /ship-change.
+2. Propose (/openspec-propose). Before a proposal cites an existing test or file as a constraint, read it and name it; a claim not read is marked unverified. A design opens the class or schema before it cites a field, and when it adds data beside an immutable record it greps every reader of that record and lists each one. Verify with the proposal-verifier agent. Plan the waves with /plan-change, run them with /ship-change.
 3. Implement strictly per tasks.md. No drive-by refactors.
 4. Every Scenario gets a test. Docs change in the same PR.
 5. /spec-review, manual test, /code-review until each is clean.

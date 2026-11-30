@@ -10,7 +10,9 @@ import { bureauChecks, runBureauConformance } from './bureau.conformance';
 import { coreChecks, runCoreConformance } from './core.conformance';
 import type { ConformanceHarness } from './harness';
 import { kycAmlChecks, runKycAmlConformance } from './kyc-aml.conformance';
+import { runOcrConformance } from './ocr.conformance';
 import { runVirusScanConformance } from './virus-scan.conformance';
+import { SimulatedOcr } from '../ocr.adapter';
 import { SimulatedVirusScan } from '../virus-scan.adapter';
 
 runBureauConformance(() => {
@@ -33,6 +35,11 @@ runKycAmlConformance(() => {
 runVirusScanConformance(() => {
   const switches = new SimulatorSwitches();
   return { port: new SimulatedVirusScan(switches), customerId: '', setMode: (m, t) => void switches.set('virus_scan', m, t) };
+});
+
+runOcrConformance(() => {
+  const switches = new SimulatorSwitches();
+  return { port: new SimulatedOcr(switches), customerId: '', setMode: (m, t) => void switches.set('ocr', m, t) };
 });
 
 if (process.env.DATABASE_URL) {

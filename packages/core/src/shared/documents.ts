@@ -55,6 +55,21 @@ export interface DocumentReviewDto {
   createdAt: string;
 }
 
+export const INCOME_CHECK_OUTCOMES = ['matches', 'mismatch', 'not_read', 'unavailable'] as const;
+export type IncomeCheckOutcome = (typeof INCOME_CHECK_OUTCOMES)[number];
+
+/** The SIMULATED OCR's reading of one proof of income version against the declared income (S5b, LND-DOC-002). */
+export interface IncomeCheckDto {
+  outcome: IncomeCheckOutcome;
+  statedMonthlyIncome: string | null;
+  declaredMonthlyIncome: string;
+  /** Stated minus declared, signed, two decimals; null when nothing was read. */
+  difference: string | null;
+  tolerancePercent: number;
+  simulated: true;
+  checkedAt: string;
+}
+
 export interface DocumentVersionDto {
   id: string;
   documentType: DocumentType;
@@ -71,6 +86,8 @@ export interface DocumentVersionDto {
   retainUntil: string;
   /** The latest review of this version, if any. */
   review: DocumentReviewDto | null;
+  /** Present only on a proof of income version that has been read (S5b). */
+  incomeCheck?: IncomeCheckDto;
 }
 
 export interface DocumentGroupDto {
