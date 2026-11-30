@@ -74,11 +74,11 @@ const TONES = {
 };
 
 /** The status in words with a tone and a dot, so colour is never the only signal. */
-export function StatusBadge({ status }: { status: string }) {
+export function StatusBadge({ status, label }: { status: string; label?: string }) {
   return (
     <span className={cn('inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-sm font-medium', TONES[statusTone(status)])}>
       <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
-      {status}
+      {label ?? status}
     </span>
   );
 }

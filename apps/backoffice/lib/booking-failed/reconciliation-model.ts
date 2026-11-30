@@ -1,4 +1,4 @@
-import type { BookingFailedOutcomeDto, BookingReconciliationDto, ReconciliationCaseDto, ReconciliationFindingDto } from '@whitebank/core/shared';
+import type { BookingFailedOutcomeDto, BookingReconciliationDto, ReconciliationFindingDto } from '@whitebank/core/shared';
 
 /** What the Reconciliation section says, as pure functions: tested without rendering. The component formats nothing itself. */
 
@@ -22,9 +22,18 @@ export function findingSentence(f: ReconciliationFindingDto, money: (v: string) 
   return `${lead}: expected ${show(f.expected)}, found ${show(f.found)}.`;
 }
 
-/** "5 checked, 4 consistent, 1 with differences". */
-export function countsSentence(r: Pick<BookingReconciliationDto, 'checked' | 'consistent' | 'mismatches'>): string {
-  return `${r.checked} checked, ${r.consistent} consistent, ${r.mismatches.length} with differences`;
+/** The three counts of the report. The difference count is in the problem tone only when it is above zero. */
+export function countsFigures(r: Pick<BookingReconciliationDto, 'checked' | 'consistent' | 'mismatches'>): { label: string; value: number; tone: 'neutral' | 'danger' }[] {
+  return [
+    { label: 'Checked', value: r.checked, tone: 'neutral' },
+    { label: 'Consistent', value: r.consistent, tone: 'neutral' },
+    { label: 'With differences', value: r.mismatches.length, tone: r.mismatches.length > 0 ? 'danger' : 'neutral' },
+  ];
+}
+
+/** "As of 30 Nov 2026, 3:05 pm", through the tenant's date formatter. */
+export function asOfText(iso: string, dateTime: (iso: string) => string): string {
+  return `As of ${dateTime(iso)}`;
 }
 
 /** True when no case has a difference (also when there is no booking case at all). */
@@ -53,12 +62,9 @@ export function attemptsLabel(n: number): string {
   return `${n} ${n === 1 ? 'attempt' : 'attempts'}`;
 }
 
-/** The accessible name of a difference row: "Case ab12cd34, 2 differences". */
-export function mismatchRowName(c: Pick<ReconciliationCaseDto, 'applicationId' | 'findings'>): string {
-  const n = c.findings.length;
-  return `Case ${c.applicationId.slice(0, 8)}, ${n} ${n === 1 ? 'difference' : 'differences'}`;
-}
-
-export function failedRowName(r: Pick<BookingFailedOutcomeDto, 'applicationId' | 'outcome' | 'status'>): string {
-  return `Case ${r.applicationId.slice(0, 8)}, ${retryOutcomeLabel(r)}`;
+/** The outcome as a badge: the status it stands for gives the tone, the label says what happened. */
+export function outcomeBadge(row: Pick<BookingFailedOutcomeDto, 'outcome' | 'status'>): { status: string; label: string } {
+  if (row.outcome === 'still_failed') return { status: 'Booking failed', label: retryOutcomeLabel(row) };
+  if (row.outcome === 'booked_after_retry') return { status: 'Booked', label: retryOutcomeLabel(row) };
+  return { status: row.status, label: retryOutcomeLabel(row) };
 }

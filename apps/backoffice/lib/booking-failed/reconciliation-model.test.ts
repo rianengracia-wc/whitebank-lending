@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { RECONCILIATION_CHECKS } from '@whitebank/core/shared';
 import {
+  asOfText,
   attemptsLabel,
-  countsSentence,
+  countsFigures,
   failedSummarySentence,
   findingSentence,
   hasNoDifferences,
   hasNoFailedBookings,
-  mismatchRowName,
+  outcomeBadge,
   retryOutcomeLabel,
 } from './reconciliation-model';
 
@@ -42,9 +43,24 @@ describe('reconciliation model', () => {
     expect(findingSentence(f, money)).toBe('Something new: expected x, found y.');
   });
 
-  it('AC-S6C-16 writes the counts sentence', () => {
-    expect(countsSentence({ checked: 5, consistent: 4, mismatches: [{ applicationId: 'a', status: 'Booked', findings: [] }] })).toBe('5 checked, 4 consistent, 1 with differences');
-    expect(countsSentence({ checked: 0, consistent: 0, mismatches: [] })).toBe('0 checked, 0 consistent, 0 with differences');
+  it('AC-S6C-16 gives the three counts, with the difference count in the problem tone only above zero', () => {
+    const one = { checked: 5, consistent: 4, mismatches: [{ applicationId: 'a', applicantName: 'n', status: 'Booked', findings: [] }] };
+    expect(countsFigures(one)).toEqual([
+      { label: 'Checked', value: 5, tone: 'neutral' },
+      { label: 'Consistent', value: 4, tone: 'neutral' },
+      { label: 'With differences', value: 1, tone: 'danger' },
+    ]);
+    expect(countsFigures({ checked: 0, consistent: 0, mismatches: [] }).map((f) => f.tone)).toEqual(['neutral', 'neutral', 'neutral']);
+  });
+
+  it('AC-S6C-16 words the as-of time through the tenant formatter', () => {
+    expect(asOfText('2026-11-30T07:05:00.000Z', (iso) => `<${iso}>`)).toBe('As of <2026-11-30T07:05:00.000Z>');
+  });
+
+  it('AC-S6C-16 shows the retry outcome as a badge in the tone of the status it stands for', () => {
+    expect(outcomeBadge({ outcome: 'still_failed', status: 'Booking failed' })).toEqual({ status: 'Booking failed', label: 'Still failed' });
+    expect(outcomeBadge({ outcome: 'booked_after_retry', status: 'Booked' })).toEqual({ status: 'Booked', label: 'Booked after retry' });
+    expect(outcomeBadge({ outcome: 'other', status: 'Cancelled' })).toEqual({ status: 'Cancelled', label: 'Now Cancelled' });
   });
 
   it('AC-S6C-16 labels the retry outcome and names any other status', () => {
@@ -55,16 +71,14 @@ describe('reconciliation model', () => {
 
   it('AC-S6C-16 detects the empty report and the empty failed list', () => {
     expect(hasNoDifferences({ mismatches: [] })).toBe(true);
-    expect(hasNoDifferences({ mismatches: [{ applicationId: 'a', status: 's', findings: [] }] })).toBe(false);
+    expect(hasNoDifferences({ mismatches: [{ applicationId: 'a', applicantName: 'n', status: 's', findings: [] }] })).toBe(false);
     expect(hasNoFailedBookings({ failed: { total: 0, stillFailed: 0, bookedAfterRetry: 0, rows: [] } })).toBe(true);
   });
 
-  it('AC-S6C-16 words the failed summary, attempts and row name', () => {
+  it('AC-S6C-16 words the failed summary and attempts', () => {
     expect(failedSummarySentence({ total: 3, stillFailed: 2, bookedAfterRetry: 1, rows: [] })).toBe('3 cases had a failed booking: 1 booked after retry, 2 still failed');
     expect(failedSummarySentence({ total: 1, stillFailed: 1, bookedAfterRetry: 0, rows: [] })).toBe('1 case had a failed booking: 0 booked after retry, 1 still failed');
     expect(attemptsLabel(1)).toBe('1 attempt');
     expect(attemptsLabel(3)).toBe('3 attempts');
-    const f = { code: 'TERMS_MISMATCH', message: '', expected: '', found: '' } as never;
-    expect(mismatchRowName({ applicationId: 'abcdef123456', findings: [f, f] })).toBe('Case abcdef12, 2 differences');
   });
 });
