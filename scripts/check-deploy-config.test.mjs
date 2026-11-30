@@ -107,15 +107,11 @@ test('render.yaml keeps the health check, an internal-only database and the star
   assert.match(start, /exec node apps\/api\/dist\/main\.js/);
 });
 
-test('vercel.json builds only develop and staging and runs the monorepo commands from the root', () => {
+test('vercel.json builds every branch (main, develop, staging and previews) unless nothing the console uses changed, and runs the monorepo commands from the root', () => {
   const v = JSON.parse(read('apps/backoffice/vercel.json'));
-  assert.match(v.ignoreCommand, /VERCEL_GIT_COMMIT_REF.*develop/);
-  assert.match(v.ignoreCommand, /VERCEL_GIT_COMMIT_REF.*staging/);
-  assert.match(v.ignoreCommand, /\] && \[.*\] \|\| git diff --quiet/);
-  // Exit 0 means skip the build: the branch condition alone must skip anything but develop and staging.
-  const cond = v.ignoreCommand.split(' || git diff')[0];
-  const skips = (ref) => spawnSync('sh', ['-c', cond], { env: { ...process.env, VERCEL_GIT_COMMIT_REF: ref } }).status === 0;
-  assert.deepEqual(['develop', 'staging', 'feature-x'].map(skips), [false, false, true]);
+  // Exit 0 skips the build: only the changed-files check may skip, never the branch name (a main or preview build was cancelled by it).
+  assert.doesNotMatch(v.ignoreCommand, /VERCEL_GIT_COMMIT_REF/);
+  assert.match(v.ignoreCommand, /^git diff --quiet HEAD\^ HEAD -- \. \.\.\/\.\.\/packages /);
   assert.match(v.installCommand, /pnpm install --frozen-lockfile/);
   assert.match(v.buildCommand, /--filter=@whitebank\/backoffice\.\.\./);
 });
