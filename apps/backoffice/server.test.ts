@@ -189,6 +189,32 @@ describe('/api/bff proxy', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('AC-S14A-10 forwards the paging query and returns X-Total-Count', async () => {
+    jar.get.mockReturnValue({ value: 'jwt-123' });
+    const fetchMock = vi.fn(async () => new Response('[]', { status: 200, headers: { 'X-Total-Count': '130', 'content-type': 'application/json' } }));
+    vi.stubGlobal('fetch', fetchMock);
+    const res = await bffGet(new Request('http://localhost:3000/api/bff/applications?status=Booked&limit=25&offset=25'), { params: Promise.resolve({ path: ['applications'] }) });
+    expect((fetchMock.mock.calls[0] as unknown as [string])[0]).toBe('http://localhost:3001/applications?status=Booked&limit=25&offset=25');
+    expect(res.headers.get('x-total-count')).toBe('130');
+  });
+
+  it('AC-S14A-10 does not invent X-Total-Count when the API sends none', async () => {
+    jar.get.mockReturnValue({ value: 'jwt-123' });
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('[]', { status: 200 })));
+    const res = await bffGet(new Request('http://localhost:3000/api/bff/applications'), { params: Promise.resolve({ path: ['applications'] }) });
+    expect(res.headers.get('x-total-count')).toBeNull();
+  });
+
+  it('AC-S14A-10 forwards every paged route and still refuses near misses', async () => {
+    const fetchMock = vi.fn(async () => new Response('[]', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    const paged = [['applications'], ['queues', 'referral'], ['queues', 'approval'], ['queues', 'booking-failed'], ['queues', 'compliance'], ['consent-records'], ['collections', 'queue'], ['rulesets', 'change-log'], ['dev', 'booked-loans']];
+    for (const path of paged) expect((await call('GET', path)).status).toBe(200);
+    fetchMock.mockClear();
+    for (const path of [['applications', 'x', 'y', 'z'], ['queues', 'referral', 'x'], ['collections', 'queue', 'x'], ['rulesets', 'change-log', 'x', 'y'], ['dev', 'booked-loans', 'a', 'b']]) expect((await call('GET', path)).status).toBe(404);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('AC-S10B-23 forwards the consent routes and refuses near misses', async () => {
     const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);
