@@ -15,3 +15,10 @@ One new section on the existing Booking failed screen (`/booking-failed`), below
 
 ## Layout
 Same column as the queue (the shell gives the width). Heading and queue share one right edge. Phone: findings wrap under the case reference, rows are at least 44 px tall, no horizontal scroll at 375, 768, 1280, 1920 and 2560. Hover background, pointer cursor and the amber focus ring on the row links.
+
+## Changes after the critique (UI gate)
+- Header: "Reconciliation" alone in the h2, the Simulated tag beside it, and an "As of" time from `generatedAt`.
+- Counts: three labelled figures (Checked, Consistent, With differences), the last in the problem tone only above zero.
+- Rows (differences and failed bookings): applicant name first, then the ref and the status or outcome badge; the outcome is a badge (Still failed in the danger tone, Booked after retry in the success tone).
+- Each finding has a red left marker; the link name is its visible text (no aria-label).
+- A top border and a larger gap separate the section from the queue.

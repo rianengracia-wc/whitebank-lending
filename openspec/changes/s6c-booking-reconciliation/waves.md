@@ -58,3 +58,18 @@ None is made wrong. Tests that enumerate and gain an entry or an unchanged-by-de
 - Layout check (`docs/ui-checks/layout-check.md`) on `/booking-failed` at 375, 768, 1280, 1920 and 2560 px: 0 failures. Screenshot at 375 px reviewed: no sideways scroll, rows readable.
 - Fixed after the walkthrough: the sentence "a loan account, a repayment schedule but the application is not Booked" now joins the list with "and" (service unit and s6c tests rerun green).
 - Not run: `/impeccable critique` (two isolated assessments); open for the user's decision at this gate. Not exercised in the browser: the report's own error state (covered by the component tests) and roles that get 403 (covered by the API tests). Known nit: the section heading's accessible name reads "ReconciliationSimulated" because the tag sits inside the h2, the same pattern as the Reports sections.
+
+## Critique result (run at the UI gate, at the user's choice)
+
+`/impeccable critique` on the Reconciliation section, two isolated assessments (A design review, B detector and browser evidence): 22/36 over nine heuristics (heuristic 5 n/a), Acceptable, 0 P0, 1 P1, 2 P2, 2 P3. Detector 0 findings; contrast, targets, cursor and focus ring all passed. Snapshot `.impeccable/critique/2026-11-30T07-05-15Z__booking-failed-reconciliation-section-tsx-81776d3c.md`.
+
+Fixed at the user's direction (applicant name option and all fixes), tests first (they failed to compile or assert before the code):
+- P1 cases were shown only as a hash: each case and failed-booking row now carries `applicantName` (DTO, service, AC-S6C-13 changed from "no applicant name" to "no more personal data than the queue shows", spec, A-S6C-3, design D10, acceptance and independent tests).
+- P2 outcome: a badge in the tone of the status it stands for (`StatusBadge` gained an optional `label`), name and ref and outcome in one first column.
+- P2 hierarchy: three labelled figures with the difference count in the problem tone only above zero, a top border between the queue and the section, a `text-base` summary heading.
+- P3 wording and context: "The simulated core holds...", an "As of" time from `generatedAt`; each finding has a red left marker so a green Booked badge does not read as fine.
+- Accessibility: the row `aria-label` is removed so the visible text (name, ref, status, findings) is the link name (label in name); the Simulated tag moved out of the h2, so the heading and region name is "Reconciliation".
+
+Re-checked after the fixes under the lock (own servers on 4310 and 4311, database `whitebank_test_s6c_ui`, stopped, lock released): layout check on `/booking-failed` at 375, 768, 1280, 1920 and 2560 px: 0 failures; screenshot at 375 px reviewed.
+
+Retro (user approved both): AGENTS.md Working process items 10 and 11 added (derived numbers come from the test or code; UI agents commit the failing test first), committed c6cacda.
