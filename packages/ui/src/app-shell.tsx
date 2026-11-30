@@ -147,7 +147,7 @@ export function AppShell({
   return (
     <div className="flex min-h-dvh bg-background text-foreground">
       <SkipLink />
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col bg-sidebar p-4 lg:flex">
+      <aside data-surface="dark" className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col bg-sidebar p-4 lg:flex">
         <div className="mb-8 px-2 pt-1"><Wordmark dark name={productName} logoUrl={logoUrl} /></div>
         <nav aria-label="Main" data-testid="inline-nav" className="hidden lg:block">
           <NavList items={items} activePath={activePath} Link={linkComponent} dark />

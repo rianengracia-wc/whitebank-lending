@@ -16,6 +16,19 @@ describe('tenant settings validation', () => {
     expect(contrastRatio('#fff', '#000000')).toBeCloseTo(21, 5);
   });
 
+  it('the default focus ring is at least 3:1 on a white card and on the page, so keyboard focus is visible (WCAG 1.4.11)', () => {
+    expect(contrastRatio(DEFAULT_TENANT_SETTINGS.theme.ring, '#ffffff')).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(DEFAULT_TENANT_SETTINGS.theme.ring, '#f5f5f9')).toBeGreaterThanOrEqual(3);
+  });
+
+  it('a focus ring that is under 3:1 on white or on the page is rejected, naming the pair, and the default is served', () => {
+    const faint = withTheme({ ring: '#d88728' });
+    const check = validateTenantSettings(faint);
+    expect(check).toEqual({ ok: false, failed: ['contrast:ring-on-white', 'contrast:ring-on-paper'] });
+    expect(resolveTenantSettings(faint)).toBe(DEFAULT_TENANT_SETTINGS);
+    expect(validateTenantSettings(withTheme({ ring: '#1d4ed8' }))).toEqual({ ok: true });
+  });
+
   it('AC-PLT-03: a low-contrast accent ink is rejected and the default served', () => {
     const bad = withTheme({ accentInk: '#e0c060' });
     const res = validateTenantSettings(bad);

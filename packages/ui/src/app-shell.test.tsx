@@ -104,6 +104,12 @@ describe('AppShell navigation', () => {
     expect(header).toHaveClass('lg:hidden');
   });
 
+  it('marks the sidebar as a dark surface, so the focus ring inside it is the one that is visible on dark', () => {
+    render(<AppShell items={ops} activePath="/booking" />);
+    expect(screen.getByRole('complementary')).toHaveAttribute('data-surface', 'dark');
+    expect(screen.getByRole('banner')).not.toHaveAttribute('data-surface');
+  });
+
   it('keeps the user and Sign out at the bottom of the phone menu', async () => {
     const onSignOut = vi.fn();
     render(<AppShell items={ops} activePath="/booking" user={{ name: 'Marco Bautista', roleLabel: 'Loan operations' }} onSignOut={onSignOut} />);

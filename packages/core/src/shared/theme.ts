@@ -67,6 +67,8 @@ export function validateTenantSettings(s: TenantSettingsDto): TenantSettingsChec
       ['sidebar-ink', SIDEBAR_INK, t.sidebar as string],
     ];
     for (const [name, a, b] of pairs) if (contrastRatio(a, b) < 4.5) failed.push(`contrast:${name}`);
+    // The keyboard focus ring is a graphic, so it needs 3:1 (WCAG 1.4.11), not the 4.5:1 of text.
+    for (const [name, b] of [['ring-on-white', WHITE], ['ring-on-paper', PAPER]] as const) if (contrastRatio(t.ring as string, b) < 3) failed.push(`contrast:${name}`);
   }
   return failed.length ? { ok: false, failed } : { ok: true };
 }

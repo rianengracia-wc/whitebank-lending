@@ -33,7 +33,7 @@ export const DEFAULT_TENANT_SETTINGS: TenantSettingsDto = {
   version: 1,
   productName: 'WhiteBank Lending',
   logoUrl: null,
-  theme: { primary: '#2d2d3d', accent: '#a5631a', accentInk: '#8f5514', sidebar: '#1e1e29', ring: '#d88728' },
+  theme: { primary: '#2d2d3d', accent: '#a5631a', accentInk: '#8f5514', sidebar: '#1e1e29', ring: '#a5631a' },
   locale: 'en-PH',
   currency: 'PHP',
   dateStyle: 'medium',

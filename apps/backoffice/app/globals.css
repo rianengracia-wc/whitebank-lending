@@ -16,7 +16,8 @@
   --color-accent-ink: #8f5514;
   --color-selection: #f2d6a8;
   --color-sidebar-foreground: #ececf2;
-  --color-ring: #d88728;
+  --color-ring: #a5631a;
+  --color-ring-on-dark: #d88728;
   --color-sidebar: #1e1e29;
   --color-sidebar-hover: #2d2d3d;
   --color-info: #435289;
@@ -64,10 +65,13 @@ h2 {
   }
 }
 
-/* Keyboard focus is always the same amber ring, on every focusable element. */
+/* Keyboard focus is always the same 2px gold ring, on every focusable element. It is the deeper gold on light surfaces and the brighter amber inside the dark sidebar, so it reaches 3:1 on both. */
 :focus-visible {
   outline: 2px solid var(--color-ring);
   outline-offset: 2px;
+}
+[data-surface='dark'] {
+  --color-ring: var(--color-ring-on-dark);
 }
 
 /* Browser surfaces take the palette too. */
