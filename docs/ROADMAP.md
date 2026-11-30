@@ -212,7 +212,7 @@ Design notes (4 to 6 pages), AI evidence, e2e F1 and F2 if time allows. Mechanic
 | ID | Module | Requirement | Status | Note |
 |---|---|---|---|---|
 | LND-SS-007 | SS | Restructuring or payment holiday request | Deferred | Planned; F7 step 3. |
-| LND-CLX-001 | CLX | Daily delinquency feed and buckets | In | S8a: simulated feed port, buckets from a seeded versioned configuration, daily trigger, case history. Linking booked loans is S8b. |
+| LND-CLX-001 | CLX | Daily delinquency feed and buckets | In | S8a: simulated feed port, buckets from a seeded versioned configuration, daily trigger, case history. S8b: loans booked through F1 and F2 are read by the feed once the demo operator marks an installment missed (simulated), age into a bucket and open a case that links to its application. Criteria: `docs/acceptance/s8b-booked-loans-collections.md`. |
 | LND-CLX-002 | CLX | Collection strategies | Deferred | Planned. |
 | LND-CLX-003 | CLX | Pre-due and overdue reminders | Deferred | Planned; uses S7 notifications. |
 | LND-CLX-004 | CLX | Collector queues, contact log, promise to pay | In | S8a: Collections role (Jun Ramos), queue, append-only contact log, promise tracking, screens. |

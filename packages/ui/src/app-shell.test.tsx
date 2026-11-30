@@ -89,6 +89,37 @@ describe('AppShell navigation', () => {
     expect(onSignOut).toHaveBeenCalledOnce();
   });
 
+  it('puts the user and Sign out at the bottom of the sidebar, not in the top header', async () => {
+    const onSignOut = vi.fn();
+    render(<AppShell items={ops} activePath="/booking" user={{ name: 'Marco Bautista', roleLabel: 'Loan operations' }} onSignOut={onSignOut} />);
+    const side = screen.getByRole('complementary');
+    expect(within(side).getByText('Marco Bautista')).toBeInTheDocument();
+    expect(within(side).getByText('Loan operations')).toBeInTheDocument();
+    expect(within(side).getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
+    // The last thing in the sidebar, after the navigation.
+    expect(side.lastElementChild).toContainElement(within(side).getByRole('button', { name: 'Sign out' }));
+    const header = screen.getByRole('banner');
+    expect(within(header).queryByText('Marco Bautista')).not.toBeInTheDocument();
+    expect(within(header).queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument();
+    expect(header).toHaveClass('lg:hidden');
+  });
+
+  it('marks the sidebar as a dark surface, so the focus ring inside it is the one that is visible on dark', () => {
+    render(<AppShell items={ops} activePath="/booking" />);
+    expect(screen.getByRole('complementary')).toHaveAttribute('data-surface', 'dark');
+    expect(screen.getByRole('banner')).not.toHaveAttribute('data-surface');
+  });
+
+  it('keeps the user and Sign out at the bottom of the phone menu', async () => {
+    const onSignOut = vi.fn();
+    render(<AppShell items={ops} activePath="/booking" user={{ name: 'Marco Bautista', roleLabel: 'Loan operations' }} onSignOut={onSignOut} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Open navigation' }));
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByText('Marco Bautista')).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Sign out' }));
+    expect(onSignOut).toHaveBeenCalledOnce();
+  });
+
   it('renders no h1 itself, so a page contributes exactly one', () => {
     render(
       <AppShell items={ops} activePath="/booking">

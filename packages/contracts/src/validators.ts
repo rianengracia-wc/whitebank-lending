@@ -75,6 +75,15 @@ export function parseDelinquencyFeed(raw: unknown): DelinquencyFeedResult {
     must(typeof x.outstandingBalance === 'string' && DECIMAL.test(x.outstandingBalance), 'delinquency_feed', raw, 'outstandingBalance');
     must(typeof x.source === 'string', 'delinquency_feed', raw, 'source');
     must(x.simulated === true, 'delinquency_feed', raw, 'simulated');
+    must(x.applicationId === undefined || (typeof x.applicationId === 'string' && x.applicationId.length > 0), 'delinquency_feed', raw, 'applicationId');
+    must(x.missedInstallments === undefined || Array.isArray(x.missedInstallments), 'delinquency_feed', raw, 'missedInstallments');
+    for (const i of (x.missedInstallments ?? []) as unknown[]) {
+      must(isObject(i), 'delinquency_feed', raw, 'missedInstallment');
+      const m = i as Record<string, unknown>;
+      must(Number.isInteger(m.number) && (m.number as number) > 0, 'delinquency_feed', raw, 'missedInstallment.number');
+      must(typeof m.dueDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(m.dueDate), 'delinquency_feed', raw, 'missedInstallment.dueDate');
+      must(typeof m.amount === 'string' && DECIMAL.test(m.amount), 'delinquency_feed', raw, 'missedInstallment.amount');
+    }
   }
   return raw as DelinquencyFeedResult;
 }

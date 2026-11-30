@@ -43,6 +43,9 @@ const ROUTES = [
   'GET /applications/{id}/compliance',
   'GET /dev/simulators',
   'PUT /dev/simulators/{name}',
+  // S8b
+  'GET /dev/booked-loans',
+  'POST /dev/booked-loans/{accountNumber}/missed-installments',
   // S10a
   'GET /reports/funnel',
   'GET /reports/turnaround',
@@ -84,6 +87,8 @@ const S3_ROUTES: [string, string][] = [
   ['get', '/applications/1b000000-0000-4000-8000-000000000001/compliance'],
   ['get', '/dev/simulators'],
   ['put', '/dev/simulators/bureau'],
+  ['get', '/dev/booked-loans'],
+  ['post', '/dev/booked-loans/SIM-0000000000/missed-installments'],
   ['get', '/reports/funnel'],
   ['get', '/reports/turnaround'],
   ['get', '/reports/decision-mix'],

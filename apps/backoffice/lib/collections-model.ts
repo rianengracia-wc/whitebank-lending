@@ -1,11 +1,14 @@
 import {
   CONTACT_CHANNELS,
+  CASE_ROLES,
   CONTACT_OUTCOMES,
   NOTE_MAX,
   compareMoney,
   isMoneyString,
   type CaseHistoryDto,
   type LogContactBody,
+  type MissedInstallmentDto,
+  type Role,
 } from '@whitebank/core/shared';
 import { ApiError } from './api';
 
@@ -81,7 +84,37 @@ const HISTORY_WORDS: Record<string, string> = {
   cured: 'Case cured: the loan left the feed',
 };
 
-export const historyWords = (h: Pick<CaseHistoryDto, 'kind'>): string => HISTORY_WORDS[h.kind] ?? h.kind;
+export function historyWords(h: Pick<CaseHistoryDto, 'kind'> & Partial<Pick<CaseHistoryDto, 'detail'>>): string {
+  const detail = (h.detail ?? {}) as { source?: string; installment?: number };
+  if (h.kind === 'opened' && detail.source === 'booked') return 'Case opened from the feed (booked loan)';
+  if (h.kind === 'installment_missed') return `Installment${typeof detail.installment === 'number' ? ` ${detail.installment}` : ''} marked missed by the demo operator`;
+  return HISTORY_WORDS[h.kind] ?? h.kind;
+}
+
+export const sourceLabel = (source: string): string => (source === 'booked' ? 'Booked loan' : 'Simulated seed');
+
+/** The booked application: a link for roles that may open applications; Collections cannot (AC-S8A-19), so it gets text only. */
+export function applicationReference(role: Role, applicationId: string): { text: string; href: string | null } {
+  const short = applicationId.slice(0, 8);
+  return CASE_ROLES.includes(role)
+    ? { text: short, href: `/applications/${applicationId}` }
+    : { text: short, href: null };
+}
+
+export const missedInstallmentLine = (m: MissedInstallmentDto, money: (value: string) => string): string => `Installment ${m.number}, due ${m.dueDate}, ${money(m.amount)}`;
+
+/** Installments the history says were marked missed that the case's figures do not hold yet: they count after the next feed load. */
+export function waitingInstallments(missed: MissedInstallmentDto[], history: Pick<CaseHistoryDto, 'kind' | 'detail'>[]): number[] {
+  const held = new Set(missed.map((m) => m.number));
+  const marked = history.filter((h) => h.kind === 'installment_missed').map((h) => (h.detail as { installment?: number } | null)?.installment);
+  return [...new Set(marked)].filter((n): n is number => typeof n === 'number' && !held.has(n)).sort((a, b) => a - b);
+}
+
+export function waitingInstallmentsNote(numbers: number[]): string | null {
+  if (numbers.length === 0) return null;
+  const many = numbers.length > 1;
+  return `${many ? 'Installments' : 'Installment'} ${numbers.join(', ')} ${many ? 'were' : 'was'} marked missed after the last feed load. ${many ? 'They count' : 'It counts'} in these figures after the next load.`;
+}
 
 const PROMISE_WORDS = { open: 'Open', kept: 'Kept', broken: 'Broken' } as const;
 export const promiseStatusWords = (status: keyof typeof PROMISE_WORDS): string => PROMISE_WORDS[status];

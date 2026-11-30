@@ -102,6 +102,14 @@ export interface DisbursementPort {
   disburse(request: DisburseRequest, context?: unknown): Promise<DisbursementResult>;
 }
 
+/** An installment of a booked loan that the simulated core holds as missed (S8b). Money is a decimal string. */
+export interface MissedInstallment {
+  number: number;
+  /** ISO date. */
+  dueDate: string;
+  amount: string;
+}
+
 /** One delinquent loan in the daily feed. `source` names where the loan came from (S8a: `seed`), so a second source can be added later. */
 export interface DelinquentLoan extends Simulated {
   accountNumber: string;
@@ -110,6 +118,9 @@ export interface DelinquentLoan extends Simulated {
   overdueAmount: string;
   outstandingBalance: string;
   source: string;
+  /** Only for loans booked through the core (source `booked`): the application that was booked and the installments marked missed. */
+  applicationId?: string;
+  missedInstallments?: MissedInstallment[];
 }
 
 export interface DelinquencyFeedResult extends Simulated {

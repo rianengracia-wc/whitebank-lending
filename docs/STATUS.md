@@ -53,6 +53,8 @@ Spec column is filled when an OpenSpec change exists; Tests column when tests ex
 | S8a | Delinquency feed, buckets, collector queue and case (LND-CLX-001), simulated | Done | [S8A 01-08, 23-25, 27](acceptance/s8a-collections-core.md) | [s8a-collections-core](../openspec/changes/archive/2026-11-29-s8a-collections-core/) | api acceptance specs `acceptance/s8a`, base unit tests |
 | S8a | Contact log, promise to pay, case history (LND-CLX-004) | Done | S8A 09-13, 25-26 | [s8a-collections-core](../openspec/changes/archive/2026-11-29-s8a-collections-core/) | api acceptance specs `acceptance/s8a` |
 | S8a | Contact rules: hours and frequency (LND-CLX-007), Collections role and screens | Done | S8A 14-22 | [s8a-collections-core](../openspec/changes/archive/2026-11-29-s8a-collections-core/) | api acceptance specs, backoffice `collections-screens.test.tsx` |
+| S8b | Booked loans in the delinquency feed, ageing, case linked to its application, case history (LND-CLX-001 booked-loan part), simulated | Done | [S8B 01-09, 15, 17-19](acceptance/s8b-booked-loans-collections.md) | [s8b-booked-loans-collections](../openspec/changes/archive/2026-11-29-s8b-booked-loans-collections/) | api acceptance `acceptance/s8b-independent`, base unit, conformance and schema specs |
+| S8b | Demo operator marks an installment missed (demo mode only, simulated) and the Demo page and Collections screens show it | Done | S8B 10-14, 16 | [s8b-booked-loans-collections](../openspec/changes/archive/2026-11-29-s8b-booked-loans-collections/) | api acceptance `acceptance/s8b-independent`, backoffice `demo-screens.test.tsx`, `lib/demo-model.test.ts` |
 | S10c | Collections performance report (LND-RPT-005): contact, promise-kept and cure rates, recovery, by bucket, supervisor only, GET only, simulated | Done | [S10c RPT5-01 to 11](acceptance/s10c-portfolio-reports.md) | [s10c-portfolio-reports](../openspec/changes/archive/2026-11-30-s10c-portfolio-reports/) | [waves.md](../openspec/changes/archive/2026-11-30-s10c-portfolio-reports/waves.md) |
 | S10c | Collections performance section on the Reports screen | Done | S10c RPT5-12 | [s10c-portfolio-reports](../openspec/changes/archive/2026-11-30-s10c-portfolio-reports/) | [waves.md](../openspec/changes/archive/2026-11-30-s10c-portfolio-reports/waves.md) |
 | S10a | Related-party referral trigger (RF_RELATED_PARTY) | Done | S10a CMP-01 to 06 | [s10a-reports](../openspec/changes/archive/2026-11-29-s10a-reports/) | [waves.md](../openspec/changes/archive/2026-11-29-s10a-reports/waves.md) |
@@ -74,4 +76,5 @@ Must = required by the Mechanics doc; Should = cut first if time runs short.
 | s9a-ruleset-publish.md | 23 | 10 | 33 |
 | s5a-case-documents.md | 19 | 6 | 25 |
 | s8a-collections-core.md | 18 | 9 | 27 |
-| Total | 130 | 65 | 195 |
+| s8b-booked-loans-collections.md | 15 | 4 | 19 |
+| Total | 145 | 69 | 214 |

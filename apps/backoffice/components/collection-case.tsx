@@ -4,7 +4,12 @@ import Link from 'next/link';
 import { Button } from '@whitebank/ui';
 import { CHANNEL_LABELS, CONTACT_CHANNELS, CONTACT_OUTCOMES, NOTE_MAX, OUTCOME_LABELS, type ContactWindowDto } from '@whitebank/core/shared';
 import {
+  applicationReference,
   contactErrorMessage,
+  missedInstallmentLine,
+  waitingInstallments,
+  waitingInstallmentsNote,
+  sourceLabel,
   EMPTY_CONTACT_FORM,
   historyWords,
   loadErrorMessage,
@@ -18,11 +23,12 @@ import {
 } from '../lib/collections-model';
 import { useCollectionCase, useLogContact } from '../lib/queries';
 import { useFormat } from '../lib/tenant-context';
+import { useUser } from '../lib/user-context';
 import { Alert, Fact, inputClass, Loading, PageHeader, Section, Select, SimulatedLabel } from './ui';
 
 function FieldMessage({ id, message }: { id: string; message?: string }) {
   return message ? (
-    <p id={id} className="text-sm text-danger">
+    <p id={id} role="alert" className="text-sm text-danger">
       {message}
     </p>
   ) : null;
@@ -38,7 +44,11 @@ function ContactForm({ id, window: contactWindow }: { id: string; window: Contac
   const [values, setValues] = React.useState<ContactFormValues>(EMPTY_CONTACT_FORM);
   const [errors, setErrors] = React.useState<ContactFormErrors>({});
   const set = (name: keyof ContactFormValues) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
-    setValues((v) => ({ ...v, [name]: e.target.value }));
+    {
+      setValues((v) => ({ ...v, [name]: e.target.value }));
+      // A field that was wrong and has changed no longer shows its old error; the next check decides again.
+      setErrors((x) => ({ ...x, [name]: undefined }));
+    };
   const invalid = (name: keyof ContactFormValues) => (errors[name] ? true : undefined);
 
   // Keyboard and screen-reader users land on the first field that needs attention.
@@ -75,7 +85,7 @@ function ContactForm({ id, window: contactWindow }: { id: string; window: Contac
           <label htmlFor="channel" className="text-sm font-medium">
             Channel
           </label>
-          <Select id="channel" value={values.channel} onChange={set('channel')} aria-invalid={invalid('channel')} aria-describedby="channel-error">
+          <Select id="channel" value={values.channel} onChange={set('channel')} aria-invalid={invalid('channel')} aria-describedby={errors.channel ? 'channel-error' : undefined}>
             <option value="">Choose a channel</option>
             {CONTACT_CHANNELS.map((c) => (
               <option key={c} value={c}>
@@ -89,7 +99,7 @@ function ContactForm({ id, window: contactWindow }: { id: string; window: Contac
           <label htmlFor="outcome" className="text-sm font-medium">
             Outcome
           </label>
-          <Select id="outcome" value={values.outcome} onChange={set('outcome')} aria-invalid={invalid('outcome')} aria-describedby="outcome-error">
+          <Select id="outcome" value={values.outcome} onChange={set('outcome')} aria-invalid={invalid('outcome')} aria-describedby={errors.outcome ? 'outcome-error' : undefined}>
             <option value="">Choose an outcome</option>
             {CONTACT_OUTCOMES.map((o) => (
               <option key={o} value={o}>
@@ -112,7 +122,7 @@ function ContactForm({ id, window: contactWindow }: { id: string; window: Contac
                 value={values.promiseAmount}
                 onChange={set('promiseAmount')}
                 aria-invalid={invalid('promiseAmount')}
-                aria-describedby="promiseAmount-error"
+                aria-describedby={errors.promiseAmount ? 'promiseAmount-error' : undefined}
                 placeholder="5000.00"
               />
               <FieldMessage id="promiseAmount-error" message={errors.promiseAmount} />
@@ -128,7 +138,7 @@ function ContactForm({ id, window: contactWindow }: { id: string; window: Contac
                 value={values.promiseDate}
                 onChange={set('promiseDate')}
                 aria-invalid={invalid('promiseDate')}
-                aria-describedby="promiseDate-error"
+                aria-describedby={errors.promiseDate ? 'promiseDate-error' : undefined}
               />
               <FieldMessage id="promiseDate-error" message={errors.promiseDate} />
             </div>
@@ -145,7 +155,7 @@ function ContactForm({ id, window: contactWindow }: { id: string; window: Contac
             value={values.note}
             onChange={set('note')}
             aria-invalid={invalid('note')}
-            aria-describedby="note-error"
+            aria-describedby={errors.note ? 'note-error' : undefined}
           />
           <FieldMessage id="note-error" message={errors.note} />
         </div>
@@ -173,7 +183,9 @@ function ContactForm({ id, window: contactWindow }: { id: string; window: Contac
 /** One collection case: the money first, then the promise and the contact form, the contact log and the history (all simulated data). */
 export function CollectionCase({ id }: { id: string }) {
   const fmt = useFormat();
+  const user = useUser();
   const { data: c, error, refetch } = useCollectionCase(id);
+  const appRef = c?.applicationId ? applicationReference(user.role, c.applicationId) : { text: '', href: null };
   return (
     <>
       <PageHeader title={c ? c.borrowerName : 'Collection case'}>
@@ -211,8 +223,40 @@ export function CollectionCase({ id }: { id: string }) {
                 <dl className="grid gap-3 sm:grid-cols-2">
                   <Fact label="Account" value={c.accountNumber} />
                   <Fact label="Feed date" value={c.lastFeedDate} />
+                  <Fact label="Source" value={sourceLabel(c.source)} />
+                  {c.source === 'booked' && c.applicationId && (
+                    <Fact
+                      label="Application"
+                      value={
+                        appRef.href ? (
+                          <>
+                            <span className="font-mono uppercase">{appRef.text}</span>{' '}
+                            <Link href={appRef.href} className="inline-flex min-h-11 cursor-pointer items-center font-medium underline underline-offset-4">
+                              Open application
+                            </Link>
+                          </>
+                        ) : (
+                          <span className="font-mono uppercase">{appRef.text}</span>
+                        )
+                      }
+                    />
+                  )}
                 </dl>
               </Section>
+              {c.source === 'booked' && (
+                <Section title="Missed installments" simulated>
+                  <ul className="divide-y divide-border">
+                    {c.missedInstallments.map((m) => (
+                      <li key={m.number} className="num py-2 text-sm">
+                        {missedInstallmentLine(m, fmt.money)}
+                      </li>
+                    ))}
+                  </ul>
+                  {waitingInstallmentsNote(waitingInstallments(c.missedInstallments, c.history)) && (
+                    <p className="mt-2 text-sm text-foreground/70">{waitingInstallmentsNote(waitingInstallments(c.missedInstallments, c.history))}</p>
+                  )}
+                </Section>
+              )}
               <Section title="Promise to pay">
                 {c.promises.length === 0 && <p className="text-sm text-foreground/70">No promise yet.</p>}
                 <ul className="divide-y divide-border">
@@ -258,7 +302,8 @@ export function CollectionCase({ id }: { id: string }) {
                 <ol className="divide-y divide-border">
                   {c.history.map((h) => (
                     <li key={h.id} className="py-2 text-sm">
-                      <p className="font-medium">{historyWords(h)}</p>
+                      <p className="font-medium">{historyWords(h)}
+                        {h.kind === 'installment_missed' && <SimulatedLabel />}</p>
                       <p className="text-foreground/70">
                         {h.actorName}, {fmt.dateTime(h.occurredAt)}
                       </p>

@@ -4,6 +4,8 @@ const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
 const PAPER = '#f5f5f9';
 const WHITE = '#ffffff';
 const SIDEBAR_INK = '#ececf2';
+/** The focus ring inside the dark sidebar (globals.css --color-ring-on-dark); not a tenant field, so the tenant's sidebar colour must keep it visible. */
+const RING_ON_DARK = '#d88728';
 
 function rgb(hex: string): [number, number, number] {
   const h = hex.length === 4 ? [...hex.slice(1)].map((c) => c + c).join('') : hex.slice(1);
@@ -67,6 +69,9 @@ export function validateTenantSettings(s: TenantSettingsDto): TenantSettingsChec
       ['sidebar-ink', SIDEBAR_INK, t.sidebar as string],
     ];
     for (const [name, a, b] of pairs) if (contrastRatio(a, b) < 4.5) failed.push(`contrast:${name}`);
+    // The keyboard focus ring is a graphic, so it needs 3:1 (WCAG 1.4.11), not the 4.5:1 of text.
+    for (const [name, b] of [['ring-on-white', WHITE], ['ring-on-paper', PAPER]] as const) if (contrastRatio(t.ring as string, b) < 3) failed.push(`contrast:${name}`);
+    if (contrastRatio(RING_ON_DARK, t.sidebar as string) < 3) failed.push('contrast:ring-on-sidebar');
   }
   return failed.length ? { ok: false, failed } : { ok: true };
 }

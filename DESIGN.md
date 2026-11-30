@@ -10,7 +10,8 @@ colors:
   hairline: "#dedee8"
   gold: "#a5631a"
   gold-ink: "#8f5514"
-  gold-focus: "#d88728"
+  gold-focus: "#a5631a"
+  gold-focus-on-dark: "#d88728"
   gold-tint: "#f2d6a8"
   info: "#435289"
   info-soft: "#eef1f9"
@@ -138,7 +139,8 @@ An ink-and-slate neutral base with one gold accent and four tinted status colour
 ### Secondary
 - **Counting-House Gold** (#a5631a): the brand monogram and brand moments. Used on a small fraction of any screen; its rarity is the point.
 - **Gold Ink** (#8f5514): gold as text on light surfaces (links, the warning status ink). It is the brand gold darkened to 5.55:1 on paper, because the brand gold itself is 4.39:1 and fails for text.
-- **Focus Amber** (#d88728): the keyboard focus ring on every focusable element, always 2px with a 2px offset.
+- **Focus Gold** (#a5631a, the Counting-House Gold): the keyboard focus ring on light surfaces (4.8:1 on a card, 4.4:1 on the page, 4.1:1 on a muted fill), always 2px with a 2px offset.
+- **Focus Amber** (#d88728): the same ring inside the dark sidebar (5.8:1 on the sidebar, 4.8:1 on its active row), set by marking the surface `data-surface="dark"`. A new dark surface carries that attribute.
 - **Gold Tint** (#f2d6a8): the text selection background.
 
 ### Neutral
@@ -203,7 +205,7 @@ Gently rounded: 10px on controls, 14px on cards, fully round on status chips, co
 - **Shape:** 10px radius, 44px tall, 16px side padding.
 - **Primary:** solid Ledger Ink with white text; one primary action per view.
 - **Outline:** Paper fill with a hairline border (Sign out, Cancel).
-- **Hover / Focus:** hover shifts the fill one step; focus shows a 2px Focus Amber ring with a 2px offset. Disabled drops to half opacity and does not respond.
+- **Hover / Focus:** hover shifts the fill one step; focus shows a 2px Focus Gold ring (Focus Amber on the dark sidebar) with a 2px offset. Disabled drops to half opacity and does not respond.
 
 ### Status chips
 - **Style:** pill, soft tint with dark ink of the same hue, a 6px leading dot, 14px medium text.
@@ -218,7 +220,7 @@ Gently rounded: 10px on controls, 14px on cards, fully round on status chips, co
 
 ### Inputs / Fields
 - **Style:** 44px tall, Surface White fill (on a white card a Paper fill reads as disabled), 1px Hairline border, 10px radius. A select is drawn the same way with a 20px chevron at the right; its option list stays the browser's own.
-- **Focus:** the Focus Amber ring.
+- **Focus:** the Focus Gold ring.
 - **Error / Disabled:** an invalid field takes a Danger border, with its message beside it in Danger ink; the message names the problem and the way out.
 
 ### Navigation

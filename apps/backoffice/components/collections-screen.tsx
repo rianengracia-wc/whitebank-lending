@@ -2,7 +2,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { Button, cn } from '@whitebank/ui';
-import { loadErrorMessage, loadResultWords, queueHeading, SIMULATED_NOTE } from '../lib/collections-model';
+import { loadErrorMessage, loadResultWords, queueHeading, SIMULATED_NOTE, sourceLabel } from '../lib/collections-model';
 import { useCollectionsOverview, useCollectionsQueue, useLoadFeed } from '../lib/queries';
 import { useFormat } from '../lib/tenant-context';
 import { Alert, Loading, PageHeader, SimulatedLabel } from './ui';
@@ -39,7 +39,7 @@ export function CollectionsScreen() {
       )}
       {!overview.data && !overview.error && <Loading label="Loading the bucket overview" rows={1} />}
       {overview.data && (
-        <ul aria-label="Delinquency buckets" className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <ul aria-label="Delinquency buckets" className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-4">
           {overview.data.buckets.map((b) => {
             const active = bucket === b.bucket;
             return (
@@ -80,11 +80,21 @@ export function CollectionsScreen() {
             <li key={c.id}>
               <Link
                 href={`/collections/${c.id}`}
-                aria-label={`${c.borrowerName}, ${c.daysPastDue} days past due, ${fmt.money(c.overdueAmount)} overdue`}
+                aria-label={`${c.borrowerName}, ${c.daysPastDue} days past due, ${fmt.money(c.overdueAmount)} overdue, ${sourceLabel(c.source)}`}
                 className="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
               >
                 <span className="min-w-0 flex-1 basis-40">
-                  <span className="block font-semibold">{c.borrowerName}</span>
+                  <span className="block font-semibold">
+                    {c.borrowerName}
+                    <span
+                      className={cn(
+                        'ml-2 inline-block rounded-full px-2 py-0.5 align-middle text-xs font-medium',
+                        c.source === 'booked' ? 'bg-info text-white' : 'bg-muted text-foreground/70',
+                      )}
+                    >
+                      {sourceLabel(c.source)}
+                    </span>
+                  </span>
                   <span className="font-mono text-xs uppercase tracking-wide text-foreground/70">{c.accountNumber}</span>
                 </span>
                 <span className="num basis-32 text-sm">
