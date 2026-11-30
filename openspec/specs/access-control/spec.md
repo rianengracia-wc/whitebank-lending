@@ -44,7 +44,7 @@ Every API route SHALL require a valid, unexpired token, except sign-in and `GET 
 - **THEN** the answer is 401
 
 ### Requirement: Role permissions are enforced on the server
-The API SHALL check the caller's role on every action and answer 403, changing nothing, when the role is not allowed. A loan officer creates applications and accepts offers; loan ops and the supervisor prepare bookings; only the supervisor approves a booking (LND-CMP-011, ADR-003).
+The API SHALL check the caller's role on every action and answer 403, changing nothing, when the role is not allowed. A loan officer creates applications and accepts offers; only loan ops prepares bookings; only the supervisor approves a booking (LND-CMP-011, ADR-003).
 
 #### Scenario: AC-F1-03 a loan officer cannot prepare or approve a booking
 - **WHEN** a loan officer calls the prepare-booking or approve-booking action with a valid token
@@ -141,7 +141,7 @@ The system SHALL have two more seeded roles. Compliance (Diane Yu, A20) is read-
 
 #### Scenario: AC-S8B-18 no role gains or loses an action
 - **WHEN** the permission table is read
-- **THEN** every role's action list equals what it was before this change
+- **THEN** every role's action list equals what it was before S8b, except that the loan ops supervisor no longer holds the prepare-booking action (S15a, A-S15A-1)
 
 ### Requirement: Every route stays closed, with the new routes guarded
 The routes added in S3 (`GET /queues/booking-failed`, `POST /applications/{id}/booking/retry`, `GET /queues/compliance`, `GET /applications/{id}/compliance`, `GET /dev/simulators`, `PUT /dev/simulators/{name}`) SHALL each need a valid token and a role, and the exact route list SHALL be asserted by a test (ADR-003 R1).
@@ -225,3 +225,4 @@ The staff console's proxy SHALL forward `GET dev/simulators` and `PUT dev/simula
 #### Scenario: AC-S12A-08 near misses are refused at the proxy
 - **WHEN** the proxy receives `GET dev/simulators/core`, `PUT dev/simulators`, `PUT dev/simulators/core/x`, `POST dev/simulators/core` or `DELETE dev/simulators/core`
 - **THEN** each is answered 404 or 405 and the API is not called
+

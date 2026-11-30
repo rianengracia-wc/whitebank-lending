@@ -19,7 +19,7 @@ pnpm dev   # watch-builds the shared packages next to next dev: the app imports 
 | paolo | Loan officer | Applications (can create applications, accept offers) |
 | rina | Approver | Applications (read only) |
 | marco | Loan operations | Booking queue (prepares bookings) |
-| ella | Loan operations supervisor | Booking queue (prepares and approves bookings) |
+| ella | Loan operations supervisor | Booking queue (approves bookings; does not prepare, A-S15A-1) |
 
 Maria's journey: paolo creates the application and accepts the offer, marco prepares the booking, ella approves it (a different user than the preparer), then the case shows the loan account number, schedule and disbursement.
 

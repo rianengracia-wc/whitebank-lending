@@ -22,15 +22,15 @@
 
 ## 3. Real-API walkthrough and layout (own API and console on free ports; own database)
 
-- [ ] 3.1 Layout check on `/applications` and `/booking` before editing (baseline, older failures fixed first), then after the last code change (AC-S15A-20)
-- [ ] 3.2 Make the counter-offer case as paolo, rina and marco, then walk paolo (applications list, Accept dialog), marco (booking queue, three groups, Prepare dialog) and ella (queue, no Prepare on the Ready row, Approve dialog); the booked loan matches PHP 120,000.00 over 36 months (AC-S15A-21)
-- [ ] 3.3 Direct API call: Ella prepares a booking and is refused 403 (AC-S15A-22)
-- [ ] 3.4 Layout check on `/booking` and `/applications` at 375, 768, 1280, 1920 and 2560 px with the counter-offer case present; no failures (AC-S15A-20)
+- [x] 3.1 Layout check on `/applications` and `/booking` before editing (baseline, older failures fixed first), then after the last code change (AC-S15A-20)
+- [x] 3.2 Make the counter-offer case as paolo, rina and marco, then walk paolo (applications list, Accept dialog), marco (booking queue, three groups, Prepare dialog) and ella (queue, no Prepare on the Ready row, Approve dialog); the booked loan matches PHP 120,000.00 over 36 months (AC-S15A-21)
+- [x] 3.3 Direct API call: Ella prepares a booking and is refused 403 (AC-S15A-22)
+- [x] 3.4 Layout check on `/booking` and `/applications` at 375, 768, 1280, 1920 and 2560 px with the counter-offer case present; no failures (AC-S15A-20)
 
 ## 4. Docs (last, after merging origin/develop)
 
-- [ ] 4.1 Merge `origin/develop` into the branch; re-run the narrow gate
-- [ ] 4.2 `docs/assumptions.md`: mark A27 "Superseded by A-S15A-1"; add A-S15A-1 (the supervisor cannot prepare a booking; loan ops prepares and the supervisor approves, as A8; the maker-checker refusal is tested by a stored preparer; the PRD names no supervisor role; product-owner confirmation pending) and A-S15A-2 (a list row shows the terms in force, the offer once there is one, with no request beside it; the case page shows both); A8 unchanged (AC-S15A-23)
-- [ ] 4.3 `packages/base/src/booking/README.md` line 22, `apps/backoffice/README.md` role table (ella approves, does not prepare), `docs/demo-script.md` (Marco prepares, Ella approves; the refusal is shown by an API test) (AC-S15A-23)
-- [ ] 4.4 `docs/STATUS.md` rows and counts (the acceptance table gains the s15a file), `docs/PLAN.md` row, `docs/architecture.md` section "Built in S15a", `docs/ai-evidence.md` rows including the first REJECT and its fix (AC-S15A-24)
-- [ ] 4.5 `git diff --name-only origin/develop` lists none of AGENTS.md, `docs/adr/`, `openspec/config.yaml`; do not push (AC-S15A-24)
+- [x] 4.1 Merge `origin/develop` into the branch; re-run the narrow gate
+- [x] 4.2 `docs/assumptions.md`: mark A27 "Superseded by A-S15A-1"; add A-S15A-1 (the supervisor cannot prepare a booking; loan ops prepares and the supervisor approves, as A8; the maker-checker refusal is tested by a stored preparer; the PRD names no supervisor role; product-owner confirmation pending) and A-S15A-2 (a list row shows the terms in force, the offer once there is one, with no request beside it; the case page shows both); A8 unchanged (AC-S15A-23)
+- [x] 4.3 `packages/base/src/booking/README.md` line 22, `apps/backoffice/README.md` role table (ella approves, does not prepare), `docs/demo-script.md` (Marco prepares, Ella approves; the refusal is shown by an API test) (AC-S15A-23)
+- [x] 4.4 `docs/STATUS.md` rows and counts (the acceptance table gains the s15a file), `docs/PLAN.md` row, `docs/architecture.md` section "Built in S15a", `docs/ai-evidence.md` rows including the first REJECT and its fix (AC-S15A-24)
+- [x] 4.5 `git diff --name-only origin/develop` lists none of AGENTS.md, `docs/adr/`, `openspec/config.yaml`; do not push (AC-S15A-24)
