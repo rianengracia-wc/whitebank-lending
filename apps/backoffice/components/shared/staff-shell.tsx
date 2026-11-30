@@ -4,6 +4,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { ROLE_LABELS, type UserDto } from '@whitebank/core/shared';
 import { AppShell } from '@whitebank/ui';
+import { homeFor } from '../../lib/server';
 import { navPath } from '../../lib/shared/case-model';
 import { navItemsFor } from '../../lib/shared/nav';
 import { useTenant } from '../../lib/shared/tenant-context';
@@ -32,6 +33,7 @@ export function StaffShell({ user, badge, children }: { user: UserDto; badge?: R
         user={{ name: user.fullName, roleLabel: ROLE_LABELS[user.role] }}
         productName={tenant.productName}
         logoUrl={tenant.logoUrl}
+        homeHref={homeFor(user.role)}
         badge={badge}
         onSignOut={signOut}
       >
