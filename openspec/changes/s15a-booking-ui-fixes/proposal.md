@@ -8,7 +8,7 @@ Two faults found in a walkthrough of the counter-offer case (Joel: requested PHP
 ## What Changes
 
 - **Console rows:** every row that shows an application's amount and tenor takes them from the one pure function `loanTerms` in `lib/shared/case-model.ts` (the offer once there is one, else the request), the function the dialogs already use. The applications list row and the booking queue row switch to it; the Booking failed panel's own `offer ?? request` expression is replaced by it. Inventory in design.md.
-- **API permission (BREAKING for the role, not for any route):** `prepare_booking` is removed from `loan_ops_supervisor` in `packages/core/src/shared/roles.ts`. The supervisor's prepare is refused 403 by the existing role guard; loan ops keeps it. The booking service's same-user check stays as a backstop. The console needs no hiding code: it already shows an action only when `can(role, action)` holds, so the supervisor stops seeing Prepare booking by itself.
+- **API permission (BREAKING for the role, not for any route):** `prepare_booking` is removed from `loan_ops_supervisor` in `packages/core/src/shared/roles.ts` (what `can` and the console read), and the `@Roles` decorator of `POST /applications/:id/booking` in `packages/base/src/booking/booking.controller.ts` becomes `@Roles('loan_ops')` (what `RolesGuard` enforces; it does not read `ROLE_ACTIONS`). The supervisor's prepare is then refused 403; loan ops keeps it. The two queue routes in `booking-queue.controller.ts` keep both roles. The booking service's same-user check stays as a backstop. The console needs no hiding code: it already shows an action only when `can(role, action)` holds, so the supervisor stops seeing Prepare booking by itself.
 - **Maker-checker tests:** the same-user refusal (AC-F1-21, AC-S3-22, AC-F2-20) can no longer be set up by Ella preparing through the API. Four existing API tests keep every assertion and change only their setup: Marco prepares, then `booking_requests.prepared_by` is set to Ella by SQL, then Ella's approval is refused (the setup `booking-failure.spec.ts` already uses). `roles.spec.ts` and the exact permission table of `s8b-independent/demo.s8b.spec.ts` (AC-S8B-18) change one expectation each (design.md, "Existing tests").
 - Docs: assumption A27 superseded by A-S15A-1, specs MODIFIED, READMEs, demo script, STATUS, PLAN, architecture, ai-evidence.
 
@@ -26,7 +26,7 @@ None.
 
 ## Impact
 
-- `packages/core`: `roles.ts` (one action removed from one role, comment updated), `roles.spec.ts` (one expectation).
+- `packages/core`: `roles.ts` (one action removed from one role, comment updated), `roles.spec.ts` (one expectation). `packages/base`: `booking/booking.controller.ts` (one `@Roles` decorator).
 - `apps/api`: tests only: setup of four existing specs, one new acceptance spec file. No source change besides `roles.ts`.
 - `apps/backoffice`: `lib/shared/case-model.ts` (tests only for `nextAction`), `components/applications/applications-list.tsx`, `components/booking/booking-queue.tsx`, `components/case/booking-failed-panel.tsx`; new and added tests; `README.md` role table.
 - `packages/base/src/booking/README.md`, docs (`acceptance`, `assumptions`, `demo-script`, `STATUS`, `PLAN`, `architecture`, `ai-evidence`).

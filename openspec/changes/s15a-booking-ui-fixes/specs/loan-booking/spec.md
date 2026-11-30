@@ -41,3 +41,8 @@ A retry SHALL NOT change who prepared or who approved the booking, and the prepa
 #### Scenario: AC-S3-22 the approval action on a failed booking is refused
 - **WHEN** Ella calls the approval action for a Booking failed application
 - **THEN** the answer is 409 saying the booking is retried by loan ops, and nothing changes
+
+#### Scenario: AC-S3-22 a retry keeps the preparer and the approver
+- **GIVEN** Marco prepared and Ella approved a booking that failed
+- **WHEN** Marco retries and the loan is booked
+- **THEN** the booking request still names Marco as the preparer and Ella as the approver

@@ -14,10 +14,10 @@
 
 ## 2. Implementation
 
-- [ ] 2.1 `packages/core/src/shared/roles.ts`: remove `prepare_booking` from `loan_ops_supervisor`; replace the comment about A27 with one that says loan ops prepares and the supervisor approves (A8, A-S15A-1) (AC-S15A-10, 11)
+- [ ] 2.1 `packages/core/src/shared/roles.ts`: remove `prepare_booking` from `loan_ops_supervisor`; `packages/base/src/booking/booking.controller.ts`: `@Roles('loan_ops')` on `POST booking` (the two queue routes in `booking-queue.controller.ts` keep both roles); rebuild `packages/base`; replace the comment about A27 with one that says loan ops prepares and the supervisor approves (A8, A-S15A-1) (AC-S15A-10, 11)
 - [ ] 2.2 `components/applications/applications-list.tsx` and `components/booking/booking-queue.tsx`: read `loanTerms(a)` once per row; `fmt.money(terms.amount)` and `terms.tenorMonths` (AC-S15A-02 to 04, 08)
 - [ ] 2.3 `components/case/booking-failed-panel.tsx`: replace `offer?.amount ?? amount` and the tenor twin with `loanTerms(application)` (AC-S15A-05)
-- [ ] 2.4 `grep -rn "offer?\.\|offer ??" apps/backoffice/components` shows no second copy of the rule; `grep` for `parseFloat|Number(` on the changed files shows none on an amount; `grep -rn "prepare_booking"` finds no place that grants it to the supervisor (AC-S15A-05, 08, 10)
+- [ ] 2.4 `grep -rn "offer?\.\|offer ??" apps/backoffice/components` shows no second copy of the rule; `grep` for `parseFloat|Number(` on the changed files shows none on an amount; `grep -rn "prepare_booking"` finds no place that grants it to the supervisor, and `grep -rn "@Roles" packages/base/src/booking` shows prepare as loan ops only (AC-S15A-05, 08, 10)
 - [ ] 2.5 Narrow gate: eslint on changed files, typecheck of `packages/core`, `apps/api`, `apps/backoffice`, the changed and related tests, the new API specs on a database of its own (`whitebank_test_s15a`); `git diff --name-status` shows only the six edited test files named in design.md (AC-S15A-12, 15, 25)
 
 ## 3. Real-API walkthrough and layout (own API and console on free ports; own database)
