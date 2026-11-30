@@ -1,5 +1,5 @@
-Status: running
-Wave: 3 of 4
-Gates: proposal APPROVE; wave 1 narrow gate @ af60e53; section 3 @ f129ad2; wave 2 merged (backoffice 89 tests, s9c acceptance 11, independent 19), typecheck api and backoffice clean
-Open decisions: none
-Last result: all three wave 2 pieces merged and green; next the non-regression suites, reviews, UI check, archive
+Status: waiting-human
+Wave: 4 of 4 (reviews and UI walkthrough done)
+Gates: proposal APPROVE; narrow gates per wave; non-regression 494/496 then 49/49 after the s10a-independent re-pin; rules-auditor PASS; spec and code review fixed; UI walkthrough clean
+Open decisions: UI gate (accept the walkthrough result; `/impeccable critique` not run); retro rule proposal; then archive and PR draft
+Last result: everything green on the narrow gate; waiting for the user at the UI gate
