@@ -50,7 +50,7 @@ Codex sub-agent gate (overrides the default above; Codex's permission model requ
 - If spawning fails after permission, run sequentially and lead with `⚠️ DEGRADED: single-context (sub-agent spawn failed: <exact error>)`.
 Prefer `fork_context: false` with self-contained prompts containing cwd, target, live URL, references, product context, and output contract. If using `fork_context: true`, omit `agent_type`, `model`, and `reasoning_effort`.
 
-If browser automation is available, each assessment creates its own new tab. Never reuse an existing tab, even if it is already at the right URL. Desktop apps are the exception (see **Desktop apps** under Assessment B).
+If browser automation is available, each assessment creates its own new tab. Never reuse an existing tab, even if it is already at the right URL. When the browser tool offers isolated contexts (for example the isolated-context option of the Playwright tool), give each assessor its own isolated context, not only its own tab: assessors that share one browser clobber each other's tabs and storage. Desktop apps are the exception (see **Desktop apps** under Assessment B).
 
 ### Assessment A: Design Review
 
