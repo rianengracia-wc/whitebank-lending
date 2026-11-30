@@ -1,5 +1,5 @@
 Status: running
-Wave: 1 of 4
-Gates: proposal APPROVE (proposal-verifier, before the Must edit); wave 1 narrow gate (core holidays spec 21, holiday-calendar acceptance 6, seed.spec, schema.spec, openapi.spec, server.test)
+Wave: 3 of 4
+Gates: proposal APPROVE; wave 1 narrow gate @ af60e53; section 3 @ f129ad2; wave 2 merged (backoffice 89 tests, s9c acceptance 11, independent 19), typecheck api and backoffice clean
 Open decisions: none
-Last result: calendar API, shared business-time rule, seeder and reports.service business-time code are in; backoffice test fixtures still lack businessDaysOnly and calendarVersion (agent B)
+Last result: all three wave 2 pieces merged and green; next the non-regression suites, reviews, UI check, archive
