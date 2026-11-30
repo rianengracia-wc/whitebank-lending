@@ -189,3 +189,51 @@ export const DOCUMENT_RETENTION_YEARS: Record<DocumentType, number> = {
   employment_certificate: 5,
   other: 3,
 };
+
+/**
+ * S9c: the SIMULATED Philippine holiday calendar, version 1, for 2026 and 2027 (LND-PLT-005). An illustrative list of the
+ * national holidays from Proclamations 1006 (2026) and 1427 (2027) as reported in the press, not an official proclamation:
+ * the Islamic holidays are set by separate proclamations and left out, local holidays are not listed, and the sources
+ * disagree on which of 1 and 2 November 2027 is listed, so both are. A year outside the list uses weekends only.
+ */
+export const HOLIDAY_CALENDAR_VERSION = 1;
+export const HOLIDAYS_V1: { date: string; name: string; kind: 'regular' | 'special_non_working' }[] = [
+  ...[
+    ['2026-01-01', "New Year's Day", 'regular'],
+    ['2026-02-17', 'Chinese New Year', 'special_non_working'],
+    ['2026-04-02', 'Maundy Thursday', 'regular'],
+    ['2026-04-03', 'Good Friday', 'regular'],
+    ['2026-04-04', 'Black Saturday', 'special_non_working'],
+    ['2026-04-09', 'Araw ng Kagitingan', 'regular'],
+    ['2026-05-01', 'Labor Day', 'regular'],
+    ['2026-06-12', 'Independence Day', 'regular'],
+    ['2026-08-21', 'Ninoy Aquino Day', 'special_non_working'],
+    ['2026-08-31', 'National Heroes Day', 'regular'],
+    ['2026-11-01', "All Saints' Day", 'special_non_working'],
+    ['2026-11-02', "All Souls' Day", 'special_non_working'],
+    ['2026-11-30', 'Bonifacio Day', 'regular'],
+    ['2026-12-08', 'Feast of the Immaculate Conception', 'special_non_working'],
+    ['2026-12-24', 'Christmas Eve', 'special_non_working'],
+    ['2026-12-25', 'Christmas Day', 'regular'],
+    ['2026-12-30', 'Rizal Day', 'regular'],
+    ['2026-12-31', "New Year's Eve", 'special_non_working'],
+    ['2027-01-01', "New Year's Day", 'regular'],
+    ['2027-02-06', 'Chinese New Year', 'special_non_working'],
+    ['2027-03-25', 'Maundy Thursday', 'regular'],
+    ['2027-03-26', 'Good Friday', 'regular'],
+    ['2027-03-27', 'Black Saturday', 'special_non_working'],
+    ['2027-04-09', 'Araw ng Kagitingan', 'regular'],
+    ['2027-05-01', 'Labor Day', 'regular'],
+    ['2027-06-12', 'Independence Day', 'regular'],
+    ['2027-08-21', 'Ninoy Aquino Day', 'special_non_working'],
+    ['2027-08-30', 'National Heroes Day', 'regular'],
+    ['2027-11-01', "All Saints' Day", 'special_non_working'],
+    ['2027-11-02', "All Souls' Day", 'special_non_working'],
+    ['2027-11-30', 'Bonifacio Day', 'regular'],
+    ['2027-12-08', 'Feast of the Immaculate Conception', 'special_non_working'],
+    ['2027-12-24', 'Christmas Eve', 'special_non_working'],
+    ['2027-12-25', 'Christmas Day', 'regular'],
+    ['2027-12-30', 'Rizal Day', 'regular'],
+    ['2027-12-31', "New Year's Eve", 'special_non_working'],
+  ].map(([date, name, kind]) => ({ date, name, kind }) as { date: string; name: string; kind: 'regular' | 'special_non_working' }),
+];

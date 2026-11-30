@@ -312,6 +312,10 @@ export type TurnaroundStage = (typeof TURNAROUND_STAGES)[number];
 export interface TurnaroundReportDto {
   from: string | null;
   to: string | null;
+  /** Figures are business time: weekends and the tenant holidays are not counted (LND-PLT-005). */
+  businessDaysOnly: true;
+  /** The holiday calendar version the figures used; 0 when the tenant has none. */
+  calendarVersion: number;
   stages: (TurnaroundFigures & {
     stage: TurnaroundStage;
     /** Referred to Recommended, Recommended to an outcome, Offer accepted to Booked. */

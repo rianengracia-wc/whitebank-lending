@@ -14,3 +14,4 @@ export * from './consent';
 export * from './documents';
 export * from './rulesets';
 export * from './collections';
+export * from './holidays';

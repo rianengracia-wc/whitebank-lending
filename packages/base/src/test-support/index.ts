@@ -34,6 +34,8 @@ const TABLES = [
   'sim_missed_installments',
   'consent_events',
   'consent_texts',
+  'holidays',
+  'holiday_calendars',
   'seeders',
   'compliance_escalations',
   'approvals',

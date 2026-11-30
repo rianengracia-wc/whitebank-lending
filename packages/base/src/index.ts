@@ -26,3 +26,4 @@ export * from './documents';
 export * from './income-verification';
 export * from './rulesets';
 export * from './collections';
+export * from './holidays';

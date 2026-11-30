@@ -21,6 +21,7 @@ export const keys = {
   collectionsQueue: (bucket?: string) => ['collections', 'queue', bucket ?? 'all'] as const,
   collectionCase: (id: string) => ['collections', 'case', id] as const,
   overrideReasons: ['override-reasons'] as const,
+  holidayCalendar: ['holiday-calendar'] as const,
   case: (id: string) => ['applications', id, 'case'] as const,
   consents: (id: string) => ['applications', id, 'consents'] as const,
   consentRecords: (query: string) => ['consent-records', query] as const,
@@ -31,6 +32,11 @@ export const keys = {
   ruleSetApprovers: ['rulesets', 'approvers'] as const,
   ruleSetChangeLog: ['rulesets', 'change-log'] as const,
 };
+
+/** The tenant holiday calendar for the SLA timers. A failure is ignored by the callers: they fall back to the clock time, with no alert (AC-HOL-13). */
+export function useHolidayCalendar() {
+  return useQuery({ queryKey: keys.holidayCalendar, queryFn: resources.holidayCalendar, staleTime: 3_600_000, retry: 1 });
+}
 
 export function useApplications() {
   return useQuery({ queryKey: keys.applications, queryFn: resources.applications });
