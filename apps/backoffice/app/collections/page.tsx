@@ -1,9 +1,9 @@
 import { CollectionsScreen } from '../../components/collections/collections-screen';
-import { requireUser } from '../../lib/shared/session';
+import { requireAction } from '../../lib/shared/session';
 
 export const metadata = { title: 'Collections' };
 
 export default async function CollectionsPage() {
-  await requireUser();
+  await requireAction('work_collections');
   return <CollectionsScreen />;
 }
