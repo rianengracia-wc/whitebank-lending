@@ -1,5 +1,7 @@
 import { DynamicModule, INestApplication, Module } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import {
   ApplicationsModule,
@@ -39,6 +41,9 @@ export interface AppModuleOptions {
   portTimeoutMs?: number;
   portMaxAttempts?: number;
   portBackoffMs?: number;
+  /** Requests per client IP per window on every route; throttling is off when omitted (tests). */
+  throttleLimit?: number;
+  throttleTtlMs?: number;
 }
 
 /**
@@ -54,6 +59,10 @@ export class AppModule {
           ...dataSourceOptions(options.databaseUrl),
           manualInitialization: true,
           autoLoadEntities: true,
+        }),
+        ThrottlerModule.forRoot({
+          throttlers: [{ ttl: options.throttleTtlMs ?? 60000, limit: options.throttleLimit ?? 120 }],
+          skipIf: () => options.throttleLimit === undefined,
         }),
         HistoryModule,
         IntegrationModule.register({
@@ -82,7 +91,7 @@ export class AppModule {
         CollectionsModule,
       ],
       controllers: [HealthController],
-      providers: [HealthService],
+      providers: [HealthService, { provide: APP_GUARD, useClass: ThrottlerGuard }],
     };
   }
 }

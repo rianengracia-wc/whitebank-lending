@@ -52,6 +52,8 @@ Render, set by `render.yaml` unless stated. No secret is committed; nothing need
 | `PORT_TIMEOUT_MS` | `2000` | no | Timeout per external call (assumption A21) |
 | `PORT_MAX_ATTEMPTS` | `3` | no | Attempts in all per external call |
 | `PORT_BACKOFF_MS` | `200` | no | Pause between attempts |
+| `THROTTLE_LIMIT` | `120` (default) | no | Requests per client IP per window on every route; sign-in is fixed at 5 per window |
+| `THROTTLE_TTL_MS` | `60000` (default) | no | Window length for the limit |
 | `NODE_VERSION` | `22` | no | Node version Render builds and runs with |
 
 Vercel, set in the project (step 4 and 5), none secret:

@@ -33,6 +33,7 @@
     "@nestjs/jwt": "^11",
     "@nestjs/platform-express": "^11",
     "@nestjs/swagger": "^11",
+    "@nestjs/throttler": "^6",
     "@nestjs/typeorm": "^11",
     "@whitebank/base": "workspace:^",
     "@whitebank/contracts": "workspace:^",

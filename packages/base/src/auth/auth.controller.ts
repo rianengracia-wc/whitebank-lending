@@ -1,4 +1,5 @@
 import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { ROLES, type AuthUser, CurrentUser, LoginRequest, Public, Roles } from '@whitebank/core';
 import { AuthService } from './auth.service';
 
@@ -6,6 +7,8 @@ import { AuthService } from './auth.service';
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
+  // Guessing a password is the abuse that matters most: far fewer tries than the global limit.
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @Public()
   @Post('login')
   @HttpCode(200)
