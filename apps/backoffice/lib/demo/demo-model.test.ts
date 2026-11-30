@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '../api';
 import { SIMULATOR_NAMES, type SimulatorStateDto } from '@whitebank/core/shared';
-import { canUseDemoPage, FAILURE_BUTTONS, isDemoModeOff, switchErrorMessage, switchRows, switchesToClear, switchWords, markErrorMessage, markFieldErrors, markResultWords, missedWords, tenorWords, toMarkBody, validateMarkForm } from './demo-model';
+import { canUseDemoPage, FAILURE_BUTTONS, isDemoModeOff, otherSwitchRows, switchErrorMessage, switchesToClear, switchSummary, switchWords, markErrorMessage, markFieldErrors, markResultWords, missedWords, tenorWords, toMarkBody, validateMarkForm } from './demo-model';
 
 const loan = { tenorMonths: 12, missedInstallments: [2] };
 
@@ -72,22 +72,28 @@ describe('AC-S12A-01 the switch state in words', () => {
     expect(switchWords({ mode: 'malformed', remaining: null })).toBe('Malformed until cleared');
   });
 
-  it('lists all six switches in SIMULATOR_NAMES order', () => {
-    const state = { ...allOff(), core: { mode: 'outage', remaining: 3 } } as SimulatorStateDto;
-    const rows = switchRows(state);
-    expect(rows.map((r) => r.name)).toEqual([...SIMULATOR_NAMES]);
-    expect(rows.find((r) => r.name === 'core')).toMatchObject({ label: 'Core', words: 'Outage, 3 calls left' });
-    expect(rows.find((r) => r.name === 'bureau')).toMatchObject({ label: 'Bureau', words: 'Working' });
+  it('lists the four switches that have no button, in SIMULATOR_NAMES order', () => {
+    const state = { ...allOff(), core: { mode: 'outage', remaining: 3 }, ocr: { mode: 'outage', remaining: null } } as SimulatorStateDto;
+    const rows = otherSwitchRows(state);
+    expect(rows.map((r) => r.name)).toEqual(SIMULATOR_NAMES.filter((n) => n !== 'core' && n !== 'bureau'));
+    expect(rows.find((r) => r.name === 'ocr')).toMatchObject({ label: 'OCR', words: 'Outage until cleared' });
+    expect(rows.find((r) => r.name === 'kyc_aml')).toMatchObject({ label: 'KYC/AML', words: 'Working' });
+  });
+
+  it('AC-S12A-01 the summary says what is armed, or that nothing is', () => {
+    expect(switchSummary(allOff())).toBe('No failure is armed.');
+    const state = { ...allOff(), core: { mode: 'outage', remaining: 3 }, ocr: { mode: 'outage', remaining: null } } as SimulatorStateDto;
+    expect(switchSummary(state)).toBe('Armed: Core (Outage, 3 calls left), OCR (Outage until cleared).');
   });
 });
 
 describe('AC-S12A-02 AC-S12A-03 the failure buttons', () => {
   it('are the core and the bureau outage for 3 calls', () => {
     expect(FAILURE_BUTTONS.map((b) => [b.name, b.label, b.body])).toEqual([
-      ['core', 'Make the next booking fail (core outage for 3 calls)', { mode: 'outage', times: 3 }],
-      ['bureau', 'Make the next bureau check fail (bureau outage for 3 calls)', { mode: 'outage', times: 3 }],
+      ['core', 'Make the next booking fail', { mode: 'outage', times: 3 }],
+      ['bureau', 'Make the next bureau check fail', { mode: 'outage', times: 3 }],
     ]);
-    for (const b of FAILURE_BUTTONS) expect(b.effect.length).toBeGreaterThan(10);
+    for (const b of FAILURE_BUTTONS) expect(b.effect).toContain('3 calls');
   });
 });
 

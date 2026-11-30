@@ -122,8 +122,8 @@ describe('AC-S8B-16 the Demo operator page', () => {
 const NAMES: SimulatorName[] = ['bureau', 'kyc_aml', 'core', 'delinquency_feed', 'virus_scan', 'ocr'];
 const OFF: SimulatorState = { mode: 'off', remaining: null };
 const OUT3: SimulatorState = { mode: 'outage', remaining: 3 };
-const CORE_BTN = 'Make the next booking fail (core outage for 3 calls)';
-const BUREAU_BTN = 'Make the next bureau check fail (bureau outage for 3 calls)';
+const CORE_BTN = 'Make the next booking fail';
+const BUREAU_BTN = 'Make the next bureau check fail';
 
 /** An in-memory API: GET returns the state and a PUT changes it first, as the real switches do. `gate` holds every PUT until released. */
 function switchApi(initial: Partial<SimulatorStateDto> = {}, extra: Record<string, unknown> = {}, gate?: Promise<void>) {
@@ -146,19 +146,23 @@ function switchApi(initial: Partial<SimulatorStateDto> = {}, extra: Record<strin
   return { api, state, puts, body };
 }
 
-const rows = async () => within(await screen.findByRole('list', { name: 'Switch states' }));
+const others = async () => within(await screen.findByRole('list', { name: 'Other switches' }));
+const card = async (name: string) => within(await screen.findByRole('group', { name }));
 
 describe('AC-S12A the Simulate a failure section', () => {
-  it('AC-S12A-01 shows the section, the Simulated label and all six switches in words', async () => {
+  it('AC-S12A-01 shows the section, the Simulated label, each failure switch beside its button, the other four and a status summary', async () => {
     switchApi({ core: OUT3, ocr: { mode: 'outage', remaining: null }, bureau: { mode: 'outage', remaining: 1 } });
     renderAs('demo_operator', <DemoScreen />);
-    const list = await rows();
+    const list = await others();
     expect(screen.getByRole('heading', { name: /Simulate a failure/ })).toBeInTheDocument();
-    expect(list.getAllByRole('listitem')).toHaveLength(6);
-    expect(list.getByText(/^Core/).closest('li')).toHaveTextContent('Core: Outage, 3 calls left');
-    expect(list.getByText(/^Bureau/).closest('li')).toHaveTextContent('Bureau: Outage, 1 call left');
+    expect(list.getAllByRole('listitem')).toHaveLength(4);
+    expect((await card('Core')).getByText('Outage, 3 calls left')).toBeInTheDocument();
+    expect((await card('Bureau')).getByText('Outage, 1 call left')).toBeInTheDocument();
     expect(list.getByText(/^OCR/).closest('li')).toHaveTextContent('OCR: Outage until cleared');
     expect(list.getByText(/^Virus scan/).closest('li')).toHaveTextContent('Virus scan: Working');
+    const summary = screen.getByText(/^Armed:/);
+    expect(summary).toHaveAttribute('role', 'status');
+    expect(summary).toHaveTextContent('Armed: Core (Outage, 3 calls left), Bureau (Outage, 1 call left), OCR (Outage until cleared).');
     expect(screen.getAllByText(/Simulated/i).length).toBeGreaterThan(1);
   });
 
@@ -166,8 +170,11 @@ describe('AC-S12A the Simulate a failure section', () => {
     const { puts, body } = switchApi();
     renderAs('demo_operator', <DemoScreen />);
     fireEvent.click(await screen.findByRole('button', { name: CORE_BTN }));
-    const list = await rows();
-    await waitFor(() => expect(list.getByText(/^Core/).closest('li')).toHaveTextContent('Core: Outage, 3 calls left'));
+    expect(await screen.findByText('No failure is armed.')).toHaveAttribute('role', 'status');
+    const core = await card('Core');
+    await waitFor(() => expect(core.getByText('Outage, 3 calls left')).toBeInTheDocument());
+    expect(screen.getByText('Armed: Core (Outage, 3 calls left).')).toBeInTheDocument();
+    expect(core.getByRole('button', { name: CORE_BTN })).toBeInTheDocument();
     expect(puts().map((c) => c.key)).toEqual(['PUT /dev/simulators/core']);
     expect(body(puts()[0])).toEqual({ mode: 'outage', times: 3 });
   });
@@ -176,8 +183,9 @@ describe('AC-S12A the Simulate a failure section', () => {
     const { puts, body } = switchApi();
     renderAs('demo_operator', <DemoScreen />);
     fireEvent.click(await screen.findByRole('button', { name: BUREAU_BTN }));
-    const list = await rows();
-    await waitFor(() => expect(list.getByText(/^Bureau/).closest('li')).toHaveTextContent('Bureau: Outage, 3 calls left'));
+    const bureau = await card('Bureau');
+    await waitFor(() => expect(bureau.getByText('Outage, 3 calls left')).toBeInTheDocument());
+    expect(bureau.getByRole('button', { name: BUREAU_BTN })).toBeInTheDocument();
     expect(puts().map((c) => c.key)).toEqual(['PUT /dev/simulators/bureau']);
     expect(body(puts()[0])).toEqual({ mode: 'outage', times: 3 });
   });
@@ -198,15 +206,15 @@ describe('AC-S12A the Simulate a failure section', () => {
     await waitFor(() => expect(puts()).toHaveLength(2));
     expect(puts().map((c) => c.key).sort()).toEqual(['PUT /dev/simulators/core', 'PUT /dev/simulators/ocr']);
     for (const c of puts()) expect(body(c)).toEqual({ mode: 'off' });
-    const list = await rows();
-    await waitFor(() => expect(list.getAllByText('Working')).toHaveLength(6));
+    await waitFor(() => expect(screen.getAllByText('Working')).toHaveLength(6));
+    expect(screen.getByText('No failure is armed.')).toBeInTheDocument();
   });
 
   it('AC-S12A-04 with every switch working Clear all failures is disabled and sends nothing', async () => {
     const { puts } = switchApi();
     renderAs('demo_operator', <DemoScreen />);
     const clear = await screen.findByRole('button', { name: 'Clear all failures' });
-    await rows();
+    await others();
     expect(clear).toHaveAttribute('aria-disabled', 'true');
     fireEvent.click(clear);
     await new Promise((r) => setTimeout(r, 20));
@@ -252,7 +260,7 @@ describe('AC-S12A the Simulate a failure section', () => {
   it('AC-S12A-13 the intro no longer says the switches are used through the API', async () => {
     switchApi();
     renderAs('demo_operator', <DemoScreen />);
-    await rows();
+    await others();
     expect(screen.queryByText(/used through the API/)).not.toBeInTheDocument();
     expect(screen.getByText(/mark a booked loan/i)).toBeInTheDocument();
   });
