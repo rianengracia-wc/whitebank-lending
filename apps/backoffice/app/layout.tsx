@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
 import { Bricolage_Grotesque, JetBrains_Mono, Manrope } from 'next/font/google';
 import { MAIN_CONTENT_ID, SkipLink } from '@whitebank/ui';
+import { ConsoleEnvError } from '../components/console-env-error';
+import { EnvLabel } from '../components/env-label';
 import { StaffShell } from '../components/staff-shell';
 import { Providers } from '../lib/providers';
+import { appEnv, consoleEnvProblem } from '../lib/server';
 import { getCurrentUser } from '../lib/session';
 import { getTenantSettings, themeVars } from '../lib/tenant';
 import { TenantProvider } from '../lib/tenant-context';
@@ -19,9 +22,13 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [user, tenant] = await Promise.all([getCurrentUser(), getTenantSettings()]);
+  const problem = consoleEnvProblem(process.env);
   return (
     <html lang="en" className={`${manrope.variable} ${bricolage.variable} ${jetbrains.variable}`} style={themeVars(tenant) as React.CSSProperties}>
       <body>
+        {problem ? (
+          <ConsoleEnvError name={problem} />
+        ) : (
         <Providers>
           <TenantProvider settings={tenant}>
           {user ? (
@@ -35,7 +42,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </>
           )}
           </TenantProvider>
+          <EnvLabel name={appEnv()} />
         </Providers>
+        )}
       </body>
     </html>
   );
