@@ -1,19 +1,19 @@
 ## ADDED Requirements
 
 ### Requirement: The Demo page lets the demo operator switch on a failure
-The Demo page (`/demo`) SHALL show the demo operator a "Simulate a failure" section with the Simulated label, the state of every simulator switch in words (`Working`, `Outage, N calls left`, `Outage until cleared`) read from the API, and three buttons: "Make the next booking fail (core outage for 3 calls)", "Make the next bureau check fail (bureau outage for 3 calls)" and "Clear all failures". The first two set that one switch to outage for 3 calls; the third sets every switch that is not off to off, and is disabled when none is. When the API says demo mode is off, the section SHALL show a notice and no button. A refused change SHALL show the API's `detail` and the state SHALL be read again from the API. While a change is in flight the buttons SHALL be disabled. Every other role SHALL see only the not-allowed message and make no call to the switches (ADR-002 R3, A40, ADR-003).
+The Demo page (`/demo`) SHALL show the demo operator a "Simulate a failure" section with the Simulated label, the state of every simulator switch in words (`Working`, `Outage, N calls left`, `Outage until cleared`) read from the API, with the core and the bureau each shown beside its own button, the other four in a list, and one summary line announced politely to assistive technology (`No failure is armed.` or `Armed: ...`), and three buttons: "Make the next booking fail", "Make the next bureau check fail" and "Clear all failures". The first two set that one switch to outage for 3 calls; the third sets every switch that is not off to off, and is disabled when none is. When the API says demo mode is off, the section SHALL show a notice and no button. A refused change SHALL show the API's `detail` and the state SHALL be read again from the API. While a change is in flight the buttons SHALL be disabled. Every other role SHALL see only the not-allowed message and make no call to the switches (ADR-002 R3, A40, ADR-003).
 
 #### Scenario: AC-S12A-01 the state is shown in words
 - **GIVEN** demo mode on, the core in outage with 2 calls left and every other switch off
 - **WHEN** the demo operator opens the Demo page
-- **THEN** the section carries the Simulated label and says Core: Outage, 2 calls left and Working for the other five
+- **THEN** the section carries the Simulated label, the Core group shows Outage, 2 calls left beside its button, the Bureau group and the four other switches show Working, and the summary says Armed: Core (Outage, 2 calls left).
 
 #### Scenario: AC-S12A-02 the booking button sets the core outage for 3 calls
-- **WHEN** the demo operator presses "Make the next booking fail (core outage for 3 calls)"
-- **THEN** one request sets the core to outage with 3 calls, no other switch is touched, and the section then says Core: Outage, 3 calls left
+- **WHEN** the demo operator presses "Make the next booking fail"
+- **THEN** one request sets the core to outage with 3 calls, no other switch is touched, the Core group then shows Outage, 3 calls left and the summary says Armed: Core (Outage, 3 calls left)
 
 #### Scenario: AC-S12A-03 the bureau button sets the bureau outage for 3 calls
-- **WHEN** the demo operator presses "Make the next bureau check fail (bureau outage for 3 calls)"
+- **WHEN** the demo operator presses "Make the next bureau check fail"
 - **THEN** one request sets the bureau to outage with 3 calls, no other switch is touched, and the section then says Bureau: Outage, 3 calls left
 
 #### Scenario: AC-S12A-04 clear sets only the switches that are on to off
