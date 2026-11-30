@@ -1,6 +1,6 @@
 # Waves: s15a-booking-ui-fixes
 
-Status: draft
+Status: approved
 Preset: full. The slice removes one action from one role (a permission), so the `rules-auditor` review runs with `spec-review` and `code-review`, all in fresh agents.
 Branch: `feat/s15a-booking-ui-fixes` (the current worktree; one branch and one PR; nothing is pushed). Merge `origin/develop` before the docs wave and before the PR.
 Design gate: met (`PRODUCT.md` and `DESIGN.md` exist). No new screen or layout: two rows change their text and one button disappears for one role, so `/impeccable shape` is not needed; the critique and layout check run in wave 4.
