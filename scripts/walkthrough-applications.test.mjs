@@ -29,7 +29,7 @@ function fakeApi({ failCreateAt = null } = {}) {
 const quiet = { sleep: async () => {}, log: () => {} };
 
 test('AC-S14A-21 parseArgs reads the count and refuses a missing or silly one', () => {
-  assert.deepEqual(parseArgs(['--count', '60'], ENV), { count: 60, api: 'http://localhost:3001', allowRemote: false, book: false, keepOpen: false });
+  assert.deepEqual(parseArgs(['--count', '60'], ENV), { count: 60, api: 'http://localhost:3001', allowRemote: false, keepOpen: false });
   assert.throws(() => parseArgs([], ENV), /--count/);
   assert.throws(() => parseArgs(['--count', '0'], ENV), /--count/);
   assert.throws(() => parseArgs(['--count', '99999'], ENV), /--count/);
