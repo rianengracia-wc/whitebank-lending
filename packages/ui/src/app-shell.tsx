@@ -31,6 +31,10 @@ function Wordmark({ dark, compact, name, logoUrl }: { dark?: boolean; compact?: 
   );
 }
 
+function Home({ href, Link, children }: { href?: string; Link: LinkComponent; children: React.ReactNode }) {
+  return href ? <Link href={href} className="block rounded-md">{children}</Link> : <>{children}</>;
+}
+
 /** A link component the host app passes in (for example next/link), so this package imports nothing from Next. */
 export type LinkComponent = React.ComponentType<{
   href: string;
@@ -129,6 +133,8 @@ export interface AppShellProps {
   /** The tenant's product name and logo; the default name and the monogram when omitted. */
   productName?: string;
   logoUrl?: string | null;
+  /** Where the logo and product name lead; plain text when omitted. */
+  homeHref?: string;
   /** A small marker shown under the name in the sidebar and at the right of the phone header, in the layout flow (the environment name). */
   badge?: React.ReactNode;
   onSignOut?: () => void;
@@ -142,6 +148,7 @@ export function AppShell({
   user,
   productName = PRODUCT_NAME,
   logoUrl,
+  homeHref,
   badge,
   onSignOut,
   children,
@@ -152,7 +159,7 @@ export function AppShell({
       <SkipLink />
       <aside data-surface="dark" className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col bg-sidebar p-4 lg:flex">
         <div className="mb-8 px-2 pt-1">
-          <Wordmark dark name={productName} logoUrl={logoUrl} />
+          <Home href={homeHref} Link={linkComponent}><Wordmark dark name={productName} logoUrl={logoUrl} /></Home>
           {badge && <div className="mt-3">{badge}</div>}
         </div>
         <nav aria-label="Main" data-testid="inline-nav" className="hidden lg:block">
@@ -183,7 +190,7 @@ export function AppShell({
               {user && <UserPanel user={user} onSignOut={onSignOut} />}
             </SheetContent>
           </Sheet>
-          <span className="min-w-0 lg:hidden"><Wordmark compact name={productName} logoUrl={logoUrl} /></span>
+          <span className="min-w-0 lg:hidden"><Home href={homeHref} Link={linkComponent}><Wordmark compact name={productName} logoUrl={logoUrl} /></Home></span>
           {badge && <span className="ml-auto shrink-0 lg:hidden">{badge}</span>}
         </header>
         <main

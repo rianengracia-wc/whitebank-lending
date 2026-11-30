@@ -13,6 +13,8 @@ const schema = databaseSchema
     PORT_TIMEOUT_MS: z.coerce.number().int().min(1).default(2000),
     PORT_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(10).default(3),
     PORT_BACKOFF_MS: z.coerce.number().int().min(0).default(200),
+    THROTTLE_LIMIT: z.coerce.number().int().min(1).default(600),
+    THROTTLE_TTL_MS: z.coerce.number().int().min(1).default(60000),
     NODE_ENV: z.string().optional(),
     // Names the deployment environment; NODE_ENV is "production" on every hosted one.
     APP_ENV: z.enum(['develop', 'staging']).optional(),
@@ -46,6 +48,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     portTimeoutMs: data.PORT_TIMEOUT_MS,
     portMaxAttempts: data.PORT_MAX_ATTEMPTS,
     portBackoffMs: data.PORT_BACKOFF_MS,
+    throttleLimit: data.THROTTLE_LIMIT,
+    throttleTtlMs: data.THROTTLE_TTL_MS,
     appEnv: data.APP_ENV ?? 'develop',
   };
 }

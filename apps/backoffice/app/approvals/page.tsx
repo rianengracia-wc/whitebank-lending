@@ -1,9 +1,9 @@
 import { ApprovalQueue } from '../../components/approvals/approval-queue';
-import { requireUser } from '../../lib/shared/session';
+import { requireAction } from '../../lib/shared/session';
 
 export const metadata = { title: 'Approvals' };
 
 export default async function ApprovalsPage() {
-  await requireUser();
+  await requireAction('view_approval_queue');
   return <ApprovalQueue />;
 }

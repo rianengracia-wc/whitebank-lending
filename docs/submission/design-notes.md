@@ -5,9 +5,9 @@
 
 **Users (all staff, seeded demo accounts).** Loan officer (creates applications, reviews referrals, recommends), approver (approves within an authority limit), loan ops (prepares booking, retries failures), loan ops supervisor (booking checker), compliance (read-only sanctions queue), demo operator (flips simulator failure switches).
 
-**Chosen scope.** Two staff-facing apps: `apps/api` and `apps/backoffice`. Four journeys: F1 Maria (auto-approved, booked), F2 Joel (referred, recommended, approved within limit, counter-offer, booked), F6 Ramon (sanctions decline) and the failure cases (bureau outage routes to referral; a failed booking is retried safely). Tenant branding and localisation is included. Plan: [PLAN.md](../PLAN.md); phase list: [ROADMAP.md](../ROADMAP.md).
+**Chosen scope.** Two staff-facing apps: `apps/api` and `apps/backoffice`. Four journeys: F1 Maria (auto-approved, booked), F2 Joel (referred, recommended, approved within limit, counter-offer, booked), F6 Ramon (sanctions decline) and the failure cases (bureau outage routes to referral; a failed booking is retried safely). Tenant branding and localisation is included. Extra staff-side slices were built on the same flows: withdrawal and offer expiry, case documents with a simulated virus scan and OCR income check, versioned consent, rule-set publishing under maker-checker with a test harness, supervisor reports, and collections (fed by booked loans). Plan: [PLAN.md](../PLAN.md); phase list: [ROADMAP.md](../ROADMAP.md).
 
-**Success criteria.** 98 acceptance criteria in [docs/acceptance](../acceptance/f2-referral.md), 57 of them Must (named by the Mechanics document), each tested by id for the success, invalid-input or unauthorized case it names. Among them: a decision replays to the same outcome; booking twice is impossible, also under concurrent requests; a bureau outage never declines or auto-approves.
+**Success criteria.** For the four core journeys, 98 acceptance criteria in [docs/acceptance](../acceptance/f2-referral.md), 57 of them Must (named by the Mechanics document); the extra slices add 213 more in the same folder, each tested by id for the success, invalid-input or unauthorized case it names. Among them: a decision replays to the same outcome; booking twice is impossible, also under concurrent requests; a bureau outage never declines or auto-approves.
 
 **Key assumptions** (full list in [assumptions.md](../assumptions.md)):
 
@@ -19,7 +19,7 @@
 | A7, A8 | Seeded users; approver Rina Aquino's limit is PHP 1,000,000; booking is prepared by loan ops and approved by the supervisor, an override is recommended by the officer and approved by the approver |
 | A9, A12 | Borrower acceptance and e-signature are a labelled, simulated staff action; an over-limit approval sets status Escalated, with no higher approver workflow |
 
-**Explicit deferrals against the PRD.** Of 139 PRD requirements, phases S0 to S3 cover 51; the other 88 sit in phases S5 to S11, documented and not built: assisted and file intake, secured home loans, borrower channels, collections, rule editor and model governance, reports and privacy, multi-tenancy and production hardening ([ROADMAP.md](../ROADMAP.md)). Deployment and the video are held until their target is known.
+**Explicit deferrals against the PRD.** Of 139 PRD requirements, phases S0 to S3 cover 51; the other 88 sit in phases S5 to S11, documented and not built: assisted and file intake, secured home loans, borrower channels, collections, rule editor and model governance, reports and privacy, multi-tenancy and production hardening ([ROADMAP.md](../ROADMAP.md)). The staff console is deployed on Vercel and the API with PostgreSQL on Render ([deployment.md](../deployment.md)); the extra slices above were built from the later phases, so the phase counts understate what exists.
 
 ## 2. One referred-loan journey (F2, Joel Reyes, PHP 200,000)
 1. **Intake and review.** The loan officer enters Joel's application. The simulated bureau returns a thin file and a score of 612; the thin-file trigger sends the case to Referred, not Declined. The officer sees rule results, score, reason codes, the trigger and the bureau summary.
@@ -103,20 +103,19 @@ Every route is default-deny: it needs an explicit public or role marker. Rules s
 **Alternatives.** Updating one decision row as the case progresses (loses what the system decided at the time); event sourcing for all state (more machinery than the MVP needs). **Rationale.** Append-only decision records and case history, enforced by API design and a database trigger that rejects update and delete; rules and scorecard versioned and pinned to the application; a replay test reruns stored inputs against stored versions and must reproduce outcome and score. **Trade-offs.** A changed outcome needs a new row, and the UI reads the latest human decision next to the original record. **Risks.** Immutability is not tamper-evident: a database administrator can still change data. **Reconsider if** tamper-evidence (a hash chain) is required or rule editing is built.
 
 ## 7. Limitations and next steps
-**Simulated, not real.** Bureau, KYC/AML, fraud, core banking, disbursement and e-signature are simulated; the scorecard is a fixed points table, not a trained model; login uses demo credentials without SSO or MFA.
+**Not built because no provider or channel exists in the brief.** Every external service is simulated, and the scorecard is a fixed points table, not a trained model. Notifications (email or SMS) need a delivery provider; the references name none, so nothing is sent. A borrower app, borrower login and e-signature are outside this release, so offer acceptance is a labelled staff action. Sign-in uses demo credentials, with no SSO or MFA. Nothing was proven against a real provider.
 
-**Held and not done.** Deployment to the dev environment, the video walkthrough and a browser end-to-end suite are not done; the screens are tested with mocked API calls plus manual walkthroughs, which once missed a proxy route the screens needed.
+**Not done.** The video walkthrough and a browser end-to-end suite are not done; the develop environment runs on free plans (the API sleeps when idle and the database expires after 30 days); the screens are tested with mocked API calls plus manual walkthroughs, which once missed a proxy route the screens needed.
 
-**Known technical limitations** ([architecture.md](../architecture.md)):
+**Engineering limits we accepted** ([architecture.md](../architecture.md)):
 - A timeout does not cancel work already running, so a real core adapter must be idempotent and atomic on its side; a booking approval can hold its transaction for about 6.6 s in the worst case.
-- Idempotency and locking assume one Postgres instance; there is no outbox, reconciliation job or report.
-- Simulator switches live in one API process and reset on restart.
-- An application whose decision step crashes unexpectedly stays Submitted; no sweeper picks it up.
+- Idempotency and locking assume one Postgres instance; there is no outbox or reconciliation job.
 - The duplicate-open-application check is application-level, so two simultaneous submits could both pass.
-- Config is seeded and versioned, but there is no editor or maker-checker for it; no rate limiting beyond a basic throttler; timing targets are checked by a local assertion, not a load test.
+- An application whose decision step crashes stays Submitted; no sweeper picks it up.
+- Simulator switches live in one API process and reset on restart.
 
 **Next most valuable steps.**
-1. Deploy to the dev environment and record the video; add Playwright end-to-end tests for F1 and F2.
+1. Record the video; add Playwright end-to-end tests for F1 and F2.
 2. A reconciliation job and outbox for bookings, and a partial unique index for open applications.
 3. Configuration editor with maker-checker and versioned publishing, so config changes follow the same controls as decisions (S9).
 4. Borrower channels to finish F2's information-request steps (S7), then collections (S8).
