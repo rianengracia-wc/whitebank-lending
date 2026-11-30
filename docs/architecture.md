@@ -1,6 +1,6 @@
 # Architecture
 
-Status: S0 to S3 (F1, F2, F6, tenant theming, hardening) and the extra slices S2b, S3b, S5a, S5b, S8a, S8b, S9a, S9b, S10a, S10b and S10c are built, and the develop environment is deployed (see the Deployment section). Update with reality at the end of each slice.
+Status: S0 to S3 (F1, F2, F6, tenant theming, hardening) and the extra slices S2b, S3b, S5a, S5b, S8a, S8b, S9a, S9b, S10a, S10b, S10c, S12a and S13a are built, and the develop environment is deployed (see the Deployment section). Update with reality at the end of each slice.
 SIMULATED = built in this repo to stand in for an external service (LND-IH-007). Layout per AGENTS.md; MVP builds `apps/api` and `apps/backoffice` only.
 
 ## 1. Components and ports
@@ -149,6 +149,13 @@ Simulated output is labelled in the UI, the decision record and history.
 - `packages/base/src/booking`: `BookingReconciliationService` (S6c) serves `GET /queues/booking-reconciliation` for loan ops and the supervisor on the same controller as the Booking failed queue. It reads the booking cases in one `REPEATABLE READ READ ONLY` snapshot (applications, booking requests, decision records, approvals, `sim_loan_accounts`, `sim_schedule_rows`, `sim_disbursements`, the Booking failed history entries), applies seven checks in a pure function with decimal.js and writes nothing; it never asks the core (the port has no read method). The Booking failed screen shows it as a section.
 - `packages/core`: `CollectionsPerformanceDto` and `COLLECTIONS_REPORT_MIN_CASES`. No new role or action (`view_reports`).
 - Staff console: a fourth section on `/reports`, `lib/reports/reports-model.ts` for the display logic, one more query behind the BFF allow-list.
+## Built in S13a (sign-in redesign)
+
+- `apps/backoffice/components/login/login-form.tsx` renders a split screen (a dark brand panel from `lg`, a compact brand bar below it) and one card with a role `Select` and a typed Password; it only renders. `lib/login/demo-users.ts` holds the ten demo users as data, the demo password and the option label; `lib/login/sign-in-message.ts` holds the wording by status (401 and 422 one text, 429 a wait text, anything else "not available") and the missing-role message.
+- The picked role is the account that signs in: the option value is the username, sent with the typed password to `POST /api/session`. There is no User name field; one visually hidden, read-only, `aria-hidden` username input lets a password manager pair the account with the password.
+- `app/layout.tsx`: the signed-out branch is full width and no longer shows the environment label; the label stays in the signed-in shell (sidebar and phone header), and the fail-fast error page is unchanged.
+- No API, contract, proxy allow-list or migration change; the sign-in route and the cookie are as before.
+
 ## Built in S9c (holiday calendars and business-day rules)
 
 - `packages/core/src/shared/holidays.ts`: `HolidayCalendarDto` and the pure rules `isBusinessDay`, `businessSeconds`, `addBusinessSeconds`, `nonBusinessDays` (tenant time zone, weekends and listed holidays skipped, one business day is 24 h of business time). One implementation for the API and the console.

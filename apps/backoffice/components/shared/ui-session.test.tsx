@@ -17,8 +17,9 @@ beforeEach(() => {
   nav.pathname = '/applications';
 });
 
+// S13a: the User name field is gone; the role is picked by option (value = username).
 async function signIn(username: string) {
-  await userEvent.type(screen.getByLabelText('User name'), username);
+  await userEvent.selectOptions(screen.getByLabelText('Role'), username);
   await userEvent.type(screen.getByLabelText('Password'), 'pw');
   await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
 }
@@ -34,10 +35,12 @@ describe('sign-in screen', () => {
     expect(router.replace).not.toHaveBeenCalled();
   });
 
-  it('AC-F1-01 UI: lists the demo credentials and has exactly one h1', () => {
+  it('AC-F1-01 UI, changed for AC-LGN-01 and AC-LGN-02 (S13a): a role dropdown replaces the demo credentials list, and there is exactly one h1', () => {
     render(<LoginForm />);
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-    expect(screen.getByText('ella')).toBeInTheDocument();
+    expect(screen.getByLabelText('Role')).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Loan operations supervisor · Ella Reyes' })).toHaveValue('ella');
+    expect(screen.queryByText('ella')).toBeNull();
   });
 
   it.each<[Role, string, string]>([
