@@ -26,6 +26,6 @@
 
 ## 5. Verify
 
-- [ ] 5.1 Run the narrow gate on your own database; run `node --test "scripts/*.test.mjs"` and `node scripts/check-deploy-config.mjs`; run the CI "Deploy dry run" commands locally against a scratch database.
-- [ ] 5.1b Real production build check, on your own ports: run `next build` for the console with `APP_ENV` and `API_BASE_URL` unset and confirm it succeeds and `/_not-found` is not prerendered as the error page; then `next start` with them unset and confirm a page shows the error text naming the setting; then with them set and confirm the normal page and label. If the build fails or the error page is baked in, apply the fallback in design decision 4 before going on.
-- [ ] 5.2 Real-API walkthrough of the console with `APP_ENV` set, then with it unset in production mode, then with `API_BASE_URL` unset in production mode.
+- [x] 5.1 Run the narrow gate on your own database; run `node --test "scripts/*.test.mjs"` and `node scripts/check-deploy-config.mjs`; run the CI "Deploy dry run" commands locally against a scratch database.
+- [x] 5.1b Real production build check, on your own ports: run `next build` for the console with `APP_ENV` and `API_BASE_URL` unset and confirm it succeeds and `/_not-found` is not prerendered as the error page; then `next start` with them unset and confirm a page shows the error text naming the setting; then with them set and confirm the normal page and label. If the build fails or the error page is baked in, apply the fallback in design decision 4 before going on.
+- [x] 5.2 (done with HTTP requests and scripts/smoke.mjs through the console, not a browser: Playwright was unavailable) Real-API walkthrough of the console with `APP_ENV` set, then with it unset in production mode, then with `API_BASE_URL` unset in production mode.
