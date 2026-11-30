@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
-import type { BookedLoanListDto, CollectionCaseDetailDto, MarkedInstallmentDto } from '@whitebank/core/shared';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import type { BookedLoanListDto, CollectionCaseDetailDto, MarkedInstallmentDto, SimulatorName, SimulatorState, SimulatorStateDto } from '@whitebank/core/shared';
 
 vi.mock('next/navigation', async () => {
   const s = await import('../../test-support');
@@ -107,6 +107,154 @@ describe('AC-S8B-16 the Demo operator page', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Only the demo operator can use this page.');
     expect(screen.queryByText('Maria Santos')).not.toBeInTheDocument();
     await waitFor(() => expect(api.calls.filter((c) => c.key.includes('/dev/'))).toHaveLength(0));
+  });
+
+  it('AC-S12A-07 another role makes no call to /dev/simulators and sees no switch section', async () => {
+    const api = mockApi({ 'GET /dev/booked-loans': loans });
+    renderAs('loan_ops', <DemoScreen />);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Only the demo operator can use this page.');
+    expect(screen.queryByText('Simulate a failure')).not.toBeInTheDocument();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(api.calls.filter((c) => c.key.includes('/dev/simulators'))).toHaveLength(0);
+  });
+});
+
+const NAMES: SimulatorName[] = ['bureau', 'kyc_aml', 'core', 'delinquency_feed', 'virus_scan', 'ocr'];
+const OFF: SimulatorState = { mode: 'off', remaining: null };
+const OUT3: SimulatorState = { mode: 'outage', remaining: 3 };
+const CORE_BTN = 'Make the next booking fail (core outage for 3 calls)';
+const BUREAU_BTN = 'Make the next bureau check fail (bureau outage for 3 calls)';
+
+/** An in-memory API: GET returns the state and a PUT changes it first, as the real switches do. `gate` holds every PUT until released. */
+function switchApi(initial: Partial<SimulatorStateDto> = {}, extra: Record<string, unknown> = {}, gate?: Promise<void>) {
+  const state = Object.fromEntries(NAMES.map((n) => [n, initial[n] ?? OFF])) as SimulatorStateDto;
+  const routes: Record<string, unknown> = { 'GET /dev/booked-loans': loans, 'GET /dev/simulators': () => ({ ...state }), ...extra };
+  for (const n of NAMES) routes[`PUT /dev/simulators/${n}`] ??= () => state[n];
+  const api = mockApi(routes as Parameters<typeof mockApi>[0]);
+  const real = fetch as unknown as (u: string, i?: RequestInit) => Promise<Response>;
+  vi.stubGlobal('fetch', async (u: string, i?: RequestInit) => {
+    const m = /^\/api\/bff\/dev\/simulators\/(\w+)$/.exec(u);
+    if (i?.method === 'PUT' && m) {
+      await gate;
+      const b = JSON.parse(String(i.body));
+      if (!(`PUT /dev/simulators/${m[1]}` in extra)) state[m[1] as SimulatorName] = b.mode === 'off' ? OFF : { mode: b.mode, remaining: b.times ?? null };
+    }
+    return real(u, i);
+  });
+  const puts = () => api.calls.filter((c) => c.key.startsWith('PUT /dev/simulators/'));
+  const body = (c: { init?: RequestInit }) => JSON.parse(String(c.init?.body));
+  return { api, state, puts, body };
+}
+
+const rows = async () => within(await screen.findByRole('list', { name: 'Switch states' }));
+
+describe('AC-S12A the Simulate a failure section', () => {
+  it('AC-S12A-01 shows the section, the Simulated label and all six switches in words', async () => {
+    switchApi({ core: OUT3, ocr: { mode: 'outage', remaining: null }, bureau: { mode: 'outage', remaining: 1 } });
+    renderAs('demo_operator', <DemoScreen />);
+    const list = await rows();
+    expect(screen.getByRole('heading', { name: /Simulate a failure/ })).toBeInTheDocument();
+    expect(list.getAllByRole('listitem')).toHaveLength(6);
+    expect(list.getByText(/^Core/).closest('li')).toHaveTextContent('Core: Outage, 3 calls left');
+    expect(list.getByText(/^Bureau/).closest('li')).toHaveTextContent('Bureau: Outage, 1 call left');
+    expect(list.getByText(/^OCR/).closest('li')).toHaveTextContent('OCR: Outage until cleared');
+    expect(list.getByText(/^Virus scan/).closest('li')).toHaveTextContent('Virus scan: Working');
+    expect(screen.getAllByText(/Simulated/i).length).toBeGreaterThan(1);
+  });
+
+  it('AC-S12A-02 the core button sends one PUT with outage and 3 and the state then shows Core outage', async () => {
+    const { puts, body } = switchApi();
+    renderAs('demo_operator', <DemoScreen />);
+    fireEvent.click(await screen.findByRole('button', { name: CORE_BTN }));
+    const list = await rows();
+    await waitFor(() => expect(list.getByText(/^Core/).closest('li')).toHaveTextContent('Core: Outage, 3 calls left'));
+    expect(puts().map((c) => c.key)).toEqual(['PUT /dev/simulators/core']);
+    expect(body(puts()[0])).toEqual({ mode: 'outage', times: 3 });
+  });
+
+  it('AC-S12A-03 the bureau button sends one PUT with outage and 3 and the state then shows Bureau outage', async () => {
+    const { puts, body } = switchApi();
+    renderAs('demo_operator', <DemoScreen />);
+    fireEvent.click(await screen.findByRole('button', { name: BUREAU_BTN }));
+    const list = await rows();
+    await waitFor(() => expect(list.getByText(/^Bureau/).closest('li')).toHaveTextContent('Bureau: Outage, 3 calls left'));
+    expect(puts().map((c) => c.key)).toEqual(['PUT /dev/simulators/bureau']);
+    expect(body(puts()[0])).toEqual({ mode: 'outage', times: 3 });
+  });
+
+  it('AC-S12A-02 AC-S12A-03 a line under each failure button says what it does', async () => {
+    switchApi();
+    renderAs('demo_operator', <DemoScreen />);
+    for (const label of [CORE_BTN, BUREAU_BTN]) {
+      const p = (await screen.findByRole('button', { name: label })).parentElement?.querySelector('p');
+      expect(p?.textContent?.length).toBeGreaterThan(10);
+    }
+  });
+
+  it('AC-S12A-04 Clear all failures sends mode off for the two that are on and for no other', async () => {
+    const { puts, body } = switchApi({ core: OUT3, ocr: { mode: 'outage', remaining: null } });
+    renderAs('demo_operator', <DemoScreen />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Clear all failures' }));
+    await waitFor(() => expect(puts()).toHaveLength(2));
+    expect(puts().map((c) => c.key).sort()).toEqual(['PUT /dev/simulators/core', 'PUT /dev/simulators/ocr']);
+    for (const c of puts()) expect(body(c)).toEqual({ mode: 'off' });
+    const list = await rows();
+    await waitFor(() => expect(list.getAllByText('Working')).toHaveLength(6));
+  });
+
+  it('AC-S12A-04 with every switch working Clear all failures is disabled and sends nothing', async () => {
+    const { puts } = switchApi();
+    renderAs('demo_operator', <DemoScreen />);
+    const clear = await screen.findByRole('button', { name: 'Clear all failures' });
+    await rows();
+    expect(clear).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(clear);
+    await new Promise((r) => setTimeout(r, 20));
+    expect(puts()).toHaveLength(0);
+  });
+
+  it('AC-S12A-05 demo mode off shows a notice as status, no buttons and no PUT', async () => {
+    const api = mockApi({ 'GET /dev/booked-loans': loans, 'GET /dev/simulators': fail(403, problem(403, 'Demo mode is off: the simulators cannot be changed.')) });
+    renderAs('demo_operator', <DemoScreen />);
+    const notice = await screen.findByText(/demo mode is off/i);
+    expect(notice.closest('[role="status"]')).not.toBeNull();
+    for (const name of [CORE_BTN, BUREAU_BTN, 'Clear all failures']) expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(api.calls.filter((c) => c.key.startsWith('PUT'))).toHaveLength(0);
+  });
+
+  it('AC-S12A-06 a refused PUT shows the API detail in an alert and re-reads the state', async () => {
+    const { api, state } = switchApi({}, { 'PUT /dev/simulators/core': fail(403, problem(403, 'Demo mode is off: nothing changed.')) });
+    renderAs('demo_operator', <DemoScreen />);
+    fireEvent.click(await screen.findByRole('button', { name: CORE_BTN }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Demo mode is off: nothing changed.');
+    await waitFor(() => expect(api.calls.filter((c) => c.key === 'GET /dev/simulators').length).toBeGreaterThanOrEqual(2));
+    expect(state.core).toEqual(OFF);
+  });
+
+  it('AC-S12A-09 a double press sends one request and the buttons are disabled while it is pending', async () => {
+    let release!: () => void;
+    const { puts } = switchApi({}, {}, new Promise<void>((r) => (release = r)));
+    renderAs('demo_operator', <DemoScreen />);
+    const core = await screen.findByRole('button', { name: CORE_BTN });
+    fireEvent.click(core);
+    fireEvent.click(core);
+    expect(await screen.findByRole('button', { name: 'Setting…' })).toHaveAttribute('aria-disabled', 'true');
+    const other = screen.getByRole('button', { name: BUREAU_BTN });
+    expect(other).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('button', { name: 'Clear all failures' })).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(other);
+    release();
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Setting…' })).not.toBeInTheDocument());
+    expect(puts().map((c) => c.key)).toEqual(['PUT /dev/simulators/core']);
+  });
+
+  it('AC-S12A-13 the intro no longer says the switches are used through the API', async () => {
+    switchApi();
+    renderAs('demo_operator', <DemoScreen />);
+    await rows();
+    expect(screen.queryByText(/used through the API/)).not.toBeInTheDocument();
+    expect(screen.getByText(/mark a booked loan/i)).toBeInTheDocument();
   });
 });
 

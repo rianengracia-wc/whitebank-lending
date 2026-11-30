@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '../api';
-import { canUseDemoPage, markErrorMessage, markFieldErrors, markResultWords, missedWords, tenorWords, toMarkBody, validateMarkForm } from './demo-model';
+import { SIMULATOR_NAMES, type SimulatorStateDto } from '@whitebank/core/shared';
+import { canUseDemoPage, FAILURE_BUTTONS, isDemoModeOff, switchErrorMessage, switchRows, switchesToClear, switchWords, markErrorMessage, markFieldErrors, markResultWords, missedWords, tenorWords, toMarkBody, validateMarkForm } from './demo-model';
 
 const loan = { tenorMonths: 12, missedInstallments: [2] };
 
@@ -56,5 +57,58 @@ describe('AC-S8B-16 list and result wording', () => {
   it('words the stored result with the Simulated label and the next step', () => {
     const r = { simulated: true as const, accountNumber: 'SIM-1234567890', installment: 1, daysPastDue: 35, dueDate: '2026-10-26', amount: '5208.33' };
     expect(markResultWords(r, (m) => `PHP ${m}`)).toBe('Installment 1 of SIM-1234567890 marked missed, 35 days past due, due 2026-10-26, PHP 5208.33. Simulated. Sign in as Collections and load the feed.');
+  });
+});
+
+const allOff = (): SimulatorStateDto => Object.fromEntries(SIMULATOR_NAMES.map((n) => [n, { mode: 'off', remaining: null }])) as SimulatorStateDto;
+
+describe('AC-S12A-01 the switch state in words', () => {
+  it('words working, counted outage (singular too), outage until cleared and other modes', () => {
+    expect(switchWords({ mode: 'off', remaining: null })).toBe('Working');
+    expect(switchWords({ mode: 'outage', remaining: 3 })).toBe('Outage, 3 calls left');
+    expect(switchWords({ mode: 'outage', remaining: 1 })).toBe('Outage, 1 call left');
+    expect(switchWords({ mode: 'outage', remaining: null })).toBe('Outage until cleared');
+    expect(switchWords({ mode: 'timeout', remaining: 2 })).toBe('Timeout, 2 calls left');
+    expect(switchWords({ mode: 'malformed', remaining: null })).toBe('Malformed until cleared');
+  });
+
+  it('lists all six switches in SIMULATOR_NAMES order', () => {
+    const state = { ...allOff(), core: { mode: 'outage', remaining: 3 } } as SimulatorStateDto;
+    const rows = switchRows(state);
+    expect(rows.map((r) => r.name)).toEqual([...SIMULATOR_NAMES]);
+    expect(rows.find((r) => r.name === 'core')).toMatchObject({ label: 'Core', words: 'Outage, 3 calls left' });
+    expect(rows.find((r) => r.name === 'bureau')).toMatchObject({ label: 'Bureau', words: 'Working' });
+  });
+});
+
+describe('AC-S12A-02 AC-S12A-03 the failure buttons', () => {
+  it('are the core and the bureau outage for 3 calls', () => {
+    expect(FAILURE_BUTTONS.map((b) => [b.name, b.label, b.body])).toEqual([
+      ['core', 'Make the next booking fail (core outage for 3 calls)', { mode: 'outage', times: 3 }],
+      ['bureau', 'Make the next bureau check fail (bureau outage for 3 calls)', { mode: 'outage', times: 3 }],
+    ]);
+    for (const b of FAILURE_BUTTONS) expect(b.effect.length).toBeGreaterThan(10);
+  });
+});
+
+describe('AC-S12A-04 clear all', () => {
+  it('names only the switches that are not off', () => {
+    expect(switchesToClear(allOff())).toEqual([]);
+    const state = { ...allOff(), core: { mode: 'outage', remaining: 3 }, ocr: { mode: 'timeout', remaining: null } } as SimulatorStateDto;
+    expect(switchesToClear(state)).toEqual(['core', 'ocr']);
+  });
+});
+
+describe('AC-S12A-05 AC-S12A-06 refusals', () => {
+  it('reads demo mode off from a 403 only', () => {
+    expect(isDemoModeOff(new ApiError(403, 'Demo mode is off'))).toBe(true);
+    expect(isDemoModeOff(new ApiError(500, 'x'))).toBe(false);
+    expect(isDemoModeOff(new Error('x'))).toBe(false);
+    expect(isDemoModeOff(null)).toBe(false);
+  });
+
+  it('shows the API text, else a plain fallback', () => {
+    expect(switchErrorMessage(new ApiError(422, 'Times must be at least 1.'))).toBe('Times must be at least 1.');
+    expect(switchErrorMessage(new Error('x'))).toBe('Something went wrong. Try again.');
   });
 });
