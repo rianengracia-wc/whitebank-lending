@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ApiError } from './api';
 import { navItemsFor } from './nav';
 import { homeFor } from './server';
-import { EMPTY_CONTACT_FORM, applicationReference, contactErrorMessage, historyWords, missedInstallmentLine, sourceLabel, loadResultWords, queueHeading, toContactBody, validateContactForm, windowNote } from './collections-model';
+import { EMPTY_CONTACT_FORM, applicationReference, contactErrorMessage, historyWords, missedInstallmentLine, sourceLabel, waitingInstallments, waitingInstallmentsNote, loadResultWords, queueHeading, toContactBody, validateContactForm, windowNote } from './collections-model';
 
 const form = (over: Partial<typeof EMPTY_CONTACT_FORM> = {}) => ({ ...EMPTY_CONTACT_FORM, channel: 'call', outcome: 'reached', ...over });
 
@@ -86,6 +86,21 @@ describe('AC-S8B-16 booked loans on the Collections screens', () => {
 
   it('words a missed installment line', () => {
     expect(missedInstallmentLine({ number: 2, dueDate: '2026-10-26', amount: '5208.33' }, (m) => `PHP ${m}`)).toBe('Installment 2, due 2026-10-26, PHP 5208.33');
+  });
+
+  it('finds installments marked after the last feed load and words the wait', () => {
+    const missed = [{ number: 1, dueDate: '2026-10-26', amount: '7061.02' }];
+    const history = [
+      { kind: 'opened', detail: { source: 'booked' } },
+      { kind: 'installment_missed', detail: { installment: 3, dueDate: '2026-10-26', amount: '7061.02' } },
+      { kind: 'installment_missed', detail: { installment: 1, dueDate: '2026-10-26', amount: '7061.02' } },
+      { kind: 'installment_missed', detail: { installment: 2, dueDate: '2026-11-25', amount: '7061.02' } },
+    ];
+    expect(waitingInstallments(missed, history)).toEqual([2, 3]);
+    expect(waitingInstallments(missed, [])).toEqual([]);
+    expect(waitingInstallmentsNote([3])).toBe('Installment 3 was marked missed after the last feed load. It counts in these figures after the next load.');
+    expect(waitingInstallmentsNote([2, 3])).toBe('Installments 2, 3 were marked missed after the last feed load. They count in these figures after the next load.');
+    expect(waitingInstallmentsNote([])).toBeNull();
   });
 
   it('words the booked opened entry and the missed mark', () => {

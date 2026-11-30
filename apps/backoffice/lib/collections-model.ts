@@ -103,6 +103,19 @@ export function applicationReference(role: Role, applicationId: string): { text:
 
 export const missedInstallmentLine = (m: MissedInstallmentDto, money: (value: string) => string): string => `Installment ${m.number}, due ${m.dueDate}, ${money(m.amount)}`;
 
+/** Installments the history says were marked missed that the case's figures do not hold yet: they count after the next feed load. */
+export function waitingInstallments(missed: MissedInstallmentDto[], history: Pick<CaseHistoryDto, 'kind' | 'detail'>[]): number[] {
+  const held = new Set(missed.map((m) => m.number));
+  const marked = history.filter((h) => h.kind === 'installment_missed').map((h) => (h.detail as { installment?: number } | null)?.installment);
+  return [...new Set(marked)].filter((n): n is number => typeof n === 'number' && !held.has(n)).sort((a, b) => a - b);
+}
+
+export function waitingInstallmentsNote(numbers: number[]): string | null {
+  if (numbers.length === 0) return null;
+  const many = numbers.length > 1;
+  return `${many ? 'Installments' : 'Installment'} ${numbers.join(', ')} ${many ? 'were' : 'was'} marked missed after the last feed load. ${many ? 'They count' : 'It counts'} in these figures after the next load.`;
+}
+
 const PROMISE_WORDS = { open: 'Open', kept: 'Kept', broken: 'Broken' } as const;
 export const promiseStatusWords = (status: keyof typeof PROMISE_WORDS): string => PROMISE_WORDS[status];
 

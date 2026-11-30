@@ -7,6 +7,8 @@ import {
   applicationReference,
   contactErrorMessage,
   missedInstallmentLine,
+  waitingInstallments,
+  waitingInstallmentsNote,
   sourceLabel,
   EMPTY_CONTACT_FORM,
   historyWords,
@@ -246,6 +248,9 @@ export function CollectionCase({ id }: { id: string }) {
                       </li>
                     ))}
                   </ul>
+                  {waitingInstallmentsNote(waitingInstallments(c.missedInstallments, c.history)) && (
+                    <p className="mt-2 text-sm text-foreground/70">{waitingInstallmentsNote(waitingInstallments(c.missedInstallments, c.history))}</p>
+                  )}
                 </Section>
               )}
               <Section title="Promise to pay">

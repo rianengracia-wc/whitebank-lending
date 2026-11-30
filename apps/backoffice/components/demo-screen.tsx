@@ -109,17 +109,17 @@ function MarkForm({ loan }: { loan: BookedLoanDto }) {
             <Alert>{alertText}</Alert>
           </div>
         )}
-        {mark.isSuccess && (
-          <p role="status" className="text-sm font-medium sm:col-span-2">
-            {markResultWords(mark.data, fmt.money)}
-          </p>
-        )}
         <div className="sm:col-span-2">
           <Button type="submit" aria-disabled={mark.isPending} className={mark.isPending ? 'cursor-not-allowed opacity-70' : undefined}>
             {mark.isPending ? 'Marking…' : 'Mark missed'}
           </Button>
           <p className="mt-2 text-sm text-foreground/70">A mark cannot be undone.</p>
         </div>
+        {mark.isSuccess && (
+          <p role="status" className="rounded-md border border-border bg-muted px-3 py-2 text-sm font-medium sm:col-span-2">
+            {markResultWords(mark.data, fmt.money)}
+          </p>
+        )}
       </form>
     </Section>
   );
@@ -148,11 +148,11 @@ function DemoOperator() {
                 <Button
                   type="button"
                   aria-pressed={selected === l.accountNumber}
-                  aria-label={`Mark missed for ${l.borrowerName}, ${l.accountNumber}`}
+                  aria-label={`Choose ${l.borrowerName}, ${l.accountNumber}`}
                   className={cn(selected === l.accountNumber && 'ring-2 ring-ring')}
                   onClick={() => setSelected(l.accountNumber)}
                 >
-                  Mark missed
+                  Choose loan
                 </Button>
               </li>
             ))}

@@ -21,7 +21,7 @@ const marked: MarkedInstallmentDto = { simulated: true, accountNumber: 'SIM-1234
 const MARK = 'POST /dev/booked-loans/SIM-1234567890/missed-installments';
 
 async function openForm() {
-  fireEvent.click(await screen.findByRole('button', { name: /Mark missed for Maria Santos/ }));
+  fireEvent.click(await screen.findByRole('button', { name: /Choose Maria Santos/ }));
   return screen.findByLabelText('Installment');
 }
 
@@ -117,6 +117,7 @@ describe('AC-S8B-16 the booked case page', () => {
     expect(screen.getByText(/Installment 1, due 2026-10-26/)).toBeInTheDocument();
     expect(screen.getByText(/Case opened from the feed \(booked loan\)/)).toBeInTheDocument();
     expect(screen.getByText(/Installment 2 marked missed by the demo operator/)).toBeInTheDocument();
+    expect(screen.getByText('Installment 2 was marked missed after the last feed load. It counts in these figures after the next load.')).toBeInTheDocument();
   });
 
   it('a role that may open applications gets the link', async () => {
