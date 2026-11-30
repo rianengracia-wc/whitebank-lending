@@ -2,7 +2,7 @@
 
 For the video (10 minutes at most) and as the base of Demo Day. What the Mechanics require on screen: F1 (auto-approved, application to booking), F2 (referred, review, approval, booking), one failure or safe-retry case, and the resulting decision record, loan account and case history. Nothing else is required; do not add more.
 
-Every user signs in with password `Demo#2026`. Simulated parts (bureau, KYC/AML, core, e-signature) are labelled "Simulated" on screen; say so once at the start.
+Every user signs in with password `Demo#2026`: on the sign-in screen pick the role from the dropdown, then type the password. Simulated parts (bureau, KYC/AML, core, e-signature) are labelled "Simulated" on screen; say so once at the start.
 
 ## Before recording
 1. Wake the API: open `<API URL>/health` until it answers `{"status":"ok","database":"up"}` (a free Render service sleeps after about 15 minutes idle).

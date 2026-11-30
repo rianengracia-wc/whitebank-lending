@@ -28,10 +28,10 @@
 
 ## 5. Docs (last, after merging `origin/develop`)
 
-- [ ] 5.1 Merge `origin/develop` into this branch (no rebase, no force); re-check that `DEMO_USERS` still has carlos and jun and that `openspec/slices.json` and `login-form.tsx` kept PR 43's content; rerun 4.1 if the merge changed code
-- [ ] 5.2 `docs/STATUS.md`: an S13a row (Done, or In test if 4.2 or 4.3 was not run) linking the acceptance file, the change folder and the test files, and the Priority counts line for `s13a-login-redesign.md` (count Must, Should and Total from the acceptance file and update the Total row); the `app-env` row's "console environment label" wording gets "(signed-in shell only since S13a)"
-- [ ] 5.3 `docs/architecture.md`: a "Built in S13a (sign-in redesign)" section (the `lib/login` module, the role dropdown, no label on sign-in, the 429 wording) and the status line at the top
-- [ ] 5.4 `docs/PLAN.md`: an S13a row; `docs/ai-evidence.md` (and `docs/submission/ai-evidence.md` if it carries a per-slice table; the two files differ, so read both first): one row each for planning and for the build and the critique
-- [ ] 5.5 `docs/demo-script.md`: line 5 says every user signs in with `Demo#2026`; add that the role is picked from the dropdown only if the wording would otherwise mislead; grep `docs/` for "Demo users" and "sign-in page" label wording (`deployment.md`, `flows.md`) and fix any that now misdescribe the screen; do not regenerate `flows.pdf` unless a diagram changed
-- [ ] 5.6 `openspec/slices.json`: add the `s13a-login-redesign` entry in the shape of the others, keeping every existing entry (carlos and jun included)
-- [ ] 5.7 `/spec-review`, manual test and `/code-review` until each is clean; do not push, do not open the PR, do not edit `AGENTS.md`, `docs/adr` or `openspec/config.yaml`
+- [x] 5.1 Merge `origin/develop` into this branch (no rebase, no force); re-check that `DEMO_USERS` still has carlos and jun and that `openspec/slices.json` and `login-form.tsx` kept PR 43's content; rerun 4.1 if the merge changed code
+- [x] 5.2 `docs/STATUS.md`: an S13a row (Done, or In test if 4.2 or 4.3 was not run) linking the acceptance file, the change folder and the test files, and the Priority counts line for `s13a-login-redesign.md` (count Must, Should and Total from the acceptance file and update the Total row); the `app-env` row's "console environment label" wording gets "(signed-in shell only since S13a)"
+- [x] 5.3 `docs/architecture.md`: a "Built in S13a (sign-in redesign)" section (the `lib/login` module, the role dropdown, no label on sign-in, the 429 wording) and the status line at the top
+- [x] 5.4 `docs/PLAN.md`: an S13a row; `docs/ai-evidence.md` (and `docs/submission/ai-evidence.md` if it carries a per-slice table; the two files differ, so read both first): one row each for planning and for the build and the critique
+- [x] 5.5 `docs/demo-script.md`: line 5 says every user signs in with `Demo#2026`; add that the role is picked from the dropdown only if the wording would otherwise mislead; grep `docs/` for "Demo users" and "sign-in page" label wording (`deployment.md`, `flows.md`) and fix any that now misdescribe the screen; do not regenerate `flows.pdf` unless a diagram changed
+- [x] 5.6 `openspec/slices.json`: add the `s13a-login-redesign` entry in the shape of the others, keeping every existing entry (carlos and jun included)
+- [x] 5.7 `/spec-review`, manual test and `/code-review` until each is clean; do not push, do not open the PR, do not edit `AGENTS.md`, `docs/adr` or `openspec/config.yaml`
