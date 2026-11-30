@@ -29,11 +29,11 @@ No requirement or scenario changes, so there is no Scenario to test (design, dec
 
 ## 5. Docs and agent guides (same PR)
 
-- [ ] 5.1 `apps/backoffice/README.md`: the layering line names the new paths and the folder layout; its pointer to the web-conventions skill points to AGENTS.md
-- [ ] 5.2 `docs/architecture.md`: `lib/reports-model.ts` (two places) → `lib/reports/`, `lib/closure-form.ts` → `lib/case/`, `components/documents-panel.tsx` → `components/case/`, `lib/documents-model.ts` → `lib/case/`
-- [ ] 5.3 `docs/STATUS.md`: the moved test file names on the six rows (lines 31, 52, 55, 57, 61, 62) get their new paths
-- [ ] 5.4 `AGENTS.md`: add a "Frontend conventions" section (the body of web-conventions, with the `lib/<feature>/*.ts` wording) and an "API conventions" section (the body of nestjs-conventions, unchanged); add the placement rule and the folder layout from design decisions 1 and 2 to the frontend section; change process step 1 to point at those sections instead of loading a skill
-- [ ] 5.5 Check every rule in both skills appears in `AGENTS.md` (diff the bullets), then delete `.claude/skills/web-conventions` and `.claude/skills/nestjs-conventions`
-- [ ] 5.6 Update the mentions in `.claude/commands/ship-change.md` (lines 19-20) and `.claude/commands/plan-change.md` (line 26); grep the repo for `web-conventions` and `nestjs-conventions` and confirm only history is left (`docs/ai-evidence.md`, `openspec/changes/archive/**`, this change)
-- [ ] 5.7 Leave `openspec/changes/archive/**`, `.impeccable/**` and `openspec/slices.json` as they are
-- [ ] 5.8 PR description: open questions answered, sibling slices that must rebase, `specs` has no delta by design, skills folded into AGENTS.md
+- [x] 5.1 `apps/backoffice/README.md`: the layering line names the new paths and the folder layout; its pointer to the web-conventions skill points to AGENTS.md
+- [x] 5.2 `docs/architecture.md`: `lib/reports-model.ts` (two places) → `lib/reports/`, `lib/closure-form.ts` → `lib/case/`, `components/documents-panel.tsx` → `components/case/`, `lib/documents-model.ts` → `lib/case/`
+- [x] 5.3 `docs/STATUS.md`: the moved test file names on the six rows (lines 31, 52, 55, 57, 61, 62) get their new paths
+- [x] 5.4 `AGENTS.md`: add a "Frontend conventions" section (the body of web-conventions, with the `lib/<feature>/*.ts` wording) and an "API conventions" section (the body of nestjs-conventions, unchanged); add the placement rule and the folder layout from design decisions 1 and 2 to the frontend section; change process step 1 to point at those sections instead of loading a skill
+- [x] 5.5 Check every rule in both skills appears in `AGENTS.md` (diff the bullets), then delete `.claude/skills/web-conventions` and `.claude/skills/nestjs-conventions`
+- [x] 5.6 Update the mentions in `.claude/commands/ship-change.md` (lines 19-20) and `.claude/commands/plan-change.md` (line 26); grep the repo for `web-conventions` and `nestjs-conventions` and confirm only history is left (`docs/ai-evidence.md`, `openspec/changes/archive/**`, this change)
+- [x] 5.7 Leave `openspec/changes/archive/**`, `.impeccable/**` and `openspec/slices.json` as they are
+- [x] 5.8 PR description: open questions answered, sibling slices that must rebase, `specs` has no delta by design, skills folded into AGENTS.md
