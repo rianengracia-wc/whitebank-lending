@@ -37,9 +37,9 @@ Owner: UI agent, after 2. Components render only; no `fetch`, no endpoint path i
 
 Owner: main session.
 
-- [ ] 4.1 Layout check, `docs/ui-checks/layout-check.md`, route `/demo` as the demo operator, with the real API in demo mode, at 375, 768, 1280, 1920 and 2560 px; it must report no failure (AC-S12A-10). Seed at least one booked loan first (the Booked loans list must not be empty).
-- [ ] 4.2 Real-API walkthrough on your own ports and database (AC-S12A-11): demo operator presses "Make the next booking fail"; Ella books and lands in Booking failed (note the stored `attempts` and reason); Marco retries and the case books once (one loan account, one disbursement); the demo operator's section says Core: Working. Then the bureau button: a new application's bureau check fails and the case is Referred; Clear all failures. Record what the API returned and settle D8.
-- [ ] 4.3 Regression (AC-S12A-12): run the F1, F2, S3, S3b, S8b and S6c acceptance suites and the full backoffice suite unedited; `git diff origin/develop --stat` shows nothing under `apps/api`, `packages/` or a migration.
+- [x] 4.1 Layout check, `docs/ui-checks/layout-check.md`, route `/demo` as the demo operator, with the real API in demo mode, at 375, 768, 1280, 1920 and 2560 px; it must report no failure (AC-S12A-10). Seed at least one booked loan first (the Booked loans list must not be empty).
+- [x] 4.2 Real-API walkthrough on your own ports and database (AC-S12A-11): demo operator presses "Make the next booking fail"; Ella books and lands in Booking failed (note the stored `attempts` and reason); Marco retries and the case books once (one loan account, one disbursement); the demo operator's section says Core: Working. Then the bureau button: a new application's bureau check fails and the case is Referred; Clear all failures. Record what the API returned and settle D8.
+- [x] 4.3 Regression (AC-S12A-12): run the F1, F2, S3, S3b, S8b and S6c acceptance suites and the full backoffice suite unedited; `git diff origin/develop --stat` shows nothing under `apps/api`, `packages/` or a migration.
 
 ## 5. Docs, last
 
