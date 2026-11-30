@@ -45,6 +45,7 @@ export function ReferralQueue() {
                   <StatusBadge status={r.status} />
                   {sla && (
                     <span className="basis-40 text-sm text-foreground/70">
+                      {sla.due && <span className="block font-medium text-foreground">{sla.due}</span>}
                       {referredText(sla)}
                       <br />
                       target 1 business day

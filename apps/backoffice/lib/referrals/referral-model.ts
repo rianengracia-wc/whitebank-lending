@@ -78,6 +78,11 @@ function dueText(due: Date, timeZone: string): string {
     new Intl.DateTimeFormat('en-GB', { timeZone, weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
       .formatToParts(due).map((p) => [p.type, p.value]),
   );
+  if (parts.hour === '00' && parts.minute === '00') {
+    // Midnight reads as the end of the day before, which is what a business day target means.
+    const before = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone, weekday: 'short', day: 'numeric', month: 'short' }).formatToParts(new Date(due.getTime() - 60_000)).map((p) => [p.type, p.value]));
+    return `Due end of ${before.weekday} ${before.day} ${before.month}`;
+  }
   return `Due ${parts.weekday} ${parts.day} ${parts.month}, ${parts.hour}:${parts.minute}`;
 }
 

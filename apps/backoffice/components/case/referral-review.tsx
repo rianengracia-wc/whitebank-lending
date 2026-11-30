@@ -45,7 +45,7 @@ function Evidence({ application: a, decision }: { application: ApplicationDto; d
       {slaLines.length > 0 && (
         <p className="-mt-2 text-sm text-foreground/70">
           {slaLines.map((line) => (
-            <span key={line} className="block">{line}</span>
+            <span key={line} className={line === sla?.due ? 'block font-medium text-foreground' : 'block'}>{line}</span>
           ))}
         </p>
       )}

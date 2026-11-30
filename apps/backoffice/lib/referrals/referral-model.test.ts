@@ -48,6 +48,8 @@ describe('referral SLA in business time', () => {
     expect(sla.past).toBe(false);
     expect(sla.pastText).toBeUndefined();
     expect(sla.due).toBe('Due Tue 1 Dec, 17:00');
+    // A due time at midnight reads as the end of the day before (critique P2).
+    expect(slaInfo('2026-12-01T00:00:00+08:00', new Date('2026-12-01T09:00:00+08:00'), calendar)!.due).toBe('Due end of Tue 1 Dec');
     expect(sla.notCounted).toBe('Not counted: Sat 28 Nov, Sun 29 Nov, Mon 30 Nov (Bonifacio Day)');
     expect(sla.label).toBe('Simulated calendar');
     expect(referredText(sla)).not.toContain('ago');

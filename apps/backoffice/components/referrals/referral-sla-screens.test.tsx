@@ -57,6 +57,7 @@ describe('referral timer in business time', () => {
     renderAs('loan_officer', <ReferralQueue />);
     expect(await screen.findByText(/16 h of business time since referral/)).toBeInTheDocument();
     expect(screen.getByText(/target 1 business day/)).toBeInTheDocument();
+    expect(screen.getByText('Due Tue 1 Dec, 17:00')).toBeInTheDocument(); // the queue leads with the due time (critique P1)
     expect(screen.queryByText(/days ago/)).toBeNull();
   });
 
