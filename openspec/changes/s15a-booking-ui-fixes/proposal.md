@@ -9,7 +9,7 @@ Two faults found in a walkthrough of the counter-offer case (Joel: requested PHP
 
 - **Console rows:** every row that shows an application's amount and tenor takes them from the one pure function `loanTerms` in `lib/shared/case-model.ts` (the offer once there is one, else the request), the function the dialogs already use. The applications list row and the booking queue row switch to it; the Booking failed panel's own `offer ?? request` expression is replaced by it. Inventory in design.md.
 - **API permission (BREAKING for the role, not for any route):** `prepare_booking` is removed from `loan_ops_supervisor` in `packages/core/src/shared/roles.ts`. The supervisor's prepare is refused 403 by the existing role guard; loan ops keeps it. The booking service's same-user check stays as a backstop. The console needs no hiding code: it already shows an action only when `can(role, action)` holds, so the supervisor stops seeing Prepare booking by itself.
-- **Maker-checker tests:** the same-user refusal (AC-F1-21, AC-S3-22, AC-F2-20) can no longer be set up by Ella preparing through the API. Four existing API tests keep every assertion and change only their setup: Marco prepares, then `booking_requests.prepared_by` is set to Ella by SQL, then Ella's approval is refused (the setup `booking-failure.spec.ts` already uses). `roles.spec.ts` changes one expectation (design.md, "Existing tests").
+- **Maker-checker tests:** the same-user refusal (AC-F1-21, AC-S3-22, AC-F2-20) can no longer be set up by Ella preparing through the API. Four existing API tests keep every assertion and change only their setup: Marco prepares, then `booking_requests.prepared_by` is set to Ella by SQL, then Ella's approval is refused (the setup `booking-failure.spec.ts` already uses). `roles.spec.ts` and the exact permission table of `s8b-independent/demo.s8b.spec.ts` (AC-S8B-18) change one expectation each (design.md, "Existing tests").
 - Docs: assumption A27 superseded by A-S15A-1, specs MODIFIED, READMEs, demo script, STATUS, PLAN, architecture, ai-evidence.
 
 No DTO, route, migration or seed change: `GET /applications` already carries `offer` (design.md, decision 1).
@@ -21,8 +21,8 @@ None.
 
 ### Modified Capabilities
 - `loan-booking`: MODIFIED "Loan ops prepares a booking for an accepted application" (loan ops only; the supervisor is refused 403, new scenario AC-S15A-11), "The supervisor approves a booking, never its preparer" and "Maker-checker still holds after a failure" (the same-user scenarios no longer have the supervisor prepare).
-- `access-control`: MODIFIED "Role permissions are enforced on the server" (only loan ops prepares).
-- `staff-workspace`: MODIFIED "Booking screens support maker and checker" (loan ops prepares); ADDED "Every list row shows the terms in force".
+- `access-control`: MODIFIED "Role permissions are enforced on the server" (only loan ops prepares) and "The Compliance and demo operator roles exist and are narrow" (scenario AC-S8B-18: the supervisor loses one action).
+- `staff-workspace`: MODIFIED "Booking screens support maker and checker" (loan ops prepares) and "API errors are shown as readable messages" (AC-F1-30 GIVEN uses a stored preparer); ADDED "Every list row shows the terms in force".
 
 ## Impact
 

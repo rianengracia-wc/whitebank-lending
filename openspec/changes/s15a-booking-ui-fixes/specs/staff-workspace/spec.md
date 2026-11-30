@@ -37,3 +37,11 @@ The staff UI SHALL let loan ops prepare a booking and let a different supervisor
 - **GIVEN** one case Ready to prepare and one Waiting for approval
 - **WHEN** Ella opens the booking queue and then the Ready case
 - **THEN** the Ready row and the case page have no Prepare booking button, and the Waiting row has Approve booking
+
+### Requirement: API errors are shown as readable messages
+The staff UI SHALL show the `detail` of an API error as a readable message and SHALL NOT show raw JSON or a stack trace.
+
+#### Scenario: AC-F1-30 maker-checker refusal
+- **GIVEN** a prepared booking whose stored preparer is the supervisor (the supervisor cannot prepare through the API, A-S15A-1)
+- **WHEN** the same supervisor tries to approve it and the API refuses
+- **THEN** the screen shows the refusal as a readable message and the status stays Pending booking approval

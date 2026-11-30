@@ -6,7 +6,7 @@
 - [ ] 1.3 New `components/booking/booking-queue.test.tsx`: three groups for `renderAs('loan_ops')` and `renderAs('loan_ops_supervisor')` with the counter-offer fixture and a different-tenor fixture; the Prepare and Approve dialog text equals the row text; the supervisor's Ready row has no button and its Waiting row has Approve booking; loan ops has Prepare and no Approve (AC-S15A-03, 04, 14)
 - [ ] 1.4 `components/case/ui-screens.test.tsx` (added tests only): the case page at Offer accepted as `loan_ops_supervisor` has no Prepare booking button and as `loan_ops` has one; Pending booking approval as the supervisor still shows Approve booking (AC-S15A-14)
 - [ ] 1.5 New `components/booking-failed/booking-failed-queue.test.tsx` and an added case in `components/case/booking-failed-screens.test.tsx`: the row and the retry confirmation show PHP 120,000.00 over 36 months for the fixture (AC-S15A-05)
-- [ ] 1.6 `packages/core/src/shared/roles.spec.ts` line 88: the supervisor expectation drops `prepare_booking` and a line asserts its absence; loan ops keeps it (AC-S15A-10)
+- [ ] 1.6 `packages/core/src/shared/roles.spec.ts` line 88 and `apps/api/src/acceptance/s8b-independent/demo.s8b.spec.ts` line 179 (AC-S8B-18 table): the supervisor expectation drops `prepare_booking`; roles.spec adds a line asserting its absence; loan ops keeps it (AC-S15A-10)
 - [ ] 1.7 New `apps/api/src/acceptance/s15a/prepare-roles.acceptance.spec.ts`: the supervisor's prepare is 403 problem+json with status, booking requests and history unchanged; no token 401; loan ops prepares the same application 201 (AC-S15A-11)
 - [ ] 1.8 New `apps/api/src/acceptance/s15a/list-offer.acceptance.spec.ts`: `GET /applications` carries `offer` for the counter-offer case in Offer accepted, Pending booking approval and Booked and `offer: null` in Referred, Recommended and Escalated; read-only (AC-S15A-07)
 - [ ] 1.9 Setup-only edits to the four API specs named in design.md "Existing tests" (Marco prepares, then `UPDATE booking_requests SET prepared_by = <Ella>`, then Ella's approval); every assertion line stays as it is (AC-S15A-12)
@@ -18,7 +18,7 @@
 - [ ] 2.2 `components/applications/applications-list.tsx` and `components/booking/booking-queue.tsx`: read `loanTerms(a)` once per row; `fmt.money(terms.amount)` and `terms.tenorMonths` (AC-S15A-02 to 04, 08)
 - [ ] 2.3 `components/case/booking-failed-panel.tsx`: replace `offer?.amount ?? amount` and the tenor twin with `loanTerms(application)` (AC-S15A-05)
 - [ ] 2.4 `grep -rn "offer?\.\|offer ??" apps/backoffice/components` shows no second copy of the rule; `grep` for `parseFloat|Number(` on the changed files shows none on an amount; `grep -rn "prepare_booking"` finds no place that grants it to the supervisor (AC-S15A-05, 08, 10)
-- [ ] 2.5 Narrow gate: eslint on changed files, typecheck of `packages/core`, `apps/api`, `apps/backoffice`, the changed and related tests, the new API specs on a database of its own (`whitebank_test_s15a`); `git diff --name-status` shows only the five edited test files named in design.md (AC-S15A-12, 15, 25)
+- [ ] 2.5 Narrow gate: eslint on changed files, typecheck of `packages/core`, `apps/api`, `apps/backoffice`, the changed and related tests, the new API specs on a database of its own (`whitebank_test_s15a`); `git diff --name-status` shows only the six edited test files named in design.md (AC-S15A-12, 15, 25)
 
 ## 3. Real-API walkthrough and layout (own API and console on free ports; own database)
 
