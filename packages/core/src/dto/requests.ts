@@ -1,4 +1,5 @@
 import { IsArray, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength, Matches, Min, MinLength, ValidateIf, registerDecorator, ValidationOptions } from 'class-validator';
+import { PageQuery } from './page-query';
 import { isMoneyString } from '../shared/money';
 import { RECOMMENDATION_DECISIONS, type RecommendationDecision } from '../shared/dto';
 import { CONSENT_TYPES, type ConsentType } from '../shared/status';
@@ -120,7 +121,7 @@ export class RevokeConsentRequest {
 }
 
 /** Filters of the Compliance consent records list (AC-S10B-26, 28). */
-export class ConsentRecordsQuery {
+export class ConsentRecordsQuery extends PageQuery {
   @IsOptional()
   @IsIn(['active', 'revoked'])
   status?: Exclude<(typeof CONSENT_STATUSES)[number], 'not_given'>;

@@ -1,7 +1,8 @@
-import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
-import { CurrentUser, Roles } from '@whitebank/core';
+import { Body, Controller, Get, Param, Post, Query, Res } from '@nestjs/common';
+import { CurrentUser, PageQuery, Roles, sendTotal } from '@whitebank/core';
 import type {
   AuthUser,
+  HeaderSink,
   CollectionCaseDetailDto,
   CollectionQueueDto,
   CollectionsOverviewDto,
@@ -29,8 +30,10 @@ export class CollectionsController {
 
   @Roles('collections')
   @Get('queue')
-  queue(@Query('bucket') bucket?: string): Promise<CollectionQueueDto> {
-    return this.collections.queue(bucket);
+  async queue(@Query('bucket') bucket: string | undefined, @Query() page: PageQuery, @Res({ passthrough: true }) res: HeaderSink): Promise<CollectionQueueDto> {
+    const { rows, total } = await this.collections.queuePage(bucket, page);
+    sendTotal(res, total);
+    return { simulated: true, items: rows };
   }
 
   @Roles('collections')

@@ -21,7 +21,7 @@ function problem(status: number, title: string, detail: string, instance: string
   );
 }
 
-/** Forwards to the API with the bearer token from the cookie; status and body pass through unchanged. */
+/** Forwards to the API with the bearer token from the cookie; status and body pass through unchanged, and so does the total of a paged list. */
 async function forward(request: Request, { params }: { params: Promise<{ path: string[] }> }) {
   const { path } = await params;
   const instance = new URL(request.url).pathname;
@@ -56,10 +56,11 @@ async function forward(request: Request, { params }: { params: Promise<{ path: s
       { status: 502, headers: { 'Content-Type': 'application/problem+json' } },
     );
   }
-  return new NextResponse(res.status === 204 ? null : await res.text(), {
-    status: res.status,
-    headers: { 'Content-Type': res.headers.get('content-type') ?? 'application/json' },
-  });
+  const out: Record<string, string> = { 'Content-Type': res.headers.get('content-type') ?? 'application/json' };
+  // A paged list states how many rows the caller may see; the browser needs it for the pager.
+  const total = res.headers.get('x-total-count');
+  if (total !== null) out['X-Total-Count'] = total;
+  return new NextResponse(res.status === 204 ? null : await res.text(), { status: res.status, headers: out });
 }
 
 export { forward as GET, forward as POST, forward as PUT, forward as PATCH, forward as DELETE };

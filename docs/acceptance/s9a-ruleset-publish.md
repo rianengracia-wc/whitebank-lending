@@ -59,7 +59,7 @@ Not repeated here, already covered and must stay green: replay of a decision aga
 ## Screen completeness (LND-DEC-003)
 | ID | Criterion | PRD | Tests | Priority |
 |---|---|---|---|---|
-| AC-S9A-26 | The two rule-set roles can read the change log on the screen: every draft, edit, submit, reject, publish and rollback with who, which version, when and the note, oldest first. | LND-NFR-011, P3 | S, U, UI test | Must |
+| AC-S9A-26 | The two rule-set roles can read the change log on the screen: every draft, edit, submit, reject, publish and rollback with who, which version, when and the note, oldest first from the API (the console has shown it newest first and a page at a time since S14a, AC-S14A-26). | LND-NFR-011, P3 | S, U, UI test | Must |
 | AC-S9A-27 | The two rule-set roles can read the approvers by name (`GET /rulesets/approvers`); every other role gets 403 and no token gets 401. The screen shows approver limits and diff rows by name, never by id. | LND-DEC-003 | S, U, UI test | Must |
 | AC-S9A-28 | On the screen the maker adds an authority limit for an approver the draft does not yet have, chosen by name, and edits amounts; an empty or invalid amount blocks Save before any request. The limit is saved through the existing edit route. | LND-DEC-003 | UI test, S | Must |
 | AC-S9A-29 | Rollback validates the copied bands and limits like a draft: a rollback to v1 (no authority limits) answers 422 and creates nothing. Submit and approve validate again against the current approvers: an invalid version answers 422 and does not change state. | LND-DEC-003, LND-PC-005 | I | Must |

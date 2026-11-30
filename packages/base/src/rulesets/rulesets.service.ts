@@ -19,6 +19,8 @@ import type {
   EditableRuleSet,
   RuleSetChangeAction,
   RuleSetChangeLogDto,
+  ChangeLogQuery,
+  Paged,
   RuleSetConfig,
   DecisionBand,
   DecisionInputs,
@@ -325,16 +327,26 @@ export class RuleSetsService {
     return rows.map((r) => ({ id: r.id, name: r.full_name }));
   }
 
-  async changeLog(user: AuthUser): Promise<RuleSetChangeLogDto[]> {
+  /** One window of the log, oldest first unless `order` is `desc`, the id as tiebreak either way (AC-S14A-02, 25). */
+  async changeLogPage(user: AuthUser, query: ChangeLogQuery = {}): Promise<Paged<RuleSetChangeLogDto>> {
     this.guard(user);
+    const dir = query.order === 'desc' ? 'DESC' : 'ASC';
+    const [{ n }]: { n: string }[] = await this.dataSource.query(
+      `SELECT count(*) AS n FROM ruleset_change_log l JOIN ruleset_versions v ON v.id = l.ruleset_version_id JOIN users u ON u.id = l.actor_id WHERE l.tenant_id = $1`,
+      [TENANT_ID],
+    );
     const rows: { id: string; version: string; action: RuleSetChangeAction; actor_id: string; actor_name: string; at: Date; note: string | null }[] =
       await this.dataSource.query(
         `SELECT l.id, v.version, l.action, l.actor_id, u.full_name AS actor_name, l.created_at AS at, l.note
          FROM ruleset_change_log l JOIN ruleset_versions v ON v.id = l.ruleset_version_id JOIN users u ON u.id = l.actor_id
-         WHERE l.tenant_id = $1 ORDER BY l.created_at ASC, l.id ASC`,
-        [TENANT_ID],
+         WHERE l.tenant_id = $1 ORDER BY l.created_at ${dir}, l.id ${dir}
+         LIMIT $2::bigint OFFSET $3::bigint`,
+        [TENANT_ID, query.limit ?? null, query.offset ?? null],
       );
-    return rows.map((r) => ({ id: r.id, version: r.version, action: r.action, actorId: r.actor_id, actorName: r.actor_name, at: r.at.toISOString(), note: r.note }));
+    return {
+      total: Number(n),
+      rows: rows.map((r) => ({ id: r.id, version: r.version, action: r.action, actorId: r.actor_id, actorName: r.actor_name, at: r.at.toISOString(), note: r.note })),
+    };
   }
 
   private async dtos(m: EntityManager, rows: RuleSetVersionEntity[]): Promise<RuleSetVersionDto[]> {

@@ -49,7 +49,7 @@ curl -X POST localhost:3001/applications/$JOEL/booking/approve -H "Authorization
 | Step | Route | Role | From | To |
 |---|---|---|---|---|
 | Retry | `POST /applications/:id/booking/retry` (optional `Idempotency-Key`, must equal the stored key) | loan ops | Booking failed | Booked (503 again keeps Booking failed) |
-| Exception queue | `GET /queues/booking-failed` | loan ops, supervisor | n/a | oldest last attempt first |
+| Exception queue | `GET /queues/booking-failed` | loan ops, supervisor | n/a | oldest last attempt first; optional `limit`, `offset`, `X-Total-Count` always (S14a) |
 
 The retry reuses the stored key, so a core that committed the account before failing (failure after commit) returns the same account (`created: false`) and only the disbursement is new. Retry on any other status is 409 with nothing written; `approve` on a Booking failed application is 409; the preparer and approver ids are never touched. Simultaneous retries serialize on the row lock: one 200, the rest 409.
 

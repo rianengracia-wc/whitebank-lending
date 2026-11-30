@@ -1,6 +1,6 @@
-import { Controller, Get } from '@nestjs/common';
-import { CurrentUser, Roles } from '@whitebank/core';
-import type { AuthUser, QueueRowDto } from '@whitebank/core';
+import { Controller, Get, Query, Res } from '@nestjs/common';
+import { CurrentUser, PageQuery, Roles, sendTotal } from '@whitebank/core';
+import type { AuthUser, HeaderSink, QueueRowDto } from '@whitebank/core';
 import { ReferralService } from './referral.service';
 
 @Controller('queues')
@@ -9,13 +9,17 @@ export class ReferralController {
 
   @Roles('loan_officer')
   @Get('referral')
-  referralQueue(@CurrentUser() user: AuthUser): Promise<QueueRowDto[]> {
-    return this.referral.referralQueue(user);
+  async referralQueue(@CurrentUser() user: AuthUser, @Query() page: PageQuery, @Res({ passthrough: true }) res: HeaderSink): Promise<QueueRowDto[]> {
+    const { rows, total } = await this.referral.referralQueuePage(user, page);
+    sendTotal(res, total);
+    return rows;
   }
 
   @Roles('approver')
   @Get('approval')
-  approvalQueue(@CurrentUser() user: AuthUser): Promise<QueueRowDto[]> {
-    return this.referral.approvalQueue(user);
+  async approvalQueue(@CurrentUser() user: AuthUser, @Query() page: PageQuery, @Res({ passthrough: true }) res: HeaderSink): Promise<QueueRowDto[]> {
+    const { rows, total } = await this.referral.approvalQueuePage(user, page);
+    sendTotal(res, total);
+    return rows;
   }
 }

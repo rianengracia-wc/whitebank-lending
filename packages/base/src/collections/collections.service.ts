@@ -17,12 +17,13 @@ import type {
   CollectionCaseDetailDto,
   CollectionCaseRowDto,
   MissedInstallmentDto,
-  CollectionQueueDto,
   CollectionsConfig,
   CollectionsOverviewDto,
   ContactDto,
   FeedLoadResultDto,
   LogContactBody,
+  Paged,
+  PageWindow,
   PromiseDto,
 } from '@whitebank/core';
 import { DataSource, type EntityManager } from 'typeorm';
@@ -242,7 +243,8 @@ export class CollectionsService implements OnModuleInit, OnModuleDestroy {
     };
   }
 
-  async queue(bucket?: string): Promise<CollectionQueueDto> {
+  /** One window of the open cases, most days past due first with the account number as tiebreak; the total counts the bucket (AC-S14A-01, 02, 05). */
+  async queuePage(bucket?: string, page: PageWindow = {}): Promise<Paged<CollectionCaseRowDto>> {
     const config = await this.config(this.dataSource.manager);
     if (bucket !== undefined && !bucketLabels(config.bucketBounds).includes(bucket)) {
       throw new ValidationFailedException([{ field: 'bucket', message: `must be one of: ${bucketLabels(config.bucketBounds).join(', ')}` }]);
@@ -251,10 +253,15 @@ export class CollectionsService implements OnModuleInit, OnModuleDestroy {
       `SELECT c.*, p.amount AS promise_amount, to_char(p.due_date, 'YYYY-MM-DD') AS promise_due
        FROM collection_cases c LEFT JOIN collection_promises p ON p.case_id = c.id AND p.status = 'open'
        WHERE c.tenant_id = $1 AND c.status = 'open' AND ($2::text IS NULL OR c.bucket = $2)
-       ORDER BY c.days_past_due DESC, c.account_number`,
+       ORDER BY c.days_past_due DESC, c.account_number, c.id
+       LIMIT $3::bigint OFFSET $4::bigint`,
+      [TENANT_ID, bucket ?? null, page.limit ?? null, page.offset ?? null],
+    );
+    const [{ n }]: { n: string }[] = await this.dataSource.query(
+      `SELECT count(*) AS n FROM collection_cases c WHERE c.tenant_id = $1 AND c.status = 'open' AND ($2::text IS NULL OR c.bucket = $2)`,
       [TENANT_ID, bucket ?? null],
     );
-    return { simulated: true, items: rows.map(toRow) };
+    return { rows: rows.map(toRow), total: Number(n) };
   }
 
   async detail(id: string): Promise<CollectionCaseDetailDto> {

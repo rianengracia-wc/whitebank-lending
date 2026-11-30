@@ -1,25 +1,32 @@
 'use client';
 import Link from 'next/link';
+import { Pagination } from '@whitebank/ui';
 import { errorMessage } from '../../lib/api';
 import { complianceQueueHeading, complianceRowView } from '../../lib/compliance/compliance-model';
-import { useComplianceQueue } from '../../lib/queries';
+import { useComplianceQueuePage } from '../../lib/queries';
 import { useFormat } from '../../lib/shared/tenant-context';
+import { usePaging } from '../../lib/shared/use-paging';
 import { Alert, CaseRef, Loading, PageHeader, StatusBadge } from '../shared/primitives';
 
 /** Cases declined by the sanctions knockout and escalated to Compliance (screens.md section 3). The whole row opens the case. */
 export function ComplianceQueue() {
   const fmt = useFormat();
-  const { data, error, refetch } = useComplianceQueue();
+  // The first read learns the total; a page past the last one is then corrected and the corrected page is read.
+  const probe = useComplianceQueuePage(usePaging());
+  const paging = usePaging(undefined, probe.data?.total);
+  const { data: paged, error, refetch, isPlaceholderData } = useComplianceQueuePage(paging);
+  const data = paged?.rows;
+  const total = paged?.total ?? 0;
   return (
     <>
       <PageHeader title="Compliance queue">
-        {data && data.length > 0 && <p className="text-sm text-foreground/70">{complianceQueueHeading(data.length)}</p>}
+        {data && total > 0 && <p className="text-sm text-foreground/70">{complianceQueueHeading(total)}</p>}
       </PageHeader>
       {error && <Alert onRetry={() => refetch()}>{errorMessage(error)}</Alert>}
       {!data && !error && <Loading label="Loading escalated cases" />}
-      {data && data.length === 0 && <p className="text-sm text-foreground/70">No escalated cases.</p>}
-      {data && data.length > 0 && (
-        <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+      {data && total === 0 && <p className="text-sm text-foreground/70">No escalated cases.</p>}
+      {data && total > 0 && (
+        <ul aria-busy={isPlaceholderData} className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
           {data.map((r) => {
             const v = complianceRowView(r);
             return (
@@ -47,6 +54,9 @@ export function ComplianceQueue() {
             );
           })}
         </ul>
+      )}
+      {data && (
+        <Pagination label="Compliance queue pages" total={total} page={paging.page} size={paging.size} onPageChange={paging.setPage} onSizeChange={paging.setSize} />
       )}
     </>
   );

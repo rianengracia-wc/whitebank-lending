@@ -8,12 +8,12 @@ All examples use the seeded data (`pnpm --filter @whitebank/api seed`; users `pa
 |---|---|---|
 | `GET /applicants`, `GET /products` | loan officer | the seeded applicants and products (ids for the form) |
 | `POST /applications` | loan officer | 201 with the decided `ApplicationDto` |
-| `GET /applications` | any signed-in role | list, filtered by visibility |
+| `GET /applications` | any signed-in role | list, filtered by visibility; optional `limit`, `offset` and `status`, `X-Total-Count` always (S14a) |
 | `GET /applications/:id` | any, by visibility | `ApplicationDto` |
 | `GET /applications/:id/history` | any, by visibility | `HistoryEntryDto[]`, oldest first |
 | `GET /applications/:id/decision` | any, by visibility | the stored `DecisionDto`, with an `inputs` summary (applicant, age, income, bureau, `kycCleared`) |
-| `GET /queues/referral` | loan officer | Referred cases, oldest first (primary trigger, amount, tenor, `referredAt`) |
-| `GET /queues/approval` | approver | cases with a recommendation (Recommended, Escalated, Approved), newest first, with `override` and `headroom` |
+| `GET /queues/referral` | loan officer | Referred cases, oldest first (primary trigger, amount, tenor, `referredAt`); optional `limit`, `offset`, `X-Total-Count` always (S14a) |
+| `GET /queues/approval` | approver | cases with a recommendation (Recommended, Escalated, Approved), newest first (optional `limit`, `offset`, `X-Total-Count` always), with `override` and `headroom` |
 | `POST /applications/:id/decision/replay` | any, by visibility | recomputed result plus `matchesStored`; writes nothing |
 
 There is no PUT, PATCH or DELETE on any decision or history resource (ADR-005); those methods answer a problem+json 404.

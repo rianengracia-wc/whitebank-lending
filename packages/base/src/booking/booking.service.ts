@@ -5,7 +5,7 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { CORE_PORT, DISBURSEMENT_PORT, PortUnavailableError, parseLoanAccountResult } from '@whitebank/contracts';
 import type { CorePort, DisbursementPort, LoanAccountResult, PortFailureCause } from '@whitebank/contracts';
 import { ACCEPTED_OR_LATER, ValidationFailedException, can } from '@whitebank/core';
-import type { ApplicationDto, ApplicationStatus, AuthUser, BookingFailedRowDto, LoanDto } from '@whitebank/core';
+import type { ApplicationDto, ApplicationStatus, AuthUser, BookingFailedRowDto, LoanDto, Paged, PageWindow } from '@whitebank/core';
 import { DataSource, EntityManager } from 'typeorm';
 import { ApplicationsService } from '../applications';
 import { ExpiryService } from '../closure/expiry.service';
@@ -263,28 +263,36 @@ export class BookingService {
     return this.loanDto(m, id);
   }
 
-  /** Booking failed applications, oldest last attempt first. */
+  /** One window of the Booking failed queue, oldest last attempt first; the total counts the whole queue (AC-S14A-01, 02, 04). */
   // shortcut: no tenant_id predicate, one tenant in the MVP (A14); add it with multi-tenancy (S11).
-  async bookingFailedQueue(): Promise<BookingFailedRowDto[]> {
+  async bookingFailedQueuePage(page: PageWindow = {}): Promise<Paged<BookingFailedRowDto>> {
     await this.expiry.expireDue();
+    const [{ n }]: { n: string }[] = await this.dataSource.query(
+      `SELECT count(*) AS n FROM applications a JOIN booking_requests b ON b.application_id = a.id JOIN applicants p ON p.id = a.applicant_id WHERE a.status = 'Booking failed'`,
+    );
     const rows: { id: string; name: string; offered_amount: string; offered_tenor_months: number; last_attempt_at: Date; attempts: number; last_failure_reason: string | null; idempotency_key: string | null }[] = await this.dataSource.query(
       `SELECT a.id, p.name, a.offered_amount, a.offered_tenor_months, b.last_attempt_at, b.attempts, b.last_failure_reason, b.idempotency_key
        FROM applications a
        JOIN booking_requests b ON b.application_id = a.id
        JOIN applicants p ON p.id = a.applicant_id
        WHERE a.status = 'Booking failed'
-       ORDER BY b.last_attempt_at ASC, a.id`,
+       ORDER BY b.last_attempt_at ASC, a.id
+       LIMIT $1::bigint OFFSET $2::bigint`,
+      [page.limit ?? null, page.offset ?? null],
     );
-    return rows.map((r) => ({
-      applicationId: r.id,
-      applicantName: r.name,
-      amount: r.offered_amount,
-      tenorMonths: r.offered_tenor_months,
-      lastFailedAt: new Date(r.last_attempt_at).toISOString(),
-      attempts: r.attempts,
-      lastFailureReason: r.last_failure_reason ?? '',
-      idempotencyKeyRef: r.idempotency_key ?? '',
-    }));
+    return {
+      total: Number(n),
+      rows: rows.map((r) => ({
+        applicationId: r.id,
+        applicantName: r.name,
+        amount: r.offered_amount,
+        tenorMonths: r.offered_tenor_months,
+        lastFailedAt: new Date(r.last_attempt_at).toISOString(),
+        attempts: r.attempts,
+        lastFailureReason: r.last_failure_reason ?? '',
+        idempotencyKeyRef: r.idempotency_key ?? '',
+      })),
+    };
   }
 
   /** Visible to the roles that may see the case; 404 until the loan exists. */

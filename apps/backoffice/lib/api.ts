@@ -20,27 +20,43 @@ export function toApiError(status: number, body: unknown): ApiError {
   return new ApiError(status, typeof p.detail === 'string' && p.detail ? p.detail : FALLBACK, fields);
 }
 
-/** Calls the API through the same-origin proxy route (the cookie becomes the bearer token there). */
-export async function api<T>(path: string, init: RequestInit & { idempotencyKey?: string } = {}): Promise<T> {
+async function send(path: string, init: RequestInit & { idempotencyKey?: string }): Promise<Response> {
   const { idempotencyKey, ...rest } = init;
   const headers = new Headers(rest.headers);
   if (rest.body) headers.set('Content-Type', 'application/json');
   if (idempotencyKey) headers.set('Idempotency-Key', idempotencyKey);
-  let res: Response;
   try {
-    res = await fetch(`/api/bff${path}`, { ...rest, headers });
+    return await fetch(`/api/bff${path}`, { ...rest, headers });
   } catch {
     throw new ApiError(0, 'The service is not reachable. Try again.');
   }
+}
+
+async function readBody(res: Response): Promise<unknown> {
   const text = await res.text();
-  let body: unknown = null;
   try {
-    body = text ? JSON.parse(text) : null;
+    return text ? JSON.parse(text) : null;
   } catch {
-    /* not JSON: the fallback message is used */
+    return null; /* not JSON: the fallback message is used */
   }
+}
+
+/** Calls the API through the same-origin proxy route (the cookie becomes the bearer token there). */
+export async function api<T>(path: string, init: RequestInit & { idempotencyKey?: string } = {}): Promise<T> {
+  const res = await send(path, init);
+  const body = await readBody(res);
   if (!res.ok) throw toApiError(res.status, body);
   return body as T;
+}
+
+/** A read of one page of a list: the body and the total from `X-Total-Count`, or `null` when the API sent none (AC-S14A-12). */
+export async function apiPage<T>(path: string): Promise<{ body: T; total: number | null }> {
+  const res = await send(path, {});
+  const body = await readBody(res);
+  if (!res.ok) throw toApiError(res.status, body);
+  const raw = res.headers.get('X-Total-Count');
+  const total = raw !== null && /^\d+$/.test(raw) ? Number(raw) : null;
+  return { body: body as T, total };
 }
 
 export function errorMessage(e: unknown): string {

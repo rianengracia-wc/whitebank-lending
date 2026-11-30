@@ -1,27 +1,34 @@
 'use client';
 import Link from 'next/link';
+import { Pagination } from '@whitebank/ui';
 import { errorMessage } from '../../lib/api';
 import { referredText, slaInfo, triggerWords } from '../../lib/referrals/referral-model';
-import { useHolidayCalendar, useReferralQueue } from '../../lib/queries';
+import { useHolidayCalendar, useReferralQueuePage } from '../../lib/queries';
 import { useFormat } from '../../lib/shared/tenant-context';
+import { usePaging } from '../../lib/shared/use-paging';
 import { Alert, CaseRef, Initials, Loading, PageHeader, StatusBadge } from '../shared/primitives';
 
 /** The loan officer's referred cases (screens.md section 1). The whole row opens the case. */
 export function ReferralQueue() {
   const fmt = useFormat();
-  const { data, error, refetch } = useReferralQueue();
+  // The first read learns the total; a page past the last one is then corrected and the corrected page is read.
+  const probe = useReferralQueuePage(usePaging());
+  const paging = usePaging(undefined, probe.data?.total);
+  const { data: paged, error, refetch, isPlaceholderData } = useReferralQueuePage(paging);
+  const data = paged?.rows;
+  const total = paged?.total ?? 0;
   const calendar = useHolidayCalendar();
   const now = new Date();
   return (
     <>
       <PageHeader title="Referrals">
-        {data && <p className="text-sm text-foreground/70">{data.length} referred {data.length === 1 ? 'case' : 'cases'}</p>}
+        {data && <p className="text-sm text-foreground/70">{total} referred {total === 1 ? 'case' : 'cases'}</p>}
       </PageHeader>
       {error && <Alert onRetry={() => refetch()}>{errorMessage(error)}</Alert>}
       {!data && !error && <Loading label="Loading referrals" />}
-      {data && data.length === 0 && <p className="text-sm text-foreground/70">No referred cases. New referrals appear here.</p>}
-      {data && data.length > 0 && (
-        <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+      {data && total === 0 && <p className="text-sm text-foreground/70">No referred cases. New referrals appear here.</p>}
+      {data && total > 0 && (
+        <ul aria-busy={isPlaceholderData} className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
           {data.map((r) => {
             const sla = slaInfo(r.referredAt, now, calendar.data ?? null);
             const trigger = triggerWords(r.primaryTrigger);
@@ -56,6 +63,9 @@ export function ReferralQueue() {
             );
           })}
         </ul>
+      )}
+      {data && (
+        <Pagination label="Referral queue pages" total={total} page={paging.page} size={paging.size} onPageChange={paging.setPage} onSizeChange={paging.setSize} />
       )}
     </>
   );
