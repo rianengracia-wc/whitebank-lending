@@ -20,7 +20,7 @@
 ## ADDED Requirements
 
 ### Requirement: The reconciliation report checks every booking case against our own records
-`GET /queues/booking-reconciliation` SHALL check every booking case (an application that has a booking request, a loan account or a disbursement, or whose status is Pending booking approval, Booking failed or Booked) by comparing its status, decision record, booking request, loan account, repayment schedule and disbursement, and SHALL list each case where they disagree once, with every finding. A finding SHALL have a code, a plain sentence and the expected and found values, money as decimal strings. The codes SHALL be `BOOKED_NO_ACCOUNT`, `ACCOUNT_BEFORE_BOOKED`, `TERMS_MISMATCH`, `SCHEDULE_MISMATCH`, `DISBURSEMENT_MISMATCH`, `BOOKING_REQUEST_MISMATCH` and `DECISION_MISMATCH`. Amounts SHALL be compared exactly, with no float and no tolerance. The body SHALL give the number of cases checked and the number consistent, list the cases with differences in a fixed order (oldest case first, then id), and say `simulated: true` and that it checks our own stored records and not the core. It SHALL carry no applicant name, idempotency key, note or user name. With no booking case it SHALL answer 200 with zero counts and empty lists (LND-BKG-005, LND-IH-007).
+`GET /queues/booking-reconciliation` SHALL check every booking case (an application that has a booking request, a loan account or a disbursement, or whose status is Pending booking approval, Booking failed or Booked) by comparing its status, decision record, booking request, loan account, repayment schedule and disbursement, and SHALL list each case where they disagree once, with every finding. A finding SHALL have a code, a plain sentence and the expected and found values, money as decimal strings. The codes SHALL be `BOOKED_NO_ACCOUNT`, `ACCOUNT_BEFORE_BOOKED`, `TERMS_MISMATCH`, `SCHEDULE_MISMATCH`, `DISBURSEMENT_MISMATCH`, `BOOKING_REQUEST_MISMATCH` and `DECISION_MISMATCH`. Amounts SHALL be compared exactly, with no float and no tolerance. The body SHALL give the number of cases checked and the number consistent, list the cases with differences in a fixed order (oldest case first, then id), and say `simulated: true` and that it checks our own stored records and not the core. Each case SHALL carry the applicant name, which the Booking failed queue already shows to the same two roles, and no idempotency key, note or user name. With no booking case it SHALL answer 200 with zero counts and empty lists (LND-BKG-005, LND-IH-007).
 
 #### Scenario: AC-S6C-01 a booked loan is consistent
 - **GIVEN** Maria's loan was booked through the API
@@ -97,9 +97,9 @@
 - **WHEN** the report is read
 - **THEN** the answer is 200 with zero counts, empty lists and `simulated: true`
 
-#### Scenario: AC-S6C-13 the report is labelled and carries no personal data
+#### Scenario: AC-S6C-13 the report is labelled and carries no more personal data than the queue
 - **WHEN** the report is read
-- **THEN** `simulated` is true, the body says it checks our own stored records and not the core, and no applicant name, idempotency key, note or user name appears anywhere in it
+- **THEN** `simulated` is true, the body says it checks our own stored records and not the core, each case row carries the applicant name that the queue shows, and no idempotency key, note or user name appears anywhere in it
 
 ### Requirement: The reconciliation report summarises Booking failed cases and their retry outcome
 The report SHALL summarise the cases that have a "Booking failed" entry in the case history: how many ever failed, how many are still failed and how many were booked after a retry, and for each its attempts and last failure reason from the booking request and its retry outcome, `still_failed` for status Booking failed, `booked_after_retry` for Booked, and `other` with the status named for any other status. A retry that fails again SHALL leave the case `still_failed` with its attempts raised (LND-BKG-005, LND-IH-003).

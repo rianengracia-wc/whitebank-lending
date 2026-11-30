@@ -267,7 +267,7 @@ describe('S6c acceptance: booking reconciliation report', () => {
     r = await read();
     const stored = await bookingRow(id);
     const row = r.failed.rows.find((x) => x.applicationId === id);
-    expect(row).toEqual({ applicationId: id, status: 'Booked', attempts: stored.attempts, lastFailureReason: stored.last_failure_reason, outcome: 'booked_after_retry' });
+    expect(row).toEqual({ applicationId: id, applicantName: 'Test Applicant', status: 'Booked', attempts: stored.attempts, lastFailureReason: stored.last_failure_reason, outcome: 'booked_after_retry' });
     expect(row?.attempts).toBe(4);
     expect(row?.lastFailureReason).toBe('The core did not answer in time');
     expect(r.failed.total).toBe(r.failed.rows.length);
@@ -286,7 +286,7 @@ describe('S6c acceptance: booking reconciliation report', () => {
     expect(stored.attempts).toBeGreaterThan(3);
     const r = await read();
     expect(r.failed.rows.find((x) => x.applicationId === id)).toEqual({
-      applicationId: id, status: 'Booking failed', attempts: stored.attempts, lastFailureReason: 'The core sent a reply that could not be read', outcome: 'still_failed',
+      applicationId: id, applicantName: 'Test Applicant', status: 'Booking failed', attempts: stored.attempts, lastFailureReason: 'The core sent a reply that could not be read', outcome: 'still_failed',
     });
     expect(r.failed.stillFailed).toBe(r.failed.rows.filter((x) => x.outcome === 'still_failed').length);
     const queue = await call(ctx, 'get', '/queues/booking-failed', ctx.tokens.marco);
@@ -313,7 +313,7 @@ describe('S6c acceptance: booking reconciliation report', () => {
     expect(await statusOf(ctx, failed)).toBe('Booking failed');
   });
 
-  itDb('AC-S6C-13 the report is labelled and carries no personal data', async () => {
+  itDb('AC-S6C-13 the report is labelled and carries no more personal data than the queue shows (the applicant name, never a key, note or user name)', async () => {
     const id = await booked();
     await q(`DELETE FROM sim_disbursements WHERE application_id = $1`, [id]);
     const res = await call(ctx, 'get', ROUTE, ctx.tokens.ella);
@@ -322,11 +322,12 @@ describe('S6c acceptance: booking reconciliation report', () => {
     expect(body.basis).toMatch(/our own stored records/);
     expect(body.basis).toMatch(/not a comparison with the core/);
     expect(Object.keys(body).sort()).toEqual(['basis', 'checked', 'consistent', 'failed', 'generatedAt', 'mismatches', 'simulated']);
-    for (const m of body.mismatches) expect(Object.keys(m).sort()).toEqual(['applicationId', 'findings', 'status']);
-    for (const m of body.failed.rows) expect(Object.keys(m).sort()).toEqual(['applicationId', 'attempts', 'lastFailureReason', 'outcome', 'status']);
+    for (const m of body.mismatches) expect(Object.keys(m).sort()).toEqual(['applicantName', 'applicationId', 'findings', 'status']);
+    for (const m of body.failed.rows) expect(Object.keys(m).sort()).toEqual(['applicantName', 'applicationId', 'attempts', 'lastFailureReason', 'outcome', 'status']);
+    const own = await q(`SELECT p.name AS v FROM applications a JOIN applicants p ON p.id = a.applicant_id WHERE a.id = $1`, [id]);
+    expect(body.mismatches.find((m) => m.applicationId === id)?.applicantName).toBe(own[0].v);
     const text = JSON.stringify(body);
     const names: { v: string }[] = [
-      ...(await q(`SELECT name AS v FROM applicants`)),
       ...(await q(`SELECT full_name AS v FROM users`)),
       ...(await q(`SELECT username AS v FROM users`)),
       ...(await q(`SELECT idempotency_key AS v FROM booking_requests WHERE idempotency_key IS NOT NULL`)),

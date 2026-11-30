@@ -43,6 +43,9 @@ Amounts are strings with 2 digits (decimal.js `toFixed(2)`); sums use decimal.js
 ### D8. A second request on an existing page must not break existing tests
 `booking-failed-screens.test.tsx` mocks only the queue and counts alerts, and `mockApi` answers 404 for an unmocked route, which would add a second alert. The route goes into a `mockApi` default (an empty report) in `test-support.tsx`, overridden by any test that sets it, in the same task as the screen (AGENTS.md, "A new request on an existing page"). The tests of the new section set it explicitly, including a failing reply.
 
+### D10. The applicant name is in the report (changed after the UI critique)
+The first design kept names out (AC-S6C-13) so the report was ids and findings only. The critique at the UI gate found a case cannot be recognised by an 8-character id next to a queue that names the applicant (P1). The Booking failed queue already shows the name to the same two roles, so the report carries `applicantName` on each case and each failed-booking row and nothing more personal: no key, note or user name. AC-S6C-13, the loan-booking scenario, A-S6C-3 and the tests were changed together.
+
 ### D9. The existing queue requirement is restated, and ADR-006 was reviewed
 The requirement "The Booking failed exception queue is for loan ops and the supervisor" ends with "Partial: no reconciliation report", which this slice makes false; it is restated whole as a MODIFIED requirement with the annotation replaced by a pointer to the new route, behaviour and scenarios (AC-S3-23) unchanged, so the tests that carry AC-S3-23 are not affected. ADR-006 lists "a reconciliation report is built" under "Reconsider if". It was read: the report is read-only and changes neither the failure handling, the bounded retry nor idempotency, so the decision stands. The trigger is met by this slice, so the user is told at the PR draft and decides whether the ADR gets a note; this change does not edit `docs/adr`.
 

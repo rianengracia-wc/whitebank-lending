@@ -21,9 +21,10 @@ export interface ReconciliationFindingDto {
   found: string;
 }
 
-/** One booking case whose records disagree, with every finding it has. No applicant name, key or note. */
+/** One booking case whose records disagree, with every finding it has. The applicant name is what the Booking failed queue shows to the same roles; no key, note or user name. */
 export interface ReconciliationCaseDto {
   applicationId: string;
+  applicantName: string;
   status: string;
   findings: ReconciliationFindingDto[];
 }
@@ -33,6 +34,7 @@ export type RetryOutcome = 'still_failed' | 'booked_after_retry' | 'other';
 /** One case that ever had a Booking failed entry, with how its retries ended. */
 export interface BookingFailedOutcomeDto {
   applicationId: string;
+  applicantName: string;
   status: string;
   attempts: number;
   lastFailureReason: string;

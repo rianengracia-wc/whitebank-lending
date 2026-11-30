@@ -106,7 +106,8 @@ export class BookingReconciliationService {
     try {
       await qr.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
       const cases: Row[] = await qr.query(
-        `SELECT a.id, a.status, a.amount::text AS amount, a.tenor_months, a.offered_amount::text AS offered_amount, a.offered_tenor_months
+        `SELECT a.id, a.status, a.amount::text AS amount, a.tenor_months, a.offered_amount::text AS offered_amount, a.offered_tenor_months,
+                (SELECT p.name FROM applicants p WHERE p.id = a.applicant_id) AS applicant_name
            FROM applications a
           WHERE a.status IN ('Pending booking approval', 'Booking failed', 'Booked')
              OR EXISTS (SELECT 1 FROM booking_requests b WHERE b.application_id = a.id)
@@ -175,9 +176,10 @@ export class BookingReconciliationService {
         decision: dec ? { outcome: String(dec.outcome), amount: dec.amount === null ? null : String(dec.amount), tenorMonths: dec.tenor_months === null ? null : Number(dec.tenor_months) } : null,
         hasApprovedApproval: approved.has(id),
       });
-      if (findings.length > 0) mismatches.push({ applicationId: id, status, findings });
+      const applicantName = c.applicant_name === null ? '' : String(c.applicant_name);
+      if (findings.length > 0) mismatches.push({ applicationId: id, applicantName, status, findings });
       if (failedIds.has(id)) {
-        failedRows.push({ applicationId: id, status, attempts: req ? Number(req.attempts) : 0, lastFailureReason: req?.last_failure_reason ? String(req.last_failure_reason) : '', outcome: retryOutcome(status) });
+        failedRows.push({ applicationId: id, applicantName, status, attempts: req ? Number(req.attempts) : 0, lastFailureReason: req?.last_failure_reason ? String(req.last_failure_reason) : '', outcome: retryOutcome(status) });
       }
     }
 

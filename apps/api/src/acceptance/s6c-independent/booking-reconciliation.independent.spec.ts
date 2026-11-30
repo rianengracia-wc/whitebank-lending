@@ -425,7 +425,7 @@ describe('S6C independent: booking reconciliation report', () => {
     expect(await statusOf(ctx, lapsed)).toBe('Auto-approved');
   });
 
-  itDb('AC-S6C-13 the body is labelled simulated, states it checks our own records, and carries only ids, statuses and findings', async () => {
+  itDb('AC-S6C-13 the body is labelled simulated, states it checks our own records, and carries ids, statuses, the applicant name the queue also shows, and findings', async () => {
     const NAME = 'Quentin Zephyrine Privacy';
     const KEY = 'k-secret-s6c13-key';
     const NOTE = 'zzprivate-note-s6c13';
@@ -446,10 +446,12 @@ describe('S6C independent: booking reconciliation report', () => {
     expect(Object.keys(body).sort()).toEqual(['basis', 'checked', 'consistent', 'failed', 'generatedAt', 'mismatches', 'simulated']);
     expect(Object.keys(body.failed).sort()).toEqual(['bookedAfterRetry', 'rows', 'stillFailed', 'total']);
     expect(mismatchOf(body, id)).toBeDefined();
-    for (const m of body.mismatches) expect(Object.keys(m).sort()).toEqual(['applicationId', 'findings', 'status']);
-    for (const f of body.failed.rows) expect(Object.keys(f).sort()).toEqual(['applicationId', 'attempts', 'lastFailureReason', 'outcome', 'status']);
+    for (const m of body.mismatches) expect(Object.keys(m).sort()).toEqual(['applicantName', 'applicationId', 'findings', 'status']);
+    for (const f of body.failed.rows) expect(Object.keys(f).sort()).toEqual(['applicantName', 'applicationId', 'attempts', 'lastFailureReason', 'outcome', 'status']);
+    expect(mismatchOf(body, id)?.applicantName).toBe(NAME);
+    expect(body.failed.rows.find((x) => x.applicationId === failedId)?.applicantName).toBe(`${NAME} Two`);
     const json = JSON.stringify(body);
-    for (const secret of [NAME, KEY, NOTE, 'Marco Bautista', 'Ella Reyes', 'Paolo Tan', 'Rina Aquino', 'Maria', 'marco', 'ella', 'paolo']) expect(json).not.toContain(secret);
+    for (const secret of [KEY, NOTE, 'Marco Bautista', 'Ella Reyes', 'Paolo Tan', 'Rina Aquino', 'marco', 'ella', 'paolo']) expect(json).not.toContain(secret);
   });
 
   itDb('AC-S6C-14 loan ops and the supervisor read the report (200 with the report shape)', async () => {

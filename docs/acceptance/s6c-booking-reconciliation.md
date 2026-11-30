@@ -40,7 +40,7 @@ Scope rule: this slice has one requirement and builds it completely (backend rul
 | AC-S6C-10 | The report summarises the Booking failed cases and their retry outcome: cases that ever failed, still failed, booked after retry, and per case its attempts, last failure reason and outcome. A case that failed, was retried and booked counts as `booked_after_retry`; a retry that fails again stays `still_failed` with its attempts raised. | LND-BKG-005, LND-IH-003 | S | Must |
 | AC-S6C-11 | With no booking case the report answers 200 with zero counts and empty lists, never an error; with only consistent cases `mismatches` is empty and the summary says so. | LND-BKG-005 | S | Must |
 | AC-S6C-12 | The report writes nothing: row counts, `updated_at` and the case history are the same before and after reading it, repeated reads give the same body apart from `generatedAt`, and the expiry sweep is not run by it. | LND-BKG-005 | S | Must |
-| AC-S6C-13 | The body says `simulated: true` and states that it checks our own stored records and not the core. It carries the application id, status and findings only: no applicant name, account holder, idempotency key, note or user name appears. | LND-IH-007, LND-CMP-011 | S | Must |
+| AC-S6C-13 | The body says `simulated: true` and states that it checks our own stored records and not the core. It carries the application id, status, the applicant name and the findings only, and the name is what the Booking failed queue already shows to the same two roles (critique at the UI gate, P1: a bare id cannot be recognised): no account holder, idempotency key, note or user name appears. |  LND-IH-007, LND-CMP-011 | S | Must |
 
 ## Access
 | ID | Criterion | PRD | Tests | Priority |
