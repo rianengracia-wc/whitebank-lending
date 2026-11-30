@@ -132,17 +132,17 @@ flowchart TD
 ```
 
 ## 6. The failure case and the safe retry
-This is the one the video must show. The switches are an API call (the Demo page only marks installments missed).
+This is the one the video must show. The demo operator arms the failure with a button on the Demo page (S12a), which calls the same API route.
 
 ```mermaid
 sequenceDiagram
   autonumber
-  actor DO as demo operator (API call)
+  actor DO as demo operator (Demo page button)
   actor E as ella
   actor M as marco
   participant A as API
   participant Core as SIMULATED core
-  DO->>A: PUT /dev/simulators/core, outage for 3 calls
+  DO->>A: Make the next booking fail: PUT /dev/simulators/core, outage for 3 calls
   E->>A: approve booking
   A->>Core: create account, attempt 1, 2, 3
   Core--xA: unavailable
