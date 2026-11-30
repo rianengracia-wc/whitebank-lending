@@ -183,7 +183,7 @@ Decision record: [ADR-007](adr/007-closure-and-lazy-offer-expiry.md).
 - Idempotency and locking assume a single Postgres instance; no distributed locks, no outbox or reconciliation job.
 - Config is seeded and versioned in the database but there is no editor or maker-checker for config.
 - History immutability is by API design and a DB trigger, not tamper-evident.
-- No rate limiting anywhere (sign-in included, so a password can be guessed without a lockout); no MFA; no field-level encryption.
+- Sign-in locks a username for 15 minutes after 5 failed attempts (HTTP 429), counted in memory per API process; there is no rate limiting on any other route, no per-IP limit and no MFA; no field-level encryption.
 - Expiry is applied by a sweep on reads and actions, so a GET writes and a report computed from SQL alone can count an expired offer until the next read; a scheduler would remove both (S2b).
 - The duplicate-open-application check is application-level, so two simultaneous submits could both pass; a partial unique index needs a migration and was left out in S1.
 - PUT, PATCH and DELETE on the decision resource answer 404 problem+json, not 405.
