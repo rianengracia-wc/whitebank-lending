@@ -45,20 +45,12 @@ export function LoginForm() {
 
   return (
     <div className="grid min-h-dvh grid-rows-[auto_1fr] lg:grid-cols-12 lg:grid-rows-1">
-      <aside className="bg-sidebar px-4 py-4 text-sidebar-foreground sm:px-8 sm:py-5 lg:col-span-5 lg:flex lg:flex-col lg:px-12 lg:py-10">
-        <div className="flex items-center gap-3">
-          <span aria-hidden="true" className="grid size-10 place-items-center rounded-lg bg-accent font-display text-lg font-bold text-white">W</span>
-          <span className="font-display text-lg font-semibold tracking-tight">{PRODUCT_NAME}</span>
+      <aside className="bg-sidebar px-4 py-4 text-sidebar-foreground sm:px-8 sm:py-5 lg:col-span-5 lg:grid lg:grid-rows-[1fr_auto] lg:px-12 lg:py-10">
+        <div className="flex items-center gap-3 lg:place-self-center lg:gap-4">
+          <span aria-hidden="true" className="grid size-10 place-items-center rounded-lg bg-accent font-display text-lg font-bold text-white lg:size-14 lg:rounded-xl lg:text-2xl">W</span>
+          <span className="font-display text-lg font-semibold tracking-tight lg:text-3xl">{PRODUCT_NAME}</span>
         </div>
-        <div className="hidden max-w-lg lg:my-auto lg:block">
-          <p className="font-display text-3xl font-semibold tracking-tight">Loan decisions you can explain.</p>
-          <div className="mt-8 space-y-4 text-base leading-relaxed text-sidebar-foreground/85">
-            <p>Every decision shows its inputs, rule set version and reason codes.</p>
-            <p>Money is exact, end to end.</p>
-            <p>The same person never prepares and approves a booking.</p>
-          </div>
-        </div>
-        <p className="hidden max-w-lg text-xs text-sidebar-foreground/70 lg:block">Bureau, KYC and AML, core banking and e-signature are simulated.</p>
+        <p className="hidden text-xs text-sidebar-foreground/70 lg:block">Bureau, KYC and AML, core banking and e-signature are simulated.</p>
       </aside>
       <div className="flex items-start justify-center bg-background px-4 py-8 sm:px-8 sm:py-12 lg:col-span-7 lg:items-center">
         <div className="w-full max-w-md">
