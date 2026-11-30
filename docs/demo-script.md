@@ -7,9 +7,9 @@ Every user signs in with password `Demo#2026`: on the sign-in screen pick the ro
 ## Before recording
 1. Wake the API: open `<API URL>/health` until it answers `{"status":"ok","database":"up"}` (a free Render service sleeps after about 15 minutes idle).
 2. Run `WEB_URL=<console URL> API_URL=<API URL> node scripts/smoke.mjs`. Every line should start with `ok`. It creates its own applications (Maria and Joel end Booked), so rehearse on a throwaway database if you want clean cases, and expect the demo to add more.
-3. `DEMO_MODE` must be `true` on Render (it is in `render.yaml`); otherwise step 5 answers 403.
-4. Have two browser windows or profiles so you can switch users quickly, and a terminal for step 5. The failure switches are an API call, not a screen: the Demo page only marks an installment missed.
-5. Rehearse the whole run once, including step 5. A switch lives in the API's memory and resets when the API restarts or sleeps.
+3. `DEMO_MODE` must be `true` on Render (it is in `render.yaml`); otherwise the Demo page buttons answer 403.
+4. Have two browser windows or profiles so you can switch users quickly. The failure switches are buttons on the Demo page (signed in as `demo`).
+5. Rehearse the whole run once, including section 4. A switch lives in the API's memory and resets when the API restarts or sleeps.
 
 ## 1. Opening (30 sec)
 Say: "WhiteBank Lending takes a personal loan from application to a booked loan. Staff roles are enforced in the API, decisions are recorded so they can be reproduced, and booking cannot happen twice. The bureau and core banking are simulated and labelled as such."
@@ -48,6 +48,8 @@ If the retry is refused or the case does not fail, check that the Demo page said
 
 ## 5. Close (1 min)
 Say: "Simulated: bureau, KYC/AML, core, e-signature. Real: roles, decisions, maker-checker, authority limits, history, idempotent booking. Deployed on Render and Vercel. Known limits are in the design notes: the simulator switches live in one process, idempotency assumes one Postgres, the scorecard is a points table." Mention in one sentence that extra staff-side features exist (documents, consent, rule-set publishing, collections, reports) and are not shown.
+
+Captions: `docs/video/captions.txt` holds `seconds | text` per line; after recording change only the seconds, run `node scripts/make-srt.mjs`, then burn in with the ffmpeg command in the header of that script.
 
 ## Demo Day (20 minutes)
 - 0 to 5: Joel, application to booking, ending on the decision record, loan account and case history.
