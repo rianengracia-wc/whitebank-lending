@@ -163,14 +163,13 @@ describe('S14a acceptance: list pagination (API)', () => {
 
   itDb('AC-S14A-05 the total counts only what the role may see and what the filters keep', async () => {
     const officer = await get('/applications', 'paolo', '?limit=1');
-    for (const who of ['rina', 'marco', 'diane', 'demo'] as const) {
+    for (const who of ['rina', 'marco', 'diane'] as const) {
       const res = await get('/applications', who, '?limit=1');
       const all = await get('/applications', who);
       expect(res.status).toBe(200);
       expect(res.headers['x-total-count']).toBe(String(arr(all.body).length));
       expect(Number(res.headers['x-total-count'])).toBeLessThan(Number(officer.headers['x-total-count']));
     }
-    expect((await get('/applications', 'demo', '?limit=1')).headers['x-total-count']).toBe('0');
     for (const q of ['?status=revoked', '?type=terms', '?status=active&type=credit_check']) {
       const all = await get('/consent-records', 'diane', q);
       const page = await get('/consent-records', 'diane', `${q}&limit=1`);

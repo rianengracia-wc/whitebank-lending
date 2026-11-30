@@ -1,6 +1,6 @@
-import { Controller, Get, Param } from '@nestjs/common';
-import { Roles } from '@whitebank/core';
-import type { ComplianceDetailDto, ComplianceRowDto } from '@whitebank/core';
+import { Controller, Get, Param, Query, Res } from '@nestjs/common';
+import { PageQuery, Roles, sendTotal } from '@whitebank/core';
+import type { ComplianceDetailDto, ComplianceRowDto, HeaderSink } from '@whitebank/core';
 import { ComplianceService } from './compliance.service';
 
 /** Compliance only (ADR-003 R1). The service decides what is escalated. */
@@ -10,8 +10,10 @@ export class ComplianceController {
 
   @Roles('compliance')
   @Get('queues/compliance')
-  queue(): Promise<ComplianceRowDto[]> {
-    return this.compliance.queue();
+  async queue(@Query() page: PageQuery, @Res({ passthrough: true }) res: HeaderSink): Promise<ComplianceRowDto[]> {
+    const { rows, total } = await this.compliance.queuePage(page);
+    sendTotal(res, total);
+    return rows;
   }
 
   @Roles('compliance')

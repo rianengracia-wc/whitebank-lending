@@ -1,5 +1,5 @@
-import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Put } from '@nestjs/common';
-import { CurrentUser, Roles, type AuthUser } from '@whitebank/core';
+import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Put, Query, Res } from '@nestjs/common';
+import { ChangeLogQuery, CurrentUser, Roles, sendTotal, type AuthUser, type HeaderSink } from '@whitebank/core';
 import { RuleSetsService } from './rulesets.service';
 
 // An unparseable id is a version that cannot exist: answer 404, not 400.
@@ -20,8 +20,10 @@ export class RuleSetsController {
     return this.service.approvers(user);
   }
 
-  @Get('change-log') changeLog(@CurrentUser() user: AuthUser) {
-    return this.service.changeLog(user);
+  @Get('change-log') async changeLog(@CurrentUser() user: AuthUser, @Query() query: ChangeLogQuery, @Res({ passthrough: true }) res: HeaderSink) {
+    const { rows, total } = await this.service.changeLogPage(user, query);
+    sendTotal(res, total);
+    return rows;
   }
 
   @Get(':id') get(@CurrentUser() user: AuthUser, @Id() id: string) {

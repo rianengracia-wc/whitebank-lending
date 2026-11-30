@@ -12,6 +12,8 @@ import {
   type RedactableCase,
   can,
   type ApplicantDto,
+  type ApplicationsQuery,
+  type Paged,
   type ApplicationDto,
   type ApplicationStatus,
   type ApprovalDto,
@@ -162,14 +164,24 @@ export class ApplicationsService {
   }
 
   async list(user: AuthUser): Promise<ApplicationDto[]> {
+    return (await this.listPage(user)).rows;
+  }
+
+  /** One window of the list, newest first with the id as tiebreak; the total counts what the role may see and the filter keeps (AC-S14A-01, 02, 05, 06). */
+  async listPage(user: AuthUser, query: ApplicationsQuery = {}): Promise<Paged<ApplicationDto>> {
     await this.expiry.expireDue();
-    const qb = this.dataSource.getRepository(ApplicationEntity).createQueryBuilder('a').orderBy('a.createdAt', 'DESC');
+    const qb = this.dataSource.getRepository(ApplicationEntity).createQueryBuilder('a').orderBy('a.createdAt', 'DESC').addOrderBy('a.id', 'DESC');
     if (user.role === 'approver') qb.where('EXISTS (SELECT 1 FROM recommendations r WHERE r.application_id = a.id)');
     else if (user.role === 'compliance') qb.where('EXISTS (SELECT 1 FROM compliance_escalations c WHERE c.application_id = a.id)');
     else if (user.role === 'demo_operator') qb.where('1 = 0');
     else if (!can(user.role, 'view_all_applications')) qb.where('a.status IN (:...accepted)', { accepted: [...ACCEPTED_OR_LATER] });
-    const rows = await qb.getMany();
-    return this.load(rows.map((r) => r.id), user);
+    // The filter is ANDed beside the role predicate, so it can never widen what a role sees.
+    if (query.status) qb.andWhere('a.status = :status', { status: query.status });
+    if (query.limit !== undefined) qb.take(query.limit);
+    if (query.offset !== undefined) qb.skip(query.offset);
+    const [rows, total] = await qb.getManyAndCount();
+    // load() answers in the order of the ids it is given, which is the page order.
+    return { rows: await this.load(rows.map((r) => r.id), user), total };
   }
 
   async get(user: AuthUser, id: string): Promise<ApplicationDto> {

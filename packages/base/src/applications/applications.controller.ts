@@ -1,5 +1,5 @@
-import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post } from '@nestjs/common';
-import { CreateApplicationRequest, CurrentUser, CASE_ROLES, Roles, type AuthUser } from '@whitebank/core';
+import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query, Res } from '@nestjs/common';
+import { ApplicationsQuery, CreateApplicationRequest, CurrentUser, CASE_ROLES, Roles, sendTotal, type AuthUser, type HeaderSink } from '@whitebank/core';
 import { ApplicationsService } from './applications.service';
 
 // An unparseable id is a case that cannot exist: answer 404, not 400.
@@ -21,8 +21,10 @@ export class ApplicationsController {
     return this.service.create(user, body);
   }
 
-  @Roles(...CASE_ROLES) @Get('applications') list(@CurrentUser() user: AuthUser) {
-    return this.service.list(user);
+  @Roles(...CASE_ROLES) @Get('applications') async list(@CurrentUser() user: AuthUser, @Query() query: ApplicationsQuery, @Res({ passthrough: true }) res: HeaderSink) {
+    const { rows, total } = await this.service.listPage(user, query);
+    sendTotal(res, total);
+    return rows;
   }
 
   @Roles(...CASE_ROLES) @Get('applications/:id') get(@CurrentUser() user: AuthUser, @Id() id: string) {

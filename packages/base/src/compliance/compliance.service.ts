@@ -1,6 +1,6 @@
 import { ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import type { ComplianceDetailDto, ComplianceRowDto } from '@whitebank/core';
+import type { ComplianceDetailDto, ComplianceRowDto, Paged, PageWindow } from '@whitebank/core';
 import { DataSource, type EntityManager } from 'typeorm';
 import {
   ApplicantEntity,
@@ -60,20 +60,32 @@ export class ComplianceService {
 
   // shortcut: no tenant_id predicate, one tenant in the MVP (A14); add it with multi-tenancy (S11).
   async queue(): Promise<ComplianceRowDto[]> {
+    return (await this.queuePage()).rows;
+  }
+
+  async queuePage(page: PageWindow = {}): Promise<Paged<ComplianceRowDto>> {
+    const [{ n }]: { n: string }[] = await this.dataSource.query(
+      `SELECT count(*) AS n FROM compliance_escalations e JOIN applications a ON a.id = e.application_id JOIN applicants p ON p.id = a.applicant_id`,
+    );
     const rows: { application_id: string; name: string; amount: string; tenor_months: number; created_at: Date }[] = await this.dataSource.query(
       `SELECT e.application_id, p.name, a.amount, a.tenor_months, e.created_at
          FROM compliance_escalations e
          JOIN applications a ON a.id = e.application_id
          JOIN applicants p ON p.id = a.applicant_id
-        ORDER BY e.created_at DESC, e.id DESC`,
+        ORDER BY e.created_at DESC, e.id DESC
+        LIMIT $1::bigint OFFSET $2::bigint`,
+      [page.limit ?? null, page.offset ?? null],
     );
-    return rows.map((r) => ({
-      applicationId: r.application_id,
-      applicantName: r.name,
-      amount: r.amount,
-      tenorMonths: r.tenor_months,
-      escalatedAt: r.created_at.toISOString(),
-    }));
+    return {
+      total: Number(n),
+      rows: rows.map((r) => ({
+        applicationId: r.application_id,
+        applicantName: r.name,
+        amount: r.amount,
+        tenorMonths: r.tenor_months,
+        escalatedAt: r.created_at.toISOString(),
+      })),
+    };
   }
 
   async detail(applicationId: string): Promise<ComplianceDetailDto> {

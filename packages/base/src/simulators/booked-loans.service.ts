@@ -1,7 +1,7 @@
 import { HttpException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DEFAULT_TENANT_SETTINGS, tenantDate } from '@whitebank/core';
-import type { AuthUser, BookedLoanListDto, MarkMissedInstallmentBody, MarkedInstallmentDto } from '@whitebank/core';
+import type { AuthUser, BookedLoanListDto, MarkMissedInstallmentBody, MarkedInstallmentDto, Paged, PageWindow } from '@whitebank/core';
 import { DataSource } from 'typeorm';
 import { CollectionsClock } from '../collections/collections.service';
 import { TENANT_ID } from '../seed-data';
@@ -16,6 +16,15 @@ export class BookedLoansService {
   ) {}
 
   async list(): Promise<BookedLoanListDto> {
+    return { simulated: true, items: (await this.listPage()).rows };
+  }
+
+  /** One window of the booked loans, oldest first with the account number as tiebreak; the total counts every booked loan (AC-S14A-01, 02, 04). */
+  async listPage(page: PageWindow = {}): Promise<Paged<BookedLoanListDto['items'][number]>> {
+    const [{ n }]: { n: string }[] = await this.dataSource.query(
+      `SELECT count(*) AS n FROM sim_loan_accounts a JOIN applications ap ON ap.id = a.application_id JOIN applicants p ON p.id = ap.applicant_id WHERE a.tenant_id = $1`,
+      [TENANT_ID],
+    );
     const rows: { account_number: string; application_id: string; name: string; tenor_months: number; missed: number[] | null }[] =
       await this.dataSource.query(
         `SELECT a.account_number, a.application_id, p.name, a.tenor_months,
@@ -23,12 +32,13 @@ export class BookedLoansService {
          FROM sim_loan_accounts a
          JOIN applications ap ON ap.id = a.application_id
          JOIN applicants p ON p.id = ap.applicant_id
-         WHERE a.tenant_id = $1 ORDER BY a.created_at, a.account_number`,
-        [TENANT_ID],
+         WHERE a.tenant_id = $1 ORDER BY a.created_at, a.account_number, a.id
+         LIMIT $2::bigint OFFSET $3::bigint`,
+        [TENANT_ID, page.limit ?? null, page.offset ?? null],
       );
     return {
-      simulated: true,
-      items: rows.map((r) => ({
+      total: Number(n),
+      rows: rows.map((r) => ({
         simulated: true as const,
         accountNumber: r.account_number,
         applicationId: r.application_id,

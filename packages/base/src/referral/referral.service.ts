@@ -3,6 +3,8 @@ import { ExpiryService } from '../closure/expiry.service';
 import { DataSource, In } from 'typeorm';
 import { Money } from '@whitebank/core';
 import type {
+  Paged,
+  PageWindow,
   ApplicationStatus,
   AuthUser,
   QueueRowDto,
@@ -30,24 +32,50 @@ export class ReferralService {
   ) {}
 
   /** Referred cases for the loan officer, oldest first. */
-  async referralQueue(_user: AuthUser): Promise<QueueRowDto[]> {
+  async referralQueue(user: AuthUser): Promise<QueueRowDto[]> {
+    return (await this.referralQueuePage(user)).rows;
+  }
+
+  /**
+   * One window of the Referred cases, oldest referred first (cases with no Referred entry first), the application id as
+   * tiebreak. The order is made in SQL so the window can be cut there; rows() then runs for the page's ids only (AC-S14A-09).
+   */
+  async referralQueuePage(_user: AuthUser, page: PageWindow = {}): Promise<Paged<QueueRowDto>> {
     await this.expiry.expireDue();
-    const apps = await this.dataSource.getRepository(ApplicationEntity).findBy({ status: 'Referred' });
-    const rows = await this.rows(apps);
-    return rows.sort((a, b) => (a.referredAt ?? '').localeCompare(b.referredAt ?? ''));
+    const [{ n }]: { n: string }[] = await this.dataSource.query(`SELECT count(*) AS n FROM applications WHERE status = 'Referred'`);
+    const ids: { id: string }[] = await this.dataSource.query(
+      `SELECT a.id FROM applications a WHERE a.status = 'Referred'
+       ORDER BY (SELECT min(h.created_at) FROM case_history h WHERE h.application_id = a.id AND h.to_status = 'Referred') ASC NULLS FIRST, a.id
+       LIMIT $1::bigint OFFSET $2::bigint`,
+      [page.limit ?? null, page.offset ?? null],
+    );
+    return { rows: await this.rows(await this.inOrder(ids.map((r) => r.id))), total: Number(n) };
   }
 
   /** Cases that have a recommendation, for the approver, newest first, with the limit headroom. */
   async approvalQueue(user: AuthUser): Promise<QueueRowDto[]> {
+    return (await this.approvalQueuePage(user)).rows;
+  }
+
+  async approvalQueuePage(user: AuthUser, page: PageWindow = {}): Promise<Paged<QueueRowDto>> {
     await this.expiry.expireDue();
-    const apps = await this.dataSource
+    const qb = this.dataSource
       .getRepository(ApplicationEntity)
       .createQueryBuilder('a')
       .where('a.status IN (:...s)', { s: ['Recommended', 'Escalated', 'Approved'] })
       .andWhere('EXISTS (SELECT 1 FROM recommendations r WHERE r.application_id = a.id)')
       .orderBy('a.updatedAt', 'DESC')
-      .getMany();
-    return this.rows(apps, user);
+      .addOrderBy('a.id', 'DESC');
+    if (page.limit !== undefined) qb.take(page.limit);
+    if (page.offset !== undefined) qb.skip(page.offset);
+    const [apps, total] = await qb.getManyAndCount();
+    return { rows: await this.rows(apps, user), total };
+  }
+
+  private async inOrder(ids: string[]): Promise<ApplicationEntity[]> {
+    if (ids.length === 0) return [];
+    const byId = new Map((await this.dataSource.getRepository(ApplicationEntity).findBy({ id: In(ids) })).map((a) => [a.id, a]));
+    return ids.map((id) => byId.get(id)!);
   }
 
   private async rows(apps: ApplicationEntity[], approver?: AuthUser): Promise<QueueRowDto[]> {

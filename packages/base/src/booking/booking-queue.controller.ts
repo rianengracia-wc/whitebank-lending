@@ -1,6 +1,6 @@
-import { Controller, Get } from '@nestjs/common';
-import { Roles } from '@whitebank/core';
-import type { BookingFailedRowDto, BookingReconciliationDto } from '@whitebank/core';
+import { Controller, Get, Query, Res } from '@nestjs/common';
+import { PageQuery, Roles, sendTotal } from '@whitebank/core';
+import type { BookingFailedRowDto, BookingReconciliationDto, HeaderSink } from '@whitebank/core';
 import { BookingReconciliationService } from './booking-reconciliation.service';
 import { BookingService } from './booking.service';
 
@@ -14,8 +14,10 @@ export class BookingQueueController {
 
   @Roles('loan_ops', 'loan_ops_supervisor')
   @Get('booking-failed')
-  bookingFailed(): Promise<BookingFailedRowDto[]> {
-    return this.booking.bookingFailedQueue();
+  async bookingFailed(@Query() page: PageQuery, @Res({ passthrough: true }) res: HeaderSink): Promise<BookingFailedRowDto[]> {
+    const { rows, total } = await this.booking.bookingFailedQueuePage(page);
+    sendTotal(res, total);
+    return rows;
   }
 
   /** The booking reconciliation report: read-only, simulated, a check of our own records (LND-BKG-005, AC-S6C-14). GET only. */

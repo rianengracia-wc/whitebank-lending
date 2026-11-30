@@ -135,25 +135,19 @@ export class ConsentsService {
     }
   }
 
-  // shortcut: no tenant_id predicate and no paging, one tenant and a demo-sized data set (A14); add both with S10 reports.
+  // shortcut: no tenant_id predicate, one tenant and a demo-sized data set (A14); add it with S10 reports.
+  /**
+   * With no `limit` the answer is the first CONSENT_RECORD_LIMIT records, as before; with `limit` the whole filtered set
+   * is paged. `total` counts the filtered set either way and equals X-Total-Count (AC-S14A-07).
+   */
   async records(query: ConsentRecordsQuery): Promise<ConsentRecordsDto> {
     const args: unknown[] = [];
     const where: string[] = [];
     if (query.status) where.push(`r.status = $${args.push(query.status)}`);
     if (query.type) where.push(`r.type = $${args.push(query.type)}`);
-    const rows: {
-      application_id: string;
-      applicant_name: string;
-      type: AnyConsentType;
-      status: 'active' | 'revoked';
-      terms_version: string;
-      channel: string;
-      changed_at: Date;
-      changed_by: string | null;
-      reason: string | null;
-      total: string;
-    }[] = await this.dataSource.query(
-      `SELECT r.*, count(*) OVER() AS total FROM (
+    const offset = query.offset ?? 0;
+    const limit = query.limit ?? CONSENT_RECORD_LIMIT;
+    const cases = `(
          SELECT a.id AS application_id, p.name AS applicant_name, k.type,
                 CASE WHEN l.action = 'revoked' THEN 'revoked' ELSE 'active' END AS status,
                 COALESCE(l.terms_version, f.terms_version) AS terms_version,
@@ -170,9 +164,22 @@ export class ConsentsService {
              SELECT e.* FROM consent_events e WHERE e.application_id = k.application_id AND e.type = k.type
               ORDER BY e.created_at DESC, e.id LIMIT 1) l ON true
            LEFT JOIN users lu ON lu.id = l.actor_id
-       ) r ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
-       ORDER BY r.changed_at DESC, r.application_id, r.type LIMIT ${CONSENT_RECORD_LIMIT}`,
-      args,
+       ) r ${where.length ? `WHERE ${where.join(' AND ')}` : ''}`;
+    const rows: {
+      application_id: string;
+      applicant_name: string;
+      type: AnyConsentType;
+      status: 'active' | 'revoked';
+      terms_version: string;
+      channel: string;
+      changed_at: Date;
+      changed_by: string | null;
+      reason: string | null;
+      total: string;
+    }[] = await this.dataSource.query(
+      `SELECT r.*, count(*) OVER() AS total FROM ${cases}
+       ORDER BY r.changed_at DESC, r.application_id, r.type LIMIT $${args.length + 1}::bigint OFFSET $${args.length + 2}::bigint`,
+      [...args, limit, offset],
     );
     const records: ConsentRecordDto[] = rows.map((r) => ({
       applicationId: r.application_id,
@@ -185,7 +192,11 @@ export class ConsentsService {
       changedBy: r.changed_by,
       reason: r.reason,
     }));
-    return { records, total: rows.length > 0 ? Number(rows[0].total) : 0 };
+    if (rows.length > 0) return { records, total: Number(rows[0].total) };
+    // A window past the end has no row to carry count(*) OVER(): one count over the same set gives the true total.
+    if (offset === 0) return { records, total: 0 };
+    const [{ n }]: { n: string }[] = await this.dataSource.query(`SELECT count(*) AS n FROM ${cases}`, args);
+    return { records, total: Number(n) };
   }
 
   private knownType(t: string): AnyConsentType {
