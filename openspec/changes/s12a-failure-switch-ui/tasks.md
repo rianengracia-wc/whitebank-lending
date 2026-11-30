@@ -21,17 +21,17 @@ Owner: main session, serial. Folder: `apps/backoffice`.
 Owner: UI agent. Each test file change is committed before the code it covers.
 
 - [x] 2.1 `server.test.ts`: rewrite AC-S3-33's simulator assertions into AC-S12A-08: `GET dev/simulators` and `PUT dev/simulators/core` forward with the token and pass the body through; `GET dev/simulators/core`, `PUT dev/simulators`, `PUT dev/simulators/core/x`, `PUT dev/simulators/nope`, `POST` and `DELETE dev/simulators/core` are refused and `fetch` is not called; a cross-origin PUT is 403 (D2). Keep every other assertion of AC-S3-33 as it is. Commit it and see it fail; task 1.3 is committed after this one.
-- [ ] 2.2 `lib/demo/demo-model.test.ts`: `switchWords` (off, 3 calls, 1 call singular, until cleared, a non-outage mode), `switchRows` order and labels, `switchesToClear`, `isDemoModeOff`, `switchErrorMessage`, the two button definitions send mode outage and times 3 to core and bureau (AC-S12A-01 to 06).
-- [ ] 2.3 `components/demo/demo-screens.test.tsx`, a `describe('AC-S12A the Simulate a failure section')` using `renderAs` and `mockApi`: AC-S12A-01 (state in words, Simulated label), 02 and 03 (the one PUT with its exact body and the refreshed state; no other switch touched), 04 (two switches on, exactly two PUTs with mode off; all off, button disabled and no PUT), 05 (403 on the read: notice, no button, no PUT), 06 (a 403 PUT with a `detail` shows it in an alert and the read happens again), 07 (a non-operator role: the not-allowed text and no `/dev/simulators` call; extends the existing "another role" test, do not weaken it), 09 (a double press sends one request; buttons disabled while pending), 13 (the intro no longer says the switches are used through the API).
-- [ ] 2.4 Run the new tests, confirm they fail for the right reason, commit tests only.
+- [x] 2.2 `lib/demo/demo-model.test.ts`: `switchWords` (off, 3 calls, 1 call singular, until cleared, a non-outage mode), `switchRows` order and labels, `switchesToClear`, `isDemoModeOff`, `switchErrorMessage`, the two button definitions send mode outage and times 3 to core and bureau (AC-S12A-01 to 06).
+- [x] 2.3 `components/demo/demo-screens.test.tsx`, a `describe('AC-S12A the Simulate a failure section')` using `renderAs` and `mockApi`: AC-S12A-01 (state in words, Simulated label), 02 and 03 (the one PUT with its exact body and the refreshed state; no other switch touched), 04 (two switches on, exactly two PUTs with mode off; all off, button disabled and no PUT), 05 (403 on the read: notice, no button, no PUT), 06 (a 403 PUT with a `detail` shows it in an alert and the read happens again), 07 (a non-operator role: the not-allowed text and no `/dev/simulators` call; extends the existing "another role" test, do not weaken it), 09 (a double press sends one request; buttons disabled while pending), 13 (the intro no longer says the switches are used through the API).
+- [x] 2.4 Run the new tests, confirm they fail for the right reason, commit tests only.
 
 ## 3. Implementation (AC-S12A-01 to 09, 13)
 
 Owner: UI agent, after 2. Components render only; no `fetch`, no endpoint path in a component.
 
-- [ ] 3.1 `lib/demo/demo-model.ts`: the pure functions of D3.
-- [ ] 3.2 `components/demo/demo-screen.tsx`: the `SimulateFailure` section in `DemoOperator`, above Booked loans; the demo-mode-off notice as `role="status"` (D4); each button with its one-line effect text, pointer, `not-allowed` when disabled, hover state, the amber focus ring, 44 px target (shared `Button`); the intro paragraph reworded (AC-S12A-13). Use the `impeccable` skill to shape it; restrained, banking-appropriate.
-- [ ] 3.3 Make the tests of group 2 pass; run the whole `apps/backoffice` suite, typecheck and lint.
+- [x] 3.1 `lib/demo/demo-model.ts`: the pure functions of D3.
+- [x] 3.2 `components/demo/demo-screen.tsx`: the `SimulateFailure` section in `DemoOperator`, above Booked loans; the demo-mode-off notice as `role="status"` (D4); each button with its one-line effect text, pointer, `not-allowed` when disabled, hover state, the amber focus ring, 44 px target (shared `Button`); the intro paragraph reworded (AC-S12A-13). Use the `impeccable` skill to shape it; restrained, banking-appropriate.
+- [x] 3.3 Make the tests of group 2 pass; run the whole `apps/backoffice` suite, typecheck and lint.
 
 ## 4. Checks (AC-S12A-10, 11, 12)
 
