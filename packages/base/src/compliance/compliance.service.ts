@@ -59,10 +59,6 @@ export class ComplianceService {
   }
 
   // shortcut: no tenant_id predicate, one tenant in the MVP (A14); add it with multi-tenancy (S11).
-  async queue(): Promise<ComplianceRowDto[]> {
-    return (await this.queuePage()).rows;
-  }
-
   async queuePage(page: PageWindow = {}): Promise<Paged<ComplianceRowDto>> {
     const [{ n }]: { n: string }[] = await this.dataSource.query(
       `SELECT count(*) AS n FROM compliance_escalations e JOIN applications a ON a.id = e.application_id JOIN applicants p ON p.id = a.applicant_id`,

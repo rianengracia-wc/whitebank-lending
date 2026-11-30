@@ -15,10 +15,6 @@ export class BookedLoansService {
     @Inject(CollectionsClock) private readonly clock: CollectionsClock,
   ) {}
 
-  async list(): Promise<BookedLoanListDto> {
-    return { simulated: true, items: (await this.listPage()).rows };
-  }
-
   /** One window of the booked loans, oldest first with the account number as tiebreak; the total counts every booked loan (AC-S14A-01, 02, 04). */
   async listPage(page: PageWindow = {}): Promise<Paged<BookedLoanListDto['items'][number]>> {
     const [{ n }]: { n: string }[] = await this.dataSource.query(

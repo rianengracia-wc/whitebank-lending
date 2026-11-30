@@ -76,7 +76,8 @@ export async function runWalkthrough({
 
   const login = await call('POST', '/auth/login', null, { username: env.WALKTHROUGH_USER, password: env.WALKTHROUGH_PASSWORD });
   if (!login.ok) throw new Error(`sign-in failed (${login.status})`);
-  const token = login.json.token;
+  const token = login.json?.token;
+  if (!token) throw new Error('sign-in answered without a token');
   const applicants = (await call('GET', '/applicants', token)).json ?? [];
   const product = ((await call('GET', '/products', token)).json ?? [])[0];
   if (applicants.length === 0 || !product) throw new Error('the API has no applicants or products to use');

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { PAGE_DEFAULT } from '@whitebank/core/shared';
-import { clampPage, lastPage, parsePaging } from './paging';
+import { clampPage, parsePaging } from './paging';
 
 const CHANGE_EVENT = 'wb:paging-change';
 
@@ -49,9 +49,14 @@ export function usePaging(name?: string, total?: number | null) {
   const setSize = useCallback((next: number) => write(name, { page: 1, size: next }, 'push'), [name]);
   const reset = useCallback(() => write(name, { page: 1, size }, 'replace'), [name, size]);
 
+  // The address is corrected, without a history entry, whenever it does not say what is shown: a page past the last one,
+  // a page that is not a number, a size that is not offered.
   useEffect(() => {
-    if (typeof total === 'number' && parsed.page > lastPage(total, size)) write(name, { page, size }, 'replace');
-  }, [total, parsed.page, page, size, name]);
+    const params = new URLSearchParams(search);
+    const said = { page: params.get(name ? `${name}Page` : 'page'), size: params.get(name ? `${name}Size` : 'size') };
+    const wanted = { page: page > 1 ? String(page) : null, size: size !== PAGE_DEFAULT ? String(size) : null };
+    if (said.page !== wanted.page || said.size !== wanted.size) write(name, { page, size }, 'replace');
+  }, [search, page, size, name]);
 
   return { page, size, setPage, setSize, reset };
 }

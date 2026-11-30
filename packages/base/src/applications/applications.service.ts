@@ -163,10 +163,6 @@ export class ApplicationsService {
     return (await this.load([saved.id], user))[0];
   }
 
-  async list(user: AuthUser): Promise<ApplicationDto[]> {
-    return (await this.listPage(user)).rows;
-  }
-
   /** One window of the list, newest first with the id as tiebreak; the total counts what the role may see and the filter keeps (AC-S14A-01, 02, 05, 06). */
   async listPage(user: AuthUser, query: ApplicationsQuery = {}): Promise<Paged<ApplicationDto>> {
     await this.expiry.expireDue();

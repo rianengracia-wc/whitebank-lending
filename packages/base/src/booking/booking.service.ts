@@ -263,13 +263,8 @@ export class BookingService {
     return this.loanDto(m, id);
   }
 
-  /** Booking failed applications, oldest last attempt first. */
+  /** One window of the Booking failed queue, oldest last attempt first; the total counts the whole queue (AC-S14A-01, 02, 04). */
   // shortcut: no tenant_id predicate, one tenant in the MVP (A14); add it with multi-tenancy (S11).
-  async bookingFailedQueue(): Promise<BookingFailedRowDto[]> {
-    return (await this.bookingFailedQueuePage()).rows;
-  }
-
-  /** One window of the Booking failed queue; the total counts the whole queue (AC-S14A-01, 02, 04). */
   async bookingFailedQueuePage(page: PageWindow = {}): Promise<Paged<BookingFailedRowDto>> {
     await this.expiry.expireDue();
     const [{ n }]: { n: string }[] = await this.dataSource.query(

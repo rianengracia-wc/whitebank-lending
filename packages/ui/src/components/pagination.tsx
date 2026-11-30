@@ -50,13 +50,16 @@ export function Pagination({ total, page, size, onPageChange, onSizeChange, labe
     </p>
   );
 
-  if (last === 1) {
+  // Fewer rows than the smallest page size leaves nothing to choose; otherwise the size stays, so a larger choice can be undone.
+  const chooseSize = total > Math.min(...sizes);
+  if (last === 1 && !chooseSize) {
     return <nav aria-label={label} className="mt-4">{status}</nav>;
   }
 
   return (
     <nav ref={navRef} aria-label={label} className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
       {status}
+      {last > 1 && (
       <div className="flex items-center justify-between gap-3 sm:justify-center">
         <Button
           data-pager="previous"
@@ -86,6 +89,7 @@ export function Pagination({ total, page, size, onPageChange, onSizeChange, labe
           Next
         </Button>
       </div>
+      )}
       <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
         <label htmlFor={selectId} className="text-sm text-foreground/70">Rows per page</label>
         <Select id={selectId} value={size} onChange={(event) => onSizeChange(Number(event.target.value))} className="sm:w-24">

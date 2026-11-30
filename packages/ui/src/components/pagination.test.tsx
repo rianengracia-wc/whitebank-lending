@@ -51,6 +51,13 @@ describe('Pagination states (AC-S14A-13)', () => {
     expect(screen.queryByRole('button')).toBeNull();
   });
 
+  it('AC-S14A-13 keeps the rows-per-page select when a larger size makes one page, so the choice can be undone', async () => {
+    const { onSizeChange } = setup({ total: 60, page: 1, size: 100 });
+    expect(screen.queryByRole('button')).toBeNull();
+    await userEvent.setup().selectOptions(screen.getByLabelText('Rows per page'), '25');
+    expect(onSizeChange).toHaveBeenCalledWith(25);
+  });
+
   it('shows a single row as "Showing 1 to 1 of 1"', () => {
     setup({ total: 1, page: 1 });
     expect(screen.getByText('Showing 1 to 1 of 1')).toBeInTheDocument();

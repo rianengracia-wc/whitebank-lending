@@ -17,7 +17,6 @@ import type {
   CollectionCaseDetailDto,
   CollectionCaseRowDto,
   MissedInstallmentDto,
-  CollectionQueueDto,
   CollectionsConfig,
   CollectionsOverviewDto,
   ContactDto,
@@ -242,10 +241,6 @@ export class CollectionsService implements OnModuleInit, OnModuleDestroy {
         overdueTotal: normalizeMoney(String(by.get(bucket)?.total ?? '0')),
       })),
     };
-  }
-
-  async queue(bucket?: string): Promise<CollectionQueueDto> {
-    return { simulated: true, items: (await this.queuePage(bucket)).rows };
   }
 
   /** One window of the open cases, most days past due first with the account number as tiebreak; the total counts the bucket (AC-S14A-01, 02, 05). */

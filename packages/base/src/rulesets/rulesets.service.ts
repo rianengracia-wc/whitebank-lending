@@ -327,10 +327,6 @@ export class RuleSetsService {
     return rows.map((r) => ({ id: r.id, name: r.full_name }));
   }
 
-  async changeLog(user: AuthUser): Promise<RuleSetChangeLogDto[]> {
-    return (await this.changeLogPage(user)).rows;
-  }
-
   /** One window of the log, oldest first unless `order` is `desc`, the id as tiebreak either way (AC-S14A-02, 25). */
   async changeLogPage(user: AuthUser, query: ChangeLogQuery = {}): Promise<Paged<RuleSetChangeLogDto>> {
     this.guard(user);

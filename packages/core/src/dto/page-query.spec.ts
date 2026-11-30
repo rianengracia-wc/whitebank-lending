@@ -22,7 +22,7 @@ describe('PageQuery (AC-S14A-03)', () => {
   });
 
   it('AC-S14A-03 refuses an offset of -1, 1.5 or abc, naming offset', () => {
-    for (const offset of ['-1', '1.5', 'abc']) expect(fields(PageQuery, { offset })).toEqual(['offset']);
+    for (const offset of ['-1', '1.5', 'abc', '99999999999999999999']) expect(fields(PageQuery, { offset })).toEqual(['offset']);
   });
 
   it('AC-S14A-06 the applications query refuses an unknown status and accepts a known one', () => {

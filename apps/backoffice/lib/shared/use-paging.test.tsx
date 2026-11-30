@@ -38,6 +38,14 @@ describe('usePaging reads the address (AC-S14A-15)', () => {
     expect(result.current.page).toBe(1);
     expect(result.current.size).toBe(25);
   });
+
+  it('AC-S14A-15 corrects the address for an invalid page or size, without a history entry', () => {
+    go('/applications?page=abc&size=7&keep=1');
+    const push = vi.spyOn(window.history, 'pushState');
+    renderHook(() => usePaging());
+    expect(window.location.search).toBe('?keep=1');
+    expect(push).not.toHaveBeenCalled();
+  });
 });
 
 describe('usePaging writes the address (AC-S14A-15)', () => {

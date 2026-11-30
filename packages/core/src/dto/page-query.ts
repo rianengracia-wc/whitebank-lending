@@ -17,6 +17,7 @@ export class PageQuery implements PageWindow {
   @Type(() => Number)
   @IsInt()
   @Min(0)
+  @Max(Number.MAX_SAFE_INTEGER)
   offset?: number;
 }
 

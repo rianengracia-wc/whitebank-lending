@@ -160,7 +160,8 @@ const without = (path: string, drop: RegExp[]) => {
  * Stubs fetch with `METHOD /path` routes (paths without the /api/bff prefix) and records every call under its key without
  * `limit` and `offset`. A call is answered by the route with that exact key, else without the paging parameters, else without
  * `status` and `order` too; for an array reply the `status`, `offset` and `limit` of the call are then applied and `X-Total-Count` is set,
- * so a screen that pages reads the same list the API would give (S14a).
+ * so a screen that pages reads the same list the API would give (S14a). Precedence: a route keyed with the exact URL is served
+ * as given (no paging applied); one keyed without limit/offset is paged; one keyed without `status` as well is also filtered.
  */
 export function mockApi(given: Record<string, Reply | (() => Reply)>) {
   const routes = { ...DEFAULT_ROUTES, ...given };
