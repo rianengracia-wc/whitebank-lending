@@ -1,0 +1,62 @@
+name: ci
+
+on:
+  pull_request:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: whitebank_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      CI: "true"
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/whitebank_test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node --test "scripts/*.test.mjs"
+      # The same commands as scripts/render-start.sh, on a database no test uses, then again to prove a redeploy is a no-op.
+      - name: Deploy dry run (migrate and seed)
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/whitebank_deploy
+          NODE_ENV: production
+          ALLOW_DEMO_SEED: "true"
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -c 'CREATE DATABASE whitebank_deploy'
+          pnpm turbo run build --filter=@whitebank/api...
+          node apps/api/dist/migrate.js run
+          node apps/api/dist/seed.js
+          # Capture first: the node exit code must fail the step whatever the shell's pipefail setting.
+          out=$(node apps/api/dist/migrate.js run); echo "$out"; echo "$out" | grep -q 'No migrations to apply'
+          out=$(node apps/api/dist/seed.js); echo "$out"; echo "$out" | grep -q 'No seeders to run'
+      - name: Lint, test, build
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          FILTER=$(node scripts/ci-scope.mjs "origin/$BASE_REF")
+          pnpm turbo run lint typecheck build $FILTER
+          # Test tasks share one database, so they run one at a time.
+          pnpm turbo run test --concurrency=1 $FILTER

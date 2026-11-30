@@ -1,0 +1,179 @@
+1
+00:00:00,000 --> 00:00:08,000
+WhiteBank Lending takes a personal loan from application to a booked loan.
+
+2
+00:00:08,000 --> 00:00:17,000
+Roles are enforced in the API, decisions are recorded, and a booking cannot happen twice.
+
+3
+00:00:17,000 --> 00:00:25,000
+The bureau and core banking are simulated and labelled as such.
+
+4
+00:00:25,000 --> 00:00:32,000
+F1: Maria Santos, PHP 150,000 over 24 months. Paolo, a loan officer, signs in by picking his role and typing the password.
+
+5
+00:00:32,000 --> 00:00:40,000
+He picks the applicant, the product, the amount and the tenor, and ticks the consents.
+
+6
+00:00:40,000 --> 00:00:46,000
+Limits are validated in the API as well as in the form.
+
+7
+00:00:46,000 --> 00:00:51,000
+Submit application, then confirm.
+
+8
+00:00:51,000 --> 00:01:00,000
+Result: Auto-approved. Score 742, grade A, with reason codes and rule results.
+
+9
+00:01:00,000 --> 00:01:10,000
+The decision record is stored with its inputs and rule-set version. It never changes.
+
+10
+00:01:10,000 --> 00:01:20,000
+Accept offer: the borrower's e-signature, recorded by staff and labelled simulated.
+
+11
+00:01:20,000 --> 00:01:29,000
+Marco, in loan operations, opens the booking queue and prepares the booking.
+
+12
+00:01:29,000 --> 00:01:38,000
+Nothing is created yet. The booking now waits for a different person.
+
+13
+00:01:38,000 --> 00:01:48,000
+Ella, the supervisor, approves it. The preparer cannot approve their own booking.
+
+14
+00:01:48,000 --> 00:01:55,000
+Maker-checker is enforced by the API, not only by the screen.
+
+15
+00:01:55,000 --> 00:02:04,000
+In one locked transaction the core creates the account, the schedule and the disbursement.
+
+16
+00:02:04,000 --> 00:02:08,000
+Status: Booked.
+
+17
+00:02:08,000 --> 00:02:17,000
+The 24-row schedule adds up to principal plus interest to the centavo.
+
+18
+00:02:17,000 --> 00:02:23,000
+Money is decimal, never floating point.
+
+19
+00:02:23,000 --> 00:02:31,000
+The case history shows who did what, and when.
+
+20
+00:02:31,000 --> 00:02:40,000
+Decision record, loan account and case history all agree.
+
+21
+00:02:40,000 --> 00:02:46,000
+F2: Joel Reyes, PHP 200,000 over 36 months.
+
+22
+00:02:46,000 --> 00:02:53,000
+A thin credit file does not decline him. It refers him.
+
+23
+00:02:53,000 --> 00:03:02,000
+Referred: score 612, trigger thin file, with the bureau summary.
+
+24
+00:03:02,000 --> 00:03:11,000
+Paolo reviews the case and recommends a counter-offer of PHP 120,000 over 36 months.
+
+25
+00:03:11,000 --> 00:03:20,000
+This differs from the automated outcome, so a reason code and a rationale are required.
+
+26
+00:03:20,000 --> 00:03:29,000
+Rina, an approver with a PHP 1,000,000 limit, approves within her authority.
+
+27
+00:03:29,000 --> 00:03:38,000
+The limit comes from the rule set pinned to the application and is checked in the API.
+
+28
+00:03:38,000 --> 00:03:46,000
+The counter-offer becomes the offer. Paolo records its acceptance.
+
+29
+00:03:46,000 --> 00:03:53,000
+Marco prepares the booking and Ella approves it.
+
+30
+00:03:53,000 --> 00:04:02,000
+The booked account is PHP 120,000 over 36 months, not the original request.
+
+31
+00:04:02,000 --> 00:04:11,000
+The history shows the override reason and every step by role and time.
+
+32
+00:04:11,000 --> 00:04:18,000
+Failure case: the simulated core banking service goes down.
+
+33
+00:04:18,000 --> 00:04:26,000
+The demo operator presses Make the next booking fail on the Demo page: the core is down for three calls.
+
+34
+00:04:26,000 --> 00:04:31,000
+Ella approves a prepared booking.
+
+35
+00:04:31,000 --> 00:04:41,000
+The core does not answer after three attempts, so the case becomes Booking failed.
+
+36
+00:04:41,000 --> 00:04:49,000
+No loan account, schedule or disbursement was created.
+
+37
+00:04:49,000 --> 00:04:56,000
+The approval and the idempotency key are kept.
+
+38
+00:04:56,000 --> 00:05:04,000
+Marco opens Booking failed and clicks Retry booking.
+
+39
+00:05:04,000 --> 00:05:13,000
+The retry reuses the same key, and the loan books exactly once.
+
+40
+00:05:13,000 --> 00:05:23,000
+A repeat or a double click returns the same result: the key is unique in the database.
+
+41
+00:05:23,000 --> 00:05:32,000
+Make the next bureau check fail works the same way: the case goes to Referred, never declined.
+
+42
+00:05:32,000 --> 00:05:40,000
+Simulated: bureau, KYC and AML, core banking, e-signature.
+
+43
+00:05:40,000 --> 00:05:49,000
+Real: roles, decisions, maker-checker, authority limits, history and idempotent booking.
+
+44
+00:05:49,000 --> 00:05:57,000
+Deployed on Render and Vercel, with tests per acceptance criterion.
+
+45
+00:05:57,000 --> 00:06:06,000
+Known limits are in the design notes: one Postgres instance and a points-table scorecard.

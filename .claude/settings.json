@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "ask": [
+      "Edit(/AGENTS.md)",
+      "Edit(/CLAUDE.md)",
+      "Edit(/docs/adr/**)"
+    ]
+  }
+}

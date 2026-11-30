@@ -1,0 +1,95 @@
+@import 'tailwindcss';
+/* Tailwind 4 does not scan node_modules: declare the shared UI package as a source. */
+@source '../../../packages/ui/src';
+
+@theme {
+  /* WhiteBank brand tokens: ink and slate neutrals, gold accent, tinted status colours. */
+  --color-background: #f5f5f9;
+  --color-surface: #ffffff;
+  --color-foreground: #2d2d3d;
+  --color-muted: #ececf2;
+  --color-border: #dedee8;
+  --color-primary: #2d2d3d;
+  --color-primary-foreground: #ffffff;
+  --color-accent: #a5631a;
+  /* Gold as text on light surfaces: the brand gold is 4.39:1 on paper, this is 5.55:1. */
+  --color-accent-ink: #8f5514;
+  --color-selection: #f2d6a8;
+  --color-sidebar-foreground: #ececf2;
+  --color-ring: #a5631a;
+  --color-ring-on-dark: #d88728;
+  --color-sidebar: #1e1e29;
+  --color-sidebar-hover: #2d2d3d;
+  --color-info: #435289;
+  --color-info-soft: #eef1f9;
+  --color-success: #276b4d;
+  --color-success-soft: #eaf6f0;
+  --color-warning: #8f5514;
+  --color-warning-soft: #fbf3e3;
+  --color-danger: #b23138;
+  --color-danger-soft: #fcecee;
+  --radius-lg: 14px;
+  --radius-md: 10px;
+}
+
+@theme inline {
+  --font-sans: var(--font-manrope), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: var(--font-bricolage), var(--font-manrope), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2 {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+
+/* Tailwind 4 resets buttons to the default arrow; anything you can click shows a pointer, anything disabled says so. */
+@layer base {
+  a[href],
+  button,
+  summary,
+  select,
+  [role='button'],
+  input:is([type='checkbox'], [type='radio']),
+  label:has(input:is([type='checkbox'], [type='radio'])) {
+    cursor: pointer;
+  }
+  :disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+}
+
+/* Keyboard focus is always the same 2px gold ring, on every focusable element. It is the deeper gold on light surfaces and the brighter amber inside the dark sidebar, so it reaches 3:1 on both. */
+:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+}
+[data-surface='dark'] {
+  --color-ring: var(--color-ring-on-dark);
+}
+
+/* Browser surfaces take the palette too. */
+::selection {
+  background: var(--color-selection);
+}
+
+input,
+select,
+textarea {
+  caret-color: var(--color-primary);
+}
+
+* {
+  scrollbar-color: var(--color-border) transparent;
+}
+
+/* Money and counts line up in columns. */
+@utility num {
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,160 @@
+{
+  "slices": [
+    {
+      "id": "s0-skeleton",
+      "dependsOn": []
+    },
+    {
+      "id": "s1-f1-maria",
+      "dependsOn": [
+        "s0-skeleton"
+      ]
+    },
+    {
+      "id": "s2-f2-joel",
+      "dependsOn": [
+        "s1-f1-maria"
+      ]
+    },
+    {
+      "id": "s3-hardening",
+      "dependsOn": [
+        "s2-f2-joel"
+      ],
+      "migrations": "1764001000000-1764001999999",
+      "scope": "slice S3 of docs/PLAN.md: bureau and KYC outage routes to referral, safe booking retry, F6 Ramon sanctions decline, failure switches, conformance suites, unauthorized and invalid-input cases (docs/acceptance/s3-hardening.md)"
+    },
+    {
+      "id": "s4-deliverables",
+      "dependsOn": [
+        "s3-hardening"
+      ],
+      "scope": "slice S4 of docs/PLAN.md: design notes (at most 6 pages) and AI evidence (at most 500 words) from the project docs"
+    },
+    {
+      "id": "s3b-escalation-demo",
+      "dependsOn": [
+        "s3-hardening"
+      ],
+      "scope": "make escalation demonstrable: seed one extra approver (role approver) with a low authority limit (PHP 100,000) in the existing rule set, so a PHP 150,000 case recommended to them is refused with 403 and becomes Escalated, shown in the case history. Do not change Rina Aquino's limit or the F1/F2 flows. Seed data and tests only: no new screens, no migration. Check who picks up an Escalated case and say so if that is a gap. Also confirm AC-S3-26 (replay) covers the offered terms and fingerprint, add a test if not. Do not edit AGENTS.md, docs/adr, openspec/config.yaml or agent files; read the briefing material by absolute path C:/Users/User/Desktop/work/whitecloak/project-challenge."
+    },
+    {
+      "id": "s10a-reports",
+      "dependsOn": [
+        "s3-hardening"
+      ],
+      "migrations": "1764002000000-1764002999999",
+      "scope": "read-only reports for the loan ops supervisor over existing data: origination funnel (LND-RPT-001), turnaround and SLA compliance (LND-RPT-002), decision mix and reason codes (LND-RPT-003), plus the related-party referral trigger (LND-CMP-006) on the S2 referral flow. Staff console only, reports are GET-only and role-guarded. Planning artifacts first; do NOT push. Do not edit AGENTS.md, docs/adr, openspec/config.yaml or agent files. Read the briefing material by absolute path C:/Users/User/Desktop/work/whitecloak/project-challenge (references/). Write the acceptance criteria file under docs/acceptance/ first, from the PRD. Keep the slice small; say what is cut. Must not change F1, F2 or F6 behaviour."
+    },
+    {
+      "id": "s9a-ruleset-publish",
+      "dependsOn": [
+        "s3-hardening"
+      ],
+      "migrations": "1764003000000-1764003999999",
+      "scope": "rule sets versioned and published under maker-checker (LND-DEC-003) with draft, review, publish and rollback (LND-PC-005): a maker drafts, a different checker approves, publish creates a new version, in-flight applications keep their pinned version (PRD P1). Backend rules first; minimal staff screen. Decision records and replay stay unchanged. Planning artifacts first; do NOT push. Do not edit AGENTS.md, docs/adr, openspec/config.yaml or agent files. Read the briefing material by absolute path C:/Users/User/Desktop/work/whitecloak/project-challenge (references/). Write the acceptance criteria file under docs/acceptance/ first, from the PRD. Keep the slice small; say what is cut. Must not change F1, F2 or F6 behaviour."
+    },
+    {
+      "id": "s4b-deployment",
+      "dependsOn": [
+        "s3-hardening"
+      ],
+      "scope": "deploy the MVP to the dev environment: staff console (apps/backoffice) on Vercel, API (apps/api) and PostgreSQL on Render. Prepare everything as code and a runbook: render.yaml blueprint (API web service, Postgres, health check on GET /health, build and start commands, migrations run on deploy), vercel settings for the monorepo (root directory apps/backoffice, build filter, install command), the full env var list for each side with no secrets committed (JWT secret, DATABASE_URL, API base URL for the BFF, NODE_ENV, ALLOW_DEMO_SEED=true because the seeded demo users are synthetic), how to seed once, CORS or same-origin handling through the BFF, and a post-deploy smoke test script that logs in as each role and walks F1, F2 and F6 against the deployed URLs. The account steps (creating Render and Vercel projects, pasting secrets) are the user's: list them as numbered steps and stop for the user. Redeploy must be possible after s3b, s10a and s9a merge. Free-tier limits: note cold starts and the Render free Postgres expiry.  Do NOT push. Do not edit AGENTS.md, docs/adr, openspec/config.yaml or agent files. Read the briefing material by absolute path C:/Users/User/Desktop/work/whitecloak/project-challenge. Must not change application behaviour."
+    },
+    {
+      "id": "s10b-consent-management",
+      "dependsOn": [
+        "s3-hardening"
+      ],
+      "migrations": "1764004000000-1764004999999",
+      "scope": "versioned, revocable consent management (LND-CMP-001) on top of the three consents F1 already records: consent text versions, a staff view of a case's consents, revoke with who, when and why, history entry, and what a revoked consent blocks (state which actions). Backend rules first; minimal staff screen. Planning artifacts first; do NOT push. Do not edit AGENTS.md, docs/adr, openspec/config.yaml or agent files. Read the briefing material by absolute path C:/Users/User/Desktop/work/whitecloak/project-challenge (references/). Write the acceptance criteria file under docs/acceptance/ first, from the PRD. Keep the slice small and say what is cut. Everything simulated is labelled simulated. Must not change F1, F2 or F6 behaviour; their acceptance suites stay green and unedited. No new top-level app or borrower login."
+    },
+    {
+      "id": "s5a-case-documents",
+      "dependsOn": [
+        "s3-hardening"
+      ],
+      "migrations": "1764005000000-1764005999999",
+      "scope": "case documents for staff: per-product document checklist (LND-PC-004), upload with type, size and format validation and a SIMULATED virus scan (LND-DOC-001), checklist tracking on the case (LND-DOC-003), versioned immutable storage (LND-DOC-006, store on local disk or database behind a port, new version never overwrites). No OCR (that is a later slice). Backend rules first; minimal staff screen on the case. Planning artifacts first; do NOT push. Do not edit AGENTS.md, docs/adr, openspec/config.yaml or agent files. Read the briefing material by absolute path C:/Users/User/Desktop/work/whitecloak/project-challenge (references/). Write the acceptance criteria file under docs/acceptance/ first, from the PRD. Keep the slice small and say what is cut. Everything simulated is labelled simulated. Must not change F1, F2 or F6 behaviour; their acceptance suites stay green and unedited. No new top-level app or borrower login."
+    },
+    {
+      "id": "s8a-collections-core",
+      "dependsOn": [
+        "s3-hardening"
+      ],
+      "migrations": "1764006000000-1764006999999",
+      "scope": "collections core, staff only (flow F7): daily delinquency feed and buckets over booked loans from the simulated core (LND-CLX-001), a collector queue with contact log and promise to pay (LND-CLX-004), contact rules for hours and frequency (LND-CLX-007). Seed a few delinquent loans, labelled simulated. No reminders, no restructuring, no write-off, no notifications. Backend rules first; minimal staff screens. Planning artifacts first; do NOT push. Do not edit AGENTS.md, docs/adr, openspec/config.yaml or agent files. Read the briefing material by absolute path C:/Users/User/Desktop/work/whitecloak/project-challenge (references/). Write the acceptance criteria file under docs/acceptance/ first, from the PRD. Keep the slice small and say what is cut. Everything simulated is labelled simulated. Must not change F1, F2 or F6 behaviour; their acceptance suites stay green and unedited. No new top-level app or borrower login."
+    },
+    {
+      "id": "s2b-withdrawal-expiry",
+      "dependsOn": [
+        "s3-hardening"
+      ],
+      "migrations": "1764007000000-1764007999999",
+      "scope": "LND-WF-012 withdrawal, expiry and cancellation, staff only: a loan officer can withdraw or cancel an open case with a reason (who, when, why, in the case history); an offer has a seeded validity period and an expired offer can no longer be accepted or booked; a withdrawn, cancelled or expired case is a terminal status that blocks further actions and frees the duplicate-open-application check; state which statuses can be withdrawn. Backend rules first; minimal staff screen on the case view. Planning artifacts first; do NOT push. Do not edit AGENTS.md, docs/adr, openspec/config.yaml or agent files. Read the briefing material by absolute path C:/Users/User/Desktop/work/whitecloak/project-challenge (references/). Write the acceptance criteria file under docs/acceptance/ first, from the PRD. Scope rule: pick fewer requirements, never half of one; every requirement in the slice is implemented completely (backend rules, role guards, the screen where one is needed, history entries, a test per criterion), and anything dropped is dropped whole and named in docs/deferrals.md. Everything simulated is labelled simulated. F1, F2 and F6 behaviour and their acceptance suites stay unchanged and green. No new top-level app or borrower login. Rebase on develop before the PR. Feature cutoff: Monday 30 Nov 6 PM."
+    },
+    {
+      "id": "s9b-decision-test-harness",
+      "dependsOn": [
+        "s9a-ruleset-publish"
+      ],
+      "migrations": "1764008000000-1764008999999",
+      "scope": "LND-DEC-004 test harness against historical applications: run a draft rule set over the stored inputs of past applications, compare the outcome and reason codes with each stored decision record, and show the differences to the checker before approval (reuse the decision replay; do not change decision records). Starts after s9a merges; build on its rule-set versions and maker-checker. Backend first; minimal screen in the rule-set review. Planning artifacts first; do NOT push. Do not edit AGENTS.md, docs/adr, openspec/config.yaml or agent files. Read the briefing material by absolute path C:/Users/User/Desktop/work/whitecloak/project-challenge (references/). Write the acceptance criteria file under docs/acceptance/ first, from the PRD. Scope rule: pick fewer requirements, never half of one; every requirement in the slice is implemented completely (backend rules, role guards, the screen where one is needed, history entries, a test per criterion), and anything dropped is dropped whole and named in docs/deferrals.md. Everything simulated is labelled simulated. F1, F2 and F6 behaviour and their acceptance suites stay unchanged and green. No new top-level app or borrower login. Rebase on develop before the PR. Feature cutoff: Monday 30 Nov 6 PM."
+    },
+    {
+      "id": "s5b-ocr-mismatch",
+      "dependsOn": [
+        "s5a-case-documents"
+      ],
+      "migrations": "1764009000000-1764009999999",
+      "scope": "LND-DOC-002 OCR with mismatch flags (F3 income mismatch): a SIMULATED OCR adapter behind a port reads the stated income from an uploaded proof of income; a mismatch against the declared income raises a referral trigger on the S2 referral flow and shows a flag on the Documents panel. Starts after s5a merges; build on its documents module and checklist. Planning artifacts first; do NOT push. Do not edit AGENTS.md, docs/adr, openspec/config.yaml or agent files. Read the briefing material by absolute path C:/Users/User/Desktop/work/whitecloak/project-challenge (references/). Write the acceptance criteria file under docs/acceptance/ first, from the PRD. Scope rule: pick fewer requirements, never half of one; every requirement in the slice is implemented completely (backend rules, role guards, the screen where one is needed, history entries, a test per criterion), and anything dropped is dropped whole and named in docs/deferrals.md. Everything simulated is labelled simulated. F1, F2 and F6 behaviour and their acceptance suites stay unchanged and green. No new top-level app or borrower login. Rebase on develop before the PR. Feature cutoff: Monday 30 Nov 6 PM."
+    },
+    {
+      "id": "s8b-booked-loans-collections",
+      "dependsOn": [
+        "s8a-collections-core"
+      ],
+      "migrations": "1764010000000-1764010999999",
+      "scope": "link booked loans to collections: the delinquency feed also reads loans booked through the simulated core (F1 and F2), and the demo operator can mark an installment missed (demo mode only, labelled simulated) so a booked loan ages into a collection bucket and opens a collection case that links back to its application. Starts after s8a merges; check what the core simulator exposes first and say so in the proposal. Planning artifacts first; do NOT push. Do not edit AGENTS.md, docs/adr, openspec/config.yaml or agent files. Read the briefing material by absolute path C:/Users/User/Desktop/work/whitecloak/project-challenge (references/). Write the acceptance criteria file under docs/acceptance/ first, from the PRD. Scope rule: pick fewer requirements, never half of one; every requirement in the slice is implemented completely (backend rules, role guards, the screen where one is needed, history entries, a test per criterion), and anything dropped is dropped whole and named in docs/deferrals.md. Everything simulated is labelled simulated. F1, F2 and F6 behaviour and their acceptance suites stay unchanged and green. No new top-level app or borrower login. Rebase on develop before the PR. Feature cutoff: Monday 30 Nov 6 PM."
+    },
+    {
+      "id": "s9c-holiday-calendars",
+      "dependsOn": [
+        "s3-hardening"
+      ],
+      "migrations": "1764011000000-1764011999999",
+      "scope": "LND-PLT-005 holiday calendars and business-day rules: a seeded Philippine holiday calendar per tenant; SLA timers and the s10a turnaround report count business days only; documented in the case timer. Must not change F1, F2 or F6 outcomes. Planning artifacts first; do NOT push. Do not edit AGENTS.md, docs/adr, openspec/config.yaml or agent files. Read the briefing material by absolute path C:/Users/User/Desktop/work/whitecloak/project-challenge (references/). Write the acceptance criteria file under docs/acceptance/ first, from the PRD. Scope rule: pick fewer requirements, never half of one; every requirement in the slice is implemented completely (backend rules, role guards, the screen where one is needed, history entries, a test per criterion), and anything dropped is dropped whole and named in docs/deferrals.md. Everything simulated is labelled simulated. F1, F2 and F6 behaviour and their acceptance suites stay unchanged and green. No new top-level app or borrower login. Rebase on develop before the PR. Feature cutoff: Monday 30 Nov 6 PM."
+    },
+    {
+      "id": "s10c-portfolio-reports",
+      "dependsOn": [
+        "s8a-collections-core"
+      ],
+      "migrations": "1764012000000-1764012999999",
+      "scope": "LND-RPT-004 portfolio quality and LND-RPT-005 collections performance reports for the supervisor, GET only, built on the s10a reports pattern and the s8a collections data. Starts after s8a merges. Planning artifacts first; do NOT push. Do not edit AGENTS.md, docs/adr, openspec/config.yaml or agent files. Read the briefing material by absolute path C:/Users/User/Desktop/work/whitecloak/project-challenge (references/). Write the acceptance criteria file under docs/acceptance/ first, from the PRD. Scope rule: pick fewer requirements, never half of one; every requirement in the slice is implemented completely (backend rules, role guards, the screen where one is needed, history entries, a test per criterion), and anything dropped is dropped whole and named in docs/deferrals.md. Everything simulated is labelled simulated. F1, F2 and F6 behaviour and their acceptance suites stay unchanged and green. No new top-level app or borrower login. Rebase on develop before the PR. Feature cutoff: Monday 30 Nov 6 PM."
+    },
+    {
+      "id": "s9a-fixes",
+      "dependsOn": [
+        "s9a-ruleset-publish",
+        "s9b-decision-test-harness"
+      ],
+      "migrations": "1764013000000-1764013999999",
+      "scope": "fix the defects an audit and a spec review found in the merged s9a rule-set publish (read both findings below, verify each against the code before fixing, and write a failing test first). MUST: (1) rollback copies the target version authorityLimits without validating them; v1 has none, so rolling back to v1 makes a draft with empty limits that can be submitted, approved and published, after which every approval answers 403 no approval authority limit; validate on rollback and re-validate at submit and approve, with a test that rolls back to v1 and then tries to approve. (2) the ruleset_versions_guard trigger does not forbid status regression or changes to approved_by, drafted_by or published_at; allow only draft to in_review, in_review to draft or published, published to archived, freeze those columns once set, add a migration in your range, and test with direct SQL (published to draft then edit config must fail). (3) the approve dialog says the current one is archived but with effective dates a scheduled version leaves the current one in force; fix the copy in lib/ruleset-model.ts and the AC-S9A-05 wording in the acceptance file and spec. SHOULD: (4) the effective-date datetime-local field uses the browser time zone while the text uses the tenant zone, label or convert with the tenant zone and test it; (5) timing tests ruleset-effective-dates.acceptance.spec AC-22 and AC-23 use real sleeps of 3.5 s and 1.5 s and are flaky, use a fake clock or the service with an injected clock; (6) missing tests: AC-S9A-20 an unpublished version is never read by decide or replay, AC-23 equal date boundary, AC-21 a draft with no date takes effect when approved, AC-18 decided under the v3 values not only the version string, a non-maker PUT of a draft is 403, concurrent draft creation gets distinct version numbers; (7) a draft whose requested date has passed cannot be edited until the maker clears the date, fix it; (8) accessibility on the rule-set screen: limit input errors need id and aria-describedby, focus moves to a newly added limit input, the Approver fallback label must not repeat while loading, the version Details toggle needs aria-controls or reuse Disclosure, and opening another version must not drop unsaved edits. Then run the critique, the layout check at five widths and a real-API walkthrough as the maker Celia and the checker Leo, which s9a never had. Planning artifacts first; do NOT push. Process: after the proposal-verifier approves, run /plan-change then /ship-change and follow every gate (waves, independent test-engineer, fresh-agent reviews, UI critique, layout check and real-API walkthrough under the heavy lock, drift, retro propose-only, archive on the branch, PR draft); never apply tasks directly. Do not edit AGENTS.md, docs/adr, openspec/config.yaml, agent files or skills. Read the briefing material by absolute path C:/Users/User/Desktop/work/whitecloak/project-challenge. Scope rule: fewer requirements, never half of one; anything dropped is dropped whole and named in docs/deferrals.md. F1, F2 and F6 behaviour and suites stay unchanged and green. Use the NARROW gate and a database of your own (name contains test). Merge develop into your branch before the PR. Feature cutoff Monday 30 Nov 6 PM."
+    },
+    {
+      "id": "s6c-booking-reconciliation",
+      "dependsOn": [
+        "s3-hardening"
+      ],
+      "scope": "LND-BKG-005 rest: the reconciliation report that completes the booking exception queue (the Booking failed queue already exists). PRD wording is only 'Booking failure handling with a visible exception queue and reconciliation report', so the proposal must first write an explicit assumption (slice-scoped id A-S6C-1) defining the report: a read-only, per-case consistency check over our own stored records, comparing application status, decision record, loan account, repayment schedule and disbursement, listing every case where they disagree and a summary of Booking failed cases and their retry outcome. The simulated CorePort has no list or read method, so do NOT compare against the core and do NOT extend the port; label the report simulated and say so. Read-only, GET only, supervisor and loan-operations roles, role-guarded on the backend; a section on the existing /reports screen or the booking screen, no new top-level app. No migration. Must not change F1, F2 or F6 outcomes or the booking and retry behaviour. Planning artifacts first; do NOT push. Do not edit AGENTS.md, docs/adr, openspec/config.yaml or agent files. Read the briefing material by absolute path C:/Users/User/Desktop/work/whitecloak/project-challenge (references/). Write the acceptance criteria file under docs/acceptance/ first, from the PRD. Scope rule: every requirement in the slice is implemented completely (backend rules, role guards, the screen, a test per criterion); anything dropped is dropped whole and named in docs/deferrals.md. Everything simulated is labelled simulated. Rebase on develop before the PR. Feature cutoff: Monday 30 Nov 6 PM."
+    },
+    {
+      "id": "s13a-login-redesign",
+      "dependsOn": [
+        "s3-hardening"
+      ],
+      "scope": "Console-only redesign of the staff sign-in screen: a split layout, a role dropdown (shared Select) that is the only identity control with a typed password, no environment label on the sign-in screen (kept in the signed-in shell), a 429 wait message. No API change. Done; see openspec/changes/archive/2026-11-30-s13a-login-redesign."
+    }
+  ]
+}

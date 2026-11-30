@@ -1,0 +1,37 @@
+{
+  "name": "@whitebank/base",
+  "version": "0.0.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "jest --passWithNoTests --runInBand"
+  },
+  "devDependencies": {
+    "@types/jest": "^30.0.0",
+    "@types/node": "^22",
+    "jest": "^30.5.2",
+    "ts-jest": "^29.4.15"
+  },
+  "dependencies": {
+    "@nestjs/common": "^11",
+    "@nestjs/core": "^11",
+    "@nestjs/jwt": "^11",
+    "@nestjs/throttler": "^6",
+    "@nestjs/typeorm": "^11",
+    "@whitebank/contracts": "workspace:^",
+    "@whitebank/core": "workspace:^",
+    "bcryptjs": "^3",
+    "class-transformer": "^0.5",
+    "class-validator": "^0.14",
+    "decimal.js": "^10",
+    "pg": "^8.23.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "typeorm": "~1.1.3"
+  }
+}

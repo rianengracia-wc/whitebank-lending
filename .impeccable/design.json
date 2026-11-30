@@ -1,0 +1,363 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-28T16:07:16.494Z",
+  "title": "Design System: WhiteBank Lending",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "primary",
+        "displayName": "Ledger Ink",
+        "canonical": "#2d2d3d",
+        "tonalRamp": [
+          "#20202c",
+          "#39394e",
+          "#52526f",
+          "#6b6b91",
+          "#8c8caa",
+          "#adadc3",
+          "#cfcfdb",
+          "#f0f0f4"
+        ]
+      },
+      "ink-deep": {
+        "role": "neutral",
+        "displayName": "Night Ink",
+        "canonical": "#1e1e29",
+        "tonalRamp": [
+          "#20202c",
+          "#39394e",
+          "#52526f",
+          "#6a6a91",
+          "#8b8baa",
+          "#adadc3",
+          "#cfcfdc",
+          "#f0f0f4"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#f5f5f9",
+        "tonalRamp": [
+          "#1d1d30",
+          "#333354",
+          "#484879",
+          "#5e5e9d",
+          "#8282b4",
+          "#a6a6ca",
+          "#cbcbe0",
+          "#efeff5"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#262626",
+          "#434343",
+          "#616161",
+          "#7e7e7e",
+          "#9b9b9b",
+          "#b8b8b8",
+          "#d5d5d5",
+          "#f2f2f2"
+        ]
+      },
+      "mist": {
+        "role": "neutral",
+        "displayName": "Mist",
+        "canonical": "#ececf2",
+        "tonalRamp": [
+          "#1f1f2d",
+          "#373750",
+          "#4e4e73",
+          "#666695",
+          "#8888ae",
+          "#ababc5",
+          "#cdcddd",
+          "#f0f0f5"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#dedee8",
+        "tonalRamp": [
+          "#1f1f2d",
+          "#37374f",
+          "#4f4f72",
+          "#676794",
+          "#8989ad",
+          "#ababc5",
+          "#cecedd",
+          "#f0f0f5"
+        ]
+      },
+      "gold": {
+        "role": "secondary",
+        "displayName": "Counting-House Gold",
+        "canonical": "#a5631a",
+        "tonalRamp": [
+          "#42280a",
+          "#744612",
+          "#a7641a",
+          "#d98222",
+          "#e49e52",
+          "#ecbb84",
+          "#f4d7b7",
+          "#fcf3e9"
+        ]
+      },
+      "gold-ink": {
+        "role": "secondary",
+        "displayName": "Gold Ink",
+        "canonical": "#8f5514",
+        "tonalRamp": [
+          "#432809",
+          "#764611",
+          "#a96518",
+          "#dd831f",
+          "#e69f4f",
+          "#eebb82",
+          "#f5d7b5",
+          "#fcf3e9"
+        ]
+      },
+      "gold-tint": {
+        "role": "secondary",
+        "displayName": "Gold Tint",
+        "canonical": "#f2d6a8",
+        "tonalRamp": [
+          "#432d0a",
+          "#755012",
+          "#a87219",
+          "#db9421",
+          "#e5ad51",
+          "#edc583",
+          "#f4ddb6",
+          "#fcf5e9"
+        ]
+      },
+      "gold-focus": {
+        "role": "secondary",
+        "displayName": "Focus Amber",
+        "canonical": "#d88728",
+        "tonalRamp": [
+          "#41280c",
+          "#724715",
+          "#a3661e",
+          "#d58527",
+          "#e0a055",
+          "#e9bc87",
+          "#f2d7b8",
+          "#fbf3e9"
+        ]
+      },
+      "info": {
+        "role": "status",
+        "displayName": "Info Ink",
+        "canonical": "#435289",
+        "tonalRamp": [
+          "#191f33",
+          "#2c365b",
+          "#3f4e82",
+          "#5365a9",
+          "#7887bd",
+          "#a0aad0",
+          "#c7cde3",
+          "#eef0f7"
+        ]
+      },
+      "success": {
+        "role": "status",
+        "displayName": "Success Ink",
+        "canonical": "#276b4d",
+        "tonalRamp": [
+          "#143828",
+          "#246347",
+          "#348d66",
+          "#43b885",
+          "#6cc9a0",
+          "#97d9bc",
+          "#c2e9d7",
+          "#ecf8f3"
+        ]
+      },
+      "warning": {
+        "role": "status",
+        "displayName": "Warning Ink",
+        "canonical": "#8f5514",
+        "tonalRamp": [
+          "#432809",
+          "#764611",
+          "#a96518",
+          "#dd831f",
+          "#e69f4f",
+          "#eebb82",
+          "#f5d7b5",
+          "#fcf3e9"
+        ]
+      },
+      "danger": {
+        "role": "status",
+        "displayName": "Danger Ink",
+        "canonical": "#b23138",
+        "tonalRamp": [
+          "#3c1113",
+          "#6a1d21",
+          "#972a30",
+          "#c5363e",
+          "#d46268",
+          "#e09094",
+          "#edbdc0",
+          "#f9ebec"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The page title; one h1 per page."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Card and section titles."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "The one large amount a screen is about; tabular numerals."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Case references and identifiers only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "dialog",
+        "value": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+        "purpose": "The only lifted element: dialogs and sheets over a dimmed overlay."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one primary action of a view; solid ink.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Approve booking</button>",
+      "css": ".ds-btn{font-family:Manrope,system-ui,sans-serif;font-size:14px;font-weight:500;height:44px;padding:0 16px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;transition:background-color .15s}.ds-btn:focus-visible{outline:2px solid #d88728;outline-offset:2px}.ds-btn-primary{background:#2d2d3d;color:#fff;border:0}.ds-btn-primary:hover{background:#3b3b4e}.ds-btn-primary:disabled{opacity:.5;pointer-events:none}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary actions such as Sign out and Cancel.",
+      "html": "<button class=\"ds-btn ds-btn-outline\">Sign out</button>",
+      "css": ".ds-btn{font-family:Manrope,system-ui,sans-serif;font-size:14px;font-weight:500;height:44px;padding:0 16px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;transition:background-color .15s}.ds-btn:focus-visible{outline:2px solid #d88728;outline-offset:2px}.ds-btn-outline{background:#f5f5f9;color:#2d2d3d;border:1px solid #dedee8}.ds-btn-outline:hover{background:#ececf2}"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "A labelled field: Paper fill, hairline border, amber focus, danger border with its message when invalid.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-label\">Amount (PHP)</span><input class=\"ds-input\" value=\"150000.00\"/></label>",
+      "css": ".ds-field{display:flex;flex-direction:column;gap:6px;font-family:Manrope,system-ui,sans-serif}.ds-label{font-size:14px;font-weight:600;color:#2d2d3d}.ds-input{height:44px;padding:0 12px;border-radius:10px;border:1px solid #dedee8;background:#f5f5f9;color:#2d2d3d;font:inherit;font-size:14px}.ds-input:focus-visible{outline:2px solid #d88728;outline-offset:2px}.ds-input[aria-invalid=true]{border-color:#b23138}"
+    },
+    {
+      "name": "Status Chip",
+      "kind": "chip",
+      "refersTo": "status-chip",
+      "description": "A status in words, with a tone and a dot; colour is never the only signal.",
+      "html": "<span class=\"ds-chip ds-chip-warning\"><span class=\"ds-dot\"></span>Pending booking approval</span>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:9999px;font-family:Manrope,system-ui,sans-serif;font-size:14px;font-weight:500;white-space:nowrap}.ds-dot{width:6px;height:6px;border-radius:9999px;background:currentColor}.ds-chip-warning{background:#fbf3e3;color:#8f5514}"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Flat, white, hairline border; leads with the headline and the one figure.",
+      "html": "<section class=\"ds-card\"><h3 class=\"ds-card-title\">Offer</h3><p class=\"ds-card-label\">Amount</p><p class=\"ds-figure\">PHP 150,000.00</p></section>",
+      "css": ".ds-card{background:#fff;border:1px solid #dedee8;border-radius:14px;padding:20px;font-family:Manrope,system-ui,sans-serif;color:#2d2d3d;max-width:340px}.ds-card-title{font-family:\"Bricolage Grotesque\",Manrope,sans-serif;font-size:18px;font-weight:600;margin:0 0 12px}.ds-card-label{font-size:14px;color:#5b6771;margin:0}.ds-figure{font-size:30px;font-weight:600;letter-spacing:-.015em;font-variant-numeric:tabular-nums;margin:2px 0 0}"
+    },
+    {
+      "name": "Navigation Item",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Sidebar entry on Night Ink; the active one is filled Ledger Ink with white text.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-item ds-nav-active\" href=\"#\">Applications</a><a class=\"ds-nav-item\" href=\"#\">New application</a></nav>",
+      "css": ".ds-nav{background:#1e1e29;padding:16px;border-radius:10px;width:240px;display:flex;flex-direction:column;gap:4px;font-family:Manrope,system-ui,sans-serif}.ds-nav-item{display:flex;align-items:center;height:44px;padding:0 12px;border-radius:10px;color:#cbd5e1;font-size:14px;text-decoration:none}.ds-nav-item:hover{background:#2d2d3d;color:#fff}.ds-nav-item:focus-visible{outline:2px solid #d88728}.ds-nav-active{background:#2d2d3d;color:#fff;font-weight:600}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Ledger Desk",
+    "overview": "A precise, orderly desk where every figure has its place and nothing is ornamental. The staff console is where money decisions are made and signed off, so the surface stays quiet and the numbers and statuses carry the weight. The voice is calm, exact and plain-spoken.",
+    "keyCharacteristics": [
+      "Flat and bordered: white cards with a 1px hairline, no resting shadows.",
+      "Money is data: tabular numerals; the amount leads a case.",
+      "Status is shown in words with a tone and a dot.",
+      "A dark ink sidebar anchors navigation; the work area is a pale paper tone.",
+      "Default theme, tenant-overridable."
+    ],
+    "rules": [
+      {
+        "name": "The One Gold Rule",
+        "body": "Gold marks a link, the brand mark, or a warning, and nothing else.",
+        "section": "colors"
+      },
+      {
+        "name": "The Words-First Rule",
+        "body": "A status is its words plus a tone and a dot. Never colour alone.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tint-Pair Rule",
+        "body": "A status colour is always the dark ink on its own soft tint.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Every amount, count and date that can sit in a column uses tabular numerals.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Figure Rule",
+        "body": "A screen has one large figure, the thing being decided.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "Nothing casts a shadow at rest; only dialogs and sheets lift.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do lead a case with its amount (Figure) and its status chip, then the details in cards.",
+      "Do show a status as words plus tone plus dot.",
+      "Do repeat the facts being acted on (who, how much, how long) inside every confirmation.",
+      "Do use tabular numerals for every amount, count and date.",
+      "Do keep every control at 44px and every screen working at 375px and 1280px.",
+      "Do read colours, radii and fonts from the tokens so a tenant theme can override them."
+    ],
+    "donts": [
+      "Don't use shadows on cards or tables at rest.",
+      "Don't fill large areas with gold or use it for decoration.",
+      "Don't convey a status or an error by colour alone.",
+      "Don't hard-code a hex value, a font or a currency in a component; use the tokens and the tenant formatters.",
+      "Don't copy the prototype's screens; take its behaviour as reference and design our own.",
+      "Don't hide a simulated result: it always carries its \"Simulated\" label."
+    ]
+  }
+}

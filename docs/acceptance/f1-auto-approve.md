@@ -11,7 +11,7 @@ All bureau, KYC/AML, core and disbursement behavior is SIMULATED (LND-IH-007).
 | ID | Criterion | PRD | Challenge | Tests | Priority |
 |---|---|---|---|---|---|
 | AC-F1-01 | A seeded user (loan officer, approver, loan ops, loan ops supervisor) can sign in with demo credentials and receives only their role's permissions. | LND-PLT-001 | CH-1.1 | S, I (bad password) | Must |
-| AC-F1-02 | Every API route rejects a missing or invalid token with 401. | LND-NFR-009 | CH-1.2, ES-1 | U | Must |
+| AC-F1-02 | Every API route except the open health probe (GET /health, ADR-003 R1) rejects a missing or invalid token with 401. | LND-NFR-009 | CH-1.2, ES-1 | U | Must |
 | AC-F1-03 | A role calling an endpoint outside its permissions gets 403 and nothing changes (loan officer cannot approve or book, approver cannot book, loan ops cannot recommend or approve). | LND-CMP-011 | CH-1.2, ES-1 | U | Must |
 
 ## Application intake
@@ -20,7 +20,7 @@ All bureau, KYC/AML, core and disbursement behavior is SIMULATED (LND-IH-007).
 | AC-F1-04 | A loan officer creates an application for a seeded applicant against the seeded personal loan product; it is saved with status Submitted and survives a refresh or re-read. | LND-INT-005 | CH-2.1, CH-2.3 | S | Must |
 | AC-F1-05 | An amount below or above the product limit is rejected with a field-level error and no record is created. | LND-PC-002 | CH-2.2, ES-1 | I | Must |
 | AC-F1-06 | A tenor outside the product limit is rejected with a field-level error. | LND-PC-002 | CH-2.2 | I | Must |
-| AC-F1-07 | An application missing a required field, or with no recorded consent, is rejected. | LND-INT-006 | CH-2.2 | I | Must |
+| AC-F1-07 | An application missing a required field, or without all three consents recorded (credit check, data processing, terms; each stored with timestamp, terms version and channel), is rejected; a test covers each missing consent. | LND-INT-006 | CH-2.2 | I | Must |
 | AC-F1-08 | Only a loan officer can create an application. | LND-INT-005 | CH-1.2 | U | Should |
 | AC-F1-09 | A second open application by the same applicant for the same product is rejected as a duplicate. | LND-INT-007 | CH-2.2 | I | Should |
 | AC-F1-10 | The application stores the rule-set version in force at creation and keeps it even if a newer version is later seeded. | LND-PC-006 | ES-3 | S | Must |
@@ -54,7 +54,7 @@ All bureau, KYC/AML, core and disbursement behavior is SIMULATED (LND-IH-007).
 | ID | Criterion | PRD | Challenge | Tests | Priority |
 |---|---|---|---|---|---|
 | AC-F1-28 | Every state change appends a history entry with actor, action, timestamp and before/after status; entries cannot be edited. | LND-WF-011 | CH-5.4 | S | Must |
-| AC-F1-29 | The case view shows a plain status (Approved, Referred, Declined, Pending booking, Booked) and consequential actions (submit, approve booking) ask for confirmation before execution. | LND-WF-006 | ES-6 | UI test | Must |
+| AC-F1-29 | The case view shows a plain status (Auto-approved, Referred, Declined, Offer accepted, Pending booking approval, Booked) and consequential actions (submit application, accept offer, prepare booking, approve booking) ask for confirmation before execution. | LND-WF-006 | ES-6 | UI test | Must |
 | AC-F1-30 | API errors use RFC 9457 bodies with a human-readable detail; the UI shows them. | Port Kit stack | ES-6 | I | Should |
 | AC-F1-31 | No log line contains tokens, passwords or applicant personal data. | AGENTS.md | ES-8 | inspection + test | Should |
 | AC-F1-32 | The screens used in this flow (sign-in, application form, case view, booking) are usable at phone and desktop widths without horizontal scrolling or hidden actions. | Mechanics responsive application | CH-2, ES-6 | UI test at two widths | Should |

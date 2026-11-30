@@ -1,6 +1,6 @@
 # Roadmap
 
-Every PRD requirement (139) sits in exactly one phase. MVP phases S0 to S4 are built for the challenge (deadline Tue 1 Dec 2026, 12:00 noon). S5 to S11 are documented, not built now. Slice detail, parallelism and definition of done for S0 to S4: [PLAN.md](PLAN.md). Acceptance: [f1](acceptance/f1-auto-approve.md), [f2](acceptance/f2-referral.md), [f3](acceptance/s3-hardening.md). Assumptions: [assumptions.md](assumptions.md).
+Every PRD requirement (139) sits in exactly one phase. MVP phases S0 to S4 are built for the challenge (deadline Tue 1 Dec 2026, 12:00 noon). S5 to S11 are documented; slices built early are listed under "Built early as MVP slices" below. Slice detail, parallelism and definition of done for S0 to S4: [PLAN.md](PLAN.md). Acceptance: [f1](acceptance/f1-auto-approve.md), [f2](acceptance/f2-referral.md), [f3](acceptance/s3-hardening.md). Assumptions: [assumptions.md](assumptions.md).
 
 Status legend. MVP phases: **In** = built as written; **Partial** = built with the cut named in the note ("rest: Sn" says where the remainder is planned). Post-MVP phases: every row is **Deferred** (not built in the MVP); the note says whether it is planned in that phase or P2 / out of scope. A phase is done when its flow works end to end with tests, CI, docs and decisions finished. All external services stay SIMULATED (LND-IH-007) in every phase until a live provider is chosen.
 
@@ -10,7 +10,7 @@ Status legend. MVP phases: **In** = built as written; **Partial** = built with t
 |---|---|---|---|---|
 | S0 Skeleton | Scaffold, API health, DB connection, backoffice shell, CI | none (no seeded users, containers or deployment) | 2 | MVP |
 | S1 F1 Maria | Application to booking, auto-approved | F1 | 34 | MVP |
-| S2 F2 Joel | Referral, recommendation, authority limit, counter-offer | F2 | 7 | MVP |
+| S2 F2 Joel | Referral, recommendation, authority limit, counter-offer, tenant branding and localisation | F2 | 8 | MVP |
 | S3 Hardening | Outage to referral, safe booking retry, sanctions decline, negative tests | F6 + failure cases | 7 | MVP |
 | S4 Deliverables | Design notes, AI evidence, e2e F1 and F2 if time allows | none (not PRD items) | 0 | MVP |
 | S5 Assisted and file intake | Branch-assisted application with OCR and income mismatch; email and file bundle intake | F3, F4 | 7 | Post-MVP |
@@ -19,8 +19,8 @@ Status legend. MVP phases: **In** = built as written; **Partial** = built with t
 | S8 Collections | Delinquency, reminders, contact rules, promise to pay, restructuring, write-off | F7 | 9 | Post-MVP |
 | S9 Configuration and models | Rule editor, publishing, test harness, shadow mode, model governance, kill switch | F8 | 22 | Post-MVP |
 | S10 Reports and compliance | Reports, extracts, consent, privacy, related-party, bureau submission | none (reports) | 10 | Post-MVP |
-| S11 Phase 2 and production | P2 items, multi-tenancy, availability, security, deployment | none | 11 | Post-MVP / Deferred |
-| Total | | | 139 | MVP 50, post-MVP 89 |
+| S11 Phase 2 and production | P2 items, multi-tenancy, availability, security, deployment | none | 10 | Post-MVP / Deferred |
+| Total | | | 139 | MVP 51, post-MVP 88 |
 
 ## Post-MVP groups
 
@@ -28,12 +28,29 @@ Status legend. MVP phases: **In** = built as written; **Partial** = built with t
 |---|---|---|
 | Next | S5, S6 | 19 |
 | Then | S7, S8 | 27 |
-| Later | S9, S10, S11 | 43 |
-| Post-MVP total | S5 to S11 | 89 |
+| Later | S9, S10, S11 | 42 |
+| Post-MVP total | S5 to S11 | 88 |
 
-Check: 7 + 12 = 19; 18 + 9 = 27; 22 + 10 + 11 = 43; 19 + 27 + 43 = 89; MVP 50 + 89 = 139. Verified by counting requirement rows (139) and checking no ID repeats.
+Check: 7 + 12 = 19; 18 + 9 = 27; 22 + 10 + 10 = 42; 19 + 27 + 42 = 88; MVP 51 + 88 = 139 (LND-PLT-003 moved from S11 to S2 on 2026-11-29 by the product owner). Verified by counting requirement rows (139) and checking no ID repeats.
 
 Dependencies: S0 then S1 then S2 then S3; S4 alongside. Post-MVP: S5 and S6 need S2 (S6 also S5 documents); S7 needs S2; S8 needs S7 (notifications, restructuring request); S9 needs S2 and can run parallel to S5 to S8; S10 needs S1 to S3 data and is best after S8; S11 last.
+
+## Built early as MVP slices (decision of 2026-11-29)
+
+The product owner decided that later-phase requirements we build before the deadline count as MVP scope. Each extra slice is a cut of one phase, whole requirements only. The phase tables below keep their original status until the slice merges; the slice then moves its rows to In and records the change in [STATUS.md](STATUS.md).
+
+| Slice | Phase | Requirements built | Planned next, not started |
+|---|---|---|---|
+| S10a | S10 | LND-RPT-001, 002, 003, LND-CMP-006 (merged) | |
+| S9a | S9 | LND-DEC-003 | LND-PC-005 deferred whole |
+| S9b | S9 | LND-DEC-004 | |
+| S10b | S10 | LND-CMP-001 | |
+| S5a | S5 | LND-PC-004, LND-DOC-001, 003, 006 | |
+| S5b | S5 | LND-DOC-002 (Partial: proof of income only), LND-DEC-006 income-mismatch clause | |
+| S10c | S10 | LND-RPT-005 (LND-RPT-004 dropped whole) | |
+| S8a | S8 | LND-CLX-001, 004, 007 | |
+
+What is not built, and why: [deferrals.md](deferrals.md).
 
 ## Per-module counts
 
@@ -49,13 +66,13 @@ Dependencies: S0 then S1 then S2 then S3; S4 alongside. Post-MVP: S5 and S6 need
 | CLX | 8 | | | | | | | | 7 | | | 1 |
 | RPT | 7 | | | | | | | | | 1 | 6 | |
 | NTF | 3 | | | | | | | 3 | | | | |
-| PLT | 6 | | 2 | | | | | | | 3 | | 1 |
+| PLT | 6 | | 2 | 1 | | | | | | 3 | | |
 | DEC | 9 | | 4 | 1 | | | | | | 3 | | 1 |
 | AIS | 12 | | 4 | 1 | | | | | | 6 | | 1 |
 | IH | 9 | | 4 | | 2 | | | | | 3 | | |
 | NFR | 16 | 2 | 4 | | 3 | | | 1 | | 1 | | 5 |
 | CMP | 12 | | 2 | | 1 | | 1 | | 1 | 2 | 4 | 1 |
-| Total | 139 | 2 | 34 | 7 | 7 | 7 | 12 | 18 | 9 | 22 | 10 | 11 |
+| Total | 139 | 2 | 34 | 8 | 7 | 7 | 12 | 18 | 9 | 22 | 10 | 10 |
 
 Module totals match the PRD: PC 9, INT 9, WF 12, DOC 7, COL 6, BKG 6, SS 8, CLX 8, RPT 7, NTF 3, PLT 6, DEC 9, AIS 12, IH 9, NFR 16, CMP 12 = 139. INT has no 008 or 009 in the PRD (INT-001 to 007, 010, 011).
 
@@ -102,26 +119,27 @@ Module totals match the PRD: PC 9, INT 9, WF 12, DOC 7, COL 6, BKG 6, SS 8, CLX 
 | LND-NFR-008 | NFR | Encryption, field-level encryption, vault | Partial | Hashed passwords, secrets from environment, no PII or secrets in logs; TLS by hosting, no field encryption. Rest: S11. |
 | LND-NFR-009 | NFR | RBAC and ABAC, MFA | Partial | Backend RBAC and amount-based authority; no branch or product ABAC, no MFA. Rest: S11. |
 | LND-NFR-011 | NFR | Decisions reproducible | In | Decision record with inputs and versions; replay test. |
-| LND-CMP-010 | CMP | Tamper-evident audit trail | Partial | Append-only, DB rule against update and delete; no hash chain. Rest: S10. |
+| LND-CMP-010 | CMP | Tamper-evident audit trail | Partial | Append-only, DB trigger against update and delete; no hash chain. Rest: S10. |
 | LND-CMP-011 | CMP | Segregation of duties | In | Role design plus maker-checker. Compliance screen: S10. |
 
-## S2 F2 Joel (MVP, 7)
+## S2 F2 Joel (MVP, 8)
 
 | ID | Module | Requirement | Status | Note |
 |---|---|---|---|---|
 | LND-WF-002 | WF | Work queues by role, branch, product, priority | Partial | Role queues only; no assignment rules. Rest: S9. |
 | LND-WF-003 | WF | SLA timers with escalation and breach alerts | Partial | Informational timer on the case; no breach alerts or escalation. Rest: S7 with NTF-002. |
 | LND-WF-004 | WF | Approval matrix, delegated authority | Partial | Per-approver amount limit from seeded config (Rina PHP 1,000,000); no risk grade or exception dimensions. Rest: S9. |
-| LND-WF-006 | WF | Unified case view | Partial | Applicant, rules, score, reasons, trigger, bureau summary; no documents. Rest: S5. |
+| LND-WF-006 | WF | Unified case view | Partial | Applicant, rules, score, reasons, trigger, bureau summary, and (S5a) a Documents panel with the checklist, versions and review. (S5b) the income check on the proof of income and the raised trigger in the decision area. Rest: S5 (assisted intake). |
 | LND-WF-009 | WF | Counter-offer accepted or rejected in-app | Partial | Staff-marked simulated acceptance (A9). Rest: S7. |
-| LND-DEC-006 | DEC | Configurable referral triggers | Partial | Thin file, no bureau hit, amount above limit, grey zone. Income mismatch S5, related party S10. |
+| LND-DEC-006 | DEC | Configurable referral triggers | Partial | Thin file, no bureau hit, amount above limit, grey zone, related party (S10a, code-owned, not configurable). Income mismatch (S5b): raised after the decision by a proof of income check (10% tolerance, a code constant, not configurable); an Auto-approved case becomes Referred. |
 | LND-AIS-011 | AIS | Override capture feeding monitoring | Partial | Reason code and rationale stored; no monitoring feed. Rest: S9. |
+| LND-PLT-003 | PLT | Tenant branding and localisation | Partial | One tenant from versioned configuration: name, logo, theme colours, locale, currency, date format, time zone; served by `GET /tenant-config`, applied by the UI with a safe fallback. No translated UI text, no settings editor (no admin console in the MVP), no per-tenant fonts. Rest: S9 (editor) and S11 (multi-tenancy). Criteria: `docs/acceptance/plt-theming.md`. |
 
 ## S3 Hardening (MVP, 7)
 
 | ID | Module | Requirement | Status | Note |
 |---|---|---|---|---|
-| LND-BKG-005 | BKG | Booking failure handling, exception queue, reconciliation | Partial | Booking failed status and queue; no reconciliation report. Rest: S10. |
+| LND-BKG-005 | BKG | Booking failure handling, exception queue, reconciliation | In (Partial) | Booking failed status and queue (S3); reconciliation report (S6c): read-only consistency check of our own records for loan ops and the supervisor on the Booking failed screen, simulated. Cut: comparison against the core (no list or read method on the port), repair actions, scheduled runs, exports (docs/deferrals.md). |
 | LND-IH-003 | IH | Timeouts, retries, circuit breakers, fallback to referral | Partial | Timeout, bounded retry, bureau outage routes to referral; no circuit breaker. |
 | LND-IH-009 | IH | Conformance suite per service category | Partial | One suite each for bureau, KYC/AML, core, run against the simulators. |
 | LND-NFR-002 | NFR | API under 500 ms p95 | Partial | Local timing assertion only; no load test. Rest: S11. |
@@ -139,13 +157,13 @@ Design notes (4 to 6 pages), AI evidence, e2e F1 and F2 if time allows. Mechanic
 
 | ID | Module | Requirement | Status | Note |
 |---|---|---|---|---|
-| LND-PC-004 | PC | Document checklists per product with conditions | Deferred | Planned. |
+| LND-PC-004 | PC | Document checklists per product with conditions | Partial | S5a: seeded checklist with amount and employment-years conditions, pinned to each case by creation time. No checklist configuration (needs the admin console and maker-checker). |
 | LND-INT-004 | INT | Loan calculator and indicative offer via core | Deferred | Planned; F3 step 1. |
 | LND-INT-010 | INT | Email and file intake with OCR, draft applications | Deferred | Planned; F4. |
-| LND-DOC-001 | DOC | Upload with type, size, format validation, virus scan | Deferred | Planned. |
-| LND-DOC-002 | DOC | OCR with mismatch flags | Deferred | Planned; F3 income mismatch trigger. |
-| LND-DOC-003 | DOC | Document checklist tracking | Deferred | Planned. |
-| LND-DOC-006 | DOC | Versioned immutable storage, retention | Deferred | Planned; retention config in S10. |
+| LND-DOC-001 | DOC | Upload with type, size, format validation, virus scan | Partial | S5a: staff upload in the backoffice with a simulated virus scan. No upload from borrower apps (needs a borrower app and login). |
+| LND-DOC-002 | DOC | OCR with mismatch flags | Partial | S5b: a SIMULATED OCR port reads the stated income of a proof of income; a figure more than 10% from the declared income is a mismatch (income check per version, append-only, history entries). Cut: extraction from IDs and bank statements. |
+| LND-DOC-003 | DOC | Document checklist tracking | In | S5a: Missing, Received, Verified, Rejected with a reason, per version, with case-history entries and a Documents panel on the case. |
+| LND-DOC-006 | DOC | Versioned immutable storage, retention | In | S5a: append-only versions and bytes in Postgres behind a storage port, a retention rule per type recorded as `retain_until`, download of any version. A purge job and editable retention rules stay with S10. |
 
 ### S6 Secured home loan (F5; post-MVP, 12)
 
@@ -175,7 +193,7 @@ Design notes (4 to 6 pages), AI evidence, e2e F1 and F2 if time allows. Mechanic
 | LND-INT-003 | INT | Save and resume for 30 days | Deferred | Planned. |
 | LND-INT-011 | INT | Lead capture, pre-approved offer acceptance | Deferred | Planned. |
 | LND-WF-007 | WF | Request additional information in borrower app | Deferred | Planned; F2 step 3. |
-| LND-WF-012 | WF | Withdrawal, expiry, cancellation | Deferred | Planned. |
+| LND-WF-012 | WF | Withdrawal, expiry, cancellation | In | S2b: staff withdraw and cancel with a reason; seeded offer validity (rule set, 7 days); expired offers cannot be accepted or booked (A52 to A58). |
 | LND-DOC-007 | DOC | Bank statement analysis | Deferred | Planned; F2 step 4. |
 | LND-SS-001 | SS | Status tracker | Deferred | Planned. |
 | LND-SS-002 | SS | Offer review and acceptance | Deferred | Planned; replaces simulated acceptance A9. |
@@ -194,26 +212,26 @@ Design notes (4 to 6 pages), AI evidence, e2e F1 and F2 if time allows. Mechanic
 | ID | Module | Requirement | Status | Note |
 |---|---|---|---|---|
 | LND-SS-007 | SS | Restructuring or payment holiday request | Deferred | Planned; F7 step 3. |
-| LND-CLX-001 | CLX | Daily delinquency feed and buckets | Deferred | Planned. |
+| LND-CLX-001 | CLX | Daily delinquency feed and buckets | In | S8a: simulated feed port, buckets from a seeded versioned configuration, daily trigger, case history. S8b: loans booked through F1 and F2 are read by the feed once the demo operator marks an installment missed (simulated), age into a bucket and open a case that links to its application. Criteria: `docs/acceptance/s8b-booked-loans-collections.md`. |
 | LND-CLX-002 | CLX | Collection strategies | Deferred | Planned. |
 | LND-CLX-003 | CLX | Pre-due and overdue reminders | Deferred | Planned; uses S7 notifications. |
-| LND-CLX-004 | CLX | Collector queues, contact log, promise to pay | Deferred | Planned. |
+| LND-CLX-004 | CLX | Collector queues, contact log, promise to pay | In | S8a: Collections role (Jun Ramos), queue, append-only contact log, promise tracking, screens. |
 | LND-CLX-005 | CLX | Restructuring and settlement, booked in core | Deferred | Planned. |
-| LND-CLX-007 | CLX | Contact rules: hours and frequency | Deferred | Planned. |
+| LND-CLX-007 | CLX | Contact rules: hours and frequency | In | S8a: hours and frequency enforced on the server (A-S8a-2). Scripts and complaints stay with LND-CMP-009. |
 | LND-CLX-008 | CLX | Write-off recommendation and recovery | Deferred | Planned. |
 | LND-CMP-009 | CMP | Fair collection practices, complaint logging | Deferred | Planned. |
 
-## Later (post-MVP, 43)
+## Later (post-MVP, 42)
 
 ### S9 Configuration and models (F8; post-MVP, 22)
 
 | ID | Module | Requirement | Status | Note |
 |---|---|---|---|---|
 | LND-PC-003 | PC | Form fields per product and channel | Deferred | Planned. |
-| LND-PC-005 | PC | Versioning: draft, review, publish, rollback | Deferred | Planned; MVP pins a seeded version only. |
+| LND-PC-005 | PC | Versioning: draft, review, publish, rollback | Deferred | Deferred as a whole requirement (docs/deferrals.md): products, workflows and templates have no editor in the MVP, so there is nothing to version. The same pattern is built for rule sets under LND-DEC-003. |
 | LND-PC-007 | PC | Config export and import between environments | Deferred | Planned. |
-| LND-DEC-003 | DEC | Rule sets versioned, published under maker-checker | Deferred | Planned. |
-| LND-DEC-004 | DEC | Test harness against historical applications | Deferred | Planned. |
+| LND-DEC-003 | DEC | Rule sets versioned, published under maker-checker | In | S9a: versioned, published under maker-checker with effective dates, rollback, change log; in-flight applications keep their version. Criteria: `docs/acceptance/s9a-ruleset-publish.md`. |
+| LND-DEC-004 | DEC | Test harness against historical applications | In | S9b: a rule-set version is re-decided from the stored inputs of every decided application and compared with the stored decision and with the live version; shown to the checker on the review screen; every run is in the change log. "Sample or historical" is met by the historical applications. Criteria: `docs/acceptance/s9b-decision-test-harness.md`. |
 | LND-DEC-008 | DEC | External decision engine option | Deferred | Planned. |
 | LND-AIS-005 | AIS | Tenant-specific models | Deferred | Planned. |
 | LND-AIS-007 | AIS | Shadow mode | Deferred | Planned. |
@@ -221,9 +239,8 @@ Design notes (4 to 6 pages), AI evidence, e2e F1 and F2 if time allows. Mechanic
 | LND-AIS-009 | AIS | Production monitoring and drift alerts | Deferred | Planned. |
 | LND-AIS-010 | AIS | Fairness testing | Deferred | Planned. |
 | LND-AIS-012 | AIS | Prohibited features list | Deferred | Planned. |
-| LND-RPT-003 | RPT | Decision mix and reason codes | Deferred | Planned; decisioning dashboard for rollout and kill switch. |
-| LND-PLT-003 | PLT | Tenant branding and localisation | Deferred | Planned; MVP hardcodes PHP and en-PH. |
-| LND-PLT-005 | PLT | Holiday calendars, business-day rules | Deferred | Planned; MVP SLA ignores holidays. |
+| LND-RPT-003 | RPT | Decision mix and reason codes | Partial | S10a: outcomes, reason codes and overrides for the supervisor; no rollout or kill-switch dashboard, no charts. |
+| LND-PLT-005 | PLT | Holiday calendars, business-day rules | Partial | S9c: seeded, versioned Philippine calendar (SIMULATED) and business-time SLA and turnaround; the editor under maker-checker is deferred. |
 | LND-PLT-006 | PLT | Feature flags per module | Deferred | Planned. |
 | LND-IH-002 | IH | Per-tenant provider selection, vault credentials | Deferred | Planned. |
 | LND-IH-005 | IH | Result caching with validity | Deferred | Planned. |
@@ -236,18 +253,18 @@ Design notes (4 to 6 pages), AI evidence, e2e F1 and F2 if time allows. Mechanic
 
 | ID | Module | Requirement | Status | Note |
 |---|---|---|---|---|
-| LND-RPT-001 | RPT | Origination funnel | Deferred | Planned. |
-| LND-RPT-002 | RPT | Turnaround and SLA compliance | Deferred | Planned. |
-| LND-RPT-004 | RPT | Portfolio quality | Deferred | Planned; needs S8 data. |
-| LND-RPT-005 | RPT | Collections performance | Deferred | Planned; needs S8. |
+| LND-RPT-001 | RPT | Origination funnel | Partial | S10a: by product, from the case history; no channel split (one channel), started equals submitted. |
+| LND-RPT-002 | RPT | Turnaround and SLA compliance | Partial | S10a: by stage and user, SLA for the referral stage only (24 h); no team split, no other SLA targets. |
+| LND-RPT-004 | RPT | Portfolio quality | Deferred | Dropped whole from S10c: vintage curves, roll rates and the NPL ratio need an origination month per loan, a bucket snapshot per feed load and the whole portfolio balance, none of which exists; needs S8b and snapshots. |
+| LND-RPT-005 | RPT | Collections performance | Partial | S10c: contact, promise-kept and cure rates and recovery by bucket for the supervisor, over the S8a cases, simulated; recovery means the loan left the feed (no payments feed), no per-collector or per-channel split, no charts. |
 | LND-RPT-006 | RPT | Scheduled exports and data feed | Deferred | Planned. |
 | LND-RPT-007 | RPT | Regulatory extracts per jurisdiction | Deferred | Planned. |
-| LND-CMP-001 | CMP | Consent management, versioned, revocable | Deferred | Planned. |
+| LND-CMP-001 | CMP | Consent management, versioned, revocable | In | S10b: four types plus terms, versioned simulated texts, staff view, grant, revoke and re-grant with who, when and why, history entries, six blocked actions, case screen and a Compliance consent records list. Consent text editor, data subject requests (LND-CMP-004) and borrower view stay deferred. |
 | LND-CMP-003 | CMP | Bureau data submission files | Deferred | Planned; generated and validated, not submitted. |
 | LND-CMP-004 | CMP | Data privacy, access requests, retention | Deferred | Planned. |
-| LND-CMP-006 | CMP | Related-party and insider controls | Deferred | Planned; adds referral trigger. |
+| LND-CMP-006 | CMP | Related-party and insider controls | Partial | S10a: flag from the simulated KYC/AML, mandatory referral through the S2 flow, counted in the decision mix. No register, no special approval workflow. |
 
-### S11 Phase 2 and production readiness (post-MVP, 11)
+### S11 Phase 2 and production readiness (post-MVP, 10)
 
 | ID | Module | Requirement | Status | Note |
 |---|---|---|---|---|

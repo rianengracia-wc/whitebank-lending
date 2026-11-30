@@ -38,6 +38,7 @@ S/I/U = success / invalid input / unauthorized test required.
 | AC-F2-15 | The approver cannot approve a case without a recommendation, or a case she recommended herself (maker-checker on the override). | LND-WF-005 | CH-1.3 | I, U | Must |
 | AC-F2-16 | The loan officer cannot approve, even their own recommendation; loan ops cannot approve. | LND-CMP-011 | CH-1.3, CH-1.2 | U | Must |
 | AC-F2-17 | The approver may decline instead of approve; the decline carries reason codes and the borrower-safe text. | LND-DEC-007 | CH-4.2, ES-6 | S | Should |
+| AC-F2-24 | A recommendation that differs from the automated outcome is marked as an override in the approver's queue and case view, showing its reason code and rationale. | LND-AIS-011, 7.4 | CH-4.3 | S | Should |
 
 ## Offer and booking
 | ID | Criterion | PRD | Challenge | Tests | Priority |
