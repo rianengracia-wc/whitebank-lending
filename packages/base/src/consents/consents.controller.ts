@@ -1,5 +1,5 @@
-import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
-import { CASE_ROLES, ConsentRecordsQuery, CurrentUser, RevokeConsentRequest, Roles, type AuthUser, type ConsentRecordsDto, type ConsentsDto } from '@whitebank/core';
+import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query, Res } from '@nestjs/common';
+import { CASE_ROLES, ConsentRecordsQuery, CurrentUser, RevokeConsentRequest, Roles, sendTotal, type AuthUser, type ConsentRecordsDto, type ConsentsDto, type HeaderSink } from '@whitebank/core';
 import { ConsentsService } from './consents.service';
 
 // An unparseable id is a case that cannot exist: answer 404, not 400.
@@ -33,7 +33,9 @@ export class ConsentsController {
   /** Compliance only, read-only: consent records across cases (design decision 11). */
   @Roles('compliance')
   @Get('consent-records')
-  records(@Query() query: ConsentRecordsQuery): Promise<ConsentRecordsDto> {
-    return this.consents.records(query);
+  async records(@Query() query: ConsentRecordsQuery, @Res({ passthrough: true }) res: HeaderSink): Promise<ConsentRecordsDto> {
+    const body = await this.consents.records(query);
+    sendTotal(res, body.total);
+    return body;
   }
 }
