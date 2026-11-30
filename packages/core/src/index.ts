@@ -4,6 +4,8 @@ export { requestLogger } from './request-logger.middleware';
 export { Money, parseMoney, toMoneyString } from './money';
 export type { MoneyValue } from './money';
 export { CloseCaseRequest, ConsentRecordsQuery, CreateApplicationRequest, DeclineRequest, IsMoneyString, LoginRequest, RecommendationRequest, RevokeConsentRequest, SetSimulatorRequest } from './dto/requests';
+export { ApplicationsQuery, ChangeLogQuery, PageQuery, sendTotal } from './dto/page-query';
+export type { HeaderSink } from './dto/page-query';
 export { ReviewDocumentRequest, UploadDocumentRequest } from './dto/document-requests';
 export * from './shared';
 export { Public, Roles, CurrentUser, IS_PUBLIC_KEY, ROLES_KEY } from './auth';

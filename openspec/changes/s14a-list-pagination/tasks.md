@@ -1,10 +1,11 @@
 ## 1. Contracts (main session; shared files)
 
-- [ ] 1.1 `packages/core`: `dto/page-query.ts` (`PageQuery`, `PAGE_MAX` 100, `PAGE_DEFAULT` 25, `TOTAL_COUNT_HEADER`), `Paged<T>`, `sendTotal(res, total)`; export from `index.ts`; extend `ConsentRecordsQuery`, add `ApplicationsQuery` (`status` `@IsIn(APPLICATION_STATUSES)`), add `ChangeLogQuery` (`order` asc or desc) (AC-S14A-03, 06, 25)
-- [ ] 1.2 Add the `limit`, `offset`, `status`, `order` parameters and the `X-Total-Count` response header to the Swagger decorators of the nine controllers (decision 3; the OpenAPI document is the contract the UI builds against)
-- [ ] 1.3 Move `Select` and `inputClass` into `packages/ui` (export both); re-export them from `apps/backoffice/components/shared/primitives.tsx` under the same names; run the backoffice suite once to prove no import or class changed (design decision 7)
-- [ ] 1.4 Write the failing acceptance spec `apps/api/src/acceptance/s14a/pagination.acceptance.spec.ts` skeleton from `docs/acceptance/s14a-list-pagination.md` (AC-S14A-01 to 08, 24, 25), committed before the service code it covers
-- [ ] 1.5 `/impeccable shape` of the pager and the nine screens, written to `openspec/changes/s14a-list-pagination/screens.md`; run `docs/ui-checks/layout-check.md` on each existing route the slice changes before editing it and fix older failures first (the planned "3.0") (AC-S14A-23)
+- [x] 1.1 `packages/core`: `dto/page-query.ts` (`PageQuery`, `PAGE_MAX` 100, `PAGE_DEFAULT` 25, `TOTAL_COUNT_HEADER`), `Paged<T>`, `sendTotal(res, total)`; export from `index.ts`; extend `ConsentRecordsQuery`, add `ApplicationsQuery` (`status` `@IsIn(APPLICATION_STATUSES)`), add `ChangeLogQuery` (`order` asc or desc) (AC-S14A-03, 06, 25)
+- [x] 1.2 The `limit`, `offset`, `status`, `order` parameters are declared by the query DTO classes of task 1.1 (the repo uses no `@Api*` decorators, so the DTO classes are what the OpenAPI document reads); the controllers take them in 2.7
+- [x] 1.3 Move `Select` and `inputClass` into `packages/ui` (export both); re-export them from `apps/backoffice/components/shared/primitives.tsx` under the same names; run the backoffice suite once to prove no import or class changed (design decision 7)
+- [ ] 1.4 (moved to Agent A, first commit of wave 2) Write the failing acceptance spec `apps/api/src/acceptance/s14a/pagination.acceptance.spec.ts` skeleton from `docs/acceptance/s14a-list-pagination.md` (AC-S14A-01 to 08, 24, 25), committed before the service code it covers
+- [x] 1.5a Shape of the pager and the nine screens, written to `openspec/changes/s14a-list-pagination/screens.md`
+- [ ] 1.5b Run `docs/ui-checks/layout-check.md` on each existing route the slice changes before editing it and fix older failures first (the planned "3.0") (AC-S14A-23)
 
 ## 2. API implementation (`packages/base`)
 
