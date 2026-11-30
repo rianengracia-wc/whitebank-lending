@@ -76,6 +76,8 @@ export function LoginForm() {
               </Select>
               <p className="text-sm text-foreground/70">Demo accounts: pick a role, then enter the password. The password for all is <code>{DEMO_PASSWORD}</code></p>
             </div>
+            {/* Not a field: it lets a password manager pair the picked account with the password (a password form wants a username input). */}
+            <input type="text" autoComplete="username" value={username} readOnly tabIndex={-1} aria-hidden="true" className="sr-only" />
             <div className="flex flex-col gap-1.5">
               <label htmlFor="password" className="text-sm font-medium">Password</label>
               <input id="password" name="password" type="password" autoComplete="current-password" required className={inputClass} />
