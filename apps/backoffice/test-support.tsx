@@ -147,22 +147,49 @@ const DEFAULT_ROUTES: Record<string, Reply> = {
   'GET /queues/booking-reconciliation': { simulated: true, basis: '', generatedAt: '2026-11-30T00:00:00.000Z', checked: 0, consistent: 0, mismatches: [], failed: { total: 0, stillFailed: 0, bookedAfterRetry: 0, rows: [] } },
 };
 
-/** Stubs fetch with `METHOD /path` routes (paths without the /api/bff prefix) and records every call. */
+/** The query parameters a list is paged and filtered by (S14a); a test keys its route without them. */
+const PAGING = /^(limit|offset)=/;
+const FILTER = /^status=/;
+const without = (path: string, drop: RegExp[]) => {
+  const [base, query = ''] = path.split('?');
+  const kept = query.split('&').filter((q) => q && !drop.some((d) => d.test(q)));
+  return kept.length ? `${base}?${kept.join('&')}` : base;
+};
+
+/**
+ * Stubs fetch with `METHOD /path` routes (paths without the /api/bff prefix) and records every call under its key without
+ * `limit` and `offset`. A call is answered by the route with that exact key, else without the paging parameters, else without
+ * `status` too; for an array reply the `status`, `offset` and `limit` of the call are then applied and `X-Total-Count` is set,
+ * so a screen that pages reads the same list the API would give (S14a).
+ */
 export function mockApi(given: Record<string, Reply | (() => Reply)>) {
   const routes = { ...DEFAULT_ROUTES, ...given };
-  const calls: { key: string; init?: RequestInit; headers: Headers }[] = [];
+  const calls: { key: string; url: string; init?: RequestInit; headers: Headers }[] = [];
   const impl = vi.fn(async (url: string, init?: RequestInit) => {
     const path = url.replace(/^\/api\/bff/, '');
-    const key = `${init?.method ?? 'GET'} ${path}`;
-    calls.push({ key, init, headers: new Headers(init?.headers) });
-    const route = routes[key];
+    const method = init?.method ?? 'GET';
+    const key = `${method} ${without(path, [PAGING])}`;
+    calls.push({ key, url: path, init, headers: new Headers(init?.headers) });
+    const loose = `${method} ${without(path, [PAGING, FILTER])}`;
+    const hit = `${method} ${path}` in routes ? `${method} ${path}` : key in routes ? key : loose;
+    const route = routes[hit];
     if (route === undefined) return new Response(JSON.stringify(problem(404, `No route ${key}`)), { status: 404 });
     const reply = typeof route === 'function' ? (route as () => Reply)() : route;
     const failed = reply && typeof reply === 'object' && '__status' in reply;
     const f = reply as { __status: number; body: unknown };
     const status = failed ? f.__status : 200;
-    const body = failed ? f.body : reply;
-    return new Response(JSON.stringify(body), { status });
+    let body = failed ? f.body : reply;
+    const headers: Record<string, string> = {};
+    const params = new URLSearchParams(path.split('?')[1] ?? '');
+    if (!failed && Array.isArray(body) && hit !== `${method} ${path}` && (params.has('limit') || params.has('offset') || params.has('status'))) {
+      let rows = body as { status?: string }[];
+      if (params.has('status') && hit === loose && loose !== key) rows = rows.filter((r) => r.status === params.get('status'));
+      const offset = Number(params.get('offset') ?? 0);
+      const limit = params.has('limit') ? Number(params.get('limit')) : rows.length;
+      body = rows.slice(offset, offset + limit);
+      if (params.has('limit')) headers['X-Total-Count'] = String(rows.length);
+    }
+    return new Response(JSON.stringify(body), { status, headers });
   });
   vi.stubGlobal('fetch', impl);
   return { calls, sent: (key: string) => calls.filter((c) => c.key === key) };
