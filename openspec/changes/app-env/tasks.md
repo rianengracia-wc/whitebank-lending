@@ -4,19 +4,19 @@
 
 ## 2. API health stays as it is
 
-- [ ] 2.1 `apps/api/src/health/health.spec.ts`: add a test that with `APP_ENV` `staging` the body keeps exactly `status` and `database`, database up and down (scenario: health still returns only status fields). H1, H2 and H5 stay as they are. No change to `health.controller.ts`.
+- [x] 2.1 `apps/api/src/health/health.spec.ts`: add a test that with `APP_ENV` `staging` the body keeps exactly `status` and `database`, database up and down (scenario: health still returns only status fields). H1, H2 and H5 stay as they are. No change to `health.controller.ts`.
 
 ## 3. Console
 
-- [ ] 3.1 `apps/backoffice/lib/server.ts`: add `appEnv()`, make `apiBaseUrl()` throw in production when `API_BASE_URL` is missing, and add the pure `consoleEnvProblem(env)` returning the first missing setting name in production mode or `null`; development defaults stay. Pure-function tests for each scenario of the refuse-to-run requirement.
-- [ ] 3.2 `app/layout.tsx`: after `getCurrentUser()`, when `consoleEnvProblem` returns a name, render a text-only `ConsoleEnvError` component (in `components/`) instead of the shell and children; otherwise render a small label component for the signed-in shell and the sign-in page, taking the name as a prop. Tests: the layout renders the error text naming the setting (not a throw) for each missing setting; the label shows on both branches; existing `ui-theming.test.tsx` still passes. Existing callers keep their behaviour: add a test per caller (`fetchCurrentUser`, `fetchTenantSettings`, the session route, the BFF route) that with `apiBaseUrl` throwing they still return null, default settings or a 502 as today. Shape the label placement against `DESIGN.md` and `web-conventions`; check 375 px and 1920 px.
+- [x] 3.1 `apps/backoffice/lib/server.ts`: add `appEnv()`, make `apiBaseUrl()` throw in production when `API_BASE_URL` is missing, and add the pure `consoleEnvProblem(env)` returning the first missing setting name in production mode or `null`; development defaults stay. Pure-function tests for each scenario of the refuse-to-run requirement.
+- [x] 3.2 `app/layout.tsx`: after `getCurrentUser()`, when `consoleEnvProblem` returns a name, render a text-only `ConsoleEnvError` component (in `components/`) instead of the shell and children; otherwise render a small label component for the signed-in shell and the sign-in page, taking the name as a prop. Tests: the layout renders the error text naming the setting (not a throw) for each missing setting; the label shows on both branches; existing `ui-theming.test.tsx` still passes. Existing callers keep their behaviour: add a test per caller (`fetchCurrentUser`, `fetchTenantSettings`, the session route, the BFF route) that with `apiBaseUrl` throwing they still return null, default settings or a 502 as today. Shape the label placement against `DESIGN.md` and `web-conventions`; check 375 px and 1920 px.
 
 ## 3b. Deploy config
 
 - [x] 3b.1 `render.yaml`: nest the current database and service unchanged under `projects > whitebank > environments > develop` and add `APP_ENV: develop`; `.env.example` gains `APP_ENV=develop` with a comment.
-- [ ] 3b.2 `scripts/check-deploy-config.mjs` and its test: read environments, require each to set `APP_ENV` to its own name, keep every existing check. Tests: develop passes; a block without `APP_ENV` fails naming the environment; a block naming the wrong environment fails; update the fixtures and the pinned-shape test only where nesting changes it.
-- [ ] 3b.3 `apps/backoffice/vercel.json`: build `develop` and `staging`; extend the test.
-- [ ] 3b.4 Extend `scripts/check-deploy-config.test.mjs` to assert the runbook has the environments table and the add-an-environment recipe naming the `render.yaml` block, `APP_ENV`, the Vercel branch and the variables `API_BASE_URL` and `APP_ENV` (scenario: the runbook explains how to add an environment). Write it before task 4.1.
+- [x] 3b.2 `scripts/check-deploy-config.mjs` and its test: read environments, require each to set `APP_ENV` to its own name, keep every existing check. Tests: develop passes; a block without `APP_ENV` fails naming the environment; a block naming the wrong environment fails; update the fixtures and the pinned-shape test only where nesting changes it.
+- [x] 3b.3 `apps/backoffice/vercel.json`: build `develop` and `staging`; extend the test.
+- [x] 3b.4 Extend `scripts/check-deploy-config.test.mjs` to assert the runbook has the environments table and the add-an-environment recipe naming the `render.yaml` block, `APP_ENV`, the Vercel branch and the variables `API_BASE_URL` and `APP_ENV` (scenario: the runbook explains how to add an environment). Write it before task 4.1.
 
 ## 4. Docs
 

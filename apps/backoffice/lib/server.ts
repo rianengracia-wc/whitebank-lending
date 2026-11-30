@@ -19,7 +19,7 @@ export function appEnv(): string {
 export function apiBaseUrl(): string {
   const url = process.env.API_BASE_URL;
   if (!url && process.env.NODE_ENV === 'production') throw new Error('API_BASE_URL is not set');
-  return (url ?? 'http://localhost:3001').replace(/\/$/, '');
+  return (url || 'http://localhost:3001').replace(/\/$/, '');
 }
 
 /** Home screen by role (staff-workspace: each role lands on its home). */
