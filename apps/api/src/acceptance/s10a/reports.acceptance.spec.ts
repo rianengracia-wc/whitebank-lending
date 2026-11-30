@@ -4,7 +4,7 @@
  * Rows are seeded directly (case history with explicit timestamps), so the reports are tested against known data.
  */
 import { randomUUID } from 'node:crypto';
-import { SEED_IDS, TENANT_ID, testing } from '@whitebank/base';
+import { SEED_IDS, TENANT_ID, systemClock, testing } from '@whitebank/base';
 import { PROBLEM, S3Ctx, ALL_USERS, boot3, call, itDb, newApplicant, shutdown } from '../s3/s3-support';
 
 const T0 = new Date('2026-03-10T09:00:00Z');
@@ -139,14 +139,20 @@ describe('S10a acceptance: reports', () => {
   });
 
   itDb('AC-RPT-05 the referral SLA counts 24 h as within, 24 h + 1 s as not, and open referrals past 24 h', async () => {
-    const now = Date.now();
+    // Business time depends on the weekday, so the clock is fixed on a Wednesday (S9c, AC-HOL-18); the expectations are the s10a ones.
+    const now = new Date('2026-11-18T12:00:00+08:00').getTime();
+    const clock = jest.spyOn(systemClock, 'now').mockReturnValue(new Date(now));
     await seed({ trail: [['Referred', 'System', 0], ['Recommended', PAOLO, 86400]] }); // exactly 24 h: within
     await seed({ trail: [['Referred', 'System', 0], ['Recommended', PAOLO, 86401]] }); // 24 h + 1 s: not within
     await seed({ trail: [['Referred', 'System', 0], ['Recommended', PAOLO, 600]] });
     await seed({ at: new Date(now - 25 * 3600_000), trail: [['Referred', 'System', 0]] }); // open 25 h
     await seed({ at: new Date(now - 2 * 3600_000), trail: [['Referred', 'System', 0]] }); // open 2 h: not past target
-    const referral = (await get('/reports/turnaround')).stages[0];
-    expect(referral.sla).toEqual({ targetSeconds: 86400, withinTarget: 2, ended: 3, openPastTarget: 1 });
+    try {
+      const referral = (await get('/reports/turnaround')).stages[0];
+      expect(referral.sla).toEqual({ targetSeconds: 86400, withinTarget: 2, ended: 3, openPastTarget: 1 });
+    } finally {
+      clock.mockRestore();
+    }
   });
 
   // ---- decision mix ----
