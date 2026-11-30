@@ -25,7 +25,7 @@ No requirement or scenario changes, so there is no Scenario to test (design, dec
 
 ## 4. Walkthrough
 
-- [ ] 4.1 Against the real API with an own port and database, open each route once (login, applications, new application, a case, approvals, referrals, booking, booking failed, compliance, collections and a booked case, demo, reports, rulesets, unknown address) and confirm it renders; no layout check is needed because no screen changes
+- [x] 4.1 Against the real API with an own port and database, open each route once (login, applications, new application, a case, approvals, referrals, booking, booking failed, compliance, collections and a booked case, demo, reports, rulesets, unknown address) and confirm it renders; no layout check is needed because no screen changes
 
 ## 5. Docs and agent guides (same PR)
 
