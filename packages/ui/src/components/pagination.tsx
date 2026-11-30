@@ -44,7 +44,7 @@ export function Pagination({ total, page, size, onPageChange, onSizeChange, labe
   const position = `Page ${current} of ${last}`;
   const count = `Showing ${first} to ${end} of ${total}`;
   const status = (
-    <p role="status" aria-live="polite" className="text-sm text-foreground/70">
+    <p aria-live="polite" data-pager-status className="text-sm text-foreground/70">
       {count}
       <span className="sr-only">, {position.toLowerCase()}</span>
     </p>

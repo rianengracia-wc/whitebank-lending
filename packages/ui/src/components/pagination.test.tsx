@@ -59,7 +59,7 @@ describe('Pagination states (AC-S14A-13)', () => {
   it('renders nothing for no rows', () => {
     setup({ total: 0, page: 1 });
     expect(screen.queryByRole('navigation')).toBeNull();
-    expect(screen.queryByRole('status')).toBeNull();
+    expect(document.querySelector('[aria-live]')).toBeNull();
   });
 
   it('offers the sizes it is given', () => {
@@ -76,7 +76,9 @@ describe('Pagination is labelled and operable (AC-S14A-14)', () => {
 
   it('announces the count and the page in a polite live region', () => {
     setup();
-    const status = screen.getByRole('status');
+    // Not role="status": a screen can have its own status line, and a second one would make role queries ambiguous.
+    const status = document.querySelector('[aria-live="polite"]') as HTMLElement;
+    expect(screen.queryByRole('status')).toBeNull();
     expect(status).toHaveAttribute('aria-live', 'polite');
     expect(status).toHaveTextContent('Showing 26 to 50 of 130');
     expect(status).toHaveTextContent('page 2 of 6');

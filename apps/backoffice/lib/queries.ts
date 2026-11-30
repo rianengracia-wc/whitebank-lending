@@ -17,11 +17,7 @@ export const keys = {
   ruleSetChangeLogPage: (p: PagingState) => ['rulesets', 'change-log', 'page', p.size, p.page] as const,
   bookedLoansPage: (p: PagingState) => ['booked-loans', p.size, p.page] as const,
   applications: ['applications'] as const,
-  referralQueue: ['queues', 'referral'] as const,
-  approvalQueue: ['queues', 'approval'] as const,
-  bookingFailedQueue: ['queues', 'booking-failed'] as const,
   bookingReconciliation: ['queues', 'booking-reconciliation'] as const,
-  complianceQueue: ['queues', 'compliance'] as const,
   complianceDetail: (id: string) => ['applications', id, 'compliance'] as const,
   funnelReport: (range: string) => ['reports', 'funnel', range] as const,
   turnaroundReport: (range: string) => ['reports', 'turnaround', range] as const,
@@ -30,19 +26,16 @@ export const keys = {
   collectionsPerformanceReport: (range: string) => ['reports', 'collections-performance', range] as const,
   collections: ['collections'] as const,
   collectionsOverview: ['collections', 'overview'] as const,
-  collectionsQueue: (bucket?: string) => ['collections', 'queue', bucket ?? 'all'] as const,
   collectionCase: (id: string) => ['collections', 'case', id] as const,
   overrideReasons: ['override-reasons'] as const,
   holidayCalendar: ['holiday-calendar'] as const,
   case: (id: string) => ['applications', id, 'case'] as const,
   consents: (id: string) => ['applications', id, 'consents'] as const,
-  consentRecords: (query: string) => ['consent-records', query] as const,
   documents: (id: string) => ['applications', id, 'documents'] as const,
   formLists: ['form-lists'] as const,
   ruleSets: ['rulesets'] as const,
   ruleSet: (id: string) => ['rulesets', id] as const,
   ruleSetApprovers: ['rulesets', 'approvers'] as const,
-  ruleSetChangeLog: ['rulesets', 'change-log'] as const,
 };
 
 /** The tenant holiday calendar for the SLA timers. A failure is ignored by the callers: they fall back to the clock time, with no alert (AC-HOL-13). */
@@ -81,10 +74,6 @@ export function useRuleSetChangeLogPage(p: PagingState) {
 }
 export function useBookedLoansPage(p: PagingState) {
   return useQuery({ queryKey: keys.bookedLoansPage(p), queryFn: () => resources.bookedLoansPage(p), ...keep });
-}
-
-export function useApplications() {
-  return useQuery({ queryKey: keys.applications, queryFn: resources.applications });
 }
 
 /** One case: the application, its history and decision, and the loan once it is booked. History and decision may fail without blanking the page. */
@@ -140,14 +129,6 @@ export function useCaseClosure() {
     onError: () => client.invalidateQueries({ queryKey: keys.applications }),
   });
 }
-export function useReferralQueue() {
-  return useQuery({ queryKey: keys.referralQueue, queryFn: resources.referralQueue });
-}
-
-export function useBookingFailedQueue() {
-  return useQuery({ queryKey: keys.bookingFailedQueue, queryFn: resources.bookingFailedQueue });
-}
-
 export function useBookingReconciliation() {
   return useQuery({ queryKey: keys.bookingReconciliation, queryFn: resources.bookingReconciliation });
 }
@@ -169,10 +150,6 @@ export function useCollectionsPerformanceReport(range: string) {
   return useQuery({ queryKey: keys.collectionsPerformanceReport(range), queryFn: () => resources.collectionsPerformanceReport(range) });
 }
 
-export function useComplianceQueue() {
-  return useQuery({ queryKey: keys.complianceQueue, queryFn: resources.complianceQueue });
-}
-
 /** The sanctions detail; the API serves it to Compliance only, so another role passes `enabled: false`. */
 export function useComplianceDetail(id: string, enabled = true) {
   return useQuery({ queryKey: keys.complianceDetail(id), queryFn: () => resources.complianceDetail(id), enabled });
@@ -185,10 +162,6 @@ export function useRetryBooking() {
     mutationFn: (id: string) => resources.retryBooking(id),
     onSettled: () => Promise.all([client.invalidateQueries({ queryKey: keys.applications }), client.invalidateQueries({ queryKey: ['queues'] })]),
   });
-}
-
-export function useApprovalQueue() {
-  return useQuery({ queryKey: keys.approvalQueue, queryFn: resources.approvalQueue });
 }
 
 /** The API serves the reasons to the officer and the approver only, so a screen for another role passes `enabled: false`. */
@@ -235,11 +208,6 @@ export function useConsentChange() {
   });
 }
 
-/** Compliance only: consent records across cases. `query` is a ready query string, or empty. */
-export function useConsentRecords(query: string) {
-  return useQuery({ queryKey: keys.consentRecords(query), queryFn: () => resources.consentRecords(query) });
-}
-
 /** The checklist and versions of one case; fetched only while the Documents panel is open (`enabled`). */
 export function useDocuments(id: string, enabled: boolean) {
   return useQuery({ queryKey: keys.documents(id), queryFn: () => resources.documents(id), enabled });
@@ -281,10 +249,6 @@ export function useRuleSetApprovers() {
   return useQuery({ queryKey: keys.ruleSetApprovers, queryFn: resources.ruleSetApprovers });
 }
 
-export function useRuleSetChangeLog() {
-  return useQuery({ queryKey: keys.ruleSetChangeLog, queryFn: resources.ruleSetChangeLog });
-}
-
 export function useCreateRuleSetDraft() {
   const client = useQueryClient();
   return useMutation({ mutationFn: resources.createRuleSetDraft, onSuccess: () => client.invalidateQueries({ queryKey: keys.ruleSets }) });
@@ -316,10 +280,6 @@ export function useCollectionsOverview() {
   return useQuery({ queryKey: keys.collectionsOverview, queryFn: resources.collectionsOverview });
 }
 
-export function useCollectionsQueue(bucket?: string) {
-  return useQuery({ queryKey: keys.collectionsQueue(bucket), queryFn: () => resources.collectionsQueue(bucket) });
-}
-
 export function useCollectionCase(id: string) {
   return useQuery({ queryKey: keys.collectionCase(id), queryFn: () => resources.collectionCase(id) });
 }
@@ -331,10 +291,6 @@ export function useLoadFeed() {
     mutationFn: () => resources.loadCollectionsFeed(),
     onSettled: () => client.invalidateQueries({ queryKey: keys.collections }),
   });
-}
-
-export function useBookedLoans() {
-  return useQuery({ queryKey: keys.bookedLoans, queryFn: resources.bookedLoans });
 }
 
 /** Marks an installment missed; the list refreshes, and any collections data is stale until the next feed load. */

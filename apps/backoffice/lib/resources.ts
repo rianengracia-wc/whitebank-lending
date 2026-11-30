@@ -124,7 +124,6 @@ export const resources = {
   ruleSets: () => api<RuleSetVersionDto[]>('/rulesets'),
   ruleSet: (id: string) => api<RuleSetDetailDto>(`/rulesets/${id}`),
   ruleSetApprovers: () => api<ApproverDto[]>('/rulesets/approvers'),
-  ruleSetChangeLog: () => api<RuleSetChangeLogDto[]>('/rulesets/change-log'),
   createRuleSetDraft: () => api<RuleSetVersionDto>('/rulesets', { method: 'POST', body: '{}' }),
   editRuleSet: (id: string, body: unknown) => api<RuleSetVersionDto>(`/rulesets/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
   runRuleSetTest: (id: string) => api<RuleSetTestRunDto>(`/rulesets/${id}/test-run`, { method: 'POST' }),
@@ -132,15 +131,12 @@ export const resources = {
     api<RuleSetVersionDto>(`/rulesets/${id}/${verb}`, { method: 'POST', body: body === undefined ? undefined : JSON.stringify(body) }),
   applicants: () => api<ApplicantDto[]>('/applicants'),
   products: () => api<ProductDto[]>('/products'),
-  applications: () => api<ApplicationDto[]>('/applications'),
   application: (id: string) => api<ApplicationDto>(`/applications/${id}`),
   history: (id: string) => api<HistoryEntryDto[]>(`/applications/${id}/history`),
   decision: (id: string) => api<DecisionDto>(`/applications/${id}/decision`),
   loan: (id: string) => api<LoanDto>(`/applications/${id}/loan`),
   createApplication: (body: NewApplication) =>
     api<ApplicationDto>('/applications', { method: 'POST', body: JSON.stringify(body) }),
-  referralQueue: () => api<QueueRowDto[]>('/queues/referral'),
-  approvalQueue: () => api<QueueRowDto[]>('/queues/approval'),
   recommendation: (id: string) => api<RecommendationDto | null>(`/applications/${id}/recommendation`),
   overrideReasons: () => api<OverrideReasonDto[]>('/override-reasons'),
   recommend: (id: string, body: NewRecommendation) =>
@@ -148,9 +144,7 @@ export const resources = {
   approve: (id: string) => api<ApplicationDto>(`/applications/${id}/approval`, { method: 'POST' }),
   decline: (id: string, body: NewDecline) =>
     api<ApplicationDto>(`/applications/${id}/decline`, { method: 'POST', body: JSON.stringify(body) }),
-  bookingFailedQueue: () => api<BookingFailedRowDto[]>('/queues/booking-failed'),
   bookingReconciliation: () => api<BookingReconciliationDto>('/queues/booking-reconciliation'),
-  complianceQueue: () => api<ComplianceRowDto[]>('/queues/compliance'),
   funnelReport: (range = '') => api<FunnelReportDto>(`/reports/funnel${range}`),
   turnaroundReport: (range = '') => api<TurnaroundReportDto>(`/reports/turnaround${range}`),
   decisionMixReport: (range = '') => api<DecisionMixReportDto>(`/reports/decision-mix${range}`),
@@ -160,11 +154,9 @@ export const resources = {
   retryBooking: (id: string) => api<LoanDto>(`/applications/${id}/booking/retry`, { method: 'POST' }),
   // S8a collections (simulated data): the Collections role only; the API enforces it.
   collectionsOverview: () => api<CollectionsOverviewDto>('/collections/overview'),
-  collectionsQueue: (bucket?: string) => api<CollectionQueueDto>(`/collections/queue${bucket ? `?bucket=${encodeURIComponent(bucket)}` : ''}`),
   collectionCase: (id: string) => api<CollectionCaseDetailDto>(`/collections/cases/${id}`),
   loadCollectionsFeed: () => api<FeedLoadResultDto>('/collections/feed/load', { method: 'POST' }),
   // S8b demo operator (simulated): booked loans and the missed-installment mark.
-  bookedLoans: () => api<BookedLoanListDto>('/dev/booked-loans'),
   markMissedInstallment: (accountNumber: string, body: MarkMissedInstallmentBody) =>
     api<MarkedInstallmentDto>(`/dev/booked-loans/${encodeURIComponent(accountNumber)}/missed-installments`, { method: 'POST', body: JSON.stringify(body) }),
   logCollectionContact: (id: string, body: LogContactBody) =>
@@ -178,7 +170,6 @@ export const resources = {
   revokeConsent: (id: string, type: string, reason: string) =>
     api<ConsentsDto>(`/applications/${id}/consents/${type}/revoke`, { method: 'POST', body: JSON.stringify({ reason }) }),
   /** Compliance only; `query` is a ready query string such as `?status=revoked`, or empty. */
-  consentRecords: (query = '') => api<ConsentRecordsDto>(`/consent-records${query}`),
   documents: (id: string) => api<DocumentsViewDto>(`/applications/${id}/documents`),
   uploadDocument: (id: string, body: NewDocument) =>
     api<DocumentVersionDto>(`/applications/${id}/documents`, { method: 'POST', body: JSON.stringify(body) }),
