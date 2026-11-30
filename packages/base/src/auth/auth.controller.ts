@@ -8,7 +8,7 @@ export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
   // Guessing a password is the abuse that matters most: far fewer tries than the global limit.
-  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
   @Public()
   @Post('login')
   @HttpCode(200)

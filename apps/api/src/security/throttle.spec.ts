@@ -21,9 +21,9 @@ describe('rate limiting', () => {
   });
   afterAll(() => app.close());
 
-  it('sign-in answers 429 after five attempts for one username, but other usernames still get in', async () => {
+  it('sign-in answers 429 after ten attempts for one username, but other usernames still get in', async () => {
     const send = (username = 'paolo') => request(app.getHttpServer()).post('/auth/login').send({ username, password: 'x' });
-    for (let i = 0; i < 5; i++) expect((await send()).status).toBe(200);
+    for (let i = 0; i < 10; i++) expect((await send()).status).toBe(200);
     expect((await send()).status).toBe(429);
     expect((await send('rina')).status).toBe(200);
   });
