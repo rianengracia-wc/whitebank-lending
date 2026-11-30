@@ -1,9 +1,9 @@
 import { BookingQueue } from '../../components/booking/booking-queue';
-import { requireUser } from '../../lib/shared/session';
+import { requireAction } from '../../lib/shared/session';
 
 export const metadata = { title: 'Booking queue' };
 
 export default async function BookingPage() {
-  await requireUser();
+  await requireAction('prepare_booking');
   return <BookingQueue />;
 }
