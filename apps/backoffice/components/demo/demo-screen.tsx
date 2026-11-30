@@ -5,6 +5,15 @@ import type { BookedLoanDto } from '@whitebank/core/shared';
 import {
   canUseDemoPage,
   EMPTY_MARK_FORM,
+  FAILURE_BUTTONS,
+  isDemoModeOff,
+  isArmed,
+  otherSwitchRows,
+  switchErrorMessage,
+  switchesToClear,
+  switchLabel,
+  switchSummary,
+  switchWords,
   markErrorMessage,
   markFieldErrors,
   markResultWords,
@@ -15,7 +24,7 @@ import {
   type MarkFormErrors,
   type MarkFormValues,
 } from '../../lib/demo/demo-model';
-import { useBookedLoansPage, useMarkMissed } from '../../lib/queries';
+import { useBookedLoansPage, useClearSimulators, useMarkMissed, useSetSimulator, useSimulators } from '../../lib/queries';
 import { usePaging } from '../../lib/shared/use-paging';
 import { useFormat } from '../../lib/shared/tenant-context';
 import { useUser } from '../../lib/shared/user-context';
@@ -131,6 +140,73 @@ function MarkForm({ loan }: { loan: BookedLoanDto }) {
   );
 }
 
+const DISABLED = 'cursor-not-allowed opacity-70';
+
+function SimulateFailure() {
+  const sims = useSimulators();
+  const set = useSetSimulator();
+  const clear = useClearSimulators();
+  const pending = set.isPending || clear.isPending;
+  const busy = React.useRef(false);
+  const toClear = sims.data ? switchesToClear(sims.data) : [];
+  const refusal = set.error ?? clear.error;
+  const press = (run: () => void) => () => {
+    if (pending || busy.current) return;
+    busy.current = true; // the query cache reports pending a tick late, so a fast second press needs this
+    set.reset(); // a refusal from the last press is gone once the next one starts
+    clear.reset();
+    run();
+  };
+  React.useEffect(() => {
+    if (!pending) busy.current = false;
+  }, [pending]);
+  const clearDisabled = pending || toClear.length === 0;
+  const anyArmed = toClear.length > 0;
+
+  return (
+    <Section title="Simulate a failure" simulated>
+      {sims.error && isDemoModeOff(sims.error) && (
+        <p role="status" className="rounded-md border border-border bg-muted px-3 py-2 text-sm font-medium">
+          Demo mode is off, so the failure switches cannot be changed.
+        </p>
+      )}
+      {sims.error && !isDemoModeOff(sims.error) && <Alert onRetry={() => sims.refetch()}>{switchErrorMessage(sims.error)}</Alert>}
+      {!sims.data && !sims.error && <Loading label="Loading the switches" />}
+      {sims.data && (
+        <div className="flex flex-col gap-4">
+          <p aria-live="polite" aria-atomic="true" className={cn('rounded-md border px-3 py-2 text-sm font-medium', anyArmed ? 'border-warning/40 bg-warning-soft text-warning' : 'border-border bg-muted')}>
+            {switchSummary(sims.data)}
+          </p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {FAILURE_BUTTONS.map((b) => (
+              <div key={b.name} role="group" aria-label={switchLabel(b.name)} className="flex flex-col items-start gap-2 rounded-md border border-border p-3">
+                <Button type="button" aria-disabled={pending} className={pending ? DISABLED : undefined} onClick={press(() => set.mutate({ name: b.name, body: b.body }))}>
+                  {set.isPending && set.variables?.name === b.name ? 'Setting…' : b.label}
+                </Button>
+                <span className={cn('num rounded-md border px-2 py-0.5 text-sm font-medium', isArmed(sims.data[b.name]) ? 'border-warning/40 bg-warning-soft text-warning' : 'border-border bg-muted')}>{switchWords(sims.data[b.name])}</span>
+                <p className="text-sm text-foreground/70">{b.effect}</p>
+              </div>
+            ))}
+          </div>
+          {refusal && <Alert>{switchErrorMessage(refusal)}</Alert>}
+          <ul aria-label="Other switches" className="grid gap-x-6 gap-y-1 text-sm text-foreground/80 sm:grid-cols-2">
+            {otherSwitchRows(sims.data).map((r) => (
+              <li key={r.name}>
+                <span className="font-medium">{r.label}:</span> <span className="num">{r.words}</span>
+              </li>
+            ))}
+          </ul>
+          <div>
+            <Button type="button" variant="outline" aria-disabled={clearDisabled} className={clearDisabled ? DISABLED : undefined} onClick={() => !clearDisabled && press(() => clear.mutate(toClear))()}>
+              {clear.isPending ? 'Clearing…' : 'Clear all failures'}
+            </Button>
+          </div>
+        </div>
+      )}
+    </Section>
+  );
+}
+
 function DemoOperator() {
   // The first call gives the page asked for; the second knows the total and corrects a page past the last one.
   const asked = usePaging('loans');
@@ -140,6 +216,7 @@ function DemoOperator() {
   const loan = loans.data?.items.find((l) => l.accountNumber === selected) ?? null;
   return (
     <>
+      <SimulateFailure />
       <Section title="Booked loans" simulated>
         {loans.error && <Alert onRetry={() => loans.refetch()}>{markErrorMessage(loans.error)}</Alert>}
         {!loans.data && !loans.error && <Loading label="Loading the booked loans" />}
@@ -184,7 +261,7 @@ export function DemoScreen() {
       <PageHeader title="Demo operator">
         <SimulatedLabel />
       </PageHeader>
-      <p className="mb-4 text-sm text-foreground/70">The simulator switches are still used through the API. Here you mark a booked loan&apos;s installment missed; Collections picks it up at the next feed load.</p>
+      <p className="mb-4 text-sm text-foreground/70">Switch on a failure to show how a booking or a bureau check fails, or mark a booked loan&apos;s installment missed; Collections picks that up at the next feed load.</p>
       {canUseDemoPage(user.role) ? (
         <div className="flex flex-col gap-4">
           <DemoOperator />

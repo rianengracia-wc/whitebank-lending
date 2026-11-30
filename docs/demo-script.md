@@ -2,7 +2,7 @@
 
 For the video (10 minutes at most) and as the base of Demo Day. What the Mechanics require on screen: F1 (auto-approved, application to booking), F2 (referred, review, approval, booking), one failure or safe-retry case, and the resulting decision record, loan account and case history. Nothing else is required; do not add more.
 
-Every user signs in with password `Demo#2026`. Simulated parts (bureau, KYC/AML, core, e-signature) are labelled "Simulated" on screen; say so once at the start.
+Every user signs in with password `Demo#2026`: on the sign-in screen pick the role from the dropdown, then type the password. Simulated parts (bureau, KYC/AML, core, e-signature) are labelled "Simulated" on screen; say so once at the start.
 
 ## Before recording
 1. Wake the API: open `<API URL>/health` until it answers `{"status":"ok","database":"up"}` (a free Render service sleeps after about 15 minutes idle).
@@ -39,18 +39,12 @@ Optional, 30 sec: sign in as carlos (limit PHP 100,000), open a case above his l
 ## 4. Failure and safe retry (2 min)
 Use a third approved case (a new application for Maria, accepted and prepared by marco). Keep ella's Approve booking ready.
 
-1. Terminal, once:
-   ```bash
-   API=<API URL>
-   TOKEN=$(curl -s -X POST $API/auth/login -H 'Content-Type: application/json' -d '{"username":"demo","password":"Demo#2026"}' | node -pe 'JSON.parse(require("fs").readFileSync(0)).token')
-   curl -X PUT $API/dev/simulators/core -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{"mode":"outage","times":3}'
-   ```
-   Say: "The simulated core is down for the next three calls, which is every attempt the booking makes."
+1. Sign in as `demo` (the Demo operator) and open the Demo page. Press **Make the next booking fail**. The Core box shows "Outage, 3 calls left" and the line above says "Armed: Core (Outage, 3 calls left)." Say: "The simulated core is down for the next three calls, which is every attempt the booking makes." (If the page says demo mode is off, the environment has `DEMO_MODE` false: stop and fix it before recording.)
 2. ella clicks Approve booking. The case becomes **Booking failed**, with the reason. Say: "No loan account, schedule or disbursement was created. The approval and the idempotency key are kept."
 3. marco opens Booking failed (queue) and the case, clicks Retry booking, confirms. Status Booked, one account.
 4. Say: "The retry reuses the stored key. A second click, or a replay, returns the same result; the key is unique in the database and the booking runs in one locked transaction."
-5. If time: the same call with `/dev/simulators/bureau` and then a new application goes to **Referred** ("a bureau outage never declines or auto-approves"). Turn it off with `{"mode":"off"}`.
-If the retry is refused or the case does not fail, check that the switch was set (`curl $API/dev/simulators -H "Authorization: Bearer $TOKEN"`) and rehearse again; do not improvise on camera.
+5. If time: on the Demo page press **Make the next bureau check fail**, then a new application goes to **Referred** ("a bureau outage never declines or auto-approves"). The switch clears itself after that check; **Clear all failures** puts everything back.
+If the retry is refused or the case does not fail, check that the Demo page said "Armed: Core" before ella approved (the switch clears itself after one booking, so pressing the button once arms exactly one failed booking) and rehearse again; do not improvise on camera.
 
 ## 5. Close (1 min)
 Say: "Simulated: bureau, KYC/AML, core, e-signature. Real: roles, decisions, maker-checker, authority limits, history, idempotent booking. Deployed on Render and Vercel. Known limits are in the design notes: the simulator switches live in one process, idempotency assumes one Postgres, the scorecard is a points table." Mention in one sentence that extra staff-side features exist (documents, consent, rule-set publishing, collections, reports) and are not shown.

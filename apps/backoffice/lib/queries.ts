@@ -1,6 +1,6 @@
 'use client';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { ApplicationStatus, LogContactBody, MarkMissedInstallmentBody } from '@whitebank/core/shared';
+import type { ApplicationStatus, LogContactBody, MarkMissedInstallmentBody, SetSimulatorBody, SimulatorName } from '@whitebank/core/shared';
 import type { PagingState } from './shared/paging';
 import { resources, type CaseActionPath, type CloseKind, type NewApplication, type NewDecline, type NewDocument, type NewDocumentReview, type NewRecommendation, type RuleSetVerb } from './resources';
 
@@ -23,6 +23,7 @@ export const keys = {
   turnaroundReport: (range: string) => ['reports', 'turnaround', range] as const,
   decisionMixReport: (range: string) => ['reports', 'decision-mix', range] as const,
   bookedLoans: ['booked-loans'] as const,
+  simulators: ['simulators'] as const,
   collectionsPerformanceReport: (range: string) => ['reports', 'collections-performance', range] as const,
   collections: ['collections'] as const,
   collectionsOverview: ['collections', 'overview'] as const,
@@ -299,6 +300,34 @@ export function useMarkMissed(accountNumber: string) {
   return useMutation({
     mutationFn: (body: MarkMissedInstallmentBody) => resources.markMissedInstallment(accountNumber, body),
     onSettled: () => client.invalidateQueries({ queryKey: keys.bookedLoans }),
+  });
+}
+
+/** The failure switches; a 403 means demo mode is off, and the default retry does not repeat it. */
+export function useSimulators() {
+  return useQuery({ queryKey: keys.simulators, queryFn: resources.simulators });
+}
+
+/** Sets one switch; the state is read again whether or not the API accepted it. */
+export function useSetSimulator() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ name, body }: { name: SimulatorName; body: SetSimulatorBody }) => resources.setSimulator(name, body),
+    onSettled: () => client.invalidateQueries({ queryKey: keys.simulators }),
+  });
+}
+
+/** Sets each named switch off, all at once; the switches are independent and each change is idempotent. */
+export function useClearSimulators() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (names: SimulatorName[]) => {
+      // Wait for every change before the re-read; a refusal is raised once all have settled.
+      const results = await Promise.allSettled(names.map((name) => resources.setSimulator(name, { mode: 'off' })));
+      const refused = results.find((r): r is PromiseRejectedResult => r.status === 'rejected');
+      if (refused) throw refused.reason;
+    },
+    onSettled: () => client.invalidateQueries({ queryKey: keys.simulators }),
   });
 }
 

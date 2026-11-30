@@ -4,12 +4,32 @@
 Gives bank staff the screens to sign in, create and review loan applications, and prepare and approve bookings, with each role seeing the work that suits it.
 ## Requirements
 ### Requirement: Staff sign in with demo credentials
-The staff UI SHALL show a sign-in screen that lists the demo credentials, SHALL send unsigned users to it, and SHALL let a signed-in user sign out.
+The staff UI SHALL show a sign-in screen with a role dropdown of the seeded demo users instead of a list of every user and without a User name field, SHALL send unsigned users to it, and SHALL let a signed-in user sign out. The role picked SHALL be the account that signs in, SHALL NOT fill the password, and signing in with no role picked SHALL send no request and say to choose a role; the screen SHALL state the demo password once. A signed-in user who opens the sign-in screen SHALL be sent to the home screen of their role.
 
 #### Scenario: AC-F1-01 sign in as a role
 - **GIVEN** the sign-in screen
 - **WHEN** a user enters the credentials of a seeded demo user
 - **THEN** the user is signed in and lands on the home screen of their role
+
+#### Scenario: AC-LGN-02 the role list
+- **GIVEN** the sign-in screen
+- **WHEN** a user opens the role dropdown
+- **THEN** it offers the ten roles of the seeded users, with the low-limit approver as its own option, and the page lists no user names outside the dropdown
+
+#### Scenario: AC-LGN-03 the picked role is the account
+- **GIVEN** the sign-in screen
+- **WHEN** a user picks "Loan officer" and types the demo password
+- **THEN** the sign-in request carries the user name `paolo`, the Password was empty until typed, and the screen has no User name field
+
+#### Scenario: AC-LGN-04 no role picked
+- **GIVEN** the sign-in screen with "Choose a role" still selected
+- **WHEN** a user presses Sign in
+- **THEN** no request is sent and the screen says "Choose a role to sign in."
+
+#### Scenario: AC-LGN-08 signed-in user is sent away from sign-in
+- **GIVEN** a signed-in user
+- **WHEN** the user opens the sign-in screen
+- **THEN** the user is sent to the home screen of their role
 
 #### Scenario: Unsigned user is sent to sign-in
 - **WHEN** a user who is not signed in opens any screen other than sign-in
@@ -21,11 +41,15 @@ The staff UI SHALL show a sign-in screen that lists the demo credentials, SHALL 
 - **THEN** the user is shown the sign-in screen and cannot reach other screens without signing in again
 
 ### Requirement: Bad credentials give a readable message
-The sign-in screen SHALL show a readable message for a failed sign-in and SHALL NOT say whether the user name or the password was wrong.
+The sign-in screen SHALL show a readable message for a failed sign-in and SHALL NOT say whether the user name or the password was wrong. A sign-in refused for too many attempts (429) SHALL say to wait and try again, and any other failure SHALL say that sign-in is not available.
 
 #### Scenario: AC-F1-01 wrong password
 - **WHEN** a user enters a valid user name with a wrong password
 - **THEN** the screen shows a message that the sign-in details are not correct, without naming the field
+
+#### Scenario: AC-LGN-06 too many attempts
+- **WHEN** the sign-in request is answered 429
+- **THEN** the screen shows a message that says to wait a minute and try again, without naming a field
 
 ### Requirement: Each role lands on its home screen
 The staff UI SHALL send a loan officer to the applications list after sign-in, an approver to the approver queue, and a loan ops user or supervisor to the booking queue.
@@ -266,7 +290,7 @@ The backoffice SHALL give Compliance a queue of escalated cases and a read-only 
 
 #### Scenario: AC-S3-33 the navigation fits the new roles
 - **WHEN** Diane signs in, and when the demo operator signs in
-- **THEN** Diane lands on the Compliance queue with only that entry, and the demo operator lands on a page that says the simulator switches are used through the API
+- **THEN** Diane lands on the Compliance queue with only that entry, and the demo operator lands on the Demo page, which offers the failure buttons and the booked-loan marks (AC-S12A-13)
 
 ### Requirement: The new screens follow the design contract and pass the layout check
 Each new screen SHALL use the shared tokens and components, no hard-coded colours, currency or locale, readable focus states and labels, and SHALL pass the layout check at 390 px and 1280 px that S2 introduced (screens are shaped before they are built) (AC-S3-33, PLAN definition of done 9).
@@ -454,3 +478,51 @@ The Booking failed screen (`/booking-failed`), which loan ops and the supervisor
 #### Scenario: AC-S6C-16 the supervisor sees the section too
 - **WHEN** Ella opens the Booking failed screen
 - **THEN** the section is shown, and a role that cannot open the screen does not reach it (unchanged)
+
+### Requirement: The Demo page lets the demo operator switch on a failure
+The Demo page (`/demo`) SHALL show the demo operator a "Simulate a failure" section with the Simulated label, the state of every simulator switch in words (`Working`, `Outage, N calls left`, `Outage until cleared`) read from the API, with the core and the bureau each shown beside its own button, the other four in a list, and one summary line announced politely to assistive technology (`No failure is armed.` or `Armed: ...`), and three buttons: "Make the next booking fail", "Make the next bureau check fail" and "Clear all failures". The first two set that one switch to outage for 3 calls; the third sets every switch that is not off to off, and is disabled when none is. When the API says demo mode is off, the section SHALL show a notice and no button. A refused change SHALL show the API's `detail` and the state SHALL be read again from the API. While a change is in flight the buttons SHALL be disabled. Every other role SHALL see only the not-allowed message and make no call to the switches (ADR-002 R3, A40, ADR-003).
+
+#### Scenario: AC-S12A-01 the state is shown in words
+- **GIVEN** demo mode on, the core in outage with 2 calls left and every other switch off
+- **WHEN** the demo operator opens the Demo page
+- **THEN** the section carries the Simulated label, the Core group shows Outage, 2 calls left beside its button, the Bureau group and the four other switches show Working, and the summary says Armed: Core (Outage, 2 calls left).
+
+#### Scenario: AC-S12A-02 the booking button sets the core outage for 3 calls
+- **WHEN** the demo operator presses "Make the next booking fail"
+- **THEN** one request sets the core to outage with 3 calls, no other switch is touched, the Core group then shows Outage, 3 calls left and the summary says Armed: Core (Outage, 3 calls left)
+
+#### Scenario: AC-S12A-03 the bureau button sets the bureau outage for 3 calls
+- **WHEN** the demo operator presses "Make the next bureau check fail"
+- **THEN** one request sets the bureau to outage with 3 calls, no other switch is touched, and the section then says Bureau: Outage, 3 calls left
+
+#### Scenario: AC-S12A-04 clear sets only the switches that are on to off
+- **GIVEN** the core and the OCR switch not off
+- **WHEN** the demo operator presses "Clear all failures"
+- **THEN** exactly those two are set to off and the section says Working for all six
+
+#### Scenario: AC-S12A-04 clear is disabled when nothing is on
+- **GIVEN** every switch off
+- **THEN** "Clear all failures" is disabled and pressing it sends nothing
+
+#### Scenario: AC-S12A-05 demo mode off shows a notice
+- **GIVEN** the API answers the switch read with 403
+- **WHEN** the demo operator opens the Demo page
+- **THEN** the section says demo mode is off and the switches cannot be changed, and shows no button and sends no change
+
+#### Scenario: AC-S12A-06 a refused change shows the API's words
+- **GIVEN** the API refuses a change with a 403 and a `detail`
+- **WHEN** the demo operator presses a button
+- **THEN** an alert in the section shows that `detail` and the state is read again
+
+#### Scenario: AC-S12A-07 another role makes no switch call
+- **WHEN** a role other than the demo operator opens the Demo page
+- **THEN** it sees "Only the demo operator can use this page." and no request goes to the switches
+
+#### Scenario: AC-S12A-09 one press sends one request
+- **WHEN** the demo operator presses a button twice quickly
+- **THEN** the buttons are disabled while the first change is in flight and one request is sent
+
+#### Scenario: AC-S12A-10 the Demo page passes the layout check
+- **WHEN** the layout check runs on `/demo` at 375, 768, 1280, 1920 and 2560 px as the demo operator
+- **THEN** it reports no failure
+

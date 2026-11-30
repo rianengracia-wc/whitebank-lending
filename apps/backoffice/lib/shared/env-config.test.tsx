@@ -92,25 +92,25 @@ describe('layout', () => {
     expect(html).toMatch(/data-testid="env-label"[^>]*>(<span[^>]*>[^<]*<\/span>)?develop</);
   });
 
-  it('shows the label on the sign-in branch', async () => {
-    vi.stubEnv('APP_ENV', 'staging');
+  it.each(['develop', 'staging'])('AC-LGN-10 the sign-in branch shows no environment label for APP_ENV=%s', async (env) => {
+    vi.stubEnv('APP_ENV', env);
     stubMe(false);
     const html = await page();
-    expect(html).toMatch(/data-testid="env-label"[^>]*>(<span[^>]*>[^<]*<\/span>)?staging</);
+    expect(html).toContain('>content<');
+    expect(html).not.toContain('env-label');
+    expect(html).not.toContain('Environment:');
   });
 
-  it('puts the label in the layout flow, never as a fixed overlay on the shell', async () => {
+  it('AC-LGN-11 puts the label in the layout flow of the signed-in shell, never as a fixed overlay', async () => {
     vi.stubEnv('APP_ENV', 'develop');
-    for (const signedIn of [true, false]) {
-      stubMe(signedIn);
-      jar.token = signedIn ? 't' : undefined;
-      const html = await page();
-      expect(html).not.toMatch(/(?<![:\w-])fixed(?![\w-])/);
-      expect(html).toContain('Environment: ');
-    }
+    stubMe(true);
+    jar.token = 't';
+    const html = await page();
+    expect(html).not.toMatch(/(?<![:\w-])fixed(?![\w-])/);
+    expect(html).toContain('Environment: ');
   });
 
-  it('shows the label in the sidebar and in the phone header of the signed-in shell', async () => {
+  it('AC-LGN-11 shows the label in the sidebar and in the phone header of the signed-in shell', async () => {
     vi.stubEnv('APP_ENV', 'develop');
     stubMe(true);
     jar.token = 't';
