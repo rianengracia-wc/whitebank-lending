@@ -1,35 +1,35 @@
 # Waves: s15a-booking-ui-fixes
 
-Status: approved
-Preset: light. Console only; no money rule, state machine or API permission changes (the API still lets the supervisor prepare, hiding the button is cosmetic per ADR-003), so the `rules-auditor` review is not run. `spec-review` and `code-review` run in fresh agents as in `/ship-change`. Adjust to `full` if you want the audit anyway.
+Status: draft
+Preset: full. The slice removes one action from one role (a permission), so the `rules-auditor` review runs with `spec-review` and `code-review`, all in fresh agents.
 Branch: `feat/s15a-booking-ui-fixes` (the current worktree; one branch and one PR; nothing is pushed). Merge `origin/develop` before the docs wave and before the PR.
-Design gate: met (`PRODUCT.md` and `DESIGN.md` exist). No new screen or layout: two rows change their text and one button disappears, so `/impeccable shape` is not needed; the critique and layout check run in wave 4.
-Pre-flight: change folder complete and `openspec validate` clean; acceptance file `docs/acceptance/s15a-booking-ui-fixes.md` written; the previous slice (S14a) is Done in `docs/STATUS.md`. `proposal-verifier` runs at the start of `/ship-change`.
-Shared-file owner: the main session: `lib/resources.ts`, `lib/queries.ts`, `test-support.tsx`, `package.json`, lockfile, `docs/**`. This slice needs none of the code ones: no new route, no DTO, no migration, no seed data (so no `seed.spec.ts` change).
-Agent cap: 3 at a time (this plan uses 2). Each agent starts by checking its worktree has the branch's latest commit and reads `PRODUCT.md`, `DESIGN.md`, the change's specs and design.
-Test database: the API spec of wave 2 uses its own database `whitebank_test_s15a` (name contains `test`); NARROW gate only (eslint on changed files, typecheck of affected packages, changed and related tests, one test command at a time).
-Hard rule for every wave: every existing acceptance suite (F1, F2, F6, S2 to S14) and every existing component and `lib` test is not edited and stays green (AC-S15A-14, 25). Failing tests are written before the code they test (UI: two commits, test first, AGENTS.md rule 11).
+Design gate: met (`PRODUCT.md` and `DESIGN.md` exist). No new screen or layout: two rows change their text and one button disappears for one role, so `/impeccable shape` is not needed; the critique and layout check run in wave 4.
+Pre-flight: change folder complete; acceptance file `docs/acceptance/s15a-booking-ui-fixes.md` written; the previous slice (S14a) is Done in `docs/STATUS.md`. `proposal-verifier` REJECTED the first version (console-only hiding broke ADR-003 R4); this version changes the role instead, and the verifier runs again at the start of `/ship-change`.
+Shared-file owner: the main session: `packages/core` (`roles.ts`, `roles.spec.ts`), `docs/**`, `package.json`, the lockfile. No new route, DTO, migration or seed (no `seed.spec.ts` change).
+Agent cap: 3 at a time (this plan uses 2). Each agent starts by checking its worktree has the branch's latest commit and reads `PRODUCT.md`, `DESIGN.md` and the change's specs and design.
+Test database: the API specs use their own database `whitebank_test_s15a` (name contains `test`); NARROW gate only.
+Hard rule: every existing test is unedited and green except exactly the five named in design.md "Existing tests", edited by setup only (AC-S15A-25). Failing tests are written before the code they test (UI: two commits, test first).
 
 ## Wave table
 
 | Wave | Sections (tasks) | Mode | Owner | AC ids | Priority |
 |---|---|---|---|---|---|
-| 1 | Contracts freeze: nothing to freeze (no DTO, port, route or migration; `GET /applications` already carries `offer`, design decision 1). Main session confirms it with a grep, then runs the layout check on `/applications` and `/booking` before they are edited so an older failure is fixed first (task 3.3, baseline) | Serial | Main session | unblocks 2 | Must |
-| 2 | 1.1 to 1.5 and 1.7 console tests first (commit 1), then 2.1 to 2.6 code (commit 2): `lib/shared/case-model.ts` (+ test), `components/shared/case-actions.tsx`, `components/applications/applications-list.tsx`, `components/booking/booking-queue.tsx`, `components/case/booking-failed-panel.tsx` and the test files named in 1.1 to 1.5 | Parallel | Agent A (`apps/backoffice` only; one agent because the five files and `case-model.test.ts` are shared by both fixes) | AC-S15A-01 to 06, 08, 10 to 13 | Must |
-| 2 | 1.6 API contract guard `apps/api/src/acceptance/s15a/list-offer.acceptance.spec.ts` (new file, read-only), from the acceptance file and the frozen `ApplicationDto`, never from the implementation | Parallel | `test-engineer` (test files only; own database) | AC-S15A-07 | Should (droppable) |
-| 3 | Merge Agent A and the test-engineer; whole backoffice suite, lint, typecheck, the new API spec, `git diff --name-status` shows no modified existing test file; `grep` for a second copy of `offer ??` and for `parseFloat`/`Number(` on amounts (tasks 2.5, 2.6) | Serial | Main session | AC-S15A-08, 14, 25 | Must |
-| 4 | `/impeccable critique` of the two rows; layout check on `/booking` and `/applications` at 375, 768, 1280, 1920, 2560 px with the counter-offer case present; real-API walkthrough as paolo, marco and ella (tasks 3.1 to 3.3, direct API call for the maker-checker refusal, task 3.2), with its own API, console and database on free ports | Serial | Main session (`/ship-change` UI check) | AC-S15A-20 to 22 | Must (22 Should) |
-| 5 | Docs, last: merge `origin/develop`, re-run the suite, then A-S15A-1 and the A27 pointer, `docs/demo-script.md`, `docs/STATUS.md` rows and counts, `docs/PLAN.md`, `docs/architecture.md`, `docs/ai-evidence.md` (tasks 4.1 to 4.5); retro, drift check, archive, PR draft (not pushed) | Serial | Main session | AC-S15A-23, 24 | Must |
+| 1 | 1.0 grep for any other Ella-prepare setup; 1.6 `roles.spec.ts` and 2.1 `roles.ts` (the shared contract: who may prepare), tests first in their own commit; baseline layout check on `/applications` and `/booking` (task 3.1) | Serial | Main session | AC-S15A-10, unblocks 2 | Must |
+| 2 | 1.1 to 1.5 console tests first (commit 1), then 2.2 to 2.4 code (commit 2): `components/applications/applications-list.tsx`, `components/booking/booking-queue.tsx`, `components/case/booking-failed-panel.tsx` and the test files named in 1.1 to 1.5 (`case-model.ts` itself does not change) | Parallel | Agent A (`apps/backoffice` only) | AC-S15A-01 to 06, 08, 13, 14 | Must |
+| 2 | 1.7 `prepare-roles.acceptance.spec.ts` and 1.8 `list-offer.acceptance.spec.ts` (new files), 1.9 setup-only edits to the four API specs, from the acceptance file and the frozen `ApplicationDto`, never from the implementation | Parallel | `test-engineer` (test files only; own database) | AC-S15A-11, 12 (Must), 07 (Should, droppable) | Must |
+| 3 | Merge Agent A and the test-engineer; narrow gate (task 2.5); the `grep`s of 2.4; `git diff --name-status` shows only the five named test edits; Must criteria check | Serial | Main session | AC-S15A-08, 15, 25 | Must |
+| 4 | `/ship-change` reviews (`spec-review`, `rules-auditor`, `code-review`); `/impeccable critique` of the two rows; real-API walkthrough as paolo, marco and ella, the direct API refusal, and the layout check at 375, 768, 1280, 1920, 2560 px (tasks 3.2 to 3.4), own servers and database on free ports | Serial | Main session | AC-S15A-20 to 22 | Must (22 Should) |
+| 5 | Docs, last: merge `origin/develop`, re-run the narrow gate, then assumptions (A27 superseded, A-S15A-1, A-S15A-2), READMEs, demo script, STATUS, PLAN, architecture, ai-evidence (tasks 4.1 to 4.5); retro, drift check, archive, PR draft (not pushed) | Serial | Main session | AC-S15A-23, 24 | Must |
 
-Routes each UI section calls: `GET /applications` (and `?status=` per booking-queue group), `POST /applications/{id}/accept-offer`, `/booking`, `/booking/approve`, `POST .../booking/retry`; all already on the BFF allow-list and covered by `server.test.ts`, so no allow-list or `server.test.ts` change.
+Routes each UI section calls: `GET /applications` (and `?status=` per booking-queue group), `POST /applications/{id}/accept-offer`, `/booking`, `/booking/approve`, `POST .../booking/retry`; all already on the BFF allow-list and covered by `server.test.ts`, so no allow-list change.
 
 ## Dependencies
 
-- 2 after: 1. 3 after: 2. 4 after: 3. 5 after: 4.
-- Cut if time runs short: the API contract guard (AC-S15A-07) and the maker-checker direct call (AC-S15A-22). Never cut: the rows (02 to 05), the supervisor button (10 to 13), the layout check and walkthrough (20, 21).
+- 2 after: 1. 3 after: 2. 4 after: 3. 5 after: 4. The four setup-only edits (1.9) must land with `roles.ts` in wave 1 or the suite is red in between: the test-engineer's edits are merged before 2.1 is committed, or in the same commit.
+- Cut if time runs short: the API contract guard (AC-S15A-07) and the direct refusal in the walkthrough (AC-S15A-22). Never cut: the rows (02 to 05), the permission and its tests (10 to 12), the layout check and walkthrough (20, 21).
 
 ## Tests a change invalidates or extends
 
-- **Invalidated:** none. Read in the design: no existing console test asserts that the supervisor sees Prepare booking, and no existing row test has an application with an offer (`test-support.tsx` `application()` has `offer: null`), so no existing expectation changes.
-- **Enumerate what is extended:** greps for tests that count Prepare or Approve buttons: `ui-screens.test.tsx` lines 205, 272, 295 and `booking-paging.test.tsx` line 70 (all as `loan_ops`, a single `getByRole('button', { name: 'Prepare booking' })`); loan ops keeps its button, so they stay green. `case-model.test.ts` `nextAction` cases for the supervisor are on Pending booking approval and Booked only. The role canary `roles.spec.ts` line 88 is not touched. Agent A re-runs these four files first.
-- **Parallel-agent shared files:** `case-model.test.ts` is touched only by Agent A. `ui-screens.test.tsx` gains tests at the end of its describes, never edited in place.
+- **Invalidated, five, setup only** (the supervisor can no longer prepare, so a same-user refusal is set up with a stored preparer): `roles.spec.ts` line 88; `booking.acceptance.spec.ts` line 101 (AC-F1-21); `booking.spec.ts` line 102 (AC-F1-21); `f2/counter-offer.acceptance.spec.ts` line 68 (AC-F2-20); `approvals/offer-booking.spec.ts` line 60 (AC-F2-20). Assertion lines stay as they are. `booking-failure.spec.ts` line 241 (AC-S3-22) already stores the preparer by SQL.
+- **Enumerate what is extended:** tests that count Prepare or Approve buttons: `ui-screens.test.tsx` lines 205, 272, 295 and `booking-paging.test.tsx` line 70 (all as `loan_ops`; loan ops keeps its button). `consent.spec.ts` lists `prepare_booking` as a consent-blocked action, which does not depend on who holds it. `roles.spec.ts` is the role canary and is changed on purpose. Wave 1 greps for any other test that has the supervisor prepare.
+- **Parallel-agent shared files:** `case-model.test.ts` is touched only by Agent A; `roles.spec.ts` only by the main session.

@@ -23,25 +23,17 @@ Every console row that shows an application's amount and tenor SHALL show its te
 - **WHEN** it is listed in the applications list and the referral queue
 - **THEN** both show PHP 200,000.00 and 36 months
 
-### Requirement: The console does not offer Prepare booking to the supervisor
-The staff console SHALL NOT show the Prepare booking action to the loan ops supervisor, on the case page or in the booking queue, and SHALL show it to loan ops only. The supervisor SHALL still see Approve booking on a booking that waits for approval. The API permission is unchanged: the API still accepts a prepare from the supervisor, so the maker-checker refusal (AC-F1-21) is shown by an API call or test, not by a console button. Hiding an action by role is cosmetic; the API decides (ADR-003).
-
-#### Scenario: AC-S15A-12 the supervisor sees no Prepare booking on a case
-- **GIVEN** a case at Offer accepted
-- **WHEN** Ella opens it and then Marco opens it
-- **THEN** Ella sees no Prepare booking button and Marco sees one
-
-#### Scenario: AC-S15A-13 the booking queue follows the role
-- **GIVEN** one case Ready to prepare and one Waiting for approval
-- **WHEN** Ella opens the booking queue
-- **THEN** the Ready row has no button and the Waiting row has Approve booking
-
 ## MODIFIED Requirements
 
 ### Requirement: Booking screens support maker and checker
-The staff UI SHALL let loan ops prepare a booking and let the supervisor approve it, never the user who prepared it, and after approval SHALL show the loan account number, the schedule table and the disbursement, all labelled "simulated". The API still lets the supervisor prepare (assumption A27); the console does not offer it (A-S15A-1).
+The staff UI SHALL let loan ops prepare a booking and let a different supervisor approve it, and after approval SHALL show the loan account number, the schedule table and the disbursement, all labelled "simulated". The supervisor SHALL see no Prepare booking action on the case page or in the booking queue, because the API does not let the supervisor prepare (A-S15A-1).
 
 #### Scenario: Prepare then approve
 - **GIVEN** an application at Offer accepted
 - **WHEN** Marco Bautista prepares the booking and Ella Reyes approves it
 - **THEN** the case shows Booked with the loan account number, the schedule table and the disbursement
+
+#### Scenario: AC-S15A-13 the supervisor has no Prepare booking button
+- **GIVEN** one case Ready to prepare and one Waiting for approval
+- **WHEN** Ella opens the booking queue and then the Ready case
+- **THEN** the Ready row and the case page have no Prepare booking button, and the Waiting row has Approve booking
