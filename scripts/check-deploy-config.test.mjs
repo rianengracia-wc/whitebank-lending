@@ -1,19 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { checkDeployConfig, settingNames } from './check-deploy-config.mjs';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const ENV = '﻿# comment\nDATABASE_URL=postgres://x\nJWT_SECRET=abc\nDEMO_MODE=false\n';
-const RENDER = `envVars:
-  - key: DATABASE_URL
-    fromDatabase:
-      name: db
-  - key: JWT_SECRET
-    generateValue: true
-  - key: DEMO_MODE
-    value: "false"
+const block = (name, appEnv = name) => `      - name: ${name}
+        services:
+          - type: web
+            envVars:
+              - key: APP_ENV
+                value: ${appEnv}
+              - key: DATABASE_URL
+                fromDatabase:
+                  name: db
+              - key: JWT_SECRET
+                generateValue: true
+              - key: DEMO_MODE
+                value: "false"
 `;
+const wrap = (...blocks) => `projects:\n  - name: whitebank\n    environments:\n${blocks.join('')}`;
+const RENDER = wrap(block('develop'));
 const check = (over = {}) => checkDeployConfig({ envExample: ENV, renderYaml: RENDER, runbook: '', ...over });
 
 test('settingNames reads names after a BOM and ignores comments', () => {
@@ -45,6 +53,18 @@ test('a credentialed connection string fails in render.yaml and in the runbook',
   assert.deepEqual(check({ runbook: 'postgres://<user>:<password>@<host>/db' }), []);
 });
 
+test('every environment block sets APP_ENV to its own name', () => {
+  assert.deepEqual(check({ renderYaml: wrap(block('develop'), block('staging')) }), []);
+  const missing = check({ renderYaml: wrap(block('develop'), block('staging').replace(/ +- key: APP_ENV\n +value: staging\n/, '')) });
+  assert.equal(missing.length, 1);
+  assert.match(missing[0], /staging.*APP_ENV/);
+  const wrong = check({ renderYaml: wrap(block('develop'), block('staging', 'develop')) });
+  assert.equal(wrong.length, 1);
+  assert.match(wrong[0], /staging/);
+  assert.match(wrong[0], /develop/);
+  assert.match(check({ renderYaml: 'envVars: []\n' }).join(), /environments/);
+});
+
 test('the real .env.example, render.yaml and runbook pass together', () => {
   assert.deepEqual(checkDeployConfig({ envExample: read('.env.example'), renderYaml: read('render.yaml'), runbook: read('docs/deployment.md') }), []);
 });
@@ -65,11 +85,27 @@ test('render.yaml keeps the health check, an internal-only database and the star
   assert.match(start, /exec node apps\/api\/dist\/main\.js/);
 });
 
-test('vercel.json builds only develop and runs the monorepo commands from the root', () => {
+test('vercel.json builds only develop and staging and runs the monorepo commands from the root', () => {
   const v = JSON.parse(read('apps/backoffice/vercel.json'));
   assert.match(v.ignoreCommand, /VERCEL_GIT_COMMIT_REF.*develop/);
+  assert.match(v.ignoreCommand, /VERCEL_GIT_COMMIT_REF.*staging/);
+  assert.match(v.ignoreCommand, /\] && \[.*\] \|\| git diff --quiet/);
+  // Exit 0 means skip the build: the branch condition alone must skip anything but develop and staging.
+  const cond = v.ignoreCommand.split(' || git diff')[0];
+  const skips = (ref) => spawnSync('sh', ['-c', cond], { env: { ...process.env, VERCEL_GIT_COMMIT_REF: ref } }).status === 0;
+  assert.deepEqual(['develop', 'staging', 'feature-x'].map(skips), [false, false, true]);
   assert.match(v.installCommand, /pnpm install --frozen-lockfile/);
   assert.match(v.buildCommand, /--filter=@whitebank\/backoffice\.\.\./);
+});
+
+test('the runbook lists the environments and explains how to add one', () => {
+  const runbook = read('docs/deployment.md');
+  assert.match(runbook, /## Environments/);
+  assert.match(runbook, /## Add an environment/);
+  const recipe = runbook.slice(runbook.indexOf('## Add an environment'));
+  for (const s of ['render.yaml', 'APP_ENV', 'Vercel', 'branch', 'API_BASE_URL']) assert.ok(recipe.includes(s), `the recipe names ${s}`);
+  assert.match(runbook, /\| develop \|/);
+  assert.match(runbook, /\| staging \|/);
 });
 
 test('the README states the migration and seeder rules, and the runbook states the free-tier limits and the redeploy steps', () => {
