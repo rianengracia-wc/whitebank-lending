@@ -44,7 +44,7 @@ export function LoginForm() {
   }
 
   return (
-    <div className="grid min-h-dvh lg:grid-cols-12">
+    <div className="grid min-h-dvh grid-rows-[auto_1fr] lg:grid-cols-12 lg:grid-rows-1">
       <aside className="bg-sidebar px-4 py-4 text-sidebar-foreground sm:px-8 sm:py-5 lg:col-span-5 lg:flex lg:flex-col lg:px-12 lg:py-10">
         <div className="flex items-center gap-3">
           <span aria-hidden="true" className="grid size-10 place-items-center rounded-lg bg-accent font-display text-lg font-bold text-white">W</span>
@@ -52,7 +52,7 @@ export function LoginForm() {
         </div>
         <div className="hidden max-w-lg lg:my-auto lg:block">
           <p className="font-display text-3xl font-semibold tracking-tight">Loan decisions you can explain.</p>
-          <div className="mt-8 space-y-4 text-sm leading-relaxed text-sidebar-foreground/80">
+          <div className="mt-8 space-y-4 text-base leading-relaxed text-sidebar-foreground/85">
             <p>Every decision shows its inputs, rule set version and reason codes.</p>
             <p>Money is exact, end to end.</p>
             <p>The same person never prepares and approves a booking.</p>
@@ -74,7 +74,7 @@ export function LoginForm() {
                   <option key={u.username} value={u.username}>{optionLabel(u)}</option>
                 ))}
               </Select>
-              <p className="text-xs text-foreground/70">Demo accounts: pick a role, then enter the password. The password for all is <code>{DEMO_PASSWORD}</code></p>
+              <p className="text-sm text-foreground/70">Demo accounts: pick a role, then enter the password. The password for all is <code>{DEMO_PASSWORD}</code></p>
             </div>
             <div className="flex flex-col gap-1.5">
               <label htmlFor="password" className="text-sm font-medium">Password</label>

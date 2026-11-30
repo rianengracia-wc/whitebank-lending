@@ -20,11 +20,11 @@
 
 ## 4. Verify
 
-- [ ] 4.1 `pnpm --filter @whitebank/backoffice test`, `typecheck` and `lint`; the F1, F2 and F6 suites unedited and green (AC-LGN-15)
-- [ ] 4.2 Run the app against the real API on this slice's own ports and database (never another session's); sign in as paolo, rina, carlos, marco, ella, diane, demo, celia, leo and jun by picking the role, each lands on its `homeFor` screen; record the ten results (AC-LGN-09)
-- [ ] 4.3 Layout check (`docs/ui-checks/layout-check.md`) on `/login` at 375, 768, 1280, 1920 and 2560 px, no failures; screenshot each width; check the long carlos option at 375 px (AC-LGN-13)
-- [ ] 4.4 `impeccable critique` of the built screen against `DESIGN.md` and `PRODUCT.md` (shape done in design D1), fix what it finds, then `polish` once; save the critique under `.impeccable/critique/` as the earlier slices did (AC-LGN-12, AC-LGN-14)
-- [ ] 4.5 Keyboard pass: tab order, choosing a role with the keyboard, focus ring visible, the alert announced (AC-LGN-14)
+- [x] 4.1 `pnpm --filter @whitebank/backoffice test`, `typecheck` and `lint`; the F1, F2 and F6 suites unedited and green (AC-LGN-15)
+- [x] 4.2 Run the app against the real API on this slice's own ports and database (never another session's); sign in as paolo, rina, carlos, marco, ella, diane, demo, celia, leo and jun by picking the role, each lands on its `homeFor` screen; record the ten results (AC-LGN-09)
+- [x] 4.3 Layout check (`docs/ui-checks/layout-check.md`) on `/login` at 375, 768, 1280, 1920 and 2560 px, no failures; screenshot each width; check the long carlos option at 375 px (AC-LGN-13)
+- [x] 4.4 `impeccable critique` of the built screen against `DESIGN.md` and `PRODUCT.md` (shape done in design D1), fix what it finds, then `polish` once; save the critique under `.impeccable/critique/` as the earlier slices did (AC-LGN-12, AC-LGN-14)
+- [x] 4.5 Keyboard pass: tab order, choosing a role with the keyboard, focus ring visible, the alert announced (AC-LGN-14)
 
 ## 5. Docs (last, after merging `origin/develop`)
 
