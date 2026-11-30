@@ -7,9 +7,13 @@ import {
   EMPTY_MARK_FORM,
   FAILURE_BUTTONS,
   isDemoModeOff,
+  isArmed,
+  otherSwitchRows,
   switchErrorMessage,
   switchesToClear,
-  switchRows,
+  switchLabel,
+  switchSummary,
+  switchWords,
   markErrorMessage,
   markFieldErrors,
   markResultWords,
@@ -156,6 +160,7 @@ function SimulateFailure() {
     if (!pending) busy.current = false;
   }, [pending]);
   const clearDisabled = pending || toClear.length === 0;
+  const anyArmed = toClear.length > 0;
 
   return (
     <Section title="Simulate a failure" simulated>
@@ -168,19 +173,23 @@ function SimulateFailure() {
       {!sims.data && !sims.error && <Loading label="Loading the switches" />}
       {sims.data && (
         <div className="flex flex-col gap-4">
+          <p aria-live="polite" aria-atomic="true" className={cn('rounded-md border px-3 py-2 text-sm font-medium', anyArmed ? 'border-warning/40 bg-warning-soft text-warning' : 'border-border bg-muted')}>
+            {switchSummary(sims.data)}
+          </p>
           <div className="grid gap-4 sm:grid-cols-2">
             {FAILURE_BUTTONS.map((b) => (
-              <div key={b.name} className="flex flex-col items-start gap-2">
+              <div key={b.name} role="group" aria-label={switchLabel(b.name)} className="flex flex-col items-start gap-2 rounded-md border border-border p-3">
                 <Button type="button" aria-disabled={pending} className={pending ? DISABLED : undefined} onClick={press(() => set.mutate({ name: b.name, body: b.body }))}>
                   {set.isPending && set.variables?.name === b.name ? 'Setting…' : b.label}
                 </Button>
+                <span className={cn('num rounded-md border px-2 py-0.5 text-sm font-medium', isArmed(sims.data[b.name]) ? 'border-warning/40 bg-warning-soft text-warning' : 'border-border bg-muted')}>{switchWords(sims.data[b.name])}</span>
                 <p className="text-sm text-foreground/70">{b.effect}</p>
               </div>
             ))}
           </div>
           {refusal && <Alert>{switchErrorMessage(refusal)}</Alert>}
-          <ul aria-label="Switch states" className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
-            {switchRows(sims.data).map((r) => (
+          <ul aria-label="Other switches" className="grid gap-x-6 gap-y-1 text-sm text-foreground/80 sm:grid-cols-2">
+            {otherSwitchRows(sims.data).map((r) => (
               <li key={r.name}>
                 <span className="font-medium">{r.label}:</span> <span className="num">{r.words}</span>
               </li>

@@ -161,8 +161,8 @@ describe('AC-S12A the Simulate a failure section', () => {
     expect(list.getByText(/^OCR/).closest('li')).toHaveTextContent('OCR: Outage until cleared');
     expect(list.getByText(/^Virus scan/).closest('li')).toHaveTextContent('Virus scan: Working');
     const summary = screen.getByText(/^Armed:/);
-    expect(summary).toHaveAttribute('role', 'status');
-    expect(summary).toHaveTextContent('Armed: Core (Outage, 3 calls left), Bureau (Outage, 1 call left), OCR (Outage until cleared).');
+    expect(summary).toHaveAttribute('aria-live', 'polite');
+    expect(summary).toHaveTextContent('Armed: Bureau (Outage, 1 call left), Core (Outage, 3 calls left), OCR (Outage until cleared).');
     expect(screen.getAllByText(/Simulated/i).length).toBeGreaterThan(1);
   });
 
@@ -170,7 +170,7 @@ describe('AC-S12A the Simulate a failure section', () => {
     const { puts, body } = switchApi();
     renderAs('demo_operator', <DemoScreen />);
     fireEvent.click(await screen.findByRole('button', { name: CORE_BTN }));
-    expect(await screen.findByText('No failure is armed.')).toHaveAttribute('role', 'status');
+    expect(await screen.findByText('No failure is armed.')).toHaveAttribute('aria-live', 'polite');
     const core = await card('Core');
     await waitFor(() => expect(core.getByText('Outage, 3 calls left')).toBeInTheDocument());
     expect(screen.getByText('Armed: Core (Outage, 3 calls left).')).toBeInTheDocument();

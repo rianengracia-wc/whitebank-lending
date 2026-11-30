@@ -61,13 +61,13 @@ const SWITCH_LABELS: Record<SimulatorName, string> = {
 export const FAILURE_BUTTONS: { name: SimulatorName; label: string; effect: string; body: SetSimulatorBody }[] = [
   {
     name: 'core',
-    label: 'Make the next booking fail (core outage for 3 calls)',
+    label: 'Make the next booking fail',
     effect: 'Sets the core to outage for the next 3 calls; a booking uses all 3 and fails, and the switch then clears itself.',
     body: { mode: 'outage', times: 3 },
   },
   {
     name: 'bureau',
-    label: 'Make the next bureau check fail (bureau outage for 3 calls)',
+    label: 'Make the next bureau check fail',
     effect: 'Sets the bureau to outage for the next 3 calls; a credit check uses all 3 and fails, and the switch then clears itself.',
     body: { mode: 'outage', times: 3 },
   },
@@ -80,8 +80,19 @@ export function switchWords(s: SimulatorState): string {
   return `${mode}, ${s.remaining} ${s.remaining === 1 ? 'call' : 'calls'} left`;
 }
 
-export const switchRows = (state: SimulatorStateDto): { name: SimulatorName; label: string; words: string }[] =>
-  SIMULATOR_NAMES.map((name) => ({ name, label: SWITCH_LABELS[name], words: switchWords(state[name]) }));
+/** The switches that have no button; they stay visible so one set through the API shows too. */
+export const otherSwitchRows = (state: SimulatorStateDto): { name: SimulatorName; label: string; words: string }[] =>
+  SIMULATOR_NAMES.filter((n) => !FAILURE_BUTTONS.some((b) => b.name === n)).map((name) => ({ name, label: SWITCH_LABELS[name], words: switchWords(state[name]) }));
+
+export const switchLabel = (name: SimulatorName): string => SWITCH_LABELS[name];
+
+/** One line a screen reader and a presenter can rely on: what is armed now, or that nothing is. */
+export function switchSummary(state: SimulatorStateDto): string {
+  const armed = SIMULATOR_NAMES.filter((n) => state[n].mode !== 'off').map((n) => `${SWITCH_LABELS[n]} (${switchWords(state[n])})`);
+  return armed.length === 0 ? 'No failure is armed.' : `Armed: ${armed.join(', ')}.`;
+}
+
+export const isArmed = (s: SimulatorState): boolean => s.mode !== 'off';
 
 export const switchesToClear = (state: SimulatorStateDto): SimulatorName[] => SIMULATOR_NAMES.filter((n) => state[n].mode !== 'off');
 
