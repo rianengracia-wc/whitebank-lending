@@ -36,6 +36,7 @@ What the MVP does not build, and why. Everything below is a whole requirement le
 | Reports and compliance (S10 rest) | Portfolio quality report (LND-RPT-004, see above), scheduled exports, bureau submission files, privacy and retention | Needs data the system does not hold or has no demo value in the time |
 | Phase 2 and production (S11) | Multi-tenancy, availability, security hardening, containers (LND-NFR-015) | Production work, out of scope for the MVP |
 | e2e Playwright for F1 and F2 | Optional (P2) | The real-API walkthroughs and the acceptance suites cover the same ground |
+| Demo page buttons for the other simulator modes (timeout, malformed, failure after commit), for KYC/AML, the delinquency feed, virus scan and OCR, a custom call count, a per-switch clear, and live polling of the switch state | S12a | The demo needs two failures (core and bureau, 3 calls); the rest stay reachable through `PUT /dev/simulators/{name}` |
 
 ## How to read this
 
