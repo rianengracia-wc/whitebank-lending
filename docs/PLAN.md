@@ -29,6 +29,7 @@ apps/web, apps/admin, borrower apps, collateral, e-sign, AI model (cold-start sc
 | S8b Booked loans into collections | The feed reads loans booked through the simulated core, with a demo missed-installment switch, so F1 reaches collections. Built; criteria in `docs/acceptance/s8b-booked-loans-collections.md`. | P2 extra | S8a |
 | S9c Holiday calendars | Seeded holiday calendar, business-day SLA (LND-PLT-005). Stretch. | P2 stretch | S3 |
 | S10c Collections performance report | LND-RPT-005, GET only, for the supervisor (LND-RPT-004 dropped whole, see deferrals.md). Starts after S8a merges. | P2 stretch | S8a |
+| S6c Booking reconciliation report | LND-BKG-005 rest, GET only, for loan ops and the supervisor, on the Booking failed screen (comparison against the core dropped whole, see deferrals.md). | P1 | S3 |
 
 **Scope rule for every slice.** Choose fewer requirements, never half of one. A requirement that is in a slice is implemented completely: backend rules, role guards, the screen where one is needed, case-history entries, and a test per acceptance criterion. A requirement that cannot be finished in the time is dropped whole and listed in [deferrals.md](deferrals.md); nothing is cut silently inside a requirement. Extra slices must leave the F1, F2 and F6 acceptance suites unedited and green. Anything not merged by Monday evening is dropped.
 
