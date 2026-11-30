@@ -7,7 +7,7 @@ Offer acceptance, booking preparation and approval (spec `loan-booking`, ADR-004
 | Step | Route | Role | From status | To status |
 |---|---|---|---|---|
 | Accept offer (simulated e-signature) | `POST /applications/:id/accept-offer` | loan officer | Auto-approved or Approved | Offer accepted |
-| Prepare booking | `POST /applications/:id/booking` | loan ops, supervisor | Offer accepted | Pending booking approval |
+| Prepare booking | `POST /applications/:id/booking` | loan ops | Offer accepted | Pending booking approval |
 | Approve booking | `POST /applications/:id/booking/approve` (`Idempotency-Key` header) | supervisor | Pending booking approval | Booked |
 | Read the loan | `GET /applications/:id/loan` | roles that may see the case | n/a | n/a |
 
@@ -19,7 +19,7 @@ Write routes answer 409 by state (the state decides, never visibility); the loan
 2. Already approved with the same key: return the stored loan (replay, nothing created).
 3. Booked with a different key, or the key belongs to another application: 409.
 4. Status must be Pending booking approval, else 409.
-5. The approver must not be the preparer, else 403 (maker-checker; the supervisor may prepare, A27).
+5. The approver must not be the preparer, else 403 (maker-checker; only loan ops prepares, A-S15A-1, so this is a backstop).
 6. Create the account and schedule through `CORE_PORT` and the disbursement through `DISBURSEMENT_PORT`, passing the same `EntityManager` so the simulated core writes inside the transaction.
 7. Set the booking request approved, the application Booked, and append the history entry.
 

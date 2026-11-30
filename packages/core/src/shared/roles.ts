@@ -47,7 +47,7 @@ export type Action = (typeof ACTIONS)[number];
 
 /**
  * Who may do what in S1 (ADR-003). The API enforces this; the UI only uses it to hide entries.
- * The supervisor may also prepare a booking so maker-checker can be shown with one user (assumption A27).
+ * Loan ops prepares a booking and the supervisor approves it; the supervisor does not prepare (A8, A-S15A-1, which supersedes A27).
  */
 export const ROLE_ACTIONS: Record<Role, readonly Action[]> = {
   loan_officer: ['create_application', 'accept_offer', 'view_all_applications', 'recommend', 'view_referral_queue', 'close_case', 'grant_consent', 'revoke_consent', 'view_documents', 'upload_document', 'review_document'],
@@ -55,7 +55,7 @@ export const ROLE_ACTIONS: Record<Role, readonly Action[]> = {
   approver: ['view_recommended_applications', 'decide_referral', 'view_approval_queue', 'view_documents'],
   // Only loan ops retries a failed booking; the supervisor may read the exception queue (A41).
   loan_ops: ['prepare_booking', 'view_accepted_applications', 'retry_booking', 'view_booking_failed_queue', 'view_documents'],
-  loan_ops_supervisor: ['prepare_booking', 'approve_booking', 'view_accepted_applications', 'view_booking_failed_queue', 'view_reports', 'view_documents'],
+  loan_ops_supervisor: ['approve_booking', 'view_accepted_applications', 'view_booking_failed_queue', 'view_reports', 'view_documents'],
   // Read-only; sees only cases escalated to Compliance (A20).
   compliance: ['view_compliance_queue', 'view_compliance_detail'],
   demo_operator: ['control_simulators'],

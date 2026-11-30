@@ -8,7 +8,7 @@ export function navItemsFor(role: Role): NavItem[] {
   if (can(role, 'view_all_applications') || can(role, 'view_recommended_applications')) items.push({ href: '/applications', label: 'Applications', icon: 'applications' });
   if (can(role, 'view_referral_queue')) items.push({ href: '/referrals', label: 'Referrals', icon: 'referrals' });
   if (can(role, 'create_application')) items.push({ href: '/applications/new', label: 'New application', icon: 'new' });
-  if (can(role, 'prepare_booking')) items.push({ href: '/booking', label: 'Booking queue', icon: 'booking' });
+  if (can(role, 'view_accepted_applications')) items.push({ href: '/booking', label: 'Booking queue', icon: 'booking' });
   if (can(role, 'view_booking_failed_queue')) items.push({ href: '/booking-failed', label: 'Booking failed', icon: 'failed' });
   if (can(role, 'manage_rulesets')) items.push({ href: '/rulesets', label: 'Rule sets', icon: 'approvals' });
   if (can(role, 'work_collections')) items.push({ href: '/collections', label: 'Collections', icon: 'collections' });

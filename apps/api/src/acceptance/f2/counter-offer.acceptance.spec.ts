@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { LoanDto } from '@whitebank/core';
+import { SEED_IDS } from '@whitebank/base';
 import {
   Ctx, MONEY2, OK, PROBLEM, approve, approveCase, boot, call, countRows, fixture, itDb, joelReferred, prepare, recBody, recommend, shutdown, statusOf,
   sumCents,
@@ -65,7 +66,8 @@ describe('F2 acceptance: booking on the counter-offer', () => {
     const id = await joelAccepted();
     for (const u of ['paolo', 'rina'] as const) expect((await prepare(ctx, id, u)).status).toBe(403);
     expect((await call(ctx, 'post', `/applications/${id}/booking`)).status).toBe(401);
-    expect(OK).toContain((await prepare(ctx, id, 'ella')).status);
+    expect(OK).toContain((await prepare(ctx, id, 'marco')).status);
+    await ctx.ds.query('UPDATE booking_requests SET prepared_by = $1 WHERE application_id = $2', [SEED_IDS.ella, id]); // the supervisor cannot prepare (A-S15A-1): she is stored as the preparer
     const res = await approve(ctx, id, `k-${randomUUID()}`, 'ella');
     expect(res.status).toBe(403);
     expect(res.headers['content-type']).toMatch(PROBLEM);
