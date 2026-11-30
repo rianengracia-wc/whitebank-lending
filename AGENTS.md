@@ -31,6 +31,9 @@ MVP scope: only apps/api and apps/backoffice (plus packages/) are built. apps/we
 4. Every Scenario gets a test. Docs change in the same PR.
 5. /spec-review, manual test, /code-review until each is clean.
 6. Several slices: `scripts/run-slices.mjs` prepares one worktree and session per slice; each slice resumes from `openspec/changes/<id>/ship-state.md`. Only independent slices run in parallel; see openspec/changes/slice-runner/design.md.
+7. Never apply tasks directly (no `/openspec-apply-change` on its own, even for a small change): run `/plan-change`, then `/ship-change`. The independent tests, the fresh-agent reviews and the UI check live in that flow.
+8. Assumptions use a slice-scoped id, `A-S<slice>-<n>`, so parallel slices cannot collide.
+9. Session hygiene: write files with the file tool, not shell heredocs (an apostrophe breaks them); never put `git reset` or `git rebase` in a background command (a stale one can rewrite a branch later); never stop a process you did not start.
 
 ## Non-negotiables
 - Money uses decimal.js, never floats. Schedules and balances come from the core, never computed in lending code; in the MVP the core is simulated behind the contracts port (PRD P2, ADR-001).

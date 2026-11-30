@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { RESTRICTED_DECLINE_CODE } from '@whitebank/core/shared';
-import { buildRange, decisionMixIsEmpty, decisionMixView, durationText, funnelRows, periodText, presetRange, slaSentence, stageViews } from './reports-model';
+import type { CollectionsPerformanceDto, CollectionsPerformanceFigures } from '@whitebank/core/shared';
+import { buildRange, COLLECTIONS_NOTE, collectionsFigures, collectionsIsEmpty, collectionsRows, lowVolumeText, percentText, decisionMixIsEmpty, decisionMixView, durationText, funnelRows, periodText, presetRange, slaSentence, stageViews } from './reports-model';
 
 describe('reports model', () => {
   it('AC-RPT-11 builds the range, empty for all time, and rejects a bad one before the API', () => {
@@ -71,5 +72,52 @@ describe('reports model', () => {
     });
     expect(v.reasons.map((r) => r.text)).toEqual(['Declined (restricted)', 'Low income']);
     expect(decisionMixIsEmpty({ from: null, to: null, outcomes: { autoApproved: 0, declined: 0, referred: 0 }, overridden: 0, reasonCodes: [] })).toBe(true);
+  });
+
+  it('AC-RPT5-12 shows a rate as a whole percent from its 4-digit string, and No data yet for null', () => {
+    expect(percentText('0.7500')).toBe('75%');
+    expect(percentText('0.3536')).toBe('35%');
+    expect(percentText('0.3550')).toBe('36%');
+    expect(percentText('1.0000')).toBe('100%');
+    expect(percentText('0.0000')).toBe('0%');
+    expect(percentText(null)).toBe('No data yet');
+  });
+
+  const fig = (o: Partial<CollectionsPerformanceFigures> = {}): CollectionsPerformanceFigures => ({
+    cases: 4, cured: 1, contacts: 4, reached: 3, promises: 3, kept: 1, broken: 1, open: 1,
+    overdue: '32950.50', recovered: '11650.50', contactRate: '0.7500', promiseKeptRate: '0.5000', cureRate: '0.2500', recoveryRate: '0.3536', ...o,
+  });
+  const dto = (o: Partial<CollectionsPerformanceDto> = {}): CollectionsPerformanceDto => ({
+    simulated: true, from: null, to: null, lowVolume: false, rows: [{ bucket: '1-30', ...fig() }], totals: fig(), ...o,
+  });
+
+  it('AC-RPT5-12 words the four figures with their counts and the money helper', () => {
+    expect(collectionsFigures(fig())).toEqual([
+      { label: 'Contact rate', value: '75%', detail: '3 of 4 contacts reached the borrower' },
+      { label: 'Promise-kept rate', value: '50%', detail: '1 kept, 1 broken, 1 open' },
+      { label: 'Cure rate', value: '25%', detail: '1 of 4 cases cured' },
+      { label: 'Overdue cleared', value: '35%', detail: 'PHP 11,650.50 of PHP 32,950.50 overdue cleared' },
+    ]);
+  });
+
+  it('AC-RPT5-12 a null rate reads No data yet, never 0%, and keeps its counts', () => {
+    const f = collectionsFigures(fig({ contacts: 0, reached: 0, contactRate: null }));
+    expect(f[0]).toEqual({ label: 'Contact rate', value: 'No data yet', detail: '0 of 0 contacts reached the borrower' });
+  });
+
+  it('AC-RPT5-12 AC-RPT-11 detects an empty report from totals.cases, and words the low-volume note', () => {
+    expect(collectionsIsEmpty(dto())).toBe(false);
+    expect(collectionsIsEmpty(dto({ rows: [], totals: fig({ cases: 0 }) }))).toBe(true);
+    expect(lowVolumeText(7)).toBe('Based on 7 cases: rates are indicative only.');
+  });
+
+  it('AC-RPT5-12 lists the bucket rows then a Totals row, and carries the footnote', () => {
+    const rows = collectionsRows(dto({ rows: [{ bucket: '1-30', ...fig() }, { bucket: '90+', ...fig({ cases: 2, overdue: '10.00', recovered: '0.00' }) }] }));
+    expect(rows.map((r) => r.name)).toEqual(['1-30', '90+', 'Totals']);
+    expect(rows[1].figures).toEqual([
+      { label: 'Cases', value: '2' }, { label: 'Cured', value: '1' }, { label: 'Contacts', value: '4' }, { label: 'Reached', value: '3' },
+      { label: 'Promises kept', value: '1' }, { label: 'Promises broken', value: '1' }, { label: 'Overdue', value: 'PHP 10.00' }, { label: 'Recovered', value: 'PHP 0.00' },
+    ]);
+    expect(COLLECTIONS_NOTE).toBe('Cure and recovery mean the loan left the daily feed. The feed has no payments, so recovery is the overdue amount that cleared, not cash received.');
   });
 });

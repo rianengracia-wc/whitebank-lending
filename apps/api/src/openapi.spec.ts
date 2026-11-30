@@ -50,6 +50,8 @@ const ROUTES = [
   'GET /reports/funnel',
   'GET /reports/turnaround',
   'GET /reports/decision-mix',
+  // S10c
+  'GET /reports/collections-performance',
   // S2b
   'POST /applications/{id}/withdraw',
   'POST /applications/{id}/cancel',
@@ -90,6 +92,7 @@ const S3_ROUTES: [string, string][] = [
   ['get', '/reports/funnel'],
   ['get', '/reports/turnaround'],
   ['get', '/reports/decision-mix'],
+  ['get', '/reports/collections-performance'],
   ['post', '/applications/1b000000-0000-4000-8000-000000000001/withdraw'],
   ['post', '/applications/1b000000-0000-4000-8000-000000000001/cancel'],
   ['post', '/collections/feed/load'],
