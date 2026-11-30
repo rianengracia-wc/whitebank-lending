@@ -5,6 +5,11 @@ import type { BookedLoanDto } from '@whitebank/core/shared';
 import {
   canUseDemoPage,
   EMPTY_MARK_FORM,
+  FAILURE_BUTTONS,
+  isDemoModeOff,
+  switchErrorMessage,
+  switchesToClear,
+  switchRows,
   markErrorMessage,
   markFieldErrors,
   markResultWords,
@@ -15,7 +20,7 @@ import {
   type MarkFormErrors,
   type MarkFormValues,
 } from '../../lib/demo/demo-model';
-import { useBookedLoans, useMarkMissed } from '../../lib/queries';
+import { useBookedLoans, useClearSimulators, useMarkMissed, useSetSimulator, useSimulators } from '../../lib/queries';
 import { useFormat } from '../../lib/shared/tenant-context';
 import { useUser } from '../../lib/shared/user-context';
 import { Alert, inputClass, Loading, PageHeader, Section, Select, SimulatedLabel } from '../shared/primitives';
@@ -130,12 +135,75 @@ function MarkForm({ loan }: { loan: BookedLoanDto }) {
   );
 }
 
+const DISABLED = 'cursor-not-allowed opacity-70';
+
+function SimulateFailure() {
+  const sims = useSimulators();
+  const set = useSetSimulator();
+  const clear = useClearSimulators();
+  const pending = set.isPending || clear.isPending;
+  const busy = React.useRef(false);
+  const toClear = sims.data ? switchesToClear(sims.data) : [];
+  const refusal = set.error ?? clear.error;
+  const press = (run: () => void) => () => {
+    if (pending || busy.current) return;
+    busy.current = true; // the query cache reports pending a tick late, so a fast second press needs this
+    set.reset(); // a refusal from the last press is gone once the next one starts
+    clear.reset();
+    run();
+  };
+  React.useEffect(() => {
+    if (!pending) busy.current = false;
+  }, [pending]);
+  const clearDisabled = pending || toClear.length === 0;
+
+  return (
+    <Section title="Simulate a failure" simulated>
+      {sims.error && isDemoModeOff(sims.error) && (
+        <p role="status" className="rounded-md border border-border bg-muted px-3 py-2 text-sm font-medium">
+          Demo mode is off, so the failure switches cannot be changed.
+        </p>
+      )}
+      {sims.error && !isDemoModeOff(sims.error) && <Alert onRetry={() => sims.refetch()}>{switchErrorMessage(sims.error)}</Alert>}
+      {!sims.data && !sims.error && <Loading label="Loading the switches" />}
+      {sims.data && (
+        <div className="flex flex-col gap-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            {FAILURE_BUTTONS.map((b) => (
+              <div key={b.name} className="flex flex-col items-start gap-2">
+                <Button type="button" aria-disabled={pending} className={pending ? DISABLED : undefined} onClick={press(() => set.mutate({ name: b.name, body: b.body }))}>
+                  {set.isPending && set.variables?.name === b.name ? 'Setting…' : b.label}
+                </Button>
+                <p className="text-sm text-foreground/70">{b.effect}</p>
+              </div>
+            ))}
+          </div>
+          {refusal && <Alert>{switchErrorMessage(refusal)}</Alert>}
+          <ul aria-label="Switch states" className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
+            {switchRows(sims.data).map((r) => (
+              <li key={r.name}>
+                <span className="font-medium">{r.label}:</span> <span className="num">{r.words}</span>
+              </li>
+            ))}
+          </ul>
+          <div>
+            <Button type="button" variant="outline" aria-disabled={clearDisabled} className={clearDisabled ? DISABLED : undefined} onClick={() => !clearDisabled && press(() => clear.mutate(toClear))()}>
+              {clear.isPending ? 'Clearing…' : 'Clear all failures'}
+            </Button>
+          </div>
+        </div>
+      )}
+    </Section>
+  );
+}
+
 function DemoOperator() {
   const loans = useBookedLoans();
   const [selected, setSelected] = React.useState<string | null>(null);
   const loan = loans.data?.items.find((l) => l.accountNumber === selected) ?? null;
   return (
     <>
+      <SimulateFailure />
       <Section title="Booked loans" simulated>
         {loans.error && <Alert onRetry={() => loans.refetch()}>{markErrorMessage(loans.error)}</Alert>}
         {!loans.data && !loans.error && <Loading label="Loading the booked loans" />}
@@ -177,7 +245,7 @@ export function DemoScreen() {
       <PageHeader title="Demo operator">
         <SimulatedLabel />
       </PageHeader>
-      <p className="mb-4 text-sm text-foreground/70">The simulator switches are still used through the API. Here you mark a booked loan&apos;s installment missed; Collections picks it up at the next feed load.</p>
+      <p className="mb-4 text-sm text-foreground/70">Switch on a failure to show how a booking or a bureau check fails, or mark a booked loan&apos;s installment missed; Collections picks that up at the next feed load.</p>
       {canUseDemoPage(user.role) ? (
         <div className="flex flex-col gap-4">
           <DemoOperator />

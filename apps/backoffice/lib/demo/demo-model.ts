@@ -1,4 +1,4 @@
-import { can, type MarkedInstallmentDto, type MarkMissedInstallmentBody, type Role } from '@whitebank/core/shared';
+import { can, SIMULATOR_NAMES, type MarkedInstallmentDto, type MarkMissedInstallmentBody, type Role, type SetSimulatorBody, type SimulatorName, type SimulatorState, type SimulatorStateDto } from '@whitebank/core/shared';
 import { ApiError } from '../api';
 
 /** Cosmetic only: the API enforces it (ADR-003). */
@@ -47,6 +47,48 @@ export function markErrorMessage(error: unknown): string {
 export const tenorWords = (n: number): string => `${n} ${n === 1 ? 'installment' : 'installments'}`;
 
 export const missedWords = (missed: number[]): string => (missed.length === 0 ? 'None missed' : `Missed: ${missed.join(', ')}`);
+
+const SWITCH_LABELS: Record<SimulatorName, string> = {
+  bureau: 'Bureau',
+  kyc_aml: 'KYC/AML',
+  core: 'Core',
+  delinquency_feed: 'Delinquency feed',
+  virus_scan: 'Virus scan',
+  ocr: 'OCR',
+};
+
+/** The two failures the demo needs; the 3 is the port's bounded attempts (A-S12A-1). */
+export const FAILURE_BUTTONS: { name: SimulatorName; label: string; effect: string; body: SetSimulatorBody }[] = [
+  {
+    name: 'core',
+    label: 'Make the next booking fail (core outage for 3 calls)',
+    effect: 'Sets the core to outage for the next 3 calls; a booking uses all 3 and fails, and the switch then clears itself.',
+    body: { mode: 'outage', times: 3 },
+  },
+  {
+    name: 'bureau',
+    label: 'Make the next bureau check fail (bureau outage for 3 calls)',
+    effect: 'Sets the bureau to outage for the next 3 calls; a credit check uses all 3 and fails, and the switch then clears itself.',
+    body: { mode: 'outage', times: 3 },
+  },
+];
+
+export function switchWords(s: SimulatorState): string {
+  if (s.mode === 'off') return 'Working';
+  const mode = s.mode.charAt(0).toUpperCase() + s.mode.slice(1);
+  if (s.remaining === null) return `${mode} until cleared`;
+  return `${mode}, ${s.remaining} ${s.remaining === 1 ? 'call' : 'calls'} left`;
+}
+
+export const switchRows = (state: SimulatorStateDto): { name: SimulatorName; label: string; words: string }[] =>
+  SIMULATOR_NAMES.map((name) => ({ name, label: SWITCH_LABELS[name], words: switchWords(state[name]) }));
+
+export const switchesToClear = (state: SimulatorStateDto): SimulatorName[] => SIMULATOR_NAMES.filter((n) => state[n].mode !== 'off');
+
+/** The API answers 403 to the switches when demo mode is off (the console never reads the flag itself). */
+export const isDemoModeOff = (error: unknown): boolean => error instanceof ApiError && error.status === 403;
+
+export const switchErrorMessage = (error: unknown): string => (error instanceof ApiError ? error.message : 'Something went wrong. Try again.');
 
 export const markResultWords = (r: MarkedInstallmentDto, money: (value: string) => string): string =>
   `Installment ${r.installment} of ${r.accountNumber} marked missed, ${r.daysPastDue} days past due, due ${r.dueDate}, ${money(r.amount)}. Simulated. Sign in as Collections and load the feed.`;
