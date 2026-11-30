@@ -1,14 +1,14 @@
 import type { Metadata } from 'next';
 import { Bricolage_Grotesque, JetBrains_Mono, Manrope } from 'next/font/google';
 import { MAIN_CONTENT_ID, SkipLink } from '@whitebank/ui';
-import { ConsoleEnvError } from '../components/console-env-error';
-import { EnvLabel } from '../components/env-label';
-import { StaffShell } from '../components/staff-shell';
+import { ConsoleEnvError } from '../components/shared/console-env-error';
+import { EnvLabel } from '../components/shared/env-label';
+import { StaffShell } from '../components/shared/staff-shell';
 import { Providers } from '../lib/providers';
 import { appEnv, consoleEnvProblem } from '../lib/server';
-import { getCurrentUser } from '../lib/session';
-import { getTenantSettings, themeVars } from '../lib/tenant';
-import { TenantProvider } from '../lib/tenant-context';
+import { getCurrentUser } from '../lib/shared/session';
+import { getTenantSettings, themeVars } from '../lib/shared/tenant';
+import { TenantProvider } from '../lib/shared/tenant-context';
 import './globals.css';
 
 const manrope = Manrope({ subsets: ['latin'], variable: '--font-manrope', display: 'swap' });

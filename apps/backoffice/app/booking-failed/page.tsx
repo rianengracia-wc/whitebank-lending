@@ -1,5 +1,5 @@
-import { BookingFailedQueue } from '../../components/booking-failed-queue';
-import { requireUser } from '../../lib/session';
+import { BookingFailedQueue } from '../../components/booking-failed/booking-failed-queue';
+import { requireUser } from '../../lib/shared/session';
 
 export const metadata = { title: 'Booking failed' };
 

@@ -12,8 +12,8 @@ import type {
 } from '@whitebank/core/shared';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { DEFAULT_TENANT_SETTINGS, type TenantSettingsDto } from '@whitebank/core/shared';
-import { TenantProvider } from './lib/tenant-context';
-import { UserProvider } from './lib/user-context';
+import { TenantProvider } from './lib/shared/tenant-context';
+import { UserProvider } from './lib/shared/user-context';
 
 export const router: Record<'push' | 'replace' | 'refresh', Mock> = { push: vi.fn(), replace: vi.fn(), refresh: vi.fn() };
 export const nav = { pathname: '/applications' };

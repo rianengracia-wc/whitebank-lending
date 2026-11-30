@@ -1,5 +1,5 @@
-import { CaseView } from '../../../components/case-view';
-import { requireUser } from '../../../lib/session';
+import { CaseView } from '../../../components/case/case-view';
+import { requireUser } from '../../../lib/shared/session';
 
 export const metadata = { title: 'Case' };
 

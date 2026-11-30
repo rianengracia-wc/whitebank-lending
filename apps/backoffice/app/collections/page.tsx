@@ -1,5 +1,5 @@
-import { CollectionsScreen } from '../../components/collections-screen';
-import { requireUser } from '../../lib/session';
+import { CollectionsScreen } from '../../components/collections/collections-screen';
+import { requireUser } from '../../lib/shared/session';
 
 export const metadata = { title: 'Collections' };
 

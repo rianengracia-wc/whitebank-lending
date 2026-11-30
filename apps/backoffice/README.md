@@ -25,7 +25,7 @@ Maria's journey: paolo creates the application and accepts the offer, marco prep
 
 ## How the code is layered
 
-Components render. lib/queries.ts (TanStack Query) holds data and mutation state, lib/resources.ts has one typed function per API call, and pure functions in lib/ (`case-model.ts`, `status.ts`, `application-form.ts`) decide what a screen says or does, so they are unit-tested without rendering. See `.claude/skills/web-conventions/SKILL.md`.
+Components render. lib/queries.ts (TanStack Query) holds data and mutation state, lib/resources.ts has one typed function per API call, and pure functions in `lib/<feature>/` (`lib/shared/case-model.ts`, `lib/shared/status.ts`, `lib/applications/application-form.ts`) decide what a screen says or does, so they are unit-tested without rendering. Components live in `components/<route>/`, `components/case/` (the case page and its panels) or `components/shared/`; see "Frontend conventions" in the root `AGENTS.md` for the placement rule.
 
 ## How it talks to the API
 

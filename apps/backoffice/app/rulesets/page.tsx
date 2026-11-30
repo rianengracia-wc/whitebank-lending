@@ -1,5 +1,5 @@
-import { RuleSetsScreen } from '../../components/rulesets-screen';
-import { requireUser } from '../../lib/session';
+import { RuleSetsScreen } from '../../components/rulesets/rulesets-screen';
+import { requireUser } from '../../lib/shared/session';
 
 export const metadata = { title: 'Rule sets' };
 

@@ -1,5 +1,5 @@
-import { BookingQueue } from '../../components/booking-queue';
-import { requireUser } from '../../lib/session';
+import { BookingQueue } from '../../components/booking/booking-queue';
+import { requireUser } from '../../lib/shared/session';
 
 export const metadata = { title: 'Booking queue' };
 

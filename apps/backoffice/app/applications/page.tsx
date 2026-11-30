@@ -1,5 +1,5 @@
-import { ApplicationsList } from '../../components/applications-list';
-import { requireUser } from '../../lib/session';
+import { ApplicationsList } from '../../components/applications/applications-list';
+import { requireUser } from '../../lib/shared/session';
 
 export const metadata = { title: 'Applications' };
 
