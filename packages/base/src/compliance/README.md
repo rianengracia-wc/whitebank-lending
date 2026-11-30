@@ -11,7 +11,7 @@ A sanctions decline (KO_SANCTIONS) is escalated to Compliance. The status stays 
   application fails on the unique key and rolls the caller back.
 - `assertWritable(m, applicationId)`: throws 409 "This case is under Compliance review and is read-only." when an
   escalation row exists. Called first by the recommendation, approval, offer acceptance and booking actions.
-- `GET /queues/compliance` and `GET /applications/:id/compliance`: role `compliance` only. The detail returns the
+- `GET /queues/compliance` (optional `limit`, `offset`; `X-Total-Count` always, S14a) and `GET /applications/:id/compliance`: role `compliance` only. The detail returns the
   knockout, the staff text, the stored KYC/AML check result with its raw simulated reply, the escalation time and
   `simulated: true`. 403 for a case that was not escalated, 404 for an unknown id.
 

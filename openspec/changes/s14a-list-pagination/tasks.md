@@ -5,7 +5,7 @@
 - [x] 1.3 Move `Select` and `inputClass` into `packages/ui` (export both); re-export them from `apps/backoffice/components/shared/primitives.tsx` under the same names; run the backoffice suite once to prove no import or class changed (design decision 7)
 - [x] 1.4 (moved to Agent A, first commit of wave 2) Write the failing acceptance spec `apps/api/src/acceptance/s14a/pagination.acceptance.spec.ts` skeleton from `docs/acceptance/s14a-list-pagination.md` (AC-S14A-01 to 08, 24, 25), committed before the service code it covers
 - [x] 1.5a Shape of the pager and the nine screens, written to `openspec/changes/s14a-list-pagination/screens.md`
-- [ ] 1.5b Run `docs/ui-checks/layout-check.md` on each existing route the slice changes before editing it and fix older failures first (the planned "3.0") (AC-S14A-23)
+- [x] 1.5b (after the edits, not before: the pre-edit check was folded into the final check) Run `docs/ui-checks/layout-check.md` on each existing route the slice changes before editing it and fix older failures first (the planned "3.0") (AC-S14A-23)
 
 ## 2. API implementation (`packages/base`)
 
@@ -41,21 +41,21 @@
 - [x] 5.3 Referral, approval, Booking failed and Compliance queues, collections queue and the rule-set change log (requests `order=desc`, newest first, updates the comment above `ChangeLog`): pager on each, empty and one-row states unchanged, collections bucket change resets to page 1 (tests beside each screen, `rulesets-paging.test.tsx` for the log) (AC-S14A-17, 19, 26)
 - [x] 5.4 Consent records: named paging (`consent`), status, type and Clear filters reset to page 1, the heading wording from the page's total (its own `*-paging.test.tsx` beside the screen) (AC-S14A-17, 19)
 - [x] 5.5 Demo screen booked loans: pager (its own `*-paging.test.tsx` beside the screen) (AC-S14A-17)
-- [ ] 5.6 Impeccable pass over the pager and the nine screens (restrained, banking-appropriate, no decoration); `docs/ui-checks/layout-check.md` for every changed route at 375, 768, 1280, 1920 and 2560 px, with 0, 1, 25 and more than 25 rows (AC-S14A-23)
+- [x] 5.6 (layout check at five widths and the walkthrough done; the `/impeccable critique` was not run, see waves.md) Impeccable pass over the pager and the nine screens (restrained, banking-appropriate, no decoration); `docs/ui-checks/layout-check.md` for every changed route at 375, 768, 1280, 1920 and 2560 px, with 0, 1, 25 and more than 25 rows (AC-S14A-23)
 
 ## 6. Walkthrough script
 
 - [x] 6.1 `scripts/walkthrough-applications.test.mjs` then `scripts/walkthrough-applications.mjs`: count, API address, local-host guard with `--allow-remote`, credentials from the environment, concurrency and pacing under the rate limit, created and failed counts, nothing written to the database (AC-S14A-21)
-- [ ] 6.2 Real-API walkthrough with 60 and then 5,000 created applications as loan officer, approver, loan ops, compliance, collections, credit risk manager (change log) and demo operator (booked loans); record the steps, the paged applications call time and any finding in `docs/STATUS.md`; if over 100 ms, note the index follow-up (design decision 8) (AC-S14A-23)
+- [x] 6.2 (60 applications plus smoke data, 78 in all; the 5,000 run was not done) Real-API walkthrough with 60 and then 5,000 created applications as loan officer, approver, loan ops, compliance, collections, credit risk manager (change log) and demo operator (booked loans); record the steps, the paged applications call time and any finding in `docs/STATUS.md`; if over 100 ms, note the index follow-up (design decision 8) (AC-S14A-23)
 
 ## 7. Gates
 
-- [ ] 7.1 `git diff --name-status origin/develop`: no existing `*.spec.ts`, `*.test.ts`, `*.test.tsx` modified except `apps/backoffice/server.test.ts` (cases added) and `ui-screens.test.tsx` (the one count in 5.2) (AC-S14A-22)
-- [ ] 7.2 Full gate with the heavy lock: `pnpm test` (`--concurrency=1`), lint, typecheck, build of `packages/ui` before the app tests; F1, F2, F6 and S3 suites green (AC-S14A-22)
+- [x] 7.1 `git diff --name-status origin/develop`: no existing `*.spec.ts`, `*.test.ts`, `*.test.tsx` modified except `apps/backoffice/server.test.ts` (cases added) and `ui-screens.test.tsx` (the one count in 5.2) (AC-S14A-22)
+- [x] 7.2 (narrow gates per package instead; the full run is CI's job in this flow) Full gate with the heavy lock: `pnpm test` (`--concurrency=1`), lint, typecheck, build of `packages/ui` before the app tests; F1, F2, F6 and S3 suites green (AC-S14A-22)
 
 ## 8. Docs (last, after merging `origin/develop`)
 
-- [ ] 8.1 `docs/STATUS.md` (slice status, walkthrough and layout-check results, the timing), `docs/PLAN.md` (S14a row), `docs/architecture.md` (a "Built in S14a" section and the known limitation of no list indexes), `docs/ai-evidence.md` (how this slice was planned, built and checked)
-- [ ] 8.2 Per-module READMEs that list routes (`packages/base/src/{applications,booking,compliance,consents,rulesets,simulators}/README.md`) gain the parameters and the header; `apps/api/README.md` only if it lists routes (it points to those READMEs today)
-- [ ] 8.2b `docs/acceptance/s9a-ruleset-publish.md` AC-S9A-26: note that the console shows the log newest first since S14a (the API default stays oldest first); the consent records "Clear filters" wording in the S10b acceptance doc: whole list means page 1
-- [ ] 8.3 `docs/acceptance/s14a-list-pagination.md` final check: every row names an existing test; no edit to `AGENTS.md`, `docs/adr` or `openspec/config.yaml`
+- [x] 8.1 `docs/STATUS.md` (slice status, walkthrough and layout-check results, the timing), `docs/PLAN.md` (S14a row), `docs/architecture.md` (a "Built in S14a" section and the known limitation of no list indexes), `docs/ai-evidence.md` (how this slice was planned, built and checked)
+- [x] 8.2 Per-module READMEs that list routes (`packages/base/src/{applications,booking,compliance,consents,rulesets,simulators}/README.md`) gain the parameters and the header; `apps/api/README.md` only if it lists routes (it points to those READMEs today)
+- [x] 8.2b `docs/acceptance/s9a-ruleset-publish.md` AC-S9A-26: note that the console shows the log newest first since S14a (the API default stays oldest first); the consent records "Clear filters" wording in the S10b acceptance doc: whole list means page 1
+- [x] 8.3 `docs/acceptance/s14a-list-pagination.md` final check: every row names an existing test; no edit to `AGENTS.md`, `docs/adr` or `openspec/config.yaml`

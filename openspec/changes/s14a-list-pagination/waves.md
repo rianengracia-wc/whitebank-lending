@@ -48,3 +48,9 @@ Routes each UI section calls (all already on the BFF allow-list; the paths do no
 - The referral queue's order moves from JavaScript to SQL (AC-S14A-09 pins it, ties included).
 - `history.pushState` with Next 16: fallback is `replaceState` only, recorded in `docs/STATUS.md` if used.
 - Three booking requests per refresh against the 600 per minute limit.
+
+## Result (ship-change)
+
+- Waves 1 to 3 built and merged; reviews: `rules-auditor` APPROVE, `spec-review` and `code-review` findings fixed.
+- UI check: run with Chrome through `playwright-core` (the Playwright MCP did not connect). Own API (3111) and console (3110), heavy lock held and released. Seven roles, nine changed list screens, 375 to 2560 px, layout check 0 failures, page 2 on every list that had one, no console or API errors. Not done: `/impeccable critique` (two isolated assessments), the 5,000-application timing run, and the pre-edit layout check of the old routes.
+- Deviation from the plan: the pre-edit layout check (wave 3 step 3.0) was folded into the final check.

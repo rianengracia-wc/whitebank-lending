@@ -18,7 +18,7 @@ external provider is involved, and every consent text is simulated sample text (
 - `POST /applications/:id/consents/:type/grant` and `.../revoke` (reason 3 to 500 characters): loan officer only. One
   transaction on the application row lock: `assertWritable` (Compliance review is read-only), the status rule, the
   event, and a history entry (`grant_consent` or `revoke_consent`, status unchanged). Terms is refused with 409.
-- `GET /consent-records`: Compliance only, read-only, across cases, filters `status` and `type`, at most 200 rows and the
+- `GET /consent-records`: Compliance only, read-only, across cases, filters `status` and `type`, at most 200 rows without `limit` (with `limit` and `offset` it pages the whole set, up to 100 a page, and `X-Total-Count` equals `total`) and the
   total. Guarded by `@Roles('compliance')`, not a `ROLE_ACTIONS` entry (see design decision 11).
 - `assertNotRevoked(m, app)`: called beside `assertWritable` in recommend, approval (not decline), accept-offer, prepare,
   approve-booking and retry. While credit check or data processing is revoked it answers 409 naming the consent.
