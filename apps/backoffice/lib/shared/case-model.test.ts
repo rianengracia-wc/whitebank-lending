@@ -140,3 +140,24 @@ describe('closure (AC-S2B-20, 21)', () => {
     expect(closureLine(application({ status: 'Expired', closure: { kind: 'Expired', reason: 'Offer validity elapsed', byName: null, at } }), when)).toBe('The offer expired on @2026-11-29 without being accepted.');
   });
 });
+
+describe('S15a terms in force and who prepares', () => {
+  const offer = (amount: string, tenorMonths: number) => ({ amount, tenorMonths, annualRate: '12.00', expiresAt: null });
+
+  it('AC-S15A-01 the terms in force are the offer once there is one, else the request', () => {
+    const counter = application({ amount: '200000.00', tenorMonths: 36, offer: offer('120000.00', 36) });
+    expect(loanTerms(counter)).toEqual({ amount: '120000.00', tenorMonths: 36 });
+    expect(loanTerms(application({ amount: '200000.00', tenorMonths: 36, offer: null }))).toEqual({ amount: '200000.00', tenorMonths: 36 });
+    expect(loanTerms(application({ amount: '200000.00', tenorMonths: 36, offer: offer('120000.00', 24) })).tenorMonths).toBe(24);
+  });
+
+  it('AC-S15A-13 only loan ops is offered Prepare booking; the supervisor still approves', () => {
+    const accepted = application({ status: 'Offer accepted' });
+    expect(nextAction(accepted, allowed('loan_ops'))?.path).toBe('booking');
+    for (const role of ['loan_ops_supervisor', 'loan_officer', 'approver', 'compliance', 'collections', 'demo_operator'] as const) {
+      expect(nextAction(accepted, allowed(role))).toBeNull();
+    }
+    expect(nextAction(application({ status: 'Pending booking approval' }), allowed('loan_ops_supervisor'))?.path).toBe('booking/approve');
+    expect(nextAction(application({ status: 'Pending booking approval' }), allowed('loan_ops'))).toBeNull();
+  });
+});

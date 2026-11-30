@@ -82,3 +82,14 @@ describe('failed booking panel', () => {
     expect(api.sent('POST /applications/app-1/booking/retry')).toHaveLength(1);
   });
 });
+
+describe('S15a the retry confirmation names the terms in force', () => {
+  it('AC-S15A-05 a counter-offer case is retried at its offered amount and tenor', async () => {
+    mockApi({});
+    const joel = { ...failed, amount: '200000.00', tenorMonths: 36, offer: { amount: '120000.00', tenorMonths: 36, annualRate: '12.00', expiresAt: null } };
+    renderAs('loan_ops', <BookingFailedPanel application={joel} />);
+    await userEvent.click(screen.getByRole('button', { name: /^Retry booking for/ }));
+    expect(screen.getByText(/120,000\.00 over 36 months/)).toBeInTheDocument();
+    expect(screen.queryByText(/200,000/)).not.toBeInTheDocument();
+  });
+});

@@ -1,4 +1,4 @@
-import { buildSchedule, testing } from '@whitebank/base';
+import { SEED_IDS, buildSchedule, testing } from '@whitebank/base';
 import { approve, boot, call, countRows, itDb, newApplicant, prepare, shutdown, statusOf, type Ctx } from '../acceptance/support';
 
 describe('accepting and booking an approved offer (tasks 4.4, 4.5)', () => {
@@ -57,7 +57,8 @@ describe('accepting and booking an approved offer (tasks 4.4, 4.5)', () => {
     await accept(id);
     const own = await make('Approved');
     await accept(own);
-    await prepare(ctx, own, 'ella');
+    await prepare(ctx, own, 'marco');
+    await ctx.ds.query('UPDATE booking_requests SET prepared_by = $1 WHERE application_id = $2', [SEED_IDS.ella, own]); // the supervisor cannot prepare (A-S15A-1): she is stored as the preparer
     expect((await approve(ctx, own, 'k-maker', 'ella')).status).toBe(403);
     expect(await statusOf(ctx, own)).toBe('Pending booking approval');
     await prepare(ctx, id);
