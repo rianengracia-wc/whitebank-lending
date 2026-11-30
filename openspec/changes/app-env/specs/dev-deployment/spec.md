@@ -1,3 +1,12 @@
+## MODIFIED Requirements
+
+### Requirement: Deploying does not change application behaviour
+Apart from the seeders table and the seed runner, the change that introduced deployment (s4b-deployment) SHALL NOT alter any API route, screen, response or rule. The only source files it may touch are the seed (`packages/base/src/seed.ts`), its test helper, the new migration, the seed script's output line and the README section about the seed. Later changes are bound by their own specs and are not limited to those files.
+
+#### Scenario: Only the seed changes
+- **WHEN** the diff of the s4b-deployment change against `develop` is listed
+- **THEN** the only paths under `apps/` and `packages/` are the new migration, `packages/base/src/seed.ts`, `packages/base/src/seed.spec.ts`, `packages/base/src/schema.spec.ts`, `packages/base/src/test-support/index.ts`, `apps/api/src/seed.ts` and `apps/api/README.md`, and the existing test suites pass
+
 ## ADDED Requirements
 
 ### Requirement: The deploy configuration is organised per environment and every environment names itself
