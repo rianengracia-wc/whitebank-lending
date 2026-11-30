@@ -50,14 +50,7 @@ export function LoginForm() {
           <span aria-hidden="true" className="grid size-10 place-items-center rounded-lg bg-accent font-display text-lg font-bold text-white">W</span>
           <span className="font-display text-lg font-semibold tracking-tight">{PRODUCT_NAME}</span>
         </div>
-        <div className="hidden max-w-lg lg:my-auto lg:block">
-          <p className="font-display text-3xl font-semibold tracking-tight">Loan decisions you can explain.</p>
-          <div className="mt-8 space-y-4 text-base leading-relaxed text-sidebar-foreground/85">
-            <p>Every decision shows its inputs, rule set version and reason codes.</p>
-            <p>Money is exact, end to end.</p>
-            <p>The same person never prepares and approves a booking.</p>
-          </div>
-        </div>
+        <p className="hidden max-w-lg font-display text-3xl font-semibold tracking-tight lg:my-auto lg:block">Staff console for loan origination and booking.</p>
         <p className="hidden max-w-lg text-xs text-sidebar-foreground/70 lg:block">Bureau, KYC and AML, core banking and e-signature are simulated.</p>
       </aside>
       <div className="flex items-start justify-center bg-background px-4 py-8 sm:px-8 sm:py-12 lg:col-span-7 lg:items-center">
