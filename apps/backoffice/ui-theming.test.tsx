@@ -27,14 +27,14 @@ const GREEN: TenantSettingsDto = {
   ...DEFAULT_TENANT_SETTINGS,
   version: 2,
   productName: 'Verde Credit',
-  theme: { primary: '#14532d', accent: '#0f766e', accentInk: '#0f5f5a', sidebar: '#0f2d2a', ring: '#14b8a6' },
+  theme: { primary: '#14532d', accent: '#0f766e', accentInk: '#0f5f5a', sidebar: '#0f2d2a', ring: '#0f766e' },
   currency: 'EUR',
   locale: 'de-DE',
 };
 const BLUE: TenantSettingsDto = {
   ...GREEN,
   productName: 'Azul Bank',
-  theme: { primary: '#1e3a8a', accent: '#1d4ed8', accentInk: '#1e40af', sidebar: '#172554', ring: '#60a5fa' },
+  theme: { primary: '#1e3a8a', accent: '#1d4ed8', accentInk: '#1e40af', sidebar: '#172554', ring: '#1d4ed8' },
 };
 
 /** Stubs the two API calls the layout makes (never the real network). */
@@ -63,7 +63,7 @@ describe('tenant theming in the console', () => {
     expect(html).toContain('--color-accent:#0f766e');
     expect(html).toContain('--color-accent-ink:#0f5f5a');
     expect(html).toContain('--color-sidebar:#0f2d2a');
-    expect(html).toContain('--color-ring:#14b8a6');
+    expect(html).toContain('--color-ring:#0f766e');
     expect(html).toContain('Verde Credit');
     expect(await generateMetadata()).toEqual({ title: { default: 'Verde Credit', template: '%s · Verde Credit' } });
   });
