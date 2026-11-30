@@ -46,9 +46,9 @@ projects:
               # The seeded users and applicants are synthetic (password Demo#2026), so seeding in production mode is intended.
               - key: ALLOW_DEMO_SEED
                 value: "true"
-              # true lets the demo operator flip the simulator failure switches; set it only while recording the demo.
+              # true lets the demo operator flip the simulator failure switches. On for the develop environment so the demo and the video can show the failure cases; a staging or production block keeps it false.
               - key: DEMO_MODE
-                value: "false"
+                value: "true"
               - key: PORT_TIMEOUT_MS
                 value: "2000"
               - key: PORT_MAX_ATTEMPTS
