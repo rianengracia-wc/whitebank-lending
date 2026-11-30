@@ -1,5 +1,5 @@
 Status: running
-Wave: 1 of 4
-Gates: proposal APPROVE (notes fixed @ 7ffb8f0 area); wave 1 narrow gate (lint, typecheck, server.test, booking-failed screens, nav) passed
+Wave: 3 of 4
+Gates: proposal APPROVE (two notes fixed); wave 1 narrow gate @ 1d9e3e3; wave 2 merged (A, B, independent tests) and wave 3 narrow gate passed (s6c acceptance 21, independent 24, openapi and booking-failure specs, backoffice 21, lint, typecheck)
 Open decisions: none
-Last result: contracts frozen (DTO, stub service, module provider, route lists, BFF allow-list, mockApi default); openapi.spec waits for the route in wave 2
+Last result: API, screen and independent tests merged and green; next step 3 criteria check, step 4 fresh-agent reviews

@@ -290,9 +290,9 @@ describe('S6C independent: booking reconciliation report', () => {
   itDb('AC-S6C-07 a booking request that does not fit the status is BOOKING_REQUEST_MISMATCH (Booked, Booking failed, Pending booking approval)', async () => {
     const booked = await mkBooked();
     await ds.query(`UPDATE booking_requests SET status = 'pending' WHERE application_id = $1`, [booked.id]);
-    const failedCase = await testing.createApplicationInStatus(ds, { status: 'Booking failed', applicantId: await newApplicant(ctx) });
+    const failedCase = await testing.createApplicationInStatus(ds, { status: 'Booking failed', applicantId: await newApplicant(ctx), failedBooking: { key: 'k-s6c-07-a' } });
     const pendingCase = await testing.createApplicationInStatus(ds, { status: 'Pending booking approval', applicantId: await newApplicant(ctx) });
-    const failedOk = await testing.createApplicationInStatus(ds, { status: 'Booking failed', applicantId: await newApplicant(ctx) });
+    const failedOk = await testing.createApplicationInStatus(ds, { status: 'Booking failed', applicantId: await newApplicant(ctx), failedBooking: { key: 'k-s6c-07-b' } });
     const pendingOk = await testing.createApplicationInStatus(ds, { status: 'Pending booking approval', applicantId: await newApplicant(ctx) });
     await ds.query(`UPDATE booking_requests SET status = 'approved' WHERE application_id = $1`, [failedCase]);
     await ds.query(`UPDATE booking_requests SET status = 'failed' WHERE application_id = $1`, [pendingCase]);
