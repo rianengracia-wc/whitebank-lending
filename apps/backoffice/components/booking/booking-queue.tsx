@@ -15,13 +15,19 @@ const GROUPS: { name: string; title: string; status: ApplicationStatus; empty: s
   { name: 'booked', title: 'Booked', status: 'Booked', empty: 'No loans have been booked yet.' },
 ];
 
-/** One status group with its own page, so the groups page independently. */
-function QueueGroup({ name, title, status, empty }: (typeof GROUPS)[number]) {
-  const fmt = useFormat();
+/** One status group's own page and request, so the groups page independently. */
+function useGroup(name: string, status: ApplicationStatus) {
   // The first call gives the page asked for; the second knows the total and corrects a page past the last one.
   const asked = usePaging(name);
-  const { data, error, refetch, isPlaceholderData } = useApplicationsPage({ status, page: asked.page, size: asked.size });
-  const { page, size, setPage, setSize } = usePaging(name, data?.total);
+  const query = useApplicationsPage({ status, page: asked.page, size: asked.size });
+  const paging = usePaging(name, query.data?.total);
+  return { query, paging };
+}
+
+function QueueGroup({ title, status, empty, query, paging }: (typeof GROUPS)[number] & ReturnType<typeof useGroup>) {
+  const fmt = useFormat();
+  const { data, error, refetch, isPlaceholderData } = query;
+  const { page, size, setPage, setSize } = paging;
   const total = data?.total ?? 0;
   return (
     <section aria-labelledby={`g-${status}`}>
@@ -32,7 +38,6 @@ function QueueGroup({ name, title, status, empty }: (typeof GROUPS)[number]) {
         {data && <span aria-label={`${total} cases`} className="num rounded-full bg-muted px-2 py-0.5 text-sm font-medium text-foreground/70">{total}</span>}
       </div>
       {error && <Alert onRetry={() => refetch()}>{errorMessage(error)}</Alert>}
-      {!data && !error && <Loading label={`Loading ${title.toLowerCase()}`} rows={1} />}
       {data && total === 0 && <p className="text-sm text-foreground/70">{empty}</p>}
       {data && total > 0 && (
         <>
@@ -65,14 +70,23 @@ function QueueGroup({ name, title, status, empty }: (typeof GROUPS)[number]) {
 }
 
 export function BookingQueue() {
+  const ready = useGroup(GROUPS[0].name, GROUPS[0].status);
+  const waiting = useGroup(GROUPS[1].name, GROUPS[1].status);
+  const booked = useGroup(GROUPS[2].name, GROUPS[2].status);
+  const groups = [ready, waiting, booked];
+  // As before, the queue appears once it has loaded; a group that failed shows its own alert beside the others.
+  const loading = groups.some((g) => !g.query.data && !g.query.error);
   return (
     <>
       <PageHeader title="Booking queue" />
-      <div className="flex flex-col gap-8">
-        {GROUPS.map((g) => (
-          <QueueGroup key={g.status} {...g} />
-        ))}
-      </div>
+      {loading && <Loading label="Loading the queue" />}
+      {!loading && (
+        <div className="flex flex-col gap-8">
+          {GROUPS.map((g, i) => (
+            <QueueGroup key={g.status} {...g} {...groups[i]} />
+          ))}
+        </div>
+      )}
     </>
   );
 }
