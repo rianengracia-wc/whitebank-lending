@@ -23,7 +23,7 @@ describe('loadConfig', () => {
     expect(loadConfig({ ...env, NODE_ENV: 'development' }).jwtSecret).toBe(env.JWT_SECRET);
   });
 
-  it('defaults PORT to 3001 and reads the settings', () => {
+  it('AC-RL-05 defaults PORT to 3001, the throttle to 600 per 60000 ms, and reads the settings', () => {
     expect(loadConfig({ DATABASE_URL: 'postgres://x', JWT_SECRET: SECRET })).toEqual({
       databaseUrl: 'postgres://x',
       port: 3001,
@@ -32,8 +32,14 @@ describe('loadConfig', () => {
       portTimeoutMs: 2000,
       portMaxAttempts: 3,
       portBackoffMs: 200,
+      throttleLimit: 600,
+      throttleTtlMs: 60000,
       appEnv: 'develop',
     });
+  });
+
+  it.each(['0', 'many'])('AC-RL-05 THROTTLE_LIMIT %s fails naming the setting', (value) => {
+    expect(() => loadConfig({ DATABASE_URL: 'postgres://x', JWT_SECRET: SECRET, THROTTLE_LIMIT: value })).toThrow(/THROTTLE_LIMIT/);
   });
 
   describe('APP_ENV', () => {

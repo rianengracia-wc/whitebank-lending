@@ -9,6 +9,9 @@ export interface AppConfig {
   portTimeoutMs: number;
   portMaxAttempts: number;
   portBackoffMs: number;
+  /** Requests allowed per client IP in each window, on every route (sign-in has its own tighter limit). */
+  throttleLimit: number;
+  throttleTtlMs: number;
   /** Which deployment this is; required in production mode, `develop` otherwise. */
   appEnv: 'develop' | 'staging';
 }

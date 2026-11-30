@@ -21,6 +21,7 @@
     "@nestjs/common": "^11",
     "@nestjs/core": "^11",
     "@nestjs/jwt": "^11",
+    "@nestjs/throttler": "^6",
     "@nestjs/typeorm": "^11",
     "@whitebank/contracts": "workspace:^",
     "@whitebank/core": "workspace:^",
