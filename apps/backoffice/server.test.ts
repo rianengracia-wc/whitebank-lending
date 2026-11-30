@@ -158,16 +158,44 @@ describe('/api/bff proxy', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('AC-S3-33 forwards the S3 routes: the failed-booking and Compliance queues, the compliance detail and the retry; the simulator switches stay out', async () => {
+  describe('AC-S12A-08 the simulator switch routes', () => {
+    const send = (method: string, path: string[], headers: Record<string, string> = {}) =>
+      bffPost(new Request(`http://localhost:3000/api/bff/${path.join('/')}`, { method, headers, body: method === 'GET' || method === 'DELETE' ? undefined : '{"mode":"outage","times":3}' }), { params: Promise.resolve({ path }) });
+
+    it('forwards GET dev/simulators and PUT dev/simulators/<name> with the token and the body, and passes the answer through', async () => {
+      jar.get.mockReturnValue({ value: 'tok' });
+      const fetchMock = vi.fn(async () => new Response('{"mode":"outage","remaining":3}', { status: 200 }));
+      vi.stubGlobal('fetch', fetchMock);
+      expect((await call('GET', ['dev', 'simulators'])).status).toBe(200);
+      const res = await send('PUT', ['dev', 'simulators', 'core'], { origin: 'http://localhost:3000' });
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual({ mode: 'outage', remaining: 3 });
+      const [url, init] = fetchMock.mock.calls.at(-1) as unknown as [string, { method: string; body: string; headers: Record<string, string> }];
+      expect(url).toMatch(/\/dev\/simulators\/core$/);
+      expect(init).toMatchObject({ method: 'PUT', body: '{"mode":"outage","times":3}', headers: { Authorization: 'Bearer tok' } });
+    });
+
+    it('refuses a cross-site PUT with 403 and every near miss with 404 or 405, and never reaches the API', async () => {
+      const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
+      vi.stubGlobal('fetch', fetchMock);
+      expect((await send('PUT', ['dev', 'simulators', 'core'], { origin: 'http://evil.example' })).status).toBe(403);
+      for (const path of [['dev', 'simulators', 'core']]) expect((await call('GET', path)).status).toBe(404);
+      for (const path of [['dev', 'simulators'], ['dev', 'simulators', 'core', 'x'], ['dev', 'simulators', 'nope']]) expect((await send('PUT', path)).status).toBe(404);
+      expect((await send('POST', ['dev', 'simulators', 'core'])).status).toBe(404);
+      expect((await send('POST', ['dev', 'simulators'])).status).toBe(404);
+      expect((await send('DELETE', ['dev', 'simulators', 'core'])).status).toBe(405);
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+  });
+
+  it('AC-S3-33 forwards the S3 routes: the failed-booking and Compliance queues, the compliance detail and the retry', async () => {
     const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);
     for (const path of [['queues', 'booking-failed'], ['queues', 'compliance'], ['applications', 'a1', 'compliance']]) expect((await call('GET', path)).status).toBe(200);
     expect((await call('POST', ['applications', 'a1', 'booking', 'retry'])).status).toBe(200);
     fetchMock.mockClear();
-    // near misses and the dev endpoint are refused and never reach the API
-    for (const path of [['queues', 'booking-failed', 'x'], ['applications', 'a1', 'compliance', 'x'], ['dev', 'simulators'], ['dev', 'simulators', 'bureau']]) expect((await call('GET', path)).status).toBe(404);
-    const put = await bffPost(new Request('http://localhost:3000/api/bff/dev/simulators/bureau', { method: 'PUT' }), { params: Promise.resolve({ path: ['dev', 'simulators', 'bureau'] }) });
-    expect(put.status).toBe(404);
+    // near misses are refused and never reach the API (the simulator switches are AC-S12A-08)
+    for (const path of [['queues', 'booking-failed', 'x'], ['applications', 'a1', 'compliance', 'x']]) expect((await call('GET', path)).status).toBe(404);
     expect((await call('POST', ['queues', 'booking-failed'])).status).toBe(404);
     expect((await call('GET', ['queues', 'booking-reconciliation'])).status).toBe(200); // AC-S6C-16
     fetchMock.mockClear();
