@@ -139,7 +139,7 @@ Module totals match the PRD: PC 9, INT 9, WF 12, DOC 7, COL 6, BKG 6, SS 8, CLX 
 
 | ID | Module | Requirement | Status | Note |
 |---|---|---|---|---|
-| LND-BKG-005 | BKG | Booking failure handling, exception queue, reconciliation | Partial | Booking failed status and queue; no reconciliation report. Rest: S10. |
+| LND-BKG-005 | BKG | Booking failure handling, exception queue, reconciliation | In (Partial) | Booking failed status and queue (S3); reconciliation report (S6c): read-only consistency check of our own records for loan ops and the supervisor on the Booking failed screen, simulated. Cut: comparison against the core (no list or read method on the port), repair actions, scheduled runs, exports (docs/deferrals.md). |
 | LND-IH-003 | IH | Timeouts, retries, circuit breakers, fallback to referral | Partial | Timeout, bounded retry, bureau outage routes to referral; no circuit breaker. |
 | LND-IH-009 | IH | Conformance suite per service category | Partial | One suite each for bureau, KYC/AML, core, run against the simulators. |
 | LND-NFR-002 | NFR | API under 500 ms p95 | Partial | Local timing assertion only; no load test. Rest: S11. |

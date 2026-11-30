@@ -15,6 +15,7 @@ import type {
   LogContactBody,
   ApplicationDto,
   BookingFailedRowDto,
+  BookingReconciliationDto,
   ComplianceDetailDto,
   ComplianceRowDto,
   ConsentRecordsDto,
@@ -117,6 +118,7 @@ export const resources = {
   decline: (id: string, body: NewDecline) =>
     api<ApplicationDto>(`/applications/${id}/decline`, { method: 'POST', body: JSON.stringify(body) }),
   bookingFailedQueue: () => api<BookingFailedRowDto[]>('/queues/booking-failed'),
+  bookingReconciliation: () => api<BookingReconciliationDto>('/queues/booking-reconciliation'),
   complianceQueue: () => api<ComplianceRowDto[]>('/queues/compliance'),
   funnelReport: (range = '') => api<FunnelReportDto>(`/reports/funnel${range}`),
   turnaroundReport: (range = '') => api<TurnaroundReportDto>(`/reports/turnaround${range}`),

@@ -39,6 +39,7 @@ const ROUTES = [
   'GET /holiday-calendar',
   // S3
   'GET /queues/booking-failed',
+  'GET /queues/booking-reconciliation',
   'POST /applications/{id}/booking/retry',
   'GET /queues/compliance',
   'GET /applications/{id}/compliance',
@@ -83,6 +84,7 @@ const ROUTES = [
 
 const S3_ROUTES: [string, string][] = [
   ['get', '/queues/booking-failed'],
+  ['get', '/queues/booking-reconciliation'],
   ['post', '/applications/1b000000-0000-4000-8000-000000000001/booking/retry'],
   ['get', '/queues/compliance'],
   ['get', '/applications/1b000000-0000-4000-8000-000000000001/compliance'],

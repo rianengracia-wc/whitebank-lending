@@ -22,3 +22,5 @@ An outage costs a referral, not an application; a failed booking is visible and 
 
 ## Reconsider if
 More than one API instance runs, a real provider brings its own retry semantics, or a reconciliation report is built (S10).
+
+Reviewed 2026-11-30 (S6c, LND-BKG-005): the third trigger was met when the reconciliation report was built, and R1 to R5 stand unchanged. The report is a read-only consistency check of our own records (A-S6C-1) shown to loan ops and the supervisor; it changes neither the bounded attempts, the stored key, the retry nor the history entries, and a retry by loan ops stays the only repair of a Booking failed case. It does not compare with the core because the core port has no list or read method (docs/deferrals.md); reconsider R3 and this ADR when a real core adapter adds one, or when a repair action on a difference is designed.

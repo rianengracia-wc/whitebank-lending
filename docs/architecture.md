@@ -146,6 +146,7 @@ Simulated output is labelled in the UI, the decision record and history.
 ## Built in S10c (collections performance report)
 
 - `packages/base/src/reports`: `ReportsService.collectionsPerformance` runs one on-request SQL aggregate over `collection_cases`, `collection_contacts` and `collection_promises` for the cases created in the range, and computes rates and sums with decimal.js (`GET /reports/collections-performance`, `@Roles('loan_ops_supervisor')`, GET only, no table, no migration). The date-range validation is shared with the other reports (`parseRange`).
+- `packages/base/src/booking`: `BookingReconciliationService` (S6c) serves `GET /queues/booking-reconciliation` for loan ops and the supervisor on the same controller as the Booking failed queue. It reads the booking cases in one `REPEATABLE READ READ ONLY` snapshot (applications, booking requests, decision records, approvals, `sim_loan_accounts`, `sim_schedule_rows`, `sim_disbursements`, the Booking failed history entries), applies seven checks in a pure function with decimal.js and writes nothing; it never asks the core (the port has no read method). The Booking failed screen shows it as a section.
 - `packages/core`: `CollectionsPerformanceDto` and `COLLECTIONS_REPORT_MIN_CASES`. No new role or action (`view_reports`).
 - Staff console: a fourth section on `/reports`, `lib/reports/reports-model.ts` for the display logic, one more query behind the BFF allow-list.
 ## Built in S9c (holiday calendars and business-day rules)
@@ -172,7 +173,7 @@ Decision record: [ADR-007](adr/007-closure-and-lazy-offer-expiry.md).
 
 ## Known technical limitations
 - The per-call timeout does not cancel work already running: a slow-but-alive core call keeps writing on the booking transaction while a retry reads, so a real core adapter must be idempotent and atomic on its side. A booking approval can hold its transaction and the application row lock for up to the bounded attempts (about 6.6 s with the defaults).
-- The simulator switches live in one API process and reset on restart; no persistence, no circuit breaker, no reconciliation job or report (LND-BKG-005 rest: S10).
+- The simulator switches live in one API process and reset on restart; no persistence, no circuit breaker, no reconciliation job. The reconciliation report (S6c) checks our own records only, not the core, and has no tenant predicate, paging or range (docs/deferrals.md).
 - An application whose decision step crashes unexpectedly stays Submitted; no sweeper picks it up.
 - Idempotency and locking assume a single Postgres instance; no distributed locks, no outbox or reconciliation job.
 - Config is seeded and versioned in the database but there is no editor or maker-checker for config.

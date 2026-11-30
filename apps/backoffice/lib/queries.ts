@@ -9,6 +9,7 @@ export const keys = {
   referralQueue: ['queues', 'referral'] as const,
   approvalQueue: ['queues', 'approval'] as const,
   bookingFailedQueue: ['queues', 'booking-failed'] as const,
+  bookingReconciliation: ['queues', 'booking-reconciliation'] as const,
   complianceQueue: ['queues', 'compliance'] as const,
   complianceDetail: (id: string) => ['applications', id, 'compliance'] as const,
   funnelReport: (range: string) => ['reports', 'funnel', range] as const,
@@ -101,6 +102,10 @@ export function useReferralQueue() {
 
 export function useBookingFailedQueue() {
   return useQuery({ queryKey: keys.bookingFailedQueue, queryFn: resources.bookingFailedQueue });
+}
+
+export function useBookingReconciliation() {
+  return useQuery({ queryKey: keys.bookingReconciliation, queryFn: resources.bookingReconciliation });
 }
 
 /** `range` is a ready query string such as `?from=2026-11-01&to=2026-11-30`, or empty for all time. */

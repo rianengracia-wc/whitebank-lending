@@ -34,6 +34,8 @@ MVP scope: only apps/api and apps/backoffice (plus packages/) are built. apps/we
 7. Never apply tasks directly (no `/openspec-apply-change` on its own, even for a small change): run `/plan-change`, then `/ship-change`. The independent tests, the fresh-agent reviews and the UI check live in that flow.
 8. Assumptions use a slice-scoped id, `A-S<slice>-<n>`, so parallel slices cannot collide.
 9. Session hygiene: write files with the file tool, not shell heredocs (an apostrophe breaks them); never put `git reset` or `git rebase` in a background command (a stale one can rewrite a branch later); never stop a process you did not start.
+10. A number a plan, spec or acceptance file states about behaviour (attempts, rows, totals) is copied from the test or code that produces it, never worked out by hand, and a failure mode that changes it is named (a malformed reply is not retried, so a failed retry does not always add 3 attempts).
+11. A UI agent commits its failing test before the code it covers (two commits, test first), so the order can be checked in `git log`; a test written after the code proves nothing.
 
 ## Non-negotiables
 - Money uses decimal.js, never floats. Schedules and balances come from the core, never computed in lending code; in the MVP the core is simulated behind the contracts port (PRD P2, ADR-001).
