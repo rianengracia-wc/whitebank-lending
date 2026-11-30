@@ -1,7 +1,7 @@
 # list-pagination Specification
 
 ## Purpose
-TBD - created by archiving change s14a-list-pagination. Update Purpose after archive.
+Long lists are read a page at a time: nine API list routes take optional `limit` and `offset` and state their total in `X-Total-Count` while bodies stay as they were, and the staff console shows a shared pager with the page held in the address. Short lists stay whole. Groundwork for LND-NFR-002 and LND-NFR-004, which stay Partial and Deferred.
 ## Requirements
 ### Requirement: Paged lists accept optional limit and offset
 The API SHALL accept the optional query parameters `limit` (an integer from 1 to 100) and `offset` (an integer of 0 or more) on `GET /applications`, `GET /queues/referral`, `GET /queues/approval`, `GET /queues/booking-failed`, `GET /queues/compliance`, `GET /consent-records`, `GET /collections/queue`, `GET /rulesets/change-log` and `GET /dev/booked-loans`, and SHALL return that window of the list in its existing order. A value outside the range (`offset` up to 9007199254740991), or not an integer, SHALL be answered 422 `application/problem+json` naming the field. The order SHALL be stable: rows with an equal sort value are ordered by their id, so walking every page returns each row once. With neither parameter the answer SHALL be what it was before this change: an array stays an array, and an object-bodied answer keeps its fields.
