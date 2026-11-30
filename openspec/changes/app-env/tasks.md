@@ -20,9 +20,9 @@
 
 ## 4. Docs
 
-- [ ] 4.1 `docs/deployment.md`: per-environment table, add-an-environment recipe (the `render.yaml` block, `APP_ENV`, the Vercel branch, the Vercel variables `API_BASE_URL` and `APP_ENV`), add `APP_ENV` to the settings tables, update the troubleshooting row for the missing-setting console error, say the Vercel `APP_ENV` must be set before the first deploy of this change.
-- [ ] 4.2 `apps/api/README.md`: add `APP_ENV` to the settings table.
-- [ ] 4.3 Name in the runbook what is unverified about Render (repeated names, per-environment overrides, one file applied twice, offline validation).
+- [x] 4.1 `docs/deployment.md`: per-environment table, add-an-environment recipe (the `render.yaml` block, `APP_ENV`, the Vercel branch, the Vercel variables `API_BASE_URL` and `APP_ENV`), add `APP_ENV` to the settings tables, update the troubleshooting row for the missing-setting console error, say the Vercel `APP_ENV` must be set before the first deploy of this change.
+- [x] 4.2 `apps/api/README.md`: add `APP_ENV` to the settings table.
+- [x] 4.3 Name in the runbook what is unverified about Render (repeated names, per-environment overrides, one file applied twice, offline validation).
 
 ## 5. Verify
 
