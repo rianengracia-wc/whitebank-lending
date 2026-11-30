@@ -26,10 +26,10 @@
 
 ## 4. Console foundations (test first, two commits: failing test, then code)
 
-- [ ] 4.1 `lib/shared/paging.test.ts` then `lib/shared/paging.ts`: offset and limit, last page, clamp, parse with invalid fallbacks, query string, wording for 0, 1 and many rows (AC-S14A-11)
+- [x] 4.1 `lib/shared/paging.test.ts` then `lib/shared/paging.ts`: offset and limit, last page, clamp, parse with invalid fallbacks, query string, wording for 0, 1 and many rows (AC-S14A-11)
 - [x] 4.2 `lib/api.test.ts` then `apiPage` in `lib/api.ts`: total from the header, `null` without it (AC-S14A-12)
-- [ ] 4.3 `lib/shared/use-paging.test.tsx` then `use-paging.ts`: address read and write, named prefix, push versus replace, invalid and out-of-range correction, reset, last-page correction when the total shrinks (AC-S14A-15, 19)
-- [ ] 4.4 `packages/ui/src/components/pagination.test.tsx` then `pagination.tsx`: Previous and Next states, "Page n of m", Rows per page `Select`, one-page and zero-row rendering, `nav` label, live region, keyboard, 44 px classes; export from `index.ts` (AC-S14A-13, 14)
+- [x] 4.3 `lib/shared/use-paging.test.tsx` then `use-paging.ts`: address read and write, named prefix, push versus replace, invalid and out-of-range correction, reset, last-page correction when the total shrinks (AC-S14A-15, 19)
+- [x] 4.4 `packages/ui/src/components/pagination.test.tsx` then `pagination.tsx`: Previous and Next states, "Page n of m", Rows per page `Select`, one-page and zero-row rendering, `nav` label, live region, keyboard, 44 px classes; export from `index.ts` (AC-S14A-13, 14)
 - [ ] 4.5 `lib/resources.ts` paged functions returning `{ rows, total }` (the consent records from their body `total`, a missing header from the row count); `lib/queries.ts` paged hooks and keys under the old roots, `keepPreviousData`; remove the unpaged hooks and resources nothing else calls (grep first) (AC-S14A-12, 20)
 - [x] 4.6 `test-support.tsx`: `mockApi` records and looks up each call under its key without `limit` and `offset` (then without `status` as a fallback), applies `status`, `offset`, `limit` to array replies and sets `X-Total-Count`; run the whole backoffice suite unedited before touching a screen (AC-S14A-20, 22)
 - [x] 4.7 BFF: copy `x-total-count` onto the returned response in `app/api/bff/[...path]/route.ts`; add cases to `server.test.ts` (query reaches the API, header returned, not invented, near misses still 404) (AC-S14A-10)
