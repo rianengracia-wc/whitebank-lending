@@ -29,6 +29,14 @@ describe('tenant settings validation', () => {
     expect(validateTenantSettings(withTheme({ ring: '#1d4ed8' }))).toEqual({ ok: true });
   });
 
+  it('a sidebar colour that hides the focus ring inside the sidebar (under 3:1) is rejected, naming the pair, even when its text is readable', () => {
+    const midDark = withTheme({ sidebar: '#5a5a7a' });
+    expect(contrastRatio('#ececf2', '#5a5a7a')).toBeGreaterThanOrEqual(4.5);
+    expect(validateTenantSettings(midDark)).toEqual({ ok: false, failed: ['contrast:ring-on-sidebar'] });
+    expect(resolveTenantSettings(midDark)).toBe(DEFAULT_TENANT_SETTINGS);
+    expect(validateTenantSettings(withTheme({ sidebar: '#14141c' }))).toEqual({ ok: true });
+  });
+
   it('AC-PLT-03: a low-contrast accent ink is rejected and the default served', () => {
     const bad = withTheme({ accentInk: '#e0c060' });
     const res = validateTenantSettings(bad);
@@ -38,7 +46,8 @@ describe('tenant settings validation', () => {
 
   it('AC-PLT-03: a light primary and a light sidebar are rejected', () => {
     expect(validateTenantSettings(withTheme({ primary: '#ffff00' }))).toEqual({ ok: false, failed: ['contrast:primary-on-white'] });
-    expect(validateTenantSettings(withTheme({ sidebar: '#eeeeee' }))).toEqual({ ok: false, failed: ['contrast:sidebar-ink'] });
+    // A light sidebar also hides the amber focus ring that is drawn inside the sidebar, so that pair fails with it.
+    expect(validateTenantSettings(withTheme({ sidebar: '#eeeeee' }))).toEqual({ ok: false, failed: ['contrast:sidebar-ink', 'contrast:ring-on-sidebar'] });
   });
 
   it('AC-PLT-03: a colour that is not a colour is rejected', () => {

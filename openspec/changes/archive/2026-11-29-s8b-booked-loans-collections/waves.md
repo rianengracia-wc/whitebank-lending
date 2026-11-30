@@ -52,3 +52,8 @@ Notes
 - Tests written first and seen failing: `lib/focus-ring.test.ts` (reads the real tokens and checks 3:1 on every surface), `app-shell.test.tsx` (dark surface marker), `theme.spec.ts` (default ring and the rejection). The F2 tenant-theming acceptance passes unedited.
 - Measured in the browser, tab by tab, after the 150 ms colour transition: light surfaces #a5631a at 4.39 to 4.77:1, sidebar #d88728 at 5.83:1.
 - Not covered: the ring on a tenant's own sidebar colour (the dark ring token is not tenant-configurable); the F2 acceptance and the other existing suites were run only for tenant settings.
+
+## Follow-up on the focus ring: sidebar colour
+- Decision (product owner): a tenant that picks its own low-contrast ring falls back to the default theme, like every other contrast check; no real tenant exists in the MVP (synthetic data only), so nothing changes for anyone today. Kept as is.
+- Fixed: `validateTenantSettings` also requires the focus ring drawn inside the dark sidebar (#d88728, not a tenant field) to be at least 3:1 on the tenant's sidebar colour, named `contrast:ring-on-sidebar`. A mid-dark sidebar such as #5a5a7a kept its text at 4.5:1 but dropped the ring to about 2.3:1. The default sidebar passes at 5.83:1.
+- Test written first and seen failing (`theme.spec.ts`). One existing unit test changes with a stated reason: "a light primary and a light sidebar are rejected" now also expects `contrast:ring-on-sidebar` for the light sidebar, because a light sidebar hides the amber ring too. The F2 tenant-theming acceptance passes unedited.
