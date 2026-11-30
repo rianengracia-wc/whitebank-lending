@@ -142,8 +142,14 @@ export function problem(status: number, detail: string, errors?: ProblemDetails[
 type Reply = unknown | { __status: number; body: unknown };
 export const fail = (status: number, body: unknown): Reply => ({ __status: status, body });
 
+/** Routes every test gets unless it sets its own: a second request on an existing page must not add an alert to tests that never asked for it (AGENTS.md). */
+const DEFAULT_ROUTES: Record<string, Reply> = {
+  'GET /queues/booking-reconciliation': { simulated: true, basis: '', generatedAt: '2026-11-30T00:00:00.000Z', checked: 0, consistent: 0, mismatches: [], failed: { total: 0, stillFailed: 0, bookedAfterRetry: 0, rows: [] } },
+};
+
 /** Stubs fetch with `METHOD /path` routes (paths without the /api/bff prefix) and records every call. */
-export function mockApi(routes: Record<string, Reply | (() => Reply)>) {
+export function mockApi(given: Record<string, Reply | (() => Reply)>) {
+  const routes = { ...DEFAULT_ROUTES, ...given };
   const calls: { key: string; init?: RequestInit; headers: Headers }[] = [];
   const impl = vi.fn(async (url: string, init?: RequestInit) => {
     const path = url.replace(/^\/api\/bff/, '');

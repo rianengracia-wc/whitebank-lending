@@ -10,13 +10,13 @@ Parallel plan (for `/plan-change`): group 1 serial (main) -> group 2 in parallel
 
 Owner: main session, serial. Folders: `packages/core`, `packages/base/src/booking` (module only), `apps/api` (route lists), `apps/backoffice` (shared lib files).
 
-- [ ] 1.0 Open `approvals.service.ts` and the booking approval path and confirm how `offered_amount` is set for an approved or counter-offered referral (design "not verified yet"); record the answer in design.md. The report does not depend on it, but the doc must not claim it unread.
-- [ ] 1.1 `packages/core/src/shared`: `RECONCILIATION_CHECKS` (the seven codes), `ReconciliationFindingDto` (`code`, `message`, `expected`, `found`), `ReconciliationCaseDto` (`applicationId`, `status`, `findings`), `BookingFailedOutcomeDto` rows (`applicationId`, `attempts`, `lastFailureReason`, `outcome` `still_failed` | `booked_after_retry` | `other`, `status`) and `BookingReconciliationDto` (`simulated: true`, `basis` sentence, `generatedAt`, `checked`, `consistent`, `mismatches`, `failed: { total, stillFailed, bookedAfterRetry, rows }`). Money strings, integer counts. No name, key or note field.
-- [ ] 1.2 `packages/base/src/booking/booking.module.ts`: add `BookingReconciliationService` to `providers` with one exact edit; check the result for a duplicate.
-- [ ] 1.3 `apps/api/src/openapi.spec.ts`: add `GET /queues/booking-reconciliation` to the two route lists (the one exact-list canary).
-- [ ] 1.4 `apps/backoffice/lib/resources.ts`, `lib/queries.ts`: `bookingReconciliation()` and `useBookingReconciliation()` with their query key; the BFF allow-list regex gains `booking-reconciliation` (`app/api/bff/[...path]/route.ts`) and `server.test.ts` gets its GET 200 case and a POST 404 case.
-- [ ] 1.5 `apps/backoffice/test-support.tsx`: add the `GET /queues/booking-reconciliation` default (an empty report) to `mockApi`, overridable per test (D8), so `booking-failed-screens.test.tsx` keeps its alert counts without edits.
-- [ ] 1.6 grep for any other test that enumerates the queue routes or the BFF allow-list, and update only what enumerates them.
+- [x] 1.0 Open `approvals.service.ts` and the booking approval path and confirm how `offered_amount` is set for an approved or counter-offered referral (design "not verified yet"); record the answer in design.md. The report does not depend on it, but the doc must not claim it unread.
+- [x] 1.1 `packages/core/src/shared`: `RECONCILIATION_CHECKS` (the seven codes), `ReconciliationFindingDto` (`code`, `message`, `expected`, `found`), `ReconciliationCaseDto` (`applicationId`, `status`, `findings`), `BookingFailedOutcomeDto` rows (`applicationId`, `attempts`, `lastFailureReason`, `outcome` `still_failed` | `booked_after_retry` | `other`, `status`) and `BookingReconciliationDto` (`simulated: true`, `basis` sentence, `generatedAt`, `checked`, `consistent`, `mismatches`, `failed: { total, stillFailed, bookedAfterRetry, rows }`). Money strings, integer counts. No name, key or note field.
+- [x] 1.2 `packages/base/src/booking/booking.module.ts`: add `BookingReconciliationService` to `providers` with one exact edit; check the result for a duplicate.
+- [x] 1.3 `apps/api/src/openapi.spec.ts`: add `GET /queues/booking-reconciliation` to the two route lists (the one exact-list canary).
+- [x] 1.4 `apps/backoffice/lib/resources.ts`, `lib/queries.ts`: `bookingReconciliation()` and `useBookingReconciliation()` with their query key; the BFF allow-list regex gains `booking-reconciliation` (`app/api/bff/[...path]/route.ts`) and `server.test.ts` gets its GET 200 case and a POST 404 case.
+- [x] 1.5 `apps/backoffice/test-support.tsx`: add the `GET /queues/booking-reconciliation` default (an empty report) to `mockApi`, overridable per test (D8), so `booking-failed-screens.test.tsx` keeps its alert counts without edits.
+- [x] 1.6 grep for any other test that enumerates the queue routes or the BFF allow-list, and update only what enumerates them.
 
 ## 2. Reconciliation API (AC-S6C-01 to 15)
 

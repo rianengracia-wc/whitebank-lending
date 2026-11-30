@@ -15,3 +15,4 @@ export * from './documents';
 export * from './rulesets';
 export * from './collections';
 export * from './holidays';
+export * from './booking-reconciliation';

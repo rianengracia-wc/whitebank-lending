@@ -169,6 +169,10 @@ describe('/api/bff proxy', () => {
     const put = await bffPost(new Request('http://localhost:3000/api/bff/dev/simulators/bureau', { method: 'PUT' }), { params: Promise.resolve({ path: ['dev', 'simulators', 'bureau'] }) });
     expect(put.status).toBe(404);
     expect((await call('POST', ['queues', 'booking-failed'])).status).toBe(404);
+    expect((await call('GET', ['queues', 'booking-reconciliation'])).status).toBe(200); // AC-S6C-16
+    fetchMock.mockClear();
+    expect((await call('POST', ['queues', 'booking-reconciliation'])).status).toBe(404);
+    expect((await call('GET', ['queues', 'booking-reconciliation', 'x'])).status).toBe(404);
     expect((await call('GET', ['applications', 'a1', 'booking', 'retry'])).status).toBe(404);
     expect(fetchMock).not.toHaveBeenCalled();
   });
