@@ -19,8 +19,8 @@ Not changed: the API, `packages/contracts`, the BFF allow-list, migrations, F1, 
 None.
 
 ### Modified Capabilities
-- `staff-workspace`: the requirement "Staff sign in with demo credentials" (the screen lists the demo credentials) becomes a role dropdown that fills the user name; the sign-in failure message gains a 429 scenario.
-- `backoffice-shell`: the requirement "The console shows which environment it is" no longer includes the sign-in page; the scenario "Label on the sign-in page" is replaced by "No label on the sign-in page".
+- `staff-workspace`: the requirement "Staff sign in with demo credentials" (the screen lists the demo credentials) becomes a role dropdown that is the only identity control (no User name field); the sign-in failure message gains a 429 scenario.
+- `backoffice-shell`: the requirement "The console shows which environment it is" no longer includes the sign-in page; the scenario "Label on the sign-in page" is replaced by "No label on the sign-in page". The delta also adds a scenario "The error page is unchanged", which the main spec does not have (its production requirement already covers it); it is kept to pin that the fail-fast page still shows no label.
 
 ## Impact
 
