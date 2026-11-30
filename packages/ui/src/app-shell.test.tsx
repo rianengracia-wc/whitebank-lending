@@ -16,13 +16,13 @@ const officer: NavItem[] = [
 const ops: NavItem[] = [{ href: '/booking', label: 'Booking queue' }];
 
 describe('AppShell navigation', () => {
-  it('the logo and product name link to the home screen it is given', () => {
+  it('AC-RL-06 the logo and product name link to the home screen it is given', () => {
     render(<AppShell items={ops} activePath="/booking" homeHref="/booking" productName="Acme Lending" />);
     for (const link of screen.getAllByRole('link', { name: 'Acme Lending' })) expect(link).toHaveAttribute('href', '/booking');
     expect(screen.getAllByRole('link', { name: 'Acme Lending' }).length).toBeGreaterThan(0);
   });
 
-  it('shows the logo as plain text when no home is given', () => {
+  it('AC-RL-07 shows the logo as plain text when no home is given', () => {
     render(<AppShell items={ops} activePath="/booking" productName="Acme Lending" />);
     expect(screen.queryByRole('link', { name: 'Acme Lending' })).toBeNull();
   });
