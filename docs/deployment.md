@@ -102,7 +102,7 @@ Check these numbers in the dashboards; they are what was known when this was wri
 | Render build fails with `tsc` or `turbo` not found | dev dependencies skipped; the build command must keep `--prod=false` |
 | `/health` answers 503 `database: down` | the database is still waking or the service has no `DATABASE_URL`; check the Blueprint linked the database |
 | Deploy fails after `Migration attempt 5 of 5 failed` | the database is not reachable or a migration failed; read the lines above it in the log |
-| Console shows "The console is misconfigured: APP_ENV is not set" (or `API_BASE_URL`) | the named variable is missing in Vercel for this environment; add it and redeploy |
+| Console shows "The console is misconfigured" and "APP_ENV is missing or invalid" (or `API_BASE_URL`) | the named variable is missing or has an unknown value in Vercel for this environment; fix it and redeploy |
 | Console shows "The service is not reachable" | `API_BASE_URL` wrong in Vercel, or the API is asleep |
 | Render deploy fails at start naming `APP_ENV` | the service has no `APP_ENV` or a value other than `develop` or `staging`; check the environment block in `render.yaml` |
 | Smoke test: `an unsigned caller is sent to /login` fails with 401 | Vercel Authentication is still on for Preview |

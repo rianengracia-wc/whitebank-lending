@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: The console shows which environment it is
-The staff console SHALL show a small label with the environment name (`develop` or `staging`) on every page, signed in or not, and SHALL be readable at phone and desktop widths with the label present.
+The staff console SHALL show a small label with the environment name (`develop` or `staging`) on every page, signed in or not. The label SHALL sit in the layout flow (under the product name in the sidebar and in the header on a phone, above the form on the sign-in page), SHALL NOT be fixed over the page, and SHALL NOT cover the sidebar's user panel, Sign out or page content at phone and desktop widths.
 
 #### Scenario: Label on a signed-in page
 - **GIVEN** the console runs with `APP_ENV` `develop` and a staff user is signed in
@@ -25,6 +25,11 @@ In production mode the console SHALL require `APP_ENV` and `API_BASE_URL`, SHALL
 - **GIVEN** `NODE_ENV` is `production` and `APP_ENV` is not set
 - **WHEN** a page is rendered
 - **THEN** the console shows an error naming `APP_ENV`
+
+#### Scenario: Production with an unknown environment name
+- **GIVEN** `NODE_ENV` is `production` and `APP_ENV` is `prod`
+- **WHEN** a page is rendered
+- **THEN** the console shows an error that names `APP_ENV` as missing or invalid and does not echo the value
 
 #### Scenario: Local development needs no settings
 - **GIVEN** `NODE_ENV` is not `production` and neither setting is set

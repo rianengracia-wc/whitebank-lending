@@ -10,7 +10,7 @@ Apart from the seeders table and the seed runner, the change that introduced dep
 ## ADDED Requirements
 
 ### Requirement: The deploy configuration is organised per environment and every environment names itself
-`render.yaml` SHALL define each environment as its own block holding that environment's database, API service, branch and settings, so that adding an environment adds a block and moves nothing in the others. Every environment SHALL set `APP_ENV` to its own name. The static deploy check SHALL fail naming the environment when it does not, and the Vercel build filter SHALL build the branches of the defined environments (`develop` and `staging`) and skip every other branch. The runbook SHALL list each environment with its branch, API address, console address and database, and SHALL give the steps to add an environment, including the Vercel dashboard settings.
+`render.yaml` SHALL define each environment as its own block holding that environment's database, API service, branch and settings, so that adding an environment adds a block and moves nothing in the others. Every service of an environment SHALL set `APP_ENV` to the environment's own name, and the static deploy check SHALL fail naming the environment when one does not. Comment lines in `render.yaml` SHALL NOT count as settings.
 
 #### Scenario: The develop environment is defined and names itself
 - **WHEN** the static deploy check reads `render.yaml`
@@ -25,6 +25,14 @@ Apart from the seeders table and the seed runner, the change that introduced dep
 - **GIVEN** the `staging` block sets `APP_ENV` to `develop`
 - **WHEN** the static deploy check runs
 - **THEN** it fails and names the environment and the mismatch
+
+#### Scenario: Every service names the environment, and comments do not count
+- **GIVEN** an environment block with two services where only the first sets `APP_ENV`, or where `APP_ENV` appears only in a comment
+- **WHEN** the static deploy check runs
+- **THEN** it fails and names the environment
+
+### Requirement: The Vercel build filter and the runbook follow the defined environments
+The Vercel build filter SHALL build the branches of the defined environments (`develop` and `staging`) and skip every other branch. The runbook SHALL list each environment with its branch, API address, console address and database, and SHALL give the steps to add an environment, including the Vercel dashboard settings.
 
 #### Scenario: Only the environment branches build on Vercel
 - **GIVEN** the Vercel build filter

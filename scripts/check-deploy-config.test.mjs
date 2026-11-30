@@ -24,6 +24,28 @@ const wrap = (...blocks) => `projects:\n  - name: whitebank\n    environments:\n
 const RENDER = wrap(block('develop'));
 const check = (over = {}) => checkDeployConfig({ envExample: ENV, renderYaml: RENDER, runbook: '', ...over });
 
+test('a commented-out APP_ENV does not count as set', () => {
+  const commented = wrap(block('develop').replace('- key: APP_ENV\n                value: develop', '# - key: APP_ENV\n                # value: develop'));
+  assert.match(check({ renderYaml: commented }).join('\n'), /environment develop does not set APP_ENV/);
+});
+
+test('a comment between key and value, and comment lines above the key, are fine', () => {
+  const withComments = wrap(block('develop').replace('- key: APP_ENV\n                value: develop', '# names the environment\n              - key: APP_ENV\n                # dev or staging\n                value: develop'));
+  assert.deepEqual(check({ renderYaml: withComments }), []);
+});
+
+test('every service in an environment must set APP_ENV, not only the first', () => {
+  const second = '          - type: worker\n            envVars:\n              - key: DEMO_MODE\n                value: "false"\n';
+  assert.match(check({ renderYaml: wrap(block('develop') + second) }).join('\n'), /environment develop does not set APP_ENV/);
+  const both = second.replace('- key: DEMO_MODE\n                value: "false"', '- key: APP_ENV\n                value: develop');
+  assert.deepEqual(check({ renderYaml: wrap(block('develop') + both) }), []);
+});
+
+test('a setting that only appears in a render.yaml comment is not declared', () => {
+  const out = check({ envExample: `${ENV}NEW_SETTING=1\n`, renderYaml: `${RENDER}# - key: NEW_SETTING\n` });
+  assert.match(out.join('\n'), /NEW_SETTING/);
+});
+
 test('settingNames reads names after a BOM and ignores comments', () => {
   assert.deepEqual(settingNames(ENV), ['DATABASE_URL', 'JWT_SECRET', 'DEMO_MODE']);
 });

@@ -70,6 +70,7 @@ describe('layout', () => {
 
   it.each([
     ['APP_ENV', { APP_ENV: '', API_BASE_URL: 'https://api.test' }],
+    ['APP_ENV', { APP_ENV: 'prod', API_BASE_URL: 'https://api.test' }],
     ['API_BASE_URL', { APP_ENV: 'staging', API_BASE_URL: '' }],
   ])('production without %s renders the error text instead of the page, no throw', async (name, env) => {
     vi.stubEnv('NODE_ENV', 'production');
@@ -77,8 +78,8 @@ describe('layout', () => {
     stubMe(true);
     jar.token = 't';
     const html = await page();
-    expect(html).toContain(`${name} is not set`);
-    expect(html).not.toContain('content');
+    expect(html).toContain(`${name} is missing or invalid`);
+    expect(html).not.toContain(">content<");
     expect(html).not.toContain('env-label');
   });
 
@@ -87,15 +88,34 @@ describe('layout', () => {
     stubMe(true);
     jar.token = 't';
     const html = await page();
-    expect(html).toContain('content');
-    expect(html).toMatch(/data-testid="env-label"[^>]*>develop</);
+    expect(html).toContain('>content<');
+    expect(html).toMatch(/data-testid="env-label"[^>]*>(<span[^>]*>[^<]*<\/span>)?develop</);
   });
 
   it('shows the label on the sign-in branch', async () => {
     vi.stubEnv('APP_ENV', 'staging');
     stubMe(false);
     const html = await page();
-    expect(html).toMatch(/data-testid="env-label"[^>]*>staging</);
+    expect(html).toMatch(/data-testid="env-label"[^>]*>(<span[^>]*>[^<]*<\/span>)?staging</);
+  });
+
+  it('puts the label in the layout flow, never as a fixed overlay on the shell', async () => {
+    vi.stubEnv('APP_ENV', 'develop');
+    for (const signedIn of [true, false]) {
+      stubMe(signedIn);
+      jar.token = signedIn ? 't' : undefined;
+      const html = await page();
+      expect(html).not.toMatch(/(?<![:\w-])fixed(?![\w-])/);
+      expect(html).toContain('Environment: ');
+    }
+  });
+
+  it('shows the label in the sidebar and in the phone header of the signed-in shell', async () => {
+    vi.stubEnv('APP_ENV', 'develop');
+    stubMe(true);
+    jar.token = 't';
+    const html = await page();
+    expect(html.match(/data-testid="env-label"/g)).toHaveLength(2);
   });
 });
 

@@ -9,7 +9,7 @@ import { navItemsFor } from '../lib/nav';
 import { useTenant } from '../lib/tenant-context';
 import { UserProvider } from '../lib/user-context';
 
-export function StaffShell({ user, children }: { user: UserDto; children: React.ReactNode }) {
+export function StaffShell({ user, badge, children }: { user: UserDto; badge?: React.ReactNode; children: React.ReactNode }) {
   const pathname = usePathname();
   const from = useSearchParams().get('from');
   const router = useRouter();
@@ -32,6 +32,7 @@ export function StaffShell({ user, children }: { user: UserDto; children: React.
         user={{ name: user.fullName, roleLabel: ROLE_LABELS[user.role] }}
         productName={tenant.productName}
         logoUrl={tenant.logoUrl}
+        badge={badge}
         onSignOut={signOut}
       >
         {children}

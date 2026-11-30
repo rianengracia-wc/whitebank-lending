@@ -14,23 +14,26 @@ export function settingNames(envExample) {
 /** Problems found, as strings; empty when the deploy config is sound. */
 export function checkDeployConfig({ envExample, renderYaml, runbook }) {
   const problems = [];
+  // Comment lines never count as configuration; the credential check below reads the raw file on purpose.
+  const yaml = renderYaml.replace(/^[ \t]*#.*$/gm, '');
   for (const name of settingNames(envExample)) {
-    const inRender = new RegExp(`key:\\s*${name}\\b`).test(renderYaml);
+    const inRender = new RegExp(`key:\\s*${name}\\b`).test(yaml);
     if (!inRender && !runbook.includes(`\`${name}\``)) problems.push(`${name} is in .env.example but in neither render.yaml nor the runbook`);
   }
   // shortcut: blocks split by indentation, no YAML parser; fine while environments stay a plain list of maps.
-  const envs = /^ *environments:[ \t]*\n( *)- name:/m.exec(renderYaml);
+  const envs = /^ *environments:[ \t]*\n( *)- name:/m.exec(yaml);
   if (!envs) problems.push('render.yaml has no environments list');
   else {
-    const body = renderYaml.slice(envs.index + envs[0].length - envs[1].length - '- name:'.length);
+    const body = yaml.slice(envs.index + envs[0].length - envs[1].length - '- name:'.length);
     for (const text of body.split(new RegExp(`^(?=${envs[1]}- name:)`, 'm')).filter((b) => b.trim())) {
       const name = /- name:\s*(\S+)/.exec(text)[1];
-      const value = /- key:\s*APP_ENV\b\s+value:\s*"?([^\s"]+)"?/.exec(text)?.[1];
-      if (value === undefined) problems.push(`environment ${name} does not set APP_ENV`);
-      else if (value !== name) problems.push(`environment ${name} sets APP_ENV to ${value}; it must equal the environment name`);
+      const values = [...text.matchAll(/- key:\s*APP_ENV\b\s+value:\s*"?([^\s"]+)"?/g)].map((m) => m[1]);
+      const services = (text.match(/^\s*- type:/gm) ?? []).length;
+      if (values.length === 0 || values.length < services) problems.push(`environment ${name} does not set APP_ENV on every service`);
+      for (const value of values) if (value !== name) problems.push(`environment ${name} sets APP_ENV to ${value}; it must equal the environment name`);
     }
   }
-  const jwt = /- key:\s*JWT_SECRET\b([\s\S]*?)(?=\n\s*- key:|\n\S|$)/.exec(renderYaml);
+  const jwt = /- key:\s*JWT_SECRET\b([\s\S]*?)(?=\n\s*- key:|\n\S|$)/.exec(yaml);
   if (!jwt) problems.push('render.yaml does not set JWT_SECRET');
   else if (!/generateValue:\s*true/.test(jwt[1]) || /\bvalue:|sync:\s*false/.test(jwt[1])) problems.push('JWT_SECRET must be generateValue: true with no value in render.yaml');
   if (CREDENTIALED_URL.test(renderYaml)) problems.push('render.yaml holds a connection string with credentials');

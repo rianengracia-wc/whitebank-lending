@@ -21,6 +21,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // The settings check comes after the cookies read inside getCurrentUser on purpose: cookies() is a dynamic API, so a
+  // build-time prerender never reaches the check and cannot bake the error page into static output.
   const [user, tenant] = await Promise.all([getCurrentUser(), getTenantSettings()]);
   const problem = consoleEnvProblem(process.env);
   return (
@@ -29,21 +31,25 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {problem ? (
           <ConsoleEnvError name={problem} />
         ) : (
-        <Providers>
-          <TenantProvider settings={tenant}>
-          {user ? (
-            <StaffShell user={user}>{children}</StaffShell>
-          ) : (
-            <>
-              <SkipLink />
-              <main id={MAIN_CONTENT_ID} tabIndex={-1} className="mx-auto min-h-dvh max-w-md p-4 outline-none sm:p-8">
-                {children}
-              </main>
-            </>
-          )}
-          </TenantProvider>
-          <EnvLabel name={appEnv()} />
-        </Providers>
+          <Providers>
+            <TenantProvider settings={tenant}>
+              {user ? (
+                <StaffShell user={user} badge={<EnvLabel name={appEnv()} />}>
+                  {children}
+                </StaffShell>
+              ) : (
+                <>
+                  <SkipLink />
+                  <main id={MAIN_CONTENT_ID} tabIndex={-1} className="mx-auto min-h-dvh max-w-md p-4 outline-none sm:p-8">
+                    <div className="mb-4">
+                      <EnvLabel name={appEnv()} />
+                    </div>
+                    {children}
+                  </main>
+                </>
+              )}
+            </TenantProvider>
+          </Providers>
         )}
       </body>
     </html>
