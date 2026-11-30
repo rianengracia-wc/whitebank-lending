@@ -148,6 +148,13 @@ Simulated output is labelled in the UI, the decision record and history.
 - `packages/base/src/reports`: `ReportsService.collectionsPerformance` runs one on-request SQL aggregate over `collection_cases`, `collection_contacts` and `collection_promises` for the cases created in the range, and computes rates and sums with decimal.js (`GET /reports/collections-performance`, `@Roles('loan_ops_supervisor')`, GET only, no table, no migration). The date-range validation is shared with the other reports (`parseRange`).
 - `packages/core`: `CollectionsPerformanceDto` and `COLLECTIONS_REPORT_MIN_CASES`. No new role or action (`view_reports`).
 - Staff console: a fourth section on `/reports`, `lib/reports/reports-model.ts` for the display logic, one more query behind the BFF allow-list.
+## Built in S9c (holiday calendars and business-day rules)
+
+- `packages/core/src/shared/holidays.ts`: `HolidayCalendarDto` and the pure rules `isBusinessDay`, `businessSeconds`, `addBusinessSeconds`, `nonBusinessDays` (tenant time zone, weekends and listed holidays skipped, one business day is 24 h of business time). One implementation for the API and the console.
+- `packages/base/src/holidays`: `HolidaysService` reads the highest active version of the tenant calendar (tables `holiday_calendars` and append-only `holidays`, migration `1764011000000`, seeder `holiday-calendar`, SIMULATED data); `GET /holiday-calendar` is read-only for every signed-in role.
+- `packages/base/src/reports`: `turnaround()` reads the stage pairs and measures them in TypeScript with `businessSeconds` (injectable `CLOCK`); the body carries `businessDaysOnly` and `calendarVersion`.
+- Staff console: `useHolidayCalendar()` behind the BFF allow-list; `slaInfo` gives the case timer and the queue business elapsed time, the due time and the days not counted, and falls back to clock time without the calendar.
+
 ## Built in S2b (withdrawal, cancellation, expiry)
 Decision record: [ADR-007](adr/007-closure-and-lazy-offer-expiry.md).
 - `packages/core`: statuses Withdrawn, Cancelled, Expired (`TERMINAL_STATUSES`, part of `CLOSED_STATUSES`, so the duplicate check frees them), `WITHDRAWABLE_STATUSES`, action `close_case` (loan officer), `offerValidityDays` and `offerExpiry` in the rule-set config (default 7 days).

@@ -240,7 +240,7 @@ Design notes (4 to 6 pages), AI evidence, e2e F1 and F2 if time allows. Mechanic
 | LND-AIS-010 | AIS | Fairness testing | Deferred | Planned. |
 | LND-AIS-012 | AIS | Prohibited features list | Deferred | Planned. |
 | LND-RPT-003 | RPT | Decision mix and reason codes | Partial | S10a: outcomes, reason codes and overrides for the supervisor; no rollout or kill-switch dashboard, no charts. |
-| LND-PLT-005 | PLT | Holiday calendars, business-day rules | Deferred | Planned; MVP SLA ignores holidays. |
+| LND-PLT-005 | PLT | Holiday calendars, business-day rules | Partial | S9c: seeded, versioned Philippine calendar (SIMULATED) and business-time SLA and turnaround; the editor under maker-checker is deferred. |
 | LND-PLT-006 | PLT | Feature flags per module | Deferred | Planned. |
 | LND-IH-002 | IH | Per-tenant provider selection, vault credentials | Deferred | Planned. |
 | LND-IH-005 | IH | Result caching with validity | Deferred | Planned. |

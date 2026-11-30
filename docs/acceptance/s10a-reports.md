@@ -17,7 +17,7 @@ Reports are read-only, GET-only, on the staff console for the loan ops superviso
 | ID | Criterion | PRD | Tests | Priority |
 |---|---|---|---|---|
 | AC-RPT-04 | Turnaround is the median and the maximum time per stage (Referred to Recommended, Recommended to Approved, Offer accepted to Booked) and per user (the actor of the step that ends the stage), computed from case history timestamps. | LND-RPT-002 | S | Must |
-| AC-RPT-05 | SLA compliance is reported for the referral stage only: the share of referrals decided within one business day (24 hours, as A35) and the number open past it. Stages without a target show turnaround and no SLA figure. | LND-RPT-002, LND-WF-003 | S, boundary at 24 h and 24 h + 1 s | Must |
+| AC-RPT-05 | SLA compliance is reported for the referral stage only: the share of referrals decided within one business day (24 hours of business time, as A35 and S9c) and the number open past it. Stages without a target show turnaround and no SLA figure. | LND-RPT-002, LND-WF-003 | S, boundary at 24 h and 24 h + 1 s | Must |
 
 ## Decision mix and reason codes (LND-RPT-003)
 | ID | Criterion | PRD | Tests | Priority |
