@@ -286,7 +286,8 @@ describe('security and errors (the app module registers AuthModule)', () => {
     await request(app.getHttpServer()).get('/no/such/route');
     const lines = logged.filter((l) => l.startsWith('{') && l.includes('"route"')).map((l) => JSON.parse(l));
     expect(lines.map((l) => l.route)).toEqual(['/test-only/things/:id', '/test-only/validate', 'unmatched']);
-    expect(lines.map((l) => JSON.stringify(l)).join('')).not.toMatch(/123|no\/such/);
+    // The route field only: the requestId is a random UUID and can contain "123" by chance.
+    expect(lines.map((l) => l.route).join('')).not.toMatch(/123|no\/such/);
     const all = logged.join('\n');
     expect(all).not.toMatch(/S1234567D|SECRETBODY/);
     expect(all).not.toContain(t);
