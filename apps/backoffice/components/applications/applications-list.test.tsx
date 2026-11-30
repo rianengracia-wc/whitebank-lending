@@ -59,12 +59,14 @@ describe('applications list shows the terms in force', () => {
   });
 
   it('AC-S15A-04 the confirmation of the same case says what the row says', async () => {
-    mockApi({ 'GET /applications': [joel({ id: 'a1', status: 'Auto-approved' })] });
-    renderAs('loan_officer', <ApplicationsList />);
+    mockApi({ 'GET /applications': [joel({ id: 'a1', status: 'Offer accepted' })] });
+    const view = renderAs('loan_officer', <ApplicationsList />);
     await screen.findByText('Joel Cruz');
     expect(within(rowOf('Joel Cruz')).getByText('PHP 120,000.00')).toBeInTheDocument();
-    renderAs('loan_officer', <Summary application={joel({ status: 'Auto-approved' })} />);
-    expect(screen.getAllByText('PHP 120,000.00').length).toBeGreaterThan(1);
+    view.unmount();
+    // The Summary is what the Accept offer dialog shows; alone in the document, exactly one amount and it is the offered one.
+    renderAs('loan_officer', <Summary application={joel({ status: 'Offer accepted' })} />);
+    expect(screen.getByText('PHP 120,000.00')).toBeInTheDocument();
     expect(screen.getByText(/36 months at/)).toBeInTheDocument();
   });
 });

@@ -89,6 +89,8 @@ export class BookingService {
 
   async prepare(id: string, user: AuthUser): Promise<ApplicationDto> {
     await this.expiry.expireDue();
+    // The controller limits the route to loan ops; the rule is repeated here so another caller cannot bypass it (ADR-003 R2, A-S15A-1).
+    if (!can(user.role, 'prepare_booking')) throw new ForbiddenException('Only loan operations can prepare a booking.');
     await this.dataSource.transaction(async (m) => {
       const app = await this.lock(m, id);
       await this.compliance.assertWritable(m, id);

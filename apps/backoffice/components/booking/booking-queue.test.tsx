@@ -66,6 +66,16 @@ describe('booking queue actions follow the role', () => {
     expect(dialog.getByText(/36 months at/)).toBeInTheDocument();
   });
 
+  it('AC-S15A-04 the Prepare confirmation of a case with a shorter offered tenor says that tenor', async () => {
+    mockApi({ 'GET /applications': queue() });
+    renderAs('loan_ops', <BookingQueue />);
+    await screen.findByText('Lia Gomez');
+    await userEvent.click(within(rowOf('Lia Gomez')).getByRole('button', { name: 'Prepare booking' }));
+    const dialog = within(screen.getByRole('alertdialog'));
+    expect(dialog.getByText('PHP 90,000.00')).toBeInTheDocument();
+    expect(dialog.getByText(/24 months at/)).toBeInTheDocument();
+  });
+
   it('AC-S15A-04 the supervisor confirmation of an Approve says the offered terms', async () => {
     mockApi({ 'GET /applications': queue() });
     renderAs('loan_ops_supervisor', <BookingQueue />);
