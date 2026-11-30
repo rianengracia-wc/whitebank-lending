@@ -1,10 +1,21 @@
 'use client';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { LogContactBody, MarkMissedInstallmentBody } from '@whitebank/core/shared';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { ApplicationStatus, LogContactBody, MarkMissedInstallmentBody } from '@whitebank/core/shared';
+import type { PagingState } from './shared/paging';
 import { resources, type CaseActionPath, type CloseKind, type NewApplication, type NewDecline, type NewDocument, type NewDocumentReview, type NewRecommendation, type RuleSetVerb } from './resources';
 
 /** Cache keys. A case lives under its application, so invalidating `applications` refreshes the list and every open case. */
 export const keys = {
+  /** Paged lists keep their old root so the existing invalidations refresh every cached page (S14a). */
+  applicationsPage: (status: string | undefined, p: PagingState) => ['applications', 'list', status ?? 'all', p.size, p.page] as const,
+  referralQueuePage: (p: PagingState) => ['queues', 'referral', p.size, p.page] as const,
+  approvalQueuePage: (p: PagingState) => ['queues', 'approval', p.size, p.page] as const,
+  bookingFailedQueuePage: (p: PagingState) => ['queues', 'booking-failed', p.size, p.page] as const,
+  complianceQueuePage: (p: PagingState) => ['queues', 'compliance', p.size, p.page] as const,
+  consentRecordsPage: (query: string, p: PagingState) => ['consent-records', query, p.size, p.page] as const,
+  collectionsQueuePage: (bucket: string | undefined, p: PagingState) => ['collections', 'queue', bucket ?? 'all', p.size, p.page] as const,
+  ruleSetChangeLogPage: (p: PagingState) => ['rulesets', 'change-log', 'page', p.size, p.page] as const,
+  bookedLoansPage: (p: PagingState) => ['booked-loans', p.size, p.page] as const,
   applications: ['applications'] as const,
   referralQueue: ['queues', 'referral'] as const,
   approvalQueue: ['queues', 'approval'] as const,
@@ -37,6 +48,39 @@ export const keys = {
 /** The tenant holiday calendar for the SLA timers. A failure is ignored by the callers: they fall back to the clock time, with no alert (AC-HOL-13). */
 export function useHolidayCalendar() {
   return useQuery({ queryKey: keys.holidayCalendar, queryFn: resources.holidayCalendar, staleTime: 3_600_000, retry: 1 });
+}
+
+/** One page of a list; the previous page stays on screen while the next one loads (S14a). */
+const keep = { placeholderData: keepPreviousData } as const;
+
+export function useApplicationsPage(args: PagingState & { status?: ApplicationStatus }) {
+  const { status, ...paging } = args;
+  return useQuery({ queryKey: keys.applicationsPage(status, paging), queryFn: () => resources.applicationsPage(args), ...keep });
+}
+export function useReferralQueuePage(p: PagingState) {
+  return useQuery({ queryKey: keys.referralQueuePage(p), queryFn: () => resources.referralQueuePage(p), ...keep });
+}
+export function useApprovalQueuePage(p: PagingState) {
+  return useQuery({ queryKey: keys.approvalQueuePage(p), queryFn: () => resources.approvalQueuePage(p), ...keep });
+}
+export function useBookingFailedQueuePage(p: PagingState) {
+  return useQuery({ queryKey: keys.bookingFailedQueuePage(p), queryFn: () => resources.bookingFailedQueuePage(p), ...keep });
+}
+export function useComplianceQueuePage(p: PagingState) {
+  return useQuery({ queryKey: keys.complianceQueuePage(p), queryFn: () => resources.complianceQueuePage(p), ...keep });
+}
+/** `query` is the ready filter string of `recordsQuery`, or empty. */
+export function useConsentRecordsPage(query: string, p: PagingState) {
+  return useQuery({ queryKey: keys.consentRecordsPage(query, p), queryFn: () => resources.consentRecordsPage(query, p), ...keep });
+}
+export function useCollectionsQueuePage(bucket: string | undefined, p: PagingState) {
+  return useQuery({ queryKey: keys.collectionsQueuePage(bucket, p), queryFn: () => resources.collectionsQueuePage(bucket, p), ...keep });
+}
+export function useRuleSetChangeLogPage(p: PagingState) {
+  return useQuery({ queryKey: keys.ruleSetChangeLogPage(p), queryFn: () => resources.ruleSetChangeLogPage(p), ...keep });
+}
+export function useBookedLoansPage(p: PagingState) {
+  return useQuery({ queryKey: keys.bookedLoansPage(p), queryFn: () => resources.bookedLoansPage(p), ...keep });
 }
 
 export function useApplications() {

@@ -1,4 +1,6 @@
 import type {
+  ApplicationStatus,
+  Paged,
   DocumentContentDto,
   DocumentType,
   DocumentVersionDto,
@@ -41,7 +43,17 @@ import type {
   RuleSetTestRunDto,
   RuleSetVersionDto,
 } from '@whitebank/core/shared';
-import { api } from './api';
+import { api, apiPage } from './api';
+import { pagingQuery, type PagingState } from './shared/paging';
+
+/** A path with the window after its own filters: `?a=1` becomes `?a=1&limit=25&offset=0` (the order mockApi and the tests rely on). */
+const withWindow = (path: string, paging: PagingState) => `${path}${path.includes('?') ? '&' : '?'}${pagingQuery(paging)}`;
+
+/** One page of an array list; with no `X-Total-Count` the page is taken to be the whole list (AC-S14A-12). */
+async function pageOf<T>(path: string, paging: PagingState): Promise<Paged<T>> {
+  const { body, total } = await apiPage<T[]>(withWindow(path, paging));
+  return { rows: body, total: total ?? body.length };
+}
 
 /**
  * Every API call the screens make, one typed function each. Components never write an endpoint path:
@@ -90,6 +102,25 @@ export type CloseKind = 'withdraw' | 'cancel';
 export type RuleSetVerb = 'submit' | 'approve' | 'reject' | 'rollback';
 
 export const resources = {
+  applicationsPage: ({ status, ...paging }: PagingState & { status?: ApplicationStatus }) => pageOf<ApplicationDto>(`/applications${status ? `?status=${encodeURIComponent(status)}` : ''}`, paging),
+  referralQueuePage: (paging: PagingState) => pageOf<QueueRowDto>('/queues/referral', paging),
+  approvalQueuePage: (paging: PagingState) => pageOf<QueueRowDto>('/queues/approval', paging),
+  bookingFailedQueuePage: (paging: PagingState) => pageOf<BookingFailedRowDto>('/queues/booking-failed', paging),
+  complianceQueuePage: (paging: PagingState) => pageOf<ComplianceRowDto>('/queues/compliance', paging),
+  ruleSetChangeLogPage: (paging: PagingState) => pageOf<RuleSetChangeLogDto>('/rulesets/change-log?order=desc', paging),
+  /** `query` is the ready filter string (`?status=..`) or empty; the body keeps its own `total`, which the header overrides when sent. */
+  consentRecordsPage: async (query: string, paging: PagingState): Promise<ConsentRecordsDto> => {
+    const { body, total } = await apiPage<ConsentRecordsDto>(withWindow(`/consent-records${query}`, paging));
+    return { ...body, total: total ?? body.total };
+  },
+  collectionsQueuePage: async (bucket: string | undefined, paging: PagingState): Promise<CollectionQueueDto & { total: number }> => {
+    const { body, total } = await apiPage<CollectionQueueDto>(withWindow(`/collections/queue${bucket ? `?bucket=${encodeURIComponent(bucket)}` : ''}`, paging));
+    return { ...body, total: total ?? body.items.length };
+  },
+  bookedLoansPage: async (paging: PagingState): Promise<BookedLoanListDto & { total: number }> => {
+    const { body, total } = await apiPage<BookedLoanListDto>(withWindow('/dev/booked-loans', paging));
+    return { ...body, total: total ?? body.items.length };
+  },
   ruleSets: () => api<RuleSetVersionDto[]>('/rulesets'),
   ruleSet: (id: string) => api<RuleSetDetailDto>(`/rulesets/${id}`),
   ruleSetApprovers: () => api<ApproverDto[]>('/rulesets/approvers'),

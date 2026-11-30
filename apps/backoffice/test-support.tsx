@@ -149,7 +149,7 @@ const DEFAULT_ROUTES: Record<string, Reply> = {
 
 /** The query parameters a list is paged and filtered by (S14a); a test keys its route without them. */
 const PAGING = /^(limit|offset)=/;
-const FILTER = /^status=/;
+const FILTER = /^(status|order)=/;
 const without = (path: string, drop: RegExp[]) => {
   const [base, query = ''] = path.split('?');
   const kept = query.split('&').filter((q) => q && !drop.some((d) => d.test(q)));
@@ -159,7 +159,7 @@ const without = (path: string, drop: RegExp[]) => {
 /**
  * Stubs fetch with `METHOD /path` routes (paths without the /api/bff prefix) and records every call under its key without
  * `limit` and `offset`. A call is answered by the route with that exact key, else without the paging parameters, else without
- * `status` too; for an array reply the `status`, `offset` and `limit` of the call are then applied and `X-Total-Count` is set,
+ * `status` and `order` too; for an array reply the `status`, `offset` and `limit` of the call are then applied and `X-Total-Count` is set,
  * so a screen that pages reads the same list the API would give (S14a).
  */
 export function mockApi(given: Record<string, Reply | (() => Reply)>) {
