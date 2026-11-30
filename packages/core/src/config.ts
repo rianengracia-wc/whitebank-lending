@@ -13,7 +13,7 @@ const schema = databaseSchema
     PORT_TIMEOUT_MS: z.coerce.number().int().min(1).default(2000),
     PORT_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(10).default(3),
     PORT_BACKOFF_MS: z.coerce.number().int().min(0).default(200),
-    THROTTLE_LIMIT: z.coerce.number().int().min(1).default(120),
+    THROTTLE_LIMIT: z.coerce.number().int().min(1).default(600),
     THROTTLE_TTL_MS: z.coerce.number().int().min(1).default(60000),
     NODE_ENV: z.string().optional(),
     // Names the deployment environment; NODE_ENV is "production" on every hosted one.

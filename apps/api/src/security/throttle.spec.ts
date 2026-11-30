@@ -1,9 +1,10 @@
 import { INestApplication } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { AuthController, AuthService } from '@whitebank/base';
 import request from 'supertest';
+import { AppThrottlerGuard } from './throttler.guard';
 
 describe('rate limiting', () => {
   let app: INestApplication;
@@ -13,16 +14,17 @@ describe('rate limiting', () => {
     const mod = await Test.createTestingModule({
       imports: [ThrottlerModule.forRoot({ throttlers: [{ ttl: 60000, limit: 1000 }] })],
       controllers: [AuthController],
-      providers: [{ provide: AuthService, useValue: { login } }, { provide: APP_GUARD, useClass: ThrottlerGuard }],
+      providers: [{ provide: AuthService, useValue: { login } }, { provide: APP_GUARD, useClass: AppThrottlerGuard }],
     }).compile();
     app = mod.createNestApplication();
     await app.init();
   });
   afterAll(() => app.close());
 
-  it('sign-in answers 429 after five attempts in a window, however generous the global limit', async () => {
-    const send = () => request(app.getHttpServer()).post('/auth/login').send({ username: 'paolo', password: 'x' });
+  it('sign-in answers 429 after five attempts for one username, but other usernames still get in', async () => {
+    const send = (username = 'paolo') => request(app.getHttpServer()).post('/auth/login').send({ username, password: 'x' });
     for (let i = 0; i < 5; i++) expect((await send()).status).toBe(200);
     expect((await send()).status).toBe(429);
+    expect((await send('rina')).status).toBe(200);
   });
 });

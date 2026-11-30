@@ -32,7 +32,7 @@ describe('loadConfig', () => {
       portTimeoutMs: 2000,
       portMaxAttempts: 3,
       portBackoffMs: 200,
-      throttleLimit: 120,
+      throttleLimit: 600,
       throttleTtlMs: 60000,
       appEnv: 'develop',
     });

@@ -1,7 +1,8 @@
 import { DynamicModule, INestApplication, Module } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { APP_GUARD } from '@nestjs/core';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { AppThrottlerGuard } from './security/throttler.guard';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import {
   ApplicationsModule,
@@ -61,7 +62,7 @@ export class AppModule {
           autoLoadEntities: true,
         }),
         ThrottlerModule.forRoot({
-          throttlers: [{ ttl: options.throttleTtlMs ?? 60000, limit: options.throttleLimit ?? 120 }],
+          throttlers: [{ ttl: options.throttleTtlMs ?? 60000, limit: options.throttleLimit ?? 600 }],
           skipIf: () => options.throttleLimit === undefined,
         }),
         HistoryModule,
@@ -91,7 +92,7 @@ export class AppModule {
         CollectionsModule,
       ],
       controllers: [HealthController],
-      providers: [HealthService, { provide: APP_GUARD, useClass: ThrottlerGuard }],
+      providers: [HealthService, { provide: APP_GUARD, useClass: AppThrottlerGuard }],
     };
   }
 }
