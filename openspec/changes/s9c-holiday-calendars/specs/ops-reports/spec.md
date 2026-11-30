@@ -8,7 +8,7 @@ The turnaround report SHALL give the median and maximum business time in whole s
 - **WHEN** the supervisor reads the turnaround
 - **THEN** Referred to Recommended shows a median of 2 hours and a maximum of 9 hours, in seconds, and the same figures under that officer
 
-#### Scenario: AC-RPT-05 the SLA boundary is 24 hours of business time
+#### Scenario: AC-RPT-05 the SLA boundary is 24 hours
 - **GIVEN** on business days, one referral ended after exactly 24 hours, one after 24 hours and 1 second, and one still open for 25 hours
 - **WHEN** the supervisor reads the turnaround
 - **THEN** the first counts as within target, the second and the open one do not, and the open one counts in "open past target"

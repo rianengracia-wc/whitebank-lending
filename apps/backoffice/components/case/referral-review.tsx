@@ -34,6 +34,7 @@ function Evidence({ application: a, decision }: { application: ApplicationDto; d
   const fmt = useFormat();
   const calendar = useHolidayCalendar();
   const sla = slaInfo(a.referral?.referredAt ?? null, new Date(), calendar.data ?? null);
+  const slaLines = sla ? slaDetail(sla) : [];
   const { inputs } = decision;
   return (
     <div className="flex flex-col gap-4">
@@ -41,9 +42,9 @@ function Evidence({ application: a, decision }: { application: ApplicationDto; d
         <span className="font-medium">{triggerSentence(a.referral)}.</span>
         {sla && <span className="text-foreground/70"> {sla.target}; {referredText(sla)}.</span>}
       </p>
-      {sla && slaDetail(sla).length > 0 && (
+      {slaLines.length > 0 && (
         <p className="-mt-2 text-sm text-foreground/70">
-          {slaDetail(sla).map((line) => (
+          {slaLines.map((line) => (
             <span key={line} className="block">{line}</span>
           ))}
         </p>

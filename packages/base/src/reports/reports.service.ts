@@ -111,6 +111,7 @@ export class ReportsService {
           [...q.params, def.start, def.end],
         )
       ).map((p: { start: Date; end: Date | null; actor: string | null }) => p);
+      // As before: a pair whose end is earlier than its start is neither ended nor open.
       const ended = pairs.filter((p) => p.end && p.end.getTime() >= p.start.getTime()).map((p) => ({ actor: p.actor ?? '', seconds: businessSeconds(p.start, p.end!, calendar) }));
       const byUser = [...new Set(ended.map((e) => e.actor))].sort().map((userName) => ({ userName, ...turnaroundFigures(ended.filter((e) => e.actor === userName).map((e) => e.seconds)) }));
       const out: TurnaroundReportDto['stages'][number] = { stage, label: def.label, ...turnaroundFigures(ended.map((e) => e.seconds)), byUser };

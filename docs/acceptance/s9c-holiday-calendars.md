@@ -44,7 +44,7 @@ Definitions used below. A **business day** is a calendar day in the tenant time 
 | ID | Criterion | PRD | Tests | Priority |
 |---|---|---|---|---|
 | AC-HOL-17 | The F1, F2 and F6 (S3) acceptance suites and the personas pass unedited. Decisions, statuses, history, the offer validity (calendar days, AC-S2B-*), the booking and the core's installment dates are unchanged; no role or action is added or removed. | LND-PLT-005 | Existing suites | Must |
-| AC-HOL-18 | The s10a test AC-RPT-05 is the only existing test edited: it sets its own clock to a fixed business day, so it no longer depends on the weekday of the run (it used the real clock). Its expectations are unchanged. AC-RPT-04 already uses a fixed Tuesday and passes unedited. | LND-RPT-002 | Existing suites | Must |
+| AC-HOL-18 | The s10a SLA tests that read the real clock are the only existing tests edited: AC-RPT-05 in `s10a/reports.acceptance.spec.ts` and the independent `s10a-independent/reports.independent.spec.ts` (its `ago` is fixed on a Thursday noon and the report clock is pinned), so they no longer depend on the weekday of the run. Their expectations are unchanged; the independent AC-RPT-05 cases start three days back instead of five so every instant is a business day. AC-RPT-04 in the acceptance spec already uses a fixed Tuesday and passes unedited. | LND-RPT-002 | Existing suites | Must |
 
 ## Deferred (whole requirements, not built, not partly built)
 - An editor for the holiday calendar under maker-checker (add, remove and approve holidays, publish a new version): it needs the configuration editor (S9 rest). The calendar is a seeded, versioned, append-only list; a new version is a migration. Named in `docs/deferrals.md`.
