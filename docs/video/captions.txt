@@ -1,0 +1,59 @@
+# One caption per line: seconds on screen | text. Lines starting with # are ignored.
+# Retime after recording: change only the numbers, then run  node scripts/make-srt.mjs
+# A caption with seconds 0 is skipped. Use "gap | " (a line with no text) to leave silence.
+# The failure section follows docs/demo-script.md section 4 (Demo page buttons, slice s12a).
+
+# Opening
+8 | WhiteBank Lending takes a personal loan from application to a booked loan.
+9 | Roles are enforced in the API, decisions are recorded, and a booking cannot happen twice.
+8 | The bureau and core banking are simulated and labelled as such.
+
+# F1: Maria, auto-approved
+7 | F1: Maria Santos, PHP 150,000 over 24 months. Paolo, a loan officer, signs in by picking his role and typing the password.
+8 | He picks the applicant, the product, the amount and the tenor, and ticks the consents.
+6 | Limits are validated in the API as well as in the form.
+5 | Submit application, then confirm.
+9 | Result: Auto-approved. Score 742, grade A, with reason codes and rule results.
+10 | The decision record is stored with its inputs and rule-set version. It never changes.
+10 | Accept offer: the borrower's e-signature, recorded by staff and labelled simulated.
+9 | Marco, in loan operations, opens the booking queue and prepares the booking.
+9 | Nothing is created yet. The booking now waits for a different person.
+10 | Ella, the supervisor, approves it. The preparer cannot approve their own booking.
+7 | Maker-checker is enforced by the API, not only by the screen.
+9 | In one locked transaction the core creates the account, the schedule and the disbursement.
+4 | Status: Booked.
+9 | The 24-row schedule adds up to principal plus interest to the centavo.
+6 | Money is decimal, never floating point.
+8 | The case history shows who did what, and when.
+9 | Decision record, loan account and case history all agree.
+
+# F2: Joel, referred
+6 | F2: Joel Reyes, PHP 200,000 over 36 months.
+7 | A thin credit file does not decline him. It refers him.
+9 | Referred: score 612, trigger thin file, with the bureau summary.
+9 | Paolo reviews the case and recommends a counter-offer of PHP 120,000 over 36 months.
+9 | This differs from the automated outcome, so a reason code and a rationale are required.
+9 | Rina, an approver with a PHP 1,000,000 limit, approves within her authority.
+9 | The limit comes from the rule set pinned to the application and is checked in the API.
+8 | The counter-offer becomes the offer. Paolo records its acceptance.
+7 | Marco prepares the booking and Ella approves it.
+9 | The booked account is PHP 120,000 over 36 months, not the original request.
+9 | The history shows the override reason and every step by role and time.
+
+# Failure and safe retry
+7 | Failure case: the simulated core banking service goes down.
+8 | The demo operator presses Make the next booking fail on the Demo page: the core is down for three calls.
+5 | Ella approves a prepared booking.
+10 | The core does not answer after three attempts, so the case becomes Booking failed.
+8 | No loan account, schedule or disbursement was created.
+7 | The approval and the idempotency key are kept.
+8 | Marco opens Booking failed and clicks Retry booking.
+9 | The retry reuses the same key, and the loan books exactly once.
+10 | A repeat or a double click returns the same result: the key is unique in the database.
+9 | Make the next bureau check fail works the same way: the case goes to Referred, never declined.
+
+# Close
+8 | Simulated: bureau, KYC and AML, core banking, e-signature.
+9 | Real: roles, decisions, maker-checker, authority limits, history and idempotent booking.
+8 | Deployed on Render and Vercel, with tests per acceptance criterion.
+9 | Known limits are in the design notes: one Postgres instance and a points-table scorecard.

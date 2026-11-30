@@ -75,7 +75,7 @@ Spec column is filled when an OpenSpec change exists; Tests column when tests ex
 | Held | Video walkthrough | Not started | - | - | - |
 
 ## Priority counts
-Must = required by the Mechanics doc; Should = cut first if time runs short.
+Must = required by the Mechanics doc; Should = cut first if time runs short. s14a-list-pagination.md and api-rate-limiting.md have no priority column, so they count in Total only; the Total row's Must and Should cover the other 18 files.
 
 | File | Must | Should | Total |
 |---|---|---|---|
@@ -95,4 +95,8 @@ Must = required by the Mechanics doc; Should = cut first if time runs short.
 | s10c-portfolio-reports.md | 10 | 3 | 13 |
 | s12a-failure-switch-ui.md | 10 | 3 | 13 |
 | s13a-login-redesign.md | 13 | 2 | 15 |
-| Total | 252 | 87 | 339 |
+| s6c-booking-reconciliation.md | 16 | 1 | 17 |
+| s9c-holiday-calendars.md | 18 | 0 | 18 |
+| s14a-list-pagination.md | - | - | 26 |
+| api-rate-limiting.md | - | - | 7 |
+| Total | 286 | 88 | 407 |

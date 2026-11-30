@@ -1,6 +1,6 @@
 # Architecture
 
-Status: S0 to S3 (F1, F2, F6, tenant theming, hardening) and the extra slices S2b, S3b, S5a, S5b, S8a, S8b, S9a, S9b, S10a, S10b, S10c, S12a and S13a are built, and the develop environment is deployed (see the Deployment section). Update with reality at the end of each slice.
+Status: S0 to S3 (F1, F2, F6, tenant theming, hardening) and the extra slices S2b, S3b, S5a, S5b, S6c, S8a, S8b, S9a, S9b, S9c, S10a, S10b, S10c, S12a, S13a and S14a (and the api-rate-limiting change) are built, and the develop environment is deployed (see the Deployment section). Update with reality at the end of each slice.
 SIMULATED = built in this repo to stand in for an external service (LND-IH-007). Layout per AGENTS.md; MVP builds `apps/api` and `apps/backoffice` only.
 
 ## 1. Components and ports
