@@ -18,7 +18,7 @@ No list endpoint takes a paging parameter and every console list screen loads ev
 - `list-pagination`: the optional paging contract on the nine list routes, the `status` filter, the total header, and the console pager and its behaviour.
 
 ### Modified Capabilities
-- `staff-workspace`: the requirement "Rule-set owners manage versions from one screen" changes in one place: the console change log is shown newest first and a page at a time (scenario AC-S9A-26 reworded, AC-S14A-26 added). The API keeps its oldest-first default (`ruleset-publishing`, AC-S9A-26 there). Every other `staff-workspace` scenario keeps its observable behaviour with 25 rows or fewer (design.md, "Existing tests").
+- `staff-workspace`: the requirement "Rule-set owners manage versions from one screen" changes in one place: the console change log is shown newest first and a page at a time (scenario AC-S9A-26 reworded, AC-S14A-26 added). The API keeps its oldest-first default (`ruleset-publishing`, AC-S9A-26 there). Every other `staff-workspace` scenario keeps its observable behaviour with 25 rows or fewer ("the whole list shows again" after Clear filters means page 1) (design.md, "Existing tests").
 
 ## Impact
 

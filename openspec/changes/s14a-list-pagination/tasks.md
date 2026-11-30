@@ -8,10 +8,10 @@
 
 ## 2. API implementation (`packages/base`)
 
-- [ ] 2.1 `ApplicationsService.listPage(user, query)`: `created_at DESC, id DESC`, `getManyAndCount`, status filter beside the role predicate; `list(user)` delegates (AC-S14A-01, 02, 05, 06)
+- [ ] 2.1 `ApplicationsService.listPage(user, query)`: `created_at DESC, id DESC`, `getManyAndCount`, status filter beside the role predicate; `list(user)` delegates; `expireDue()` stays at the start of the Page method (AC-S14A-01, 02, 05, 06)
 - [ ] 2.2 Confirm `load(ids, user)` returns in `ids` order (read it; a test with an out-of-order insert); if not, order the result by `ids` (AC-S14A-02)
-- [ ] 2.3 `ReferralService`: `referralQueuePage` with the SQL order by first Referred time then id and a count, `rows()` for the page's ids only; `approvalQueuePage` with `updated_at DESC, id DESC`; the old methods delegate; remove the JavaScript sort (AC-S14A-09)
-- [ ] 2.4 `BookingService.bookingFailedQueuePage`, `ComplianceService.queuePage`, `CollectionsService.queue(bucket, page)`, `BookedLoansService.list(page)`: `LIMIT/OFFSET`, a final `id` tiebreak, a separate `count(*)` over the same `FROM`/`WHERE` (AC-S14A-02, 04, 05)
+- [ ] 2.3 `ReferralService`: `referralQueuePage` with the SQL order by first Referred time then id and a count, `rows()` for the page's ids only; `approvalQueuePage` with `updated_at DESC, id DESC`; the old methods delegate; `expireDue()` stays at the start of both Page methods; remove the JavaScript sort (AC-S14A-09)
+- [ ] 2.4 `BookingService.bookingFailedQueuePage`, `ComplianceService.queuePage`, `CollectionsService.queue(bucket, page)`, `BookedLoansService.list(page)`: `LIMIT/OFFSET`, a final `id` tiebreak, a separate `count(*)` over the same `FROM`/`WHERE`; `bookingFailedQueuePage` keeps `expireDue()` first (AC-S14A-02, 04, 05)
 - [ ] 2.5 `ConsentsService.records(query)`: keep `LIMIT 200` with no `limit`; page the whole set with `limit` and `offset`; the empty-window-past-the-end total from one `count(*)` (AC-S14A-07)
 - [ ] 2.6 `RuleSetsService.changeLogPage(user, query)` with `order` (AC-S14A-25)
 - [ ] 2.7 Controllers: take the query DTO, `@Res({ passthrough: true })`, call the `…Page` method, `sendTotal`; guards and roles untouched (AC-S14A-01, 08)
@@ -56,4 +56,5 @@
 
 - [ ] 8.1 `docs/STATUS.md` (slice status, walkthrough and layout-check results, the timing), `docs/PLAN.md` (S14a row), `docs/architecture.md` (a "Built in S14a" section and the known limitation of no list indexes), `docs/ai-evidence.md` (how this slice was planned, built and checked)
 - [ ] 8.2 Per-module READMEs that list routes (`packages/base/src/{applications,booking,compliance,consents,rulesets,simulators}/README.md`) gain the parameters and the header; `apps/api/README.md` only if it lists routes (it points to those READMEs today)
+- [ ] 8.2b `docs/acceptance/s9a-ruleset-publish.md` AC-S9A-26: note that the console shows the log newest first since S14a (the API default stays oldest first); the consent records "Clear filters" wording in the S10b acceptance doc: whole list means page 1
 - [ ] 8.3 `docs/acceptance/s14a-list-pagination.md` final check: every row names an existing test; no edit to `AGENTS.md`, `docs/adr` or `openspec/config.yaml`
