@@ -1,6 +1,6 @@
 'use client';
 import * as React from 'react';
-import { Button, cn } from '@whitebank/ui';
+import { Button, cn, Pagination } from '@whitebank/ui';
 import type { BookedLoanDto } from '@whitebank/core/shared';
 import {
   canUseDemoPage,
@@ -15,7 +15,8 @@ import {
   type MarkFormErrors,
   type MarkFormValues,
 } from '../../lib/demo/demo-model';
-import { useBookedLoans, useMarkMissed } from '../../lib/queries';
+import { useBookedLoansPage, useMarkMissed } from '../../lib/queries';
+import { usePaging } from '../../lib/shared/use-paging';
 import { useFormat } from '../../lib/shared/tenant-context';
 import { useUser } from '../../lib/shared/user-context';
 import { Alert, inputClass, Loading, PageHeader, Section, Select, SimulatedLabel } from '../shared/primitives';
@@ -131,7 +132,10 @@ function MarkForm({ loan }: { loan: BookedLoanDto }) {
 }
 
 function DemoOperator() {
-  const loans = useBookedLoans();
+  // The first call gives the page asked for; the second knows the total and corrects a page past the last one.
+  const asked = usePaging('loans');
+  const loans = useBookedLoansPage(asked);
+  const { page, size, setPage, setSize } = usePaging('loans', loans.data?.total);
   const [selected, setSelected] = React.useState<string | null>(null);
   const loan = loans.data?.items.find((l) => l.accountNumber === selected) ?? null;
   return (
@@ -139,7 +143,7 @@ function DemoOperator() {
       <Section title="Booked loans" simulated>
         {loans.error && <Alert onRetry={() => loans.refetch()}>{markErrorMessage(loans.error)}</Alert>}
         {!loans.data && !loans.error && <Loading label="Loading the booked loans" />}
-        {loans.data?.items.length === 0 && <p className="text-sm text-foreground/70">No loan has been booked yet. Book one through the F1 or F2 flow first.</p>}
+        {loans.data?.total === 0 && <p className="text-sm text-foreground/70">No loan has been booked yet. Book one through the F1 or F2 flow first.</p>}
         {loans.data && loans.data.items.length > 0 && (
           <ul className="divide-y divide-border">
             {loans.data.items.map((l) => (
@@ -162,6 +166,9 @@ function DemoOperator() {
               </li>
             ))}
           </ul>
+        )}
+        {loans.data && loans.data.total > 0 && (
+          <Pagination label="Booked loans pages" total={loans.data.total} page={page} size={size} onPageChange={setPage} onSizeChange={setSize} />
         )}
       </Section>
       {loan && <MarkForm key={loan.accountNumber} loan={loan} />}

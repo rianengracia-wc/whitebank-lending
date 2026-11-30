@@ -1,13 +1,14 @@
 'use client';
 import * as React from 'react';
 import type { RuleSetDetailDto, RuleSetVersionDto } from '@whitebank/core/shared';
-import { Button, ConfirmDialog } from '@whitebank/ui';
+import { Button, ConfirmDialog, Pagination } from '@whitebank/ui';
 import { ApiError, errorMessage } from '../../lib/api';
-import { useCreateRuleSetDraft, useEditRuleSet, useRuleSet, useRuleSetAction, useRuleSetApprovers, useRuleSetChangeLog, useRuleSets, useRunRuleSetTest } from '../../lib/queries';
+import { useCreateRuleSetDraft, useEditRuleSet, useRuleSet, useRuleSetAction, useRuleSetApprovers, useRuleSetChangeLogPage, useRuleSets, useRunRuleSetTest } from '../../lib/queries';
 import { staleAfterSave } from '../../lib/rulesets/ruleset-test-model';
 import { CONFIRMATIONS, actionsFor, approveOutcome, addableApprovers, approverLimitLabel, changeLogLine, checkForm, diffView, effectiveNote, formFromVersion, formToBody, rejectHint, statusLabel, versionByline, type RuleSetForm } from '../../lib/rulesets/ruleset-model';
 import { useFormat, useTenant } from '../../lib/shared/tenant-context';
 import { useUser } from '../../lib/shared/user-context';
+import { usePaging } from '../../lib/shared/use-paging';
 import { TestRunPanel } from './test-run-panel';
 import { Alert, Disclosure, Loading, PageHeader, Select, StatusBadge, inputClass } from '../shared/primitives';
 
@@ -61,19 +62,22 @@ export function RuleSetsScreen() {
   );
 }
 
-/** Every draft, edit, submit, reject, publish and rollback, oldest first (the log has no update or delete path). */
+/** Every draft, edit, submit, reject, publish and rollback, newest first, paged (the log has no update or delete path). */
 function ChangeLog() {
   const fmt = useFormat();
-  const { data, error } = useRuleSetChangeLog();
+  // The first call gives the page asked for; the second knows the total and corrects a page past the last one.
+  const asked = usePaging('log');
+  const { data, error } = useRuleSetChangeLogPage(asked);
+  const { page, size, setPage, setSize } = usePaging('log', data?.total);
   return (
     <section aria-label="Change log" className="mt-6 rounded-lg border border-border bg-surface px-4 sm:px-5">
       <Disclosure summary="Change log">
         {error && <Alert className="mb-3">{errorMessage(error)}</Alert>}
         {!data && !error && <Loading label="Loading the change log" rows={1} />}
-        {data && data.length === 0 && <p className="pb-3 text-sm text-foreground/70">No changes yet.</p>}
-        {data && data.length > 0 && (
+        {data && data.total === 0 && <p className="pb-3 text-sm text-foreground/70">No changes yet.</p>}
+        {data && data.total > 0 && (
           <ol className="divide-y divide-border pb-2">
-            {data.map((e) => (
+            {data.rows.map((e) => (
               <li key={e.id} className="flex flex-wrap items-baseline gap-x-4 gap-y-1 py-2 text-sm">
                 <span className="min-w-0 flex-1 basis-56 font-medium">{changeLogLine(e)}</span>
                 <span className="text-foreground/70">{fmt.dateTime(e.at)}</span>
@@ -81,6 +85,11 @@ function ChangeLog() {
               </li>
             ))}
           </ol>
+        )}
+        {data && data.total > 0 && (
+          <div className="pb-3">
+            <Pagination label="Change log pages" total={data.total} page={page} size={size} onPageChange={setPage} onSizeChange={setSize} />
+          </div>
         )}
       </Disclosure>
     </section>

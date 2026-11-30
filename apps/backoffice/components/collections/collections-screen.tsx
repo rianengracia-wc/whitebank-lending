@@ -1,9 +1,10 @@
 'use client';
 import * as React from 'react';
 import Link from 'next/link';
-import { Button, cn } from '@whitebank/ui';
+import { Button, cn, Pagination } from '@whitebank/ui';
 import { loadErrorMessage, loadResultWords, queueHeading, SIMULATED_NOTE, sourceLabel } from '../../lib/collections/collections-model';
-import { useCollectionsOverview, useCollectionsQueue, useLoadFeed } from '../../lib/queries';
+import { useCollectionsOverview, useCollectionsQueuePage, useLoadFeed } from '../../lib/queries';
+import { usePaging } from '../../lib/shared/use-paging';
 import { useFormat } from '../../lib/shared/tenant-context';
 import { Alert, Loading, PageHeader, SimulatedLabel } from '../shared/primitives';
 
@@ -12,7 +13,14 @@ export function CollectionsScreen() {
   const fmt = useFormat();
   const [bucket, setBucket] = React.useState<string | undefined>(undefined);
   const overview = useCollectionsOverview();
-  const queue = useCollectionsQueue(bucket);
+  // The first call gives the page asked for; the second knows the total and corrects a page past the last one.
+  const asked = usePaging();
+  const queue = useCollectionsQueuePage(bucket, asked);
+  const { page, size, setPage, setSize, reset } = usePaging(undefined, queue.data?.total);
+  const chooseBucket = (next: string | undefined) => {
+    setBucket(next);
+    reset();
+  };
   const load = useLoadFeed();
   return (
     <>
@@ -47,7 +55,7 @@ export function CollectionsScreen() {
                 <button
                   type="button"
                   aria-pressed={active}
-                  onClick={() => setBucket(active ? undefined : b.bucket)}
+                  onClick={() => chooseBucket(active ? undefined : b.bucket)}
                   className={cn(
                     'min-h-11 w-full min-w-0 cursor-pointer [overflow-wrap:anywhere] rounded-lg border bg-surface p-3 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring',
                     active ? 'border-primary' : 'border-border',
@@ -67,11 +75,11 @@ export function CollectionsScreen() {
 
       <h2 className="mb-2 text-lg font-semibold tracking-tight">
         Collector queue{bucket ? `, ${bucket} days` : ''}
-        {queue.data && <span className="ml-3 text-sm font-normal text-foreground/70">{queueHeading(queue.data.items.length)}</span>}
+        {queue.data && <span className="ml-3 text-sm font-normal text-foreground/70">{queueHeading(queue.data.total)}</span>}
       </h2>
       {queue.error && <Alert onRetry={() => queue.refetch()}>{loadErrorMessage(queue.error)}</Alert>}
       {!queue.data && !queue.error && <Loading label="Loading the collector queue" />}
-      {queue.data && queue.data.items.length === 0 && (
+      {queue.data && queue.data.total === 0 && (
         <p className="text-sm text-foreground/70">No open cases. Load the daily feed to open cases for the delinquent loans.</p>
       )}
       {queue.data && queue.data.items.length > 0 && (
@@ -112,6 +120,9 @@ export function CollectionsScreen() {
             </li>
           ))}
         </ul>
+      )}
+      {queue.data && queue.data.total > 0 && (
+        <Pagination label="Collections queue pages" total={queue.data.total} page={page} size={size} onPageChange={setPage} onSizeChange={setSize} />
       )}
     </>
   );
