@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { application } from '../../test-support';
-import { approverCaseState, elapsedText, isAboveLimit, offerState, slaInfo, termsChange, triggerSentence, triggerWords } from './referral-model';
+import type { HolidayCalendarDto } from '@whitebank/core/shared';
+import { approverCaseState, businessElapsedText, elapsedText, referredText, isAboveLimit, offerState, slaInfo, termsChange, triggerSentence, triggerWords } from './referral-model';
 
 const rec = (over: object = {}) => ({
   id: 'r1', applicationId: 'app-1', decisionRecordId: 'd1', decision: 'counter_offer' as const, amount: '120000.00', tenorMonths: 36,
@@ -30,6 +31,55 @@ describe('SLA (informational)', () => {
     expect(slaInfo(at, new Date('2026-11-30T01:00:00Z'))).toEqual({ target: 'Target: 1 business day', elapsed: '2 days ago', past: true });
     expect(slaInfo(null, new Date())).toBeNull();
     expect(elapsedText(at, new Date('2026-11-28T00:20:00Z'))).toBe('just now');
+  });
+});
+
+const calendar: HolidayCalendarDto = {
+  version: 1, timeZone: 'Asia/Manila', simulated: true,
+  holidays: [{ date: '2026-11-30', name: 'Bonifacio Day', kind: 'regular' }],
+};
+
+describe('referral SLA in business time', () => {
+  const friday = '2026-11-27T17:00:00+08:00';
+  it('AC-HOL-10 counts 16 h from Friday 17:00 to Tuesday 09:00, names the days it skipped and is not "4 days ago"', () => {
+    const sla = slaInfo(friday, new Date('2026-12-01T09:00:00+08:00'), calendar)!;
+    expect(sla.target).toBe('Target: 1 business day');
+    expect(sla.elapsed).toBe('16 h');
+    expect(sla.past).toBe(false);
+    expect(sla.pastText).toBeUndefined();
+    expect(sla.due).toBe('Due Tue 1 Dec, 17:00');
+    expect(sla.notCounted).toBe('Not counted: Sat 28 Nov, Sun 29 Nov, Mon 30 Nov (Bonifacio Day)');
+    expect(sla.label).toBe('Simulated calendar');
+    expect(referredText(sla)).not.toContain('ago');
+  });
+
+  it('AC-HOL-11 past 24 business hours it says in words that the due time has passed', () => {
+    const sla = slaInfo(friday, new Date('2026-12-02T09:00:00+08:00'), calendar)!;
+    expect(sla.past).toBe(true);
+    expect(sla.pastText).toBe('The due time has passed.');
+    expect(sla.elapsed).toBe('1 business day 16 h');
+    expect(slaInfo(friday, new Date('2026-12-01T17:00:00+08:00'), calendar)!.past).toBe(false);
+  });
+
+  it('AC-HOL-10 words the elapsed business time', () => {
+    expect(businessElapsedText(0)).toBe('under 1 h');
+    expect(businessElapsedText(3599)).toBe('under 1 h');
+    expect(businessElapsedText(16 * 3600)).toBe('16 h');
+    expect(businessElapsedText(27 * 3600)).toBe('1 business day 3 h');
+    expect(businessElapsedText(48 * 3600)).toBe('2 business days');
+  });
+
+  it('AC-HOL-10 a weekday case lists no skipped days', () => {
+    const sla = slaInfo('2026-11-24T09:00:00+08:00', new Date('2026-11-24T10:30:00+08:00'), calendar)!;
+    expect(sla.elapsed).toBe('1 h');
+    expect(sla.notCounted).toBeUndefined();
+  });
+
+  it('AC-HOL-13 without a calendar the output is the clock text, unchanged', () => {
+    const now = new Date('2026-12-01T09:00:00+08:00');
+    expect(slaInfo(friday, now)).toEqual({ target: 'Target: 1 business day', elapsed: '3 days ago', past: true });
+    expect(slaInfo(friday, now, null)).toEqual(slaInfo(friday, now));
+    expect(referredText(slaInfo(friday, now)!)).toBe('referred 3 days ago');
   });
 });
 

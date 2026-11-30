@@ -24,6 +24,7 @@ import {
   presetRange,
   stageViews,
   TURNAROUND_NOTE,
+  businessTimeNote,
   turnaroundIsEmpty,
 } from '../../lib/reports/reports-model';
 import { Alert, inputClass, Loading, PageHeader } from '../shared/primitives';
@@ -272,7 +273,7 @@ export function ReportsScreen() {
                     )}
                   </div>
                 ))}
-                <p className="mt-3 text-sm text-foreground/70">{TURNAROUND_NOTE}</p>
+                <p className="mt-3 text-sm text-foreground/70">{businessTimeNote(d)} {TURNAROUND_NOTE}</p>
               </>
             );
           }}
