@@ -1,5 +1,5 @@
 Status: running
-Wave: 2 of 4
+Wave: 3 of 4 (reviews done, UI check pending)
 Gates: proposal APPROVE (second pass, after A40 and cross-origin fixes); wave 1 narrow gate (eslint, typecheck, server.test.ts 23 passed)
 Open decisions: none
-Last result: UI agent built the section test-first (d8018eb tests, 4beb363 code); 60 tests pass in demo, model and server files. Layout check and walkthrough still to run.
+Last result: spec-review and code-review: no blocking findings; fixed allSettled for Clear, SIMULATOR_NAMES in the mock default, a one-element loop. 482 backoffice tests pass. Left as noted: a role 403 reads as demo mode off (API gives no distinguishing code); the double-press ref guard lives in the component (convention smell, tested). Next: layout check and real-API walkthrough under the heavy lock.

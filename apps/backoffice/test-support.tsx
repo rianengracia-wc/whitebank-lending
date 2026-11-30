@@ -11,7 +11,7 @@ import type {
   UserDto,
 } from '@whitebank/core/shared';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { DEFAULT_TENANT_SETTINGS, type TenantSettingsDto } from '@whitebank/core/shared';
+import { DEFAULT_TENANT_SETTINGS, SIMULATOR_NAMES, type TenantSettingsDto } from '@whitebank/core/shared';
 import { TenantProvider } from './lib/shared/tenant-context';
 import { UserProvider } from './lib/shared/user-context';
 
@@ -144,7 +144,7 @@ export const fail = (status: number, body: unknown): Reply => ({ __status: statu
 
 /** Routes every test gets unless it sets its own: a second request on an existing page must not add an alert to tests that never asked for it (AGENTS.md). */
 const DEFAULT_ROUTES: Record<string, Reply> = {
-  'GET /dev/simulators': Object.fromEntries(['bureau', 'kyc_aml', 'core', 'delinquency_feed', 'virus_scan', 'ocr'].map((n) => [n, { mode: 'off', remaining: null }])),
+  'GET /dev/simulators': Object.fromEntries(SIMULATOR_NAMES.map((n) => [n, { mode: 'off', remaining: null }])),
   'GET /queues/booking-reconciliation': { simulated: true, basis: '', generatedAt: '2026-11-30T00:00:00.000Z', checked: 0, consistent: 0, mismatches: [], failed: { total: 0, stillFailed: 0, bookedAfterRetry: 0, rows: [] } },
 };
 

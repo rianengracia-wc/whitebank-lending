@@ -179,7 +179,7 @@ describe('/api/bff proxy', () => {
       const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
       vi.stubGlobal('fetch', fetchMock);
       expect((await send('PUT', ['dev', 'simulators', 'core'], { origin: 'http://evil.example' })).status).toBe(403);
-      for (const path of [['dev', 'simulators', 'core']]) expect((await call('GET', path)).status).toBe(404);
+      expect((await call('GET', ['dev', 'simulators', 'core'])).status).toBe(404);
       for (const path of [['dev', 'simulators'], ['dev', 'simulators', 'core', 'x'], ['dev', 'simulators', 'nope']]) expect((await send('PUT', path)).status).toBe(404);
       expect((await send('POST', ['dev', 'simulators', 'core'])).status).toBe(404);
       expect((await send('POST', ['dev', 'simulators'])).status).toBe(404);

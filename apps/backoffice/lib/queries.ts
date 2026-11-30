@@ -321,7 +321,12 @@ export function useSetSimulator() {
 export function useClearSimulators() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (names: SimulatorName[]) => Promise.all(names.map((name) => resources.setSimulator(name, { mode: 'off' }))),
+    mutationFn: async (names: SimulatorName[]) => {
+      // Wait for every change before the re-read; a refusal is raised once all have settled.
+      const results = await Promise.allSettled(names.map((name) => resources.setSimulator(name, { mode: 'off' })));
+      const refused = results.find((r): r is PromiseRejectedResult => r.status === 'rejected');
+      if (refused) throw refused.reason;
+    },
     onSettled: () => client.invalidateQueries({ queryKey: keys.simulators }),
   });
 }
