@@ -52,3 +52,9 @@ Owner: the main session (`render.yaml`, `.env.example`, module wiring, `package.
 ## Merge rules
 
 Each wave's narrow gate runs on this worktree only, with its own database (`DATABASE_URL=.../whitebank_test_app_env`). Merge `develop` before the PR. Rollout note for the PR body: set `APP_ENV` and `API_BASE_URL` in Vercel (Preview) before the console deploys, or it shows the error page.
+
+## UI check result (ship-change step 5)
+
+Ran: production `next build` with the settings unset (succeeds, no error page baked), `next start` with each combination (both set, staging, no `API_BASE_URL`, `APP_ENV=prod`): the sign-in page shows the label or the error naming the setting; signed in as paolo (loan officer) and rina (approver): the label appears twice (sidebar and phone header, one hidden by `lg`) with no `fixed` class; `scripts/smoke.mjs` passes F1, F2 and F6 through the production console and API on own ports and a fresh database. Two fresh-agent review rounds (spec and code): round 1 found the fixed label overlapping the sidebar user panel and a loose deploy-check regex, both fixed; round 2 has no blocking findings.
+
+Not run: Playwright was not available in this session. So `/impeccable critique`, the layout check (`docs/ui-checks/layout-check.md`) at 375, 768, 1280, 1920 and 2560 px on `/login`, `/applications`, `/booking`, `/demo`, and the browser walkthrough did not run. The label's fit in the phone header (hamburger, wordmark, badge) is checked by reading the classes only.
