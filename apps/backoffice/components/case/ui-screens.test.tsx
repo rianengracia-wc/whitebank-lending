@@ -294,6 +294,11 @@ describe('booking queue', () => {
     renderAs('loan_ops', <BookingQueue />);
     await userEvent.click(await screen.findByRole('button', { name: 'Prepare booking' }));
     await userEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Prepare booking' }));
-    await vi.waitFor(() => expect(api.sent('GET /applications').length).toBe(2));
+    // The queue reads one status-filtered page per group, so each group is read twice: on load and after the action.
+    await vi.waitFor(() => {
+      for (const key of ['GET /applications?status=Offer%20accepted', 'GET /applications?status=Pending%20booking%20approval', 'GET /applications?status=Booked']) {
+        expect(api.sent(key).length).toBe(2);
+      }
+    });
   });
 });
