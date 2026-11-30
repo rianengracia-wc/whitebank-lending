@@ -40,6 +40,10 @@ import type {
   RuleSetDetailDto,
   RuleSetTestRunDto,
   RuleSetVersionDto,
+  SetSimulatorBody,
+  SimulatorName,
+  SimulatorState,
+  SimulatorStateDto,
 } from '@whitebank/core/shared';
 import { api } from './api';
 
@@ -136,6 +140,9 @@ export const resources = {
   bookedLoans: () => api<BookedLoanListDto>('/dev/booked-loans'),
   markMissedInstallment: (accountNumber: string, body: MarkMissedInstallmentBody) =>
     api<MarkedInstallmentDto>(`/dev/booked-loans/${encodeURIComponent(accountNumber)}/missed-installments`, { method: 'POST', body: JSON.stringify(body) }),
+  // S12a demo operator (simulated): the failure switches; the API answers 403 when demo mode is off.
+  simulators: () => api<SimulatorStateDto>('/dev/simulators'),
+  setSimulator: (name: SimulatorName, body: SetSimulatorBody) => api<SimulatorState>(`/dev/simulators/${name}`, { method: 'PUT', body: JSON.stringify(body) }),
   logCollectionContact: (id: string, body: LogContactBody) =>
     api<CollectionCaseDetailDto>(`/collections/cases/${id}/contacts`, { method: 'POST', body: JSON.stringify(body) }),
   tenantConfig: () => api<TenantSettingsDto>('/tenant-config'),

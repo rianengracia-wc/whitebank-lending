@@ -10,17 +10,17 @@ Parallel plan (for `/plan-change`): group 1 serial (main) -> group 2 (one UI age
 
 Owner: main session, serial. Folder: `apps/backoffice`.
 
-- [ ] 1.1 `lib/resources.ts`: `simulators()` and `setSimulator(name, body)` typed with `SimulatorStateDto`, `SimulatorState` and the existing set-simulator body type from `@whitebank/core/shared` (check the export name in `packages/core/src/shared`; `SetSimulatorBody` exists in `simulators.ts`).
-- [ ] 1.2 `lib/queries.ts`: the `simulators` key, `useSimulators()`, `useSetSimulator()`, `useClearSimulators()` (D3). Read `lib/providers.tsx` for the default `retry` and match `useBookedLoans`; a 403 must reach the screen without a retry delay.
-- [ ] 1.3 (after 2.1 is committed) `app/api/bff/[...path]/route.ts`: add `dev/simulators` to the GET regex and `dev/simulators/(bureau|kyc_aml|core|delinquency_feed|virus_scan|ocr)` to a PUT regex (D1) with one exact edit; check the result for a duplicate. Apply the Origin check to every method but GET (D2).
-- [ ] 1.4 `test-support.tsx`: add `'GET /dev/simulators'` (six switches off) to the `mockApi` defaults (D5).
-- [ ] 1.5 grep for any other test that enumerates the proxy routes or the Demo page text (`dev/simulators`, `used through the API`); change only what enumerates them.
+- [x] 1.1 `lib/resources.ts`: `simulators()` and `setSimulator(name, body)` typed with `SimulatorStateDto`, `SimulatorState` and the existing set-simulator body type from `@whitebank/core/shared` (check the export name in `packages/core/src/shared`; `SetSimulatorBody` exists in `simulators.ts`).
+- [x] 1.2 `lib/queries.ts`: the `simulators` key, `useSimulators()`, `useSetSimulator()`, `useClearSimulators()` (D3). Read `lib/providers.tsx` for the default `retry` and match `useBookedLoans`; a 403 must reach the screen without a retry delay.
+- [x] 1.3 (after 2.1 is committed) `app/api/bff/[...path]/route.ts`: add `dev/simulators` to the GET regex and `dev/simulators/(bureau|kyc_aml|core|delinquency_feed|virus_scan|ocr)` to a PUT regex (D1) with one exact edit; check the result for a duplicate. Apply the Origin check to every method but GET (D2).
+- [x] 1.4 `test-support.tsx`: add `'GET /dev/simulators'` (six switches off) to the `mockApi` defaults (D5).
+- [x] 1.5 grep for any other test that enumerates the proxy routes or the Demo page text (`dev/simulators`, `used through the API`); change only what enumerates them.
 
 ## 2. Failing tests first (AC-S12A-01 to 09, 13)
 
 Owner: UI agent. Each test file change is committed before the code it covers.
 
-- [ ] 2.1 `server.test.ts`: rewrite AC-S3-33's simulator assertions into AC-S12A-08: `GET dev/simulators` and `PUT dev/simulators/core` forward with the token and pass the body through; `GET dev/simulators/core`, `PUT dev/simulators`, `PUT dev/simulators/core/x`, `PUT dev/simulators/nope`, `POST` and `DELETE dev/simulators/core` are refused and `fetch` is not called; a cross-origin PUT is 403 (D2). Keep every other assertion of AC-S3-33 as it is. Commit it and see it fail; task 1.3 is committed after this one.
+- [x] 2.1 `server.test.ts`: rewrite AC-S3-33's simulator assertions into AC-S12A-08: `GET dev/simulators` and `PUT dev/simulators/core` forward with the token and pass the body through; `GET dev/simulators/core`, `PUT dev/simulators`, `PUT dev/simulators/core/x`, `PUT dev/simulators/nope`, `POST` and `DELETE dev/simulators/core` are refused and `fetch` is not called; a cross-origin PUT is 403 (D2). Keep every other assertion of AC-S3-33 as it is. Commit it and see it fail; task 1.3 is committed after this one.
 - [ ] 2.2 `lib/demo/demo-model.test.ts`: `switchWords` (off, 3 calls, 1 call singular, until cleared, a non-outage mode), `switchRows` order and labels, `switchesToClear`, `isDemoModeOff`, `switchErrorMessage`, the two button definitions send mode outage and times 3 to core and bureau (AC-S12A-01 to 06).
 - [ ] 2.3 `components/demo/demo-screens.test.tsx`, a `describe('AC-S12A the Simulate a failure section')` using `renderAs` and `mockApi`: AC-S12A-01 (state in words, Simulated label), 02 and 03 (the one PUT with its exact body and the refreshed state; no other switch touched), 04 (two switches on, exactly two PUTs with mode off; all off, button disabled and no PUT), 05 (403 on the read: notice, no button, no PUT), 06 (a 403 PUT with a `detail` shows it in an alert and the read happens again), 07 (a non-operator role: the not-allowed text and no `/dev/simulators` call; extends the existing "another role" test, do not weaken it), 09 (a double press sends one request; buttons disabled while pending), 13 (the intro no longer says the switches are used through the API).
 - [ ] 2.4 Run the new tests, confirm they fail for the right reason, commit tests only.
