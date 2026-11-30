@@ -102,6 +102,25 @@ function NavList({
   );
 }
 
+/** Who is signed in and how to leave: the last thing in the sidebar, and in the phone menu. */
+function UserPanel({ user, onSignOut, dark }: { user: { name: string; roleLabel: string }; onSignOut?: () => void; dark?: boolean }) {
+  return (
+    <div className={cn('mt-auto flex flex-col gap-3 border-t pt-4', dark ? 'border-white/10' : 'border-border')}>
+      <div className="min-w-0 px-2 text-sm leading-tight">
+        <div className={cn('truncate font-semibold', dark && 'text-white')}>{user.name}</div>
+        <div className={dark ? 'text-sidebar-foreground' : 'text-foreground/70'}>{user.roleLabel}</div>
+      </div>
+      <Button
+        variant="outline"
+        onClick={onSignOut}
+        className={cn('w-full whitespace-nowrap', dark && 'border-white/25 bg-transparent text-sidebar-foreground hover:bg-sidebar-hover hover:text-white')}
+      >
+        Sign out
+      </Button>
+    </div>
+  );
+}
+
 export interface AppShellProps {
   items: NavItem[];
   activePath: string;
@@ -133,9 +152,10 @@ export function AppShell({
         <nav aria-label="Main" data-testid="inline-nav" className="hidden lg:block">
           <NavList items={items} activePath={activePath} Link={linkComponent} dark />
         </nav>
+        {user && <UserPanel user={user} onSignOut={onSignOut} dark />}
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 items-center gap-2 border-b border-border bg-surface px-4 lg:justify-end lg:px-8">
+        <header className="flex h-14 items-center gap-2 border-b border-border bg-surface px-4 lg:hidden">
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open navigation">
@@ -154,20 +174,10 @@ export function AppShell({
                   onNavigate={() => setOpen(false)}
                 />
               </nav>
+              {user && <UserPanel user={user} onSignOut={onSignOut} />}
             </SheetContent>
           </Sheet>
           <span className="min-w-0 lg:hidden"><Wordmark compact name={productName} logoUrl={logoUrl} /></span>
-          {user && (
-            <div className="ml-auto flex min-w-0 items-center gap-3">
-              <div className="min-w-0 text-right text-sm leading-tight">
-                <div className="max-w-24 truncate font-semibold sm:max-w-none">{user.name}</div>
-                <div className="hidden text-foreground/70 sm:block">{user.roleLabel}</div>
-              </div>
-              <Button variant="outline" onClick={onSignOut} className="shrink-0 whitespace-nowrap">
-                Sign out
-              </Button>
-            </div>
-          )}
         </header>
         <main
           id={MAIN_CONTENT_ID}

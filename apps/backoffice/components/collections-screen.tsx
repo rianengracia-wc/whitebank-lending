@@ -80,7 +80,7 @@ export function CollectionsScreen() {
             <li key={c.id}>
               <Link
                 href={`/collections/${c.id}`}
-                aria-label={`${c.borrowerName}, ${c.daysPastDue} days past due, ${fmt.money(c.overdueAmount)} overdue`}
+                aria-label={`${c.borrowerName}, ${c.daysPastDue} days past due, ${fmt.money(c.overdueAmount)} overdue, ${sourceLabel(c.source)}`}
                 className="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
               >
                 <span className="min-w-0 flex-1 basis-40">
@@ -89,7 +89,7 @@ export function CollectionsScreen() {
                     <span
                       className={cn(
                         'ml-2 inline-block rounded-full px-2 py-0.5 align-middle text-xs font-medium',
-                        c.source === 'booked' ? 'bg-info-soft text-info' : 'bg-muted text-foreground/70',
+                        c.source === 'booked' ? 'bg-info text-white' : 'bg-muted text-foreground/70',
                       )}
                     >
                       {sourceLabel(c.source)}

@@ -46,7 +46,7 @@ describe('AC-S8A-22 the Collections page', () => {
   it('shows the buckets, the queue, the simulated label and a link per case', async () => {
     mockApi({ 'GET /collections/overview': overview, 'GET /collections/queue': queue });
     renderAs('collections', <CollectionsScreen />);
-    const link = await screen.findByRole('link', { name: /Teresa Villanueva, 34 days past due, .*8,400\.50 overdue/ });
+    const link = await screen.findByRole('link', { name: /Teresa Villanueva, 34 days past due, .*8,400.50 overdue, Simulated seed$/ });
     expect(link).toHaveAttribute('href', '/collections/c2');
     expect(screen.getByText('1-30 days past due')).toBeInTheDocument();
     expect(screen.getByText('90+ days past due')).toBeInTheDocument();
@@ -130,6 +130,22 @@ describe('AC-S8A-22 the case page', () => {
     expect(await screen.findByText(/Enter the promised amount/)).toBeInTheDocument();
     expect(screen.getByText('Choose the date the borrower promised to pay.')).toBeInTheDocument();
     expect(api.sent('POST /collections/cases/c2/contacts')).toHaveLength(0);
+  });
+
+  it('announces a form error, and clears it as soon as that field is fixed', async () => {
+    mockApi({ 'GET /collections/cases/c2': detail() });
+    renderAs('collections', <CollectionCase id="c2" />);
+    await screen.findByText('Log a contact');
+    const outcome = screen.getByLabelText('Outcome');
+    expect(outcome).not.toHaveAttribute('aria-describedby');
+    fireEvent.click(screen.getByRole('button', { name: 'Log contact' }));
+    expect(screen.getByText('Choose the outcome of the contact.')).toHaveAttribute('role', 'alert');
+    expect(outcome).toHaveAttribute('aria-describedby', 'outcome-error');
+    fireEvent.change(outcome, { target: { value: 'reached' } });
+    expect(screen.queryByText('Choose the outcome of the contact.')).not.toBeInTheDocument();
+    expect(outcome).not.toHaveAttribute('aria-invalid');
+    expect(outcome).not.toHaveAttribute('aria-describedby');
+    expect(screen.getByText('Choose how you contacted the borrower.')).toHaveAttribute('role', 'alert'); // the other field's error stays until that field is fixed
   });
 
   it('sends a promise as decimal string and date', async () => {

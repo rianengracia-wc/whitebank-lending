@@ -34,3 +34,10 @@ Personas: the demo operator (prepares the demo: picks a booked loan and marks an
 1. Pick the installment and the days past due on the Demo page (recommended), rather than a one-click "make delinquent" button: it is what lets the reviewer choose the bucket.
 2. The Collections role sees the application reference as text, not a link (it cannot open applications; AC-S8A-19 stays). Recommended: keep.
 3. No confirmation dialog before a mark; the page says a mark cannot be undone. Recommended: none.
+
+## Adjustments made while shipping
+- Bucket tiles on `/collections` are one column below `sm`, two from `sm`, four from `2xl` (the S8a brief said two columns on a phone): the layout check requires every list item to be at least 240 px wide, and two tiles on a 375 px phone are 158 px.
+- The signed-in user's name, role and Sign out moved from the top-right of the header to the bottom of the sidebar (and the bottom of the phone menu). The top header is now phone-only (menu button and product name).
+- The demo form is capped at `max-w-2xl` so its fields do not stretch across a wide monitor.
+- The case page says when an installment was marked after the last feed load ("counts in these figures after the next load"); the row button on the Demo page is "Choose loan"; form errors are announced (`role="alert"`) and cleared when the field is fixed; the Booked loan tag is a filled tag and the queue row's accessible name ends with the source; the Application line shows only the short reference.
+- Left as is: the demo operator has no navigation (AC-S3-33), and the keyboard focus ring colour (a global design token, 2.83:1 on white) is a design-system decision.

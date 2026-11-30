@@ -27,7 +27,12 @@ function MarkForm({ loan }: { loan: BookedLoanDto }) {
   const [values, setValues] = React.useState<MarkFormValues>(EMPTY_MARK_FORM);
   const [errors, setErrors] = React.useState<MarkFormErrors>({});
   const [invalidSubmits, setInvalidSubmits] = React.useState(0);
-  const set = (name: keyof MarkFormValues) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setValues((v) => ({ ...v, [name]: e.target.value }));
+  const set = (name: keyof MarkFormValues) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    setValues((v) => ({ ...v, [name]: e.target.value }));
+    // A field that was wrong and has changed no longer shows its old error, from this form or from the API's last answer.
+    setErrors((x) => ({ ...x, [name]: undefined }));
+    if (mark.isError) mark.reset();
+  };
 
   // Focus lands on the first invalid field once the errors are on screen.
   React.useEffect(() => {
@@ -55,12 +60,12 @@ function MarkForm({ loan }: { loan: BookedLoanDto }) {
       <p className="mb-3 text-sm">
         <span className="font-medium">{loan.borrowerName}</span> <span className="font-mono text-xs uppercase tracking-wide text-foreground/70">{loan.accountNumber}</span>
       </p>
-      <form ref={formRef} onSubmit={submit} noValidate className="grid gap-4 sm:grid-cols-2">
+      <form ref={formRef} onSubmit={submit} noValidate className="grid max-w-2xl gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1">
           <label htmlFor="installment" className="text-sm font-medium">
             Installment
           </label>
-          <Select id="installment" value={values.installment} onChange={set('installment')} aria-invalid={fieldErrors.installment ? true : undefined} aria-describedby="installment-error">
+          <Select id="installment" value={values.installment} onChange={set('installment')} aria-invalid={fieldErrors.installment ? true : undefined} aria-describedby={fieldErrors.installment ? 'installment-error' : undefined}>
             <option value="">Choose an installment</option>
             {installments.map((n) => {
               const missed = loan.missedInstallments.includes(n);
@@ -73,7 +78,7 @@ function MarkForm({ loan }: { loan: BookedLoanDto }) {
             })}
           </Select>
           {fieldErrors.installment && (
-            <p id="installment-error" className="text-sm text-danger">
+            <p id="installment-error" role="alert" className="text-sm text-danger">
               {fieldErrors.installment}
             </p>
           )}
@@ -95,7 +100,7 @@ function MarkForm({ loan }: { loan: BookedLoanDto }) {
             aria-describedby={fieldErrors.daysPastDue ? 'daysPastDue-error' : 'daysPastDue-hint'}
           />
           {fieldErrors.daysPastDue ? (
-            <p id="daysPastDue-error" className="text-sm text-danger">
+            <p id="daysPastDue-error" role="alert" className="text-sm text-danger">
               {fieldErrors.daysPastDue}
             </p>
           ) : (

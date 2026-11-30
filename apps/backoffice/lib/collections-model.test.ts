@@ -80,8 +80,8 @@ describe('AC-S8B-16 booked loans on the Collections screens', () => {
   });
 
   it('shows the application link to roles that open applications, text only to Collections', () => {
-    expect(applicationReference('loan_officer', '0b1c2d3e-aaaa')).toEqual({ text: 'Application 0b1c2d3e', href: '/applications/0b1c2d3e-aaaa' });
-    expect(applicationReference('collections', '0b1c2d3e-aaaa')).toEqual({ text: 'Application reference 0b1c2d3e (Collections cannot open applications)', href: null });
+    expect(applicationReference('loan_officer', '0b1c2d3e-aaaa')).toEqual({ text: '0b1c2d3e', href: '/applications/0b1c2d3e-aaaa' });
+    expect(applicationReference('collections', '0b1c2d3e-aaaa')).toEqual({ text: '0b1c2d3e', href: null });
   });
 
   it('words a missed installment line', () => {

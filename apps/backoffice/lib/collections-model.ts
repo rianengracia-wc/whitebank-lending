@@ -97,8 +97,8 @@ export const sourceLabel = (source: string): string => (source === 'booked' ? 'B
 export function applicationReference(role: Role, applicationId: string): { text: string; href: string | null } {
   const short = applicationId.slice(0, 8);
   return CASE_ROLES.includes(role)
-    ? { text: `Application ${short}`, href: `/applications/${applicationId}` }
-    : { text: `Application reference ${short} (Collections cannot open applications)`, href: null };
+    ? { text: short, href: `/applications/${applicationId}` }
+    : { text: short, href: null };
 }
 
 export const missedInstallmentLine = (m: MissedInstallmentDto, money: (value: string) => string): string => `Installment ${m.number}, due ${m.dueDate}, ${money(m.amount)}`;

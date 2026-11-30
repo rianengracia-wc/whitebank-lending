@@ -28,7 +28,7 @@ import { Alert, Fact, inputClass, Loading, PageHeader, Section, Select, Simulate
 
 function FieldMessage({ id, message }: { id: string; message?: string }) {
   return message ? (
-    <p id={id} className="text-sm text-danger">
+    <p id={id} role="alert" className="text-sm text-danger">
       {message}
     </p>
   ) : null;
@@ -44,7 +44,11 @@ function ContactForm({ id, window: contactWindow }: { id: string; window: Contac
   const [values, setValues] = React.useState<ContactFormValues>(EMPTY_CONTACT_FORM);
   const [errors, setErrors] = React.useState<ContactFormErrors>({});
   const set = (name: keyof ContactFormValues) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
-    setValues((v) => ({ ...v, [name]: e.target.value }));
+    {
+      setValues((v) => ({ ...v, [name]: e.target.value }));
+      // A field that was wrong and has changed no longer shows its old error; the next check decides again.
+      setErrors((x) => ({ ...x, [name]: undefined }));
+    };
   const invalid = (name: keyof ContactFormValues) => (errors[name] ? true : undefined);
 
   // Keyboard and screen-reader users land on the first field that needs attention.
@@ -81,7 +85,7 @@ function ContactForm({ id, window: contactWindow }: { id: string; window: Contac
           <label htmlFor="channel" className="text-sm font-medium">
             Channel
           </label>
-          <Select id="channel" value={values.channel} onChange={set('channel')} aria-invalid={invalid('channel')} aria-describedby="channel-error">
+          <Select id="channel" value={values.channel} onChange={set('channel')} aria-invalid={invalid('channel')} aria-describedby={errors.channel ? 'channel-error' : undefined}>
             <option value="">Choose a channel</option>
             {CONTACT_CHANNELS.map((c) => (
               <option key={c} value={c}>
@@ -95,7 +99,7 @@ function ContactForm({ id, window: contactWindow }: { id: string; window: Contac
           <label htmlFor="outcome" className="text-sm font-medium">
             Outcome
           </label>
-          <Select id="outcome" value={values.outcome} onChange={set('outcome')} aria-invalid={invalid('outcome')} aria-describedby="outcome-error">
+          <Select id="outcome" value={values.outcome} onChange={set('outcome')} aria-invalid={invalid('outcome')} aria-describedby={errors.outcome ? 'outcome-error' : undefined}>
             <option value="">Choose an outcome</option>
             {CONTACT_OUTCOMES.map((o) => (
               <option key={o} value={o}>
@@ -118,7 +122,7 @@ function ContactForm({ id, window: contactWindow }: { id: string; window: Contac
                 value={values.promiseAmount}
                 onChange={set('promiseAmount')}
                 aria-invalid={invalid('promiseAmount')}
-                aria-describedby="promiseAmount-error"
+                aria-describedby={errors.promiseAmount ? 'promiseAmount-error' : undefined}
                 placeholder="5000.00"
               />
               <FieldMessage id="promiseAmount-error" message={errors.promiseAmount} />
@@ -134,7 +138,7 @@ function ContactForm({ id, window: contactWindow }: { id: string; window: Contac
                 value={values.promiseDate}
                 onChange={set('promiseDate')}
                 aria-invalid={invalid('promiseDate')}
-                aria-describedby="promiseDate-error"
+                aria-describedby={errors.promiseDate ? 'promiseDate-error' : undefined}
               />
               <FieldMessage id="promiseDate-error" message={errors.promiseDate} />
             </div>
@@ -151,7 +155,7 @@ function ContactForm({ id, window: contactWindow }: { id: string; window: Contac
             value={values.note}
             onChange={set('note')}
             aria-invalid={invalid('note')}
-            aria-describedby="note-error"
+            aria-describedby={errors.note ? 'note-error' : undefined}
           />
           <FieldMessage id="note-error" message={errors.note} />
         </div>
@@ -226,13 +230,13 @@ export function CollectionCase({ id }: { id: string }) {
                       value={
                         appRef.href ? (
                           <>
-                            {appRef.text}{' '}
+                            <span className="font-mono uppercase">{appRef.text}</span>{' '}
                             <Link href={appRef.href} className="inline-flex min-h-11 cursor-pointer items-center font-medium underline underline-offset-4">
                               Open application
                             </Link>
                           </>
                         ) : (
-                          appRef.text
+                          <span className="font-mono uppercase">{appRef.text}</span>
                         )
                       }
                     />

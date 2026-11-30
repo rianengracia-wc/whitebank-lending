@@ -63,6 +63,20 @@ describe('AC-S8B-16 the Demo operator page', () => {
     expect(api.calls.some((c) => c.key === MARK)).toBe(false);
   });
 
+  it('announces a field error, clears it when the field is fixed, and points aria-describedby only at what exists', async () => {
+    mockApi({ 'GET /dev/booked-loans': loans, [MARK]: marked });
+    renderAs('demo_operator', <DemoScreen />);
+    const select = await openForm();
+    expect(select).not.toHaveAttribute('aria-describedby');
+    fireEvent.click(screen.getByRole('button', { name: 'Mark missed' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Choose an installment from 1 to 12.');
+    expect(select).toHaveAttribute('aria-describedby', 'installment-error');
+    fireEvent.change(select, { target: { value: '1' } });
+    expect(screen.queryByText('Choose an installment from 1 to 12.')).not.toBeInTheDocument();
+    expect(select).not.toHaveAttribute('aria-invalid');
+    expect(select).not.toHaveAttribute('aria-describedby');
+  });
+
   it('shows the API 422 beside the field', async () => {
     mockApi({ 'GET /dev/booked-loans': loans, [MARK]: fail(422, problem(422, 'Invalid', [{ field: 'daysPastDue', message: 'Must be at most 365.' }])) });
     renderAs('demo_operator', <DemoScreen />);
@@ -111,7 +125,7 @@ describe('AC-S8B-16 the booked case page', () => {
     mockApi({ 'GET /collections/cases/c9': booked() });
     renderAs('collections', <CollectionCase id="c9" />);
     expect(await screen.findByText('Booked loan')).toBeInTheDocument();
-    expect(screen.getByText('Application reference abcd1234 (Collections cannot open applications)')).toBeInTheDocument();
+    expect(screen.getByText('abcd1234')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Open application' })).not.toBeInTheDocument();
     expect(screen.getByText('Missed installments')).toBeInTheDocument();
     expect(screen.getByText(/Installment 1, due 2026-10-26/)).toBeInTheDocument();
