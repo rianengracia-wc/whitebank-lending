@@ -18,6 +18,7 @@ import type {
   ConsentsDto,
   ConsentType,
   DecisionDto,
+  CollectionsPerformanceDto,
   DecisionMixReportDto,
   FunnelReportDto,
   TurnaroundReportDto,
@@ -116,6 +117,7 @@ export const resources = {
   funnelReport: (range = '') => api<FunnelReportDto>(`/reports/funnel${range}`),
   turnaroundReport: (range = '') => api<TurnaroundReportDto>(`/reports/turnaround${range}`),
   decisionMixReport: (range = '') => api<DecisionMixReportDto>(`/reports/decision-mix${range}`),
+  collectionsPerformanceReport: (range = '') => api<CollectionsPerformanceDto>(`/reports/collections-performance${range}`),
   complianceDetail: (id: string) => api<ComplianceDetailDto>(`/applications/${id}/compliance`),
   /** Loan ops retries a Booking failed application; the API reuses the stored idempotency key. */
   retryBooking: (id: string) => api<LoanDto>(`/applications/${id}/booking/retry`, { method: 'POST' }),
