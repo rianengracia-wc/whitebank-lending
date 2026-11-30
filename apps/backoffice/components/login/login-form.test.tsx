@@ -49,6 +49,18 @@ describe('sign-in form: role dropdown', () => {
     expect(screen.queryByRole('textbox')).toBeNull();
   });
 
+  it('AC-LGN-01 a hidden, read-only username input follows the picked role so a password manager can pair it with the password', async () => {
+    const { container } = render(<LoginForm />);
+    const hidden = container.querySelector('input[autocomplete="username"]') as HTMLInputElement;
+    expect(hidden).not.toBeNull();
+    expect(hidden.readOnly).toBe(true);
+    expect(hidden.getAttribute('aria-hidden')).toBe('true');
+    expect(hidden.tabIndex).toBe(-1);
+    expect(hidden.value).toBe('');
+    await userEvent.selectOptions(screen.getByLabelText('Role'), 'carlos');
+    expect(hidden.value).toBe('carlos');
+  });
+
   it('AC-LGN-01 the first option is "Choose a role" with no username, and it is selected at the start', () => {
     render(<LoginForm />);
     const role = screen.getByLabelText('Role') as HTMLSelectElement;
