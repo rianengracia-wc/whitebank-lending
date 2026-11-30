@@ -37,7 +37,7 @@
 
 - [ ] 5.1 Applications list: pager, total line, page 2 requests offset 25, empty state kept (`components/applications/applications-paging.test.tsx`) (AC-S14A-16)
 - [ ] 5.2 Booking queue: one status request and one pager per group, counts from totals, groups page independently, an action refreshes every visible page (`components/booking/booking-paging.test.tsx`); update the read count in `ui-screens.test.tsx` `prepare then reload` (each of the three status keys read twice) (AC-S14A-18, 20, 22)
-- [ ] 5.3 Referral, approval, Booking failed and Compliance queues, collections queue and the rule-set change log (newest first): pager on each, empty and one-row states unchanged, collections bucket change resets to page 1 (`components/shared/queues-paging.test.tsx`) (AC-S14A-17, 19, 25)
+- [ ] 5.3 Referral, approval, Booking failed and Compliance queues, collections queue and the rule-set change log (requests `order=desc`, newest first, updates the comment above `ChangeLog`): pager on each, empty and one-row states unchanged, collections bucket change resets to page 1 (tests beside each screen, `rulesets-paging.test.tsx` for the log) (AC-S14A-17, 19, 26)
 - [ ] 5.4 Consent records: named paging (`consent`), status, type and Clear filters reset to page 1, the heading wording from the page's total (`queues-paging.test.tsx`) (AC-S14A-17, 19)
 - [ ] 5.5 Demo screen booked loans: pager (`queues-paging.test.tsx`) (AC-S14A-17)
 - [ ] 5.6 Impeccable pass over the pager and the nine screens (restrained, banking-appropriate, no decoration); `docs/ui-checks/layout-check.md` for every changed route at 375, 768, 1280, 1920 and 2560 px, with 0, 1, 25 and more than 25 rows (AC-S14A-23)

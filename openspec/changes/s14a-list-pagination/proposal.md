@@ -1,6 +1,6 @@
 ## Why
 
-No list endpoint takes a paging parameter and every console list screen loads every row. `GET /applications` returns all applications to the case roles, the queues return every case in their status, and the console renders them all. That is fine for the seeded demo data and fails at the volumes the PRD plans for (LND-NFR-004: 10,000 applications a day; LND-NFR-002: API under 500 ms p95, both still Partial or Deferred in docs/ROADMAP.md): the payload, the per-row joins in `load()` and the screen all grow with the table. No PRD requirement asks for paging by name; this is the NFR groundwork the final review found missing. Specs read for this: staff-workspace (the queue and consent-records requirements) and consent-management (the 200-row rule); neither is contradicted. The remaining specs of the touched modules are checked by the proposal verifier before any code.
+No list endpoint takes a paging parameter and every console list screen loads every row. `GET /applications` returns all applications to the case roles, the queues return every case in their status, and the console renders them all. That is fine for the seeded demo data and fails at the volumes the PRD plans for (LND-NFR-004: 10,000 applications a day; LND-NFR-002: API under 500 ms p95, both still Partial or Deferred in docs/ROADMAP.md): the payload, the per-row joins in `load()` and the screen all grow with the table. No PRD requirement asks for paging by name; this is the NFR groundwork the final review found missing. Specs read for this: staff-workspace (the queue and consent-records requirements) and consent-management (the 200-row rule); the change-log scenario AC-S9A-26 is changed through a MODIFIED block; nothing else is contradicted. The remaining specs of the touched modules are checked by the proposal verifier before any code.
 
 ## What Changes
 
@@ -18,7 +18,7 @@ No list endpoint takes a paging parameter and every console list screen loads ev
 - `list-pagination`: the optional paging contract on the nine list routes, the `status` filter, the total header, and the console pager and its behaviour.
 
 ### Modified Capabilities
-- None. No existing requirement's wording or scenario changes; screens that showed every row now show a page, which the new capability states. `staff-workspace` scenarios keep their observable behaviour with 25 rows or fewer (design.md, "Existing tests").
+- `staff-workspace`: the requirement "Rule-set owners manage versions from one screen" changes in one place: the console change log is shown newest first and a page at a time (scenario AC-S9A-26 reworded, AC-S14A-26 added). The API keeps its oldest-first default (`ruleset-publishing`, AC-S9A-26 there). Every other `staff-workspace` scenario keeps its observable behaviour with 25 rows or fewer (design.md, "Existing tests").
 
 ## Impact
 

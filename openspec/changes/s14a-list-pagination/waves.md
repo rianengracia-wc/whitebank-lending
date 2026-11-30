@@ -15,7 +15,7 @@ Hard rule for every wave: the F1, F2, F6 (S3), S3b, s8a, s9, s10 acceptance suit
 | Wave | Sections (tasks) | Mode | Owner | AC ids | Priority |
 |---|---|---|---|---|---|
 | 1 | 1.1 to 1.3 contracts freeze (`PageQuery`, `Paged`, `sendTotal`, DTO extensions, Swagger, `Select` move with re-export); 1.5 `/impeccable shape` of the pager and the nine screens into `screens.md` | Serial | Main session | unblocks all | Must |
-| 2 | 2 API implementation (2.1 to 2.8) and its tests 3.1 to 3.3 | Parallel | Agent A (`packages/base/src/{applications,referral,booking,compliance,consents,collections,rulesets,simulators}` controllers and services, `apps/api/src/acceptance/s14a`, `packages/core` spec) | AC-S14A-01 to 09, 24 (Must); 25 (Should) | Must (25 Should) |
+| 2 | 2 API implementation (2.1 to 2.8) and its tests 3.1 to 3.3 | Parallel | Agent A (`packages/base/src/{applications,referral,booking,compliance,consents,collections,rulesets,simulators}` controllers and services, `apps/api/src/acceptance/s14a`, `packages/core` spec) | AC-S14A-01 to 09, 24, 25 | Must |
 | 2 | Independent API tests | Parallel | `test-engineer` (test files only, `apps/api/src/acceptance/s14a-independent`, from the acceptance file and frozen DTOs, never from the implementation) | AC-S14A-01 to 08, 24 | Must |
 | 2 | 4.1, 4.3, 4.4 console foundations (`lib/shared/paging.ts`, `lib/shared/use-paging.ts`, `packages/ui` `Pagination`), test first | Parallel | Agent B (`apps/backoffice/lib/shared` new files, `packages/ui/src/components/pagination*`) | AC-S14A-11, 13, 14, 15 | Must |
 | 2 | 4.2 `apiPage`, 4.6 `mockApi`, 4.7 BFF header and `server.test.ts` cases | Serial, alongside the agents | Main session | AC-S14A-10, 12, 20 | Must |
@@ -23,7 +23,7 @@ Hard rule for every wave: the F1, F2, F6 (S3), S3b, s8a, s9, s10 acceptance suit
 | 3 | 4.5 paged `resources` and `queries` (after waves 2 B and the frozen API); 6.1 walkthrough script and test | Serial, main (script can overlap the agents; `scripts/` is disjoint) | Main session | AC-S14A-12, 20, 21 | Must |
 | 3 | 5.1 applications list and 5.2 booking queue (with the `ui-screens.test.tsx` count edit) | Parallel | Agent C (`components/applications`, `components/booking`, their tests) | AC-S14A-16, 18, 20 | Must |
 | 3 | 5.3 referral, approval, Booking failed, Compliance queues and 5.4 consent records | Parallel | Agent D (`components/referrals`, `components/approvals`, `components/booking-failed`, `components/compliance`, tests beside them) | AC-S14A-17, 19 | Must |
-| 3 | 5.3 collections queue and rule-set change log (newest first), 5.5 booked loans | Parallel | Agent E (`components/collections`, `components/rulesets`, `components/demo`, tests beside them) | AC-S14A-17, 19 (Must); 25 and booked loans (Should) | Must (change-log order and booked loans Should, droppable) |
+| 3 | 5.3 collections queue and rule-set change log (newest first), 5.5 booked loans | Parallel | Agent E (`components/collections`, `components/rulesets`, `components/demo`, tests beside them) | AC-S14A-17, 19, 26 (Must); booked loans (Should) | Must (booked loans Should, droppable) |
 | 4 | 5.6 `/impeccable critique` and polish; layout check at 375, 768, 1280, 1920, 2560 px with 0, 1, 25 and more rows; 6.2 real-API walkthrough as loan officer, approver, loan ops, compliance, collections, credit risk manager and demo operator with 60 and 5,000 applications and the timing; 7.1 and 7.2 gates; `/spec-review`; manual run; `/code-review`; `rules-auditor`; drift check; retro (propose-only); 8 docs after merging `origin/develop`; archive on the branch; PR draft | Serial | Main session | all, AC-S14A-22, 23 | Must |
 
 Wave 2 holds three agents on disjoint folders. The independent tests stay unmerged until Agent A's section lands. Wave 3 agents start only after 4.5 is merged, so each screen is built against the real hooks and API. Test files for AC-S14A-17 and 19 sit beside each agent's screens instead of one shared `queues-paging.test.tsx` (one file would make Agents D and E collide); main updates the test paths in `docs/acceptance/s14a-list-pagination.md` in wave 4.
@@ -33,11 +33,12 @@ Routes each UI section calls (all already on the BFF allow-list; the paths do no
 ## Dependencies
 
 - 2 after: 1.1, 1.2. 4.1/4.3/4.4 after: 1.3. 4.5 after: 1.1, 4.1, 4.2 and API route shapes frozen in 1.2. 5.x after: 4.3, 4.4, 4.5, 4.6, 1.5. 6.2 after: 2, 5, 6.1. 8 after: 7.
-- Cuts if time runs short, in this order: booked loans pager, change-log `order=desc` (the log then shows page 1 oldest first), the 5,000-application timing run, AC-S14A-25. Never cut: AC-S14A-01 (unchanged bodies), 03 (validation), 05 and 08 (role-scoped totals and access), 18 (booking groups), 22 (existing tests green).
+- Cuts if time runs short, in this order: booked loans pager, the 5,000-application timing run. The change-log order is not a cut: the MODIFIED block makes newest first the console behaviour. Never cut: AC-S14A-01 (unchanged bodies), 03 (validation), 05 and 08 (role-scoped totals and access), 18 (booking groups), 22 (existing tests green).
 
 ## Tests a change invalidates or extends
 
 - **Invalidated, one:** `apps/backoffice/components/case/ui-screens.test.tsx` `prepare then reload` (line 297) asserts `api.sent('GET /applications').length` is 2. The booking queue now reads three status pages per load, so it becomes: each `GET /applications?status=...` key read twice. Owner: Agent C, named in the PR.
+- **Enumerates and stays valid:** `rulesets-screens.test.tsx` `AC-S9A-26` renders the order the mock returns, so it stays unedited (the spec scenario is reworded by the MODIFIED block).
 - **Extended by added cases:** `apps/backoffice/server.test.ts` (main, 4.7).
 - **Enumerate and stay valid, to re-run in wave 4:** `apps/api/src/openapi.spec.ts` route lists (no route added; owner main), `consent-screens.test.tsx` lines 198 and 208 and `collections-screens.test.tsx` lines 62 and 71 (they call `api.sent` with an exact key; they stay green because `mockApi` records keys without `limit` and `offset`, task 4.6), and every test that mocks `GET /applications`, the queues or `/consent-records` (served by the `mockApi` fallback).
 
