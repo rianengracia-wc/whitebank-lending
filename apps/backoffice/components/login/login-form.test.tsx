@@ -225,11 +225,13 @@ describe('sign-in form: look and access', () => {
     expect(screen.getByRole('button', { name: 'Sign in' })).toHaveFocus();
   });
 
-  it('AC-LGN-14 a role can be chosen with the keyboard alone', async () => {
+  // jsdom does not move a native select with the arrow keys; that part is the browser keyboard pass (tasks 4.5).
+  it('AC-LGN-14 the first Tab stop is the native Role select, which the keyboard operates', async () => {
     render(<LoginForm />);
     await userEvent.tab();
-    await userEvent.keyboard('{ArrowDown}');
-    expect((screen.getByLabelText('Role') as HTMLSelectElement).value).not.toBe('');
+    const role = screen.getByLabelText('Role') as HTMLSelectElement;
+    expect(role).toHaveFocus();
+    expect(role.tagName).toBe('SELECT');
   });
 
   it('AC-LGN-14 the error is announced in a role="alert"', async () => {

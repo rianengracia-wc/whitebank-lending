@@ -40,10 +40,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               ) : (
                 <>
                   <SkipLink />
-                  <main id={MAIN_CONTENT_ID} tabIndex={-1} className="mx-auto min-h-dvh max-w-md p-4 outline-none sm:p-8">
-                    <div className="mb-4">
-                      <EnvLabel name={appEnv()} />
-                    </div>
+                  <main id={MAIN_CONTENT_ID} tabIndex={-1} className="min-h-dvh w-full outline-none">
                     {children}
                   </main>
                 </>
