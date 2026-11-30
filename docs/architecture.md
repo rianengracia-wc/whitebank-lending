@@ -1,6 +1,6 @@
 # Architecture
 
-Status: S0 skeleton, S1 (flow F1, Maria), S2 (flow F2, Joel referral and counter-offer, plus tenant theming) and S3 (hardening: failure handling, safe booking retry, sanctions decline) built; everything after is planned. Update with reality at the end of each slice.
+Status: S0 to S3 (F1, F2, F6, tenant theming, hardening) and the extra slices S2b, S3b, S5a, S5b, S8a, S8b, S9a, S9b, S10a, S10b and S10c are built, and the develop environment is deployed (see the Deployment section). Update with reality at the end of each slice.
 SIMULATED = built in this repo to stand in for an external service (LND-IH-007). Layout per AGENTS.md; MVP builds `apps/api` and `apps/backoffice` only.
 
 ## 1. Components and ports
@@ -171,6 +171,11 @@ Decision record: [ADR-007](adr/007-closure-and-lazy-offer-expiry.md).
 - Staff console: a Documents panel on the case page (`components/case/documents-panel.tsx`, `lib/case/documents-model.ts`); the data hook is off until the panel is opened and always off for Compliance and the demo operator. Upload and download travel as base64 JSON through the proxy (A53).
 - S5b OCR (`income-verification` module, migration `1764009000000`): an `OcrPort` in `packages/contracts` with a SIMULATED adapter (reads `MONTHLY-INCOME: <amount>`, `simulated: true`, an `ocr` switch) behind the integration service; a handler registered on `DocumentStoredHooks` reads each stored proof of income and writes one append-only `income_checks` row per version (matches, mismatch, not_read, unavailable) with a history entry by `system`. A mismatch moves an Auto-approved case to Referred under a row lock; the trigger RF_INCOME_MISMATCH is derived from the checks and added to the decision DTO (`raisedTriggers`), the case referral and the referral queue, never to the decision record.
 
+## Deployment (develop environment)
+- Console on Vercel, API and PostgreSQL on Render, both free plans, built from `develop`. `render.yaml` has one block per environment (`projects`, `whitebank`, `environments`); each names itself with `APP_ENV` (`develop` or `staging`), required in production mode by the API and the console, which shows a small environment label and an error page naming a missing setting. `NODE_ENV=production` is Node's mode, not an environment name.
+- The API start command (`scripts/render-start.sh`) migrates with retries, runs the tracked seeders, then serves. CI dry-runs both on a throwaway database. `DEMO_MODE` is true for develop so the failure cases can be shown.
+- The browser calls only the console's origin; its server routes hold the session cookie and call the API (`API_BASE_URL`), so the API sends no CORS headers. Runbook: [deployment.md](deployment.md).
+
 ## Known technical limitations
 - The per-call timeout does not cancel work already running: a slow-but-alive core call keeps writing on the booking transaction while a retry reads, so a real core adapter must be idempotent and atomic on its side. A booking approval can hold its transaction and the application row lock for up to the bounded attempts (about 6.6 s with the defaults).
 - The simulator switches live in one API process and reset on restart; no persistence, no circuit breaker, no reconciliation job. The reconciliation report (S6c) checks our own records only, not the core, and has no tenant predicate, paging or range (docs/deferrals.md).
@@ -178,8 +183,7 @@ Decision record: [ADR-007](adr/007-closure-and-lazy-offer-expiry.md).
 - Idempotency and locking assume a single Postgres instance; no distributed locks, no outbox or reconciliation job.
 - Config is seeded and versioned in the database but there is no editor or maker-checker for config.
 - History immutability is by API design and a DB trigger, not tamper-evident.
-- No rate limiting beyond a basic throttler; no MFA; no field-level encryption.
-- No deployment yet (held).
+- No rate limiting anywhere (sign-in included, so a password can be guessed without a lockout); no MFA; no field-level encryption.
 - Expiry is applied by a sweep on reads and actions, so a GET writes and a report computed from SQL alone can count an expired offer until the next read; a scheduler would remove both (S2b).
 - The duplicate-open-application check is application-level, so two simultaneous submits could both pass; a partial unique index needs a migration and was left out in S1.
 - PUT, PATCH and DELETE on the decision resource answer 404 problem+json, not 405.

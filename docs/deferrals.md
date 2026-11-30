@@ -33,7 +33,7 @@ What the MVP does not build, and why. Everything below is a whole requirement le
 | Assisted and file intake (S5 rest) | F3, F4: branch-assisted application, email and file bundle intake, loan calculator | Not needed for F1, F2 or F6 |
 | Secured home loan (S6) | F5: collateral, LTV, credit committee, e-sign, staged third-party disbursement | A whole new flow, and it needs documents first |
 | Configuration and models (S9 rest) | Rule editor UI, shadow mode, champion/challenger (LND-DEC-009), model registry, drift, fairness testing, kill switch, tenant models, feature flags, provider selection | Too large; the cold-start scorecard stays |
-| Reports and compliance (S10 rest) | Portfolio and collections reports, scheduled exports, bureau submission files, privacy and retention | Needs collections data or has no demo value in the time |
+| Reports and compliance (S10 rest) | Portfolio quality report (LND-RPT-004, see above), scheduled exports, bureau submission files, privacy and retention | Needs data the system does not hold or has no demo value in the time |
 | Phase 2 and production (S11) | Multi-tenancy, availability, security hardening, containers (LND-NFR-015) | Production work, out of scope for the MVP |
 | e2e Playwright for F1 and F2 | Optional (P2) | The real-API walkthroughs and the acceptance suites cover the same ground |
 
