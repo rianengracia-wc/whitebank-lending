@@ -14,7 +14,7 @@ export class BookingController {
     return this.booking.acceptOffer(id, user);
   }
 
-  @Roles('loan_ops', 'loan_ops_supervisor')
+  @Roles('loan_ops')
   @Post('booking')
   prepare(@Param('id') id: string, @CurrentUser() user: AuthUser): Promise<ApplicationDto> {
     return this.booking.prepare(id, user);

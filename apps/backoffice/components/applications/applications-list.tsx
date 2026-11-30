@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { can } from '@whitebank/core/shared';
 import { Button, Pagination } from '@whitebank/ui';
 import { errorMessage } from '../../lib/api';
+import { loanTerms } from '../../lib/shared/case-model';
 import { useFormat } from '../../lib/shared/tenant-context';
 import { useApplicationsPage } from '../../lib/queries';
 import { usePaging } from '../../lib/shared/use-paging';
@@ -52,11 +53,11 @@ export function ApplicationsList() {
                     <span className="min-w-0">
                       <span className="block font-semibold">{a.applicantName}</span>
                       <span className="num block text-sm text-foreground/70">
-                        <CaseRef id={a.id} /> · {a.tenorMonths} months, opened {fmt.dateTime(a.createdAt)}
+                        <CaseRef id={a.id} /> · {loanTerms(a).tenorMonths} months, opened {fmt.dateTime(a.createdAt)}
                       </span>
                     </span>
                   </span>
-                  <span className="num text-lg font-semibold sm:text-right">{fmt.money(a.amount)}</span>
+                  <span className="num text-lg font-semibold sm:text-right">{fmt.money(loanTerms(a).amount)}</span>
                   <span className="sm:w-52 sm:text-right"><StatusBadge status={a.status} /></span>
                 </Link>
               </li>

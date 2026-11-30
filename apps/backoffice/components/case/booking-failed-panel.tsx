@@ -5,6 +5,7 @@ import { Button, ConfirmDialog } from '@whitebank/ui';
 import { errorMessage } from '../../lib/api';
 import { attemptsText, canRetry, failureReasonWords, retryConfirmation, retryUnavailableNote } from '../../lib/booking-failed/booking-failed-model';
 import { useRetryBooking } from '../../lib/queries';
+import { loanTerms } from '../../lib/shared/case-model';
 import { useFormat } from '../../lib/shared/tenant-context';
 import { useUser } from '../../lib/shared/user-context';
 import { Alert } from '../shared/primitives';
@@ -28,8 +29,7 @@ export function BookingFailedPanel({ application }: { application: ApplicationDt
   if (application.status !== 'Booking failed' || !failure) {
     return done ? <p role="status" className="text-sm font-medium text-success">{done}</p> : null;
   }
-  const amount = application.offer?.amount ?? application.amount;
-  const tenor = application.offer?.tenorMonths ?? application.tenorMonths;
+  const { amount, tenorMonths: tenor } = loanTerms(application);
   const confirm = retryConfirmation(application.applicantName, fmt.money(amount), tenor, failure.idempotencyKeyRef);
   const note = retryUnavailableNote(user.role);
 
