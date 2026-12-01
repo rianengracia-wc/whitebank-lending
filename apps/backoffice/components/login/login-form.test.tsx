@@ -219,6 +219,12 @@ describe('sign-in form: look and access', () => {
     expect(screen.getByText(/simulated/i)).toBeInTheDocument();
   });
 
+  it('AC-LGN-12 warns that the first sign-in may be slow on the free hosting plan', () => {
+    render(<LoginForm />);
+    expect(screen.getByText('First sign-in may take a moment.')).toBeInTheDocument();
+    expect(screen.getByText(/free hosting plan/i)).toBeInTheDocument();
+  });
+
   it('AC-LGN-12 shows no environment label', () => {
     render(<LoginForm />);
     expect(screen.queryByTestId('env-label')).toBeNull();
