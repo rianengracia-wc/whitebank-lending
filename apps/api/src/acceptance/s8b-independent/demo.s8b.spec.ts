@@ -171,12 +171,12 @@ describe('S8b acceptance: demo operator marks installments missed', () => {
     expect(all).not.toContain(ctx.tokens.demo);
   });
 
-  itDb('AC-S8B-18 the permission table of every existing role is exactly what it was', () => {
+  itDb('AC-S8B-18 the permission table of every existing role is exactly what it was, except the supervisor no longer prepares a booking (S15a)', () => {
     expect(ROLE_ACTIONS).toEqual({
       loan_officer: ['create_application', 'accept_offer', 'view_all_applications', 'recommend', 'view_referral_queue', 'close_case', 'grant_consent', 'revoke_consent', 'view_documents', 'upload_document', 'review_document'],
       approver: ['view_recommended_applications', 'decide_referral', 'view_approval_queue', 'view_documents'],
       loan_ops: ['prepare_booking', 'view_accepted_applications', 'retry_booking', 'view_booking_failed_queue', 'view_documents'],
-      loan_ops_supervisor: ['prepare_booking', 'approve_booking', 'view_accepted_applications', 'view_booking_failed_queue', 'view_reports', 'view_documents'],
+      loan_ops_supervisor: ['approve_booking', 'view_accepted_applications', 'view_booking_failed_queue', 'view_reports', 'view_documents'],
       compliance: ['view_compliance_queue', 'view_compliance_detail'],
       demo_operator: ['control_simulators'],
       credit_risk_manager: ['manage_rulesets'],

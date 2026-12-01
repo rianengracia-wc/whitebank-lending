@@ -85,6 +85,7 @@ describe('S8a Collections role', () => {
     expect(ROLE_ACTIONS.loan_officer).toEqual(expect.arrayContaining(['create_application', 'accept_offer', 'view_all_applications', 'recommend', 'view_referral_queue']));
     expect(ROLE_ACTIONS.approver).toEqual(expect.arrayContaining(['view_recommended_applications', 'decide_referral', 'view_approval_queue']));
     expect(ROLE_ACTIONS.loan_ops).toEqual(expect.arrayContaining(['prepare_booking', 'view_accepted_applications', 'retry_booking', 'view_booking_failed_queue']));
-    expect(ROLE_ACTIONS.loan_ops_supervisor).toEqual(expect.arrayContaining(['prepare_booking', 'approve_booking', 'view_accepted_applications', 'view_booking_failed_queue', 'view_reports']));
+    expect(ROLE_ACTIONS.loan_ops_supervisor).toEqual(expect.arrayContaining(['approve_booking', 'view_accepted_applications', 'view_booking_failed_queue', 'view_reports']));
+    expect(ROLE_ACTIONS.loan_ops_supervisor).not.toContain('prepare_booking'); // loan ops prepares, the supervisor approves (A-S15A-1)
   });
 });

@@ -21,7 +21,7 @@ Say: "WhiteBank Lending takes a personal loan from application to a booked loan.
 | paolo | Case page | Read the outcome | "Auto-approved: score 742, band A, reason codes, rule results. This decision record is stored with its inputs and rule-set version and never changes." |
 | paolo | Case page | Accept offer, confirm | "A simulated e-signature on the borrower's behalf." |
 | marco (loan ops) | Booking | Open Maria, Prepare booking, confirm | "Loan ops prepares. No loan account exists yet." |
-| ella (supervisor) | Booking | Open Maria, Approve booking, confirm | "A different person approves: maker-checker. A preparer cannot approve their own booking." |
+| ella (supervisor) | Booking | Open Maria, Approve booking, confirm | "A different person approves: maker-checker. Loan ops prepares and a different role approves. The same-user refusal is kept as a backstop and shown by an API test (AC-F1-21), not by a button: the supervisor has no Prepare booking button." |
 | ella | Case page | Show the result | Status Booked. Show the loan account, the 24-row schedule and the history (who, what, when). "The schedule totals principal plus interest to the centavo; money is decimal, never float." |
 
 ## 3. F2, Joel: referred, reviewed, approved, booked (3 min)

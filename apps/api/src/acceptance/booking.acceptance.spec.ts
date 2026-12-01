@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { testing } from '@whitebank/base';
+import { SEED_IDS, testing } from '@whitebank/base';
 import type { ApplicationDto, HistoryEntryDto, LoanDto } from '@whitebank/core';
 import {
   Ctx, MONEY2, OK, PROBLEM, acceptedFixture, acceptedMaria, approve, book, boot, call, cents, countRows, created, historyCount, itDb,
@@ -100,7 +100,8 @@ describe('F1 acceptance: offer, booking and history', () => {
 
   itDb('AC-F1-21 the preparer cannot approve their own booking: 403 about maker and checker, still pending', async () => {
     const id = await acceptedMaria(ctx);
-    expect(OK).toContain((await prepare(ctx, id, 'ella')).status); // the supervisor may prepare (A27)
+    expect(OK).toContain((await prepare(ctx, id, 'marco')).status);
+    await ctx.ds.query('UPDATE booking_requests SET prepared_by = $1 WHERE application_id = $2', [SEED_IDS.ella, id]); // the supervisor cannot prepare (A-S15A-1): she is stored as the preparer
     const before = await historyCount(ctx, id);
     const res = await approve(ctx, id, `k-${randomUUID()}`, 'ella');
     expect(res.status).toBe(403);

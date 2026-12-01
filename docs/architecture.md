@@ -1,6 +1,6 @@
 # Architecture
 
-Status: S0 to S3 (F1, F2, F6, tenant theming, hardening) and the extra slices S2b, S3b, S5a, S5b, S6c, S8a, S8b, S9a, S9b, S9c, S10a, S10b, S10c, S12a, S13a and S14a (and the api-rate-limiting change) are built, and the develop environment is deployed (see the Deployment section). Update with reality at the end of each slice.
+Status: S0 to S3 (F1, F2, F6, tenant theming, hardening) and the extra slices S2b, S3b, S5a, S5b, S6c, S8a, S8b, S9a, S9b, S9c, S10a, S10b, S10c, S12a, S13a, S14a and S15a (and the api-rate-limiting change) are built, and the develop environment is deployed (see the Deployment section). Update with reality at the end of each slice.
 SIMULATED = built in this repo to stand in for an external service (LND-IH-007). Layout per AGENTS.md; MVP builds `apps/api` and `apps/backoffice` only.
 
 ## 1. Components and ports
@@ -185,6 +185,12 @@ Decision record: [ADR-007](adr/007-closure-and-lazy-offer-expiry.md).
 - Not paged, on purpose: products, applicants, override reasons, approvers, rule-set versions (the screen needs them all), one case's history, consents and documents, reports, the reconciliation report.
 - Staff console: the BFF copies `X-Total-Count` back to the browser; `apiPage`, paged resources and hooks (keys keep their old roots so the existing invalidations refresh every page); `usePaging(name?)` keeps `page` and `size` (or `<name>Page`, `<name>Size`) in the address through `window.history`; `Pagination` in `packages/ui` with the shared `Select` (moved there from the app primitives, which re-export it). The booking queue sends one `status`-filtered request per group and shows one pager per group.
 - `scripts/walkthrough-applications.mjs` creates applications through the public API for walkthroughs; it is not a seeder.
+
+## Built in S15a (booking and list fixes)
+
+- `apps/backoffice`: the applications list, the booking queue and the Booking failed panel take amount and tenor from `loanTerms` (`lib/shared/case-model.ts`): the offer once there is one, else the request. The list route already carried `offer`; no DTO changed.
+- Roles: `prepare_booking` belongs to loan ops only. `RolesGuard` reads the `@Roles` decorator, not `ROLE_ACTIONS`, so the prepare route is `@Roles('loan_ops')` and `BookingService.prepare` repeats the check with `can`; the supervisor approves. The same-user refusal on approval stays as a backstop (A-S15A-1 supersedes A27).
+- The booking nav entry and the `/booking` page guard follow `view_accepted_applications` (loan ops and the supervisor), so the supervisor still lands on the queue.
 
 ## Deployment (develop environment)
 - Console on Vercel, API and PostgreSQL on Render, both free plans, built from `develop`. `render.yaml` has one block per environment (`projects`, `whitebank`, `environments`); each names itself with `APP_ENV` (`develop` or `staging`), required in production mode by the API and the console, which shows a small environment label and an error page naming a missing setting. `NODE_ENV=production` is Node's mode, not an environment name.

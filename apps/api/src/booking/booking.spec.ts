@@ -101,7 +101,8 @@ describe('loan booking (HTTP, real database)', () => {
 
   itDb('AC-F1-21 a different supervisor approves; the preparer is refused with 403 and it stays pending', async () => {
     const id = await make('Offer accepted');
-    expect((await prepare(id, ella)).status).toBe(201);
+    expect((await prepare(id)).status).toBe(201);
+    await ds.query('UPDATE booking_requests SET prepared_by = $1 WHERE application_id = $2', [SEED_IDS.ella, id]); // the supervisor cannot prepare (A-S15A-1): she is stored as the preparer
     const refused = await approve(id, `k-${randomUUID()}`);
     expect(refused.status).toBe(403);
     expect(refused.body.detail).toMatch(/maker and checker/i);

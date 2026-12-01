@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { type ApplicationStatus } from '@whitebank/core/shared';
 import { Pagination } from '@whitebank/ui';
 import { errorMessage } from '../../lib/api';
+import { loanTerms } from '../../lib/shared/case-model';
 import { useFormat } from '../../lib/shared/tenant-context';
 import { useApplicationsPage } from '../../lib/queries';
 import { usePaging } from '../../lib/shared/use-paging';
@@ -53,7 +54,7 @@ function QueueGroup({ title, status, empty, query, paging }: (typeof GROUPS)[num
                       {a.applicantName}
                     </Link>
                     <p className="text-sm text-foreground/70">
-                      <span className="num font-semibold text-foreground">{fmt.money(a.amount)}</span> over {a.tenorMonths} months
+                      <span className="num font-semibold text-foreground">{fmt.money(loanTerms(a).amount)}</span> over {loanTerms(a).tenorMonths} months
                     </p>
                   </div>
                   <StatusBadge status={a.status} />

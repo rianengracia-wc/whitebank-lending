@@ -302,3 +302,24 @@ describe('booking queue', () => {
     });
   });
 });
+
+describe('S15a the supervisor does not prepare a booking', () => {
+  const open = (status: 'Offer accepted' | 'Pending booking approval') =>
+    mockApi({ 'GET /applications/app-1': application({ status }), 'GET /applications/app-1/history': [], 'GET /applications/app-1/decision': approvedDecision });
+
+  it('AC-S15A-14 the case page at Offer accepted has Prepare booking for loan ops and none for the supervisor', async () => {
+    open('Offer accepted');
+    const ops = renderAs('loan_ops', <CaseView id="app-1" />);
+    expect(await screen.findByRole('button', { name: 'Prepare booking' })).toBeInTheDocument();
+    ops.unmount();
+    renderAs('loan_ops_supervisor', <CaseView id="app-1" />);
+    await screen.findAllByText('Offer accepted');
+    expect(screen.queryByRole('button', { name: 'Prepare booking' })).not.toBeInTheDocument();
+  });
+
+  it('AC-S15A-14 the supervisor still sees Approve booking on a pending booking', async () => {
+    open('Pending booking approval');
+    renderAs('loan_ops_supervisor', <CaseView id="app-1" />);
+    expect(await screen.findByRole('button', { name: 'Approve booking' })).toBeInTheDocument();
+  });
+});
