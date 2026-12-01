@@ -50,7 +50,13 @@ export function LoginForm() {
           <span aria-hidden="true" className="grid size-10 place-items-center rounded-lg bg-accent font-display text-lg font-bold text-white lg:size-14 lg:rounded-xl lg:text-2xl">W</span>
           <span className="font-display text-lg font-semibold tracking-tight lg:text-3xl">{PRODUCT_NAME}</span>
         </div>
-        <p className="hidden text-xs text-sidebar-foreground/70 lg:block">Bureau, KYC and AML, core banking and e-signature are simulated.</p>
+        <div className="mt-3 flex flex-col gap-3 lg:mt-0">
+          <div>
+            <p className="text-sm font-medium">First sign-in may take a moment.</p>
+            <p className="mt-1 text-sm text-sidebar-foreground/80">This app runs on a free hosting plan, so the first request can take up to a minute while the service wakes up. After that, it responds normally.</p>
+          </div>
+          <p className="hidden text-xs text-sidebar-foreground/70 lg:block">Bureau, KYC and AML, core banking and e-signature are simulated.</p>
+        </div>
       </aside>
       <div className="flex items-start justify-center bg-background px-4 py-8 sm:px-8 sm:py-12 lg:col-span-7 lg:items-center">
         <div className="w-full max-w-md">
